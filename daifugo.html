@@ -292,8 +292,11 @@ function aiPlay(S,p){
   const k=pick(o,tg,rev),nr=rev^(isRev(k)?1:0),rest=h.filter(x=>!o.includes(x));
   let s=val(rest,nr);
   const cut=k.e||tg&&tg.j,one=kinds(rest).length>0;
-  if(one)s-=cut?1000:100;                   // 次で上がれる
-  else if(cut)s-=8;                          // もう一度出せる
+  // 達人の読みの中の自分の手番（S.xr＝p+1）：配り直した局面の手札で、誰も返せない手はもう一度出せる手と同じに見る（相手は中級のまま）
+  const X=S.xr==p+1,ctl=cut||X&&actv(S).every(q=>q==p||!gen(S.hands[q],k,nr).length);
+  if(one)s-=ctl?1000:100;                   // 次で上がれる
+  else if(ctl)s-=8;                          // もう一度出せる
+  if(X&&isRev(k)){let g=0,c=0;for(const q of actv(S))if(q!=p){g+=val(S.hands[q],rev)-val(S.hands[q],nr);c++}s+=g/c} // 相手が得をする革命は控える
   const st=str(k,rev);
   s+=tg?st*.35:st*.9;
   if(!tg&&emin<=2&&k.t=='one')s+=(13-st)*1.5; // 相手が残り少ないとき、弱い1枚では始めない
@@ -304,11 +307,11 @@ function aiPlay(S,p){
  let best=null,bs=1e9;
  for(const o of opts){const s=ev(o);if(s<bs){bs=s;best=o}}
  if(!tg)return best;
- return bs<=val(h,rev)+(emin<=3?25:3)?best:null;
+ return bs<=val(h,rev)+(emin<=3?(S.xr==p+1&&S.rich==p&&!S.fin.length?1e9:25):3)?best:null; // 都落ちがかかる大富豪は、相手が残り少なければパスしない
 }
 // 上級・達人：まだ見ていない札を相手に配り直した「ありうる局面」を何通りか作り、
 // 候補の手ごとに最後まで打ち切って、自分の順位の点が最も高い手を選ぶ（本当の手札は見ない）
-// 達人（ex）は配り直しに、自分が見た事実を入れる：自分が渡した札はまだその人の手にある・自分に最も強い札を渡した人はそれより強い札を持たない・
+// 達人（ex）は打ち切りの中の自分の手番で、誰も返せない手・革命の損得・都落ちを見る。また配り直しに、自分が見た事実を入れる：自分が渡した札はまだその人の手にある・自分に最も強い札を渡した人はそれより強い札を持たない・
 // パスした人はその場に勝てる組を持っていなかった（作戦のパスもあるので、外れの最も少ない配り方を選ぶ）。出典は共有ノート「大富豪_定石と出典.md」
 function look(S,p,cands,ex){
  const h=S.hands[p],fix=S.hands.map(()=>[]),cap=S.hands.map(()=>99);
@@ -328,15 +331,21 @@ function look(S,p,cands,ex){
   for(let t=0;t<(pz.length?12:1)&&bv;t++){const hs=deal1();let v=0;for(const z of pz)if(gen(hs[z.q],z.k,z.r).length)v++;if(v<bv){bv=v;b=hs}}
   return b;
  };
- const run=(cs,hands)=>{
-  const T={...S,hands,out:S.out.slice(),fin:S.fin.slice(),fld:null,pz:[],lvs:null,lv:1,sim:1};
+ const run=(cs,hands,dl)=>{ // dl：この時刻を過ぎたら打ち切りをやめて -1（その局面は数えない）
+  const T={...S,hands,out:S.out.slice(),fin:S.fin.slice(),fld:null,pz:[],lvs:null,lv:1,sim:1,xr:ex?p+1:0};
   step(T,p,cs);
-  for(let n=0;n<400&&T.phase!='over'&&!T.fin.includes(p)&&T.ochi!=p;n++){const q=T.turn;step(T,q,aiPlay(T,q))}
+  for(let n=0;n<400&&T.phase!='over'&&!T.fin.includes(p)&&T.ochi!=p;n++){if(dl&&Date.now()>dl)return-1;const q=T.turn;step(T,q,aiPlay(T,q))}
   return T.ochi==p?0:T.fin.includes(p)?PTS[T.fin.indexOf(p)]:PTS[actv(T).length>1?2:3];
  };
  const w=cands.map(()=>0);
  const t0=Date.now(),lim=ex?700:350; // 時間の上限：手札が多い序盤でも待たせない（最低1局面は読む）
- for(let n=0;n<(ex?30:10)&&(n<1||Date.now()-t0<lim);n++){const hs=world();cands.forEach((cs,i)=>{w[i]+=run(cs,hs.map(x=>x.slice()))})}
+ // 打ち切りの1手ごとに時間を見る。上限を超えたら、読みかけの局面は数えずに止める（遅いスマホでも上限＋CPU 1手ぶんで止まる。1局面目は必ず読む）
+ for(let n=0;n<(ex?30:10)&&(n<1||Date.now()-t0<lim);n++){
+  const hs=world(),v=[];
+  for(const cs of cands){const r=run(cs,hs.map(x=>x.slice()),n&&t0+lim);if(r<0)break;v.push(r)}
+  if(v.length<cands.length)break;
+  v.forEach((x,i)=>w[i]+=x);
+ }
  let b=0;w.forEach((x,i)=>{if(x>w[b])b=i}); // 同じ点なら、よい順で先の手
  return cands[b];
 }
