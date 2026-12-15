@@ -435,6 +435,10 @@ function badges(p){
  if(S.go[p])b.push(`<span class="chip">ゴー<b>${S.go[p]}</b></span>`);
  if(S.shake[p])b.push(`<span class="chip">흔들기<b>${S.shake[p]}</b></span>`);
  if(S.bomb[p])b.push(`<span class="chip">폭탄<b>${S.bomb[p]}</b></span>`);
+ if(S.pk&&S.pk[p])b.push(`<span class="chip">ポク<b>${S.pk[p]}</b></span>`);
+ if(S.phase!='over'){const q=best(S.caps[1-p]); // 負ければ倍になる状態（ハンゲームの画面にも出る）
+  if(o.np<=7&&q.np>=8)b.push(`<span class="chip">피박の危険</span>`);
+  if(!o.nh&&q.nh>=2)b.push(`<span class="chip">광박の危険</span>`)}
  return`<div class="bdg">${b.join('')}</div>`;
 }
 const dl=p=>S.res&&S.res.w>=0?`<b class="dl ${S.res.w==p?'plus':'minus'}">${sgn(S.res.w==p?S.res.pay:-S.res.pay)}</b>`:'';
