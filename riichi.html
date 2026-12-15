@@ -188,6 +188,7 @@ dialog table{border-collapse:collapse;font-size:13px;margin:4px 0}dialog td,dial
  <div class="skr"></div>
  <div class="btns" id="lbcr"><button id="lbc">閉じて対局に戻る</button></div>
  <div class="btns"><button class="sub" id="home">← ほかのゲーム</button><button class="sub" id="solo">1人で対局（CPU戦）</button></div>
+ <div class="btns"><button class="sub" id="rank" onclick="window.RANK&amp;&amp;RANK.show(localStorage.getItem('riichi-n')=='3'?'riichi3':'riichi')">成績・ランキング</button></div>
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>卓1・卓2は4人打ち、卓3・卓4は3人打ちです。空席に着くと、その席のCPUと交代します（途中からなら手牌を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs tbs" id="tbs"></div>
@@ -890,7 +891,7 @@ function nextTxt(){
 function drawRes(){
  const el=$('#res');
  const R=S.phase=='end'?S.fin:S.phase=='over'?S.res:null;
- if(S.phase=='over'&&R)window.RANK&&RANK.done(S.n==3?'riichi3':'riichi',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.t=='agari'&&[R,...(R.more||[])].some(x=>x.w==ME),p:[R,...(R.more||[])].reduce((a,x)=>a+x.d[ME],0),id:R.k}); // 人の成績（rank.js）。1局、勝ち＝和了（ダブロンの2人目も）。三麻は別に数える
+ if(S.phase=='over'&&R)window.RANK&&RANK.done(S.n==3?'riichi3':'riichi',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.t=='agari'&&[R,...(R.more||[])].some(x=>x.w==ME),p:[R,...(R.more||[])].reduce((a,x)=>a+x.d[ME],0),id:R.k},S);else if(S.phase=='turn'||S.phase=='call') window.RANK&&RANK.live(S.n==3?'riichi3':'riichi',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。1局、勝ち＝和了（ダブロンの2人目も）。三麻は別に数える
  if(!R||hideRes){el.hidden=true;return}
  el.hidden=false;if(el.dataset.k==R.k)return;el.dataset.k=R.k;
  const pl=d=>[...Array(S.n).keys()].map(q=>`<tr><td>${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}</td><td class="${d[q]>0?'plus':''}">${sgn(d[q])}</td></tr>`).join('');
@@ -1085,5 +1086,6 @@ setSkin(ls('ddz-skin')||'');
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
+<script src="lobby.js"></script>
 </body>
 </html>

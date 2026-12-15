@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(path.join(__dirname,'..','poker.html'),'utf8');
 const L=src.split('//LOGIC-START')[1].split('//LOGIC-END')[0];
-const P=new Function(L+';return{ev,cat,hname,best5,pots,settle,newGame,startHand,legal,act,nextStreet,aiAct,equity,N,BUY,BB}')();
+const P=new Function(L+';return{ev,cat,hname,best5,pots,settle,shows,newGame,startHand,legal,act,nextStreet,aiAct,equity,N,BUY,BB}')();
 const{ev,hname,pots,settle,newGame,startHand,legal,act,nextStreet,aiAct,N,BUY}=P;
 const id=s=>'23456789TJQKA'.indexOf(s[0])*4+'SHCD'.indexOf(s[1]);
 const H=s=>s.split(' ').map(id);
@@ -65,6 +65,17 @@ S=mk(['2S 3H','4H 5D',X,X,X,X],'AD KC QH JS TC',[55,50,0,0,0,0],[false,false,tru
 eq(settle(S).win,[55,50,0,0,0,0],'受けてもらえなかった上乗せ5は本人に戻る');
 S=mk(['AS AH','KS KH',X,X,X,X],'2D 7C 8D 9S 3H',[300,120,20,10,0,0],[false,true,true,true,true,true]);
 R=settle(S);eq([R.win[0],R.sd],[450,false],'ほかが全員降りたら全部もらう（見せない）');
+// ショーダウンの順（TDA 18-A）：リバーで最後に攻めた人から、無ければボタンの左から。前の人に負ける手は伏せる。オールインがいれば全員見せる
+const sv=[10,30,20,0,0,0],sl=[false,false,false,true,true,true];
+eq(P.shows({fold:sl,dealer:5,la:null},sv,false),[true,true,false,false,false,false],'賭けなし：ボタンの左（席0）から。席2は席1に負けるので伏せる');
+eq(P.shows({fold:sl,dealer:5,la:[3,2]},sv,false),[false,true,true,false,false,false],'リバーで席2が賭けた：席2から。席0は伏せる');
+eq(P.shows({fold:sl,dealer:5,la:[2,2]},sv,false),[true,true,false,false,false,false],'ターンの賭けは数えない');
+eq(P.shows({fold:sl,dealer:5,la:null},sv,true),[true,true,true,false,false,false],'オールインがいれば全員見せる');
+// 足りないオールインが重なったとき（TDA 49-A）
+const ra=(c5)=>{const g=newGame(Array(N).fill(1),[2000,2000,2000,2000,150,c5]);g.dealer=5;startHand(g);
+ act(g,3,'r',100);act(g,4,'r',150);act(g,5,'r',999);act(g,0,'f');act(g,1,'f');act(g,2,'c');return[g.turn,legal(g,3).canRaise]};
+eq(ra(210),[3,true],'100 に上げたあと 150・210 の足りないオールイン：合わせて 110 の上げで満額 80 以上 → 上げ直せる');
+eq(ra(170),[3,false],'150・170 なら合わせて 70 で満額に足りない → 上げ直せない');
 console.log('ポットの配分：',ng?'NG あり':'OK');
 
 // 3) 決まりどおりに進むか：でたらめに打つ人6人で多数のハンドを回し、チップが増えも減りもしないこと
