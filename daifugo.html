@@ -426,7 +426,8 @@ const lvRaw=p=>S.lvs?S.lvs[p]:S.lv??1,lvName=v=>typeof v=='string'?v.slice(2)+'�
 const loadLvs=()=>{try{const a=JSON.parse(localStorage.getItem('dfg-lvs'));if(Array.isArray(a)&&a.length==4)return a;const v=localStorage.getItem('dfg-lv');if(v!=null&&+v>=0&&+v<=3)return[+v,+v,+v,+v]}catch(e){}return[1,1,1,1]};
 const okScore=v=>Array.isArray(v)&&v.length==4&&v.every(x=>x!==null&&x!==''&&Number.isFinite(+x)); // 壊れた保存（文字など）は使わない
 const loadScore=()=>{try{const v=JSON.parse(localStorage.getItem('dfg-score'));if(okScore(v))return v.map(Number)}catch(e){}return[0,0,0,0]};
-const loadSt=()=>{try{const d=JSON.parse(localStorage.getItem('dfg-st'));if(d&&Array.isArray(d.hands)&&d.hands.length==4&&d.phase&&okScore(d.score)){d.score=d.score.map(Number);d.sel=[];d.rnd=Math.min(+d.rnd||1,4);return d}}catch(e){}return null};
+// 途中保存は中身を確かめ、欠けていたら捨てる（fin・shown・out などが無いと描けず黒い画面になる）
+const loadSt=()=>{try{const d=JSON.parse(localStorage.getItem('dfg-st'));if(d&&Array.isArray(d.hands)&&d.hands.length==4&&d.hands.every(Array.isArray)&&['out','fin'].every(k=>Array.isArray(d[k]))&&Array.isArray(d.shown)&&d.shown.length==4&&typeof d.turn=='number'&&typeof d.phase=='string'&&okScore(d.score)){d.score=d.score.map(Number);d.sel=[];d.rnd=Math.min(+d.rnd||1,4);return d}}catch(e){}return null};
 
 // 札の絵は Adrian Kennard さんの SVG トランプ（CC0、www.me.uk/cards）
 const CR=['3','4','5','6','7','8','9','T','J','Q','K','A','2'],CS='SHCD';
