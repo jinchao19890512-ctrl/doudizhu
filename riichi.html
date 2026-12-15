@@ -840,7 +840,7 @@ function drawMsg(){
 function drawRes(){
  const el=$('#res');
  const R=S.phase=='end'?S.fin:S.phase=='over'?S.res:null;
- if(S.phase=='over'&&R)window.RANK&&RANK.done(S.n==3?'riichi3':'riichi',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.t=='agari'&&R.w==ME,p:R.d[ME],id:R.k}); // 人の成績（rank.js）。1局、勝ち＝和了。三麻は別に数える
+ if(S.phase=='over'&&R)window.RANK&&RANK.done(S.n==3?'riichi3':'riichi',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.t=='agari'&&R.w==ME,p:R.d[ME],id:R.k},S);else if(S.phase=='turn'||S.phase=='call') window.RANK&&RANK.live(S.n==3?'riichi3':'riichi',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。1局、勝ち＝和了。三麻は別に数える
  if(!R||hideRes){el.hidden=true;return}
  el.hidden=false;if(el.dataset.k==R.k)return;el.dataset.k=R.k;
  const pl=d=>[...Array(S.n).keys()].map(q=>`<tr><td>${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}</td><td class="${d[q]>0?'plus':''}">${sgn(d[q])}</td></tr>`).join('');
