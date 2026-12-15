@@ -875,7 +875,8 @@ async function join(t){
   if(!x.val()||!ON||ON.sr!==sr)return;
   const r=await sr.transaction(c=>c&&c.uid!=uid?undefined:{uid,nm:name});
   if(!ON||ON.sr!==sr)return;
-  if(!r.committed){leave();alert('この席には別の方が着席しました');return lobby()}
+  // 席を取られたら1人用の局に戻す（オンラインの局を1人用として続けると、1人用の保存が上書きされる）
+  if(!r.committed){leave();const o=loadSt();if(o&&o.phase!='over'){S=o;S.score=loadScore()}else deal();render();alert('この席には別の方が着席しました');return lobby()}
   sr.onDisconnect().remove();
  });
  let first=1;

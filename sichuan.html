@@ -845,7 +845,8 @@ async function join(t){
  try{T=await NET.join('sichuan',t,4,myName(),{
   seats:a=>{me.seats=a;if(ON===me&&me.T&&S){render();sched()}},
   state:(d,f)=>{if(ON!==me)return;if(!me.T){me.pend=[d,f];return}recv(d,f)},
-  lost:()=>{if(ON!==me)return;leave();alert('この席には別の方が着席しました');lobby()}})}
+ // 席を取られたら1人用の局に戻す（オンラインの局を1人用として続けると、1人用の保存が上書きされる）
+  lost:()=>{if(ON!==me)return;leave();S=loadSt();if(S){S.v=0;seenHu=S.hus.length}else deal();try{render()}catch(e){localStorage.removeItem('sc-st');deal();render()}alert('この席には別の方が着席しました');lobby()}})}
  catch(e){ON=null;alert('接続できませんでした');return}
  if(T.me==null){ON=null;alert('満席です');return lobby()}
  $('#dlb').close();
