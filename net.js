@@ -1,0 +1,76 @@
+// 全ゲーム共通の通信（Firebase Realtime Database）。闘地主（ddz.html）の作りを一般化したもの
+// 置き場：g/<game>/seat/<卓>/<席> = {uid,nm}、g/<game>/st/<卓> = {v,j}、on/<game>/<uid> = 時刻（今遊んでいる人）
+// 使い方：
+//  NET.here(game)                      … このページで遊んでいる印を付ける（閉じたら消える）。トップの「今◯人」に数えられる
+//  NET.counts(cb)                      … cb({ddz:2,daifugo:0,...}) を人数が変わるたびに呼ぶ（トップ画面用）
+//  NET.lobby(game,cb)                  … cb(卓ごとの席の中身 or null, エラー文) を変わるたびに呼ぶ。止めるときは戻り値の関数を呼ぶ
+//  const T=await NET.join(game,t,nSeats,name,{seats,state,lost})
+//                                      … 空いた席に座る。T.me＝自分の席番号（満席なら null）
+//                                        seats(配列) は席が変わるたび、state(d) は卓の状態が届くたび（d は null か {v,j}）
+//                                        lost() は席をほかの人に取られたとき
+//  T.push(S)                           … 卓の状態を送る（版 S.v が届いている版と同じときだけ。負けたら state(届いた状態,true)）
+//  T.leave()                           … 席を立つ
+(()=>{
+const FB={apiKey:'AIzaSyA1c152NDK340kwjV13qjIMP6agDo48y5c',authDomain:'doudizhu-90e0d.firebaseapp.com',databaseURL:'https://doudizhu-90e0d-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'doudizhu-90e0d',appId:'1:1017983262799:web:041c121bda7c2d9a2f8a3a'};
+const GAMES=['ddz','daifugo','poker','hanafuda'];
+let fbp=null;
+function fb(){
+ return fbp||(fbp=new Promise((ok,ng)=>{
+  if(window.claude)return ng(); // claude.ai の中では通信しない
+  if(window.firebase&&firebase.database)return ok();
+  const src=['app','auth','database'].map(x=>`https://www.gstatic.com/firebasejs/10.12.2/firebase-${x}-compat.js`);
+  const load=i=>{if(i==src.length)return ok();const el=document.createElement('script');el.src=src[i];el.onload=()=>load(i+1);el.onerror=ng;document.head.appendChild(el)};
+  load(0);
+ }).then(async()=>{
+  if(!firebase.apps.length)firebase.initializeApp(FB);
+  const a=firebase.auth();
+  await a.setPersistence(firebase.auth.Auth.Persistence.SESSION); // タブごとに別の人として座れる
+  if(!a.currentUser)await a.signInAnonymously();
+  return firebase.database();
+ }).catch(e=>{fbp=null;throw e}));
+}
+const uid=()=>firebase.auth().currentUser.uid;
+function here(game){
+ return fb().then(db=>{
+  const r=db.ref(`on/${game}/${uid()}`);
+  // スリープから戻ってつながり直したら付け直す
+  db.ref('.info/connected').on('value',x=>{if(x.val()){r.onDisconnect().remove();r.set(Date.now())}});
+ }).catch(()=>{});
+}
+function counts(cb){
+ fb().then(db=>db.ref('on').on('value',s=>{const v=s.val()||{},o={};for(const g of GAMES)o[g]=Object.keys(v[g]||{}).length;cb(o)},()=>cb(null)))
+  .catch(()=>cb(null));
+}
+function lobby(game,cb){
+ let ref=null,stop=0;
+ fb().then(db=>{if(stop)return;ref=db.ref(`g/${game}/seat`);ref.on('value',s=>cb(s.val()||{}),()=>cb(null,'つながりませんでした'))})
+  .catch(()=>cb(null,window.claude?'この版では使えません（公開版のページで遊べます）':'つながりませんでした（1人で遊べます）'));
+ return()=>{stop=1;if(ref)ref.off()};
+}
+async function join(game,t,nSeats,name,h){
+ const db=await fb(),me0=uid(),base=`g/${game}`;
+ let me=null;
+ for(let n=0;n<nSeats&&me==null;n++){const r=await db.ref(`${base}/seat/${t}/${n}`).transaction(c=>c&&c.uid!=me0?undefined:{uid:me0,nm:name});if(r.committed)me=n}
+ if(me==null)return{me:null};
+ const sr=db.ref(`${base}/seat/${t}/${me}`),cr=db.ref('.info/connected'),tr=db.ref(`${base}/seat/${t}`),st=db.ref(`${base}/st/${t}`);
+ let alive=1,first=1;
+ const T={me,t,leave(){if(!alive)return;alive=0;cr.off('value',onc);tr.off();st.off();sr.onDisconnect().cancel();sr.remove()},
+  push(S){
+   const v0=S.v||0;S.v=v0+1;
+   const j=JSON.stringify(S,(k,x)=>k=='sel'||k=='hideRes'?undefined:x);
+   st.transaction(c=>(c?c.v:0)==v0?{v:v0+1,j}:undefined,(e,ok,snap)=>{if(!ok&&alive)h.state(snap&&snap.val(),true)},false);
+  }};
+ // アプリを閉じたら席は空く（CPU に戻る）。つながり直したら席を取り直す
+ const onc=async x=>{
+  if(!x.val()||!alive)return;
+  const r=await sr.transaction(c=>c&&c.uid!=me0?undefined:{uid:me0,nm:name});
+  if(!alive)return;
+  if(!r.committed){T.leave();return h.lost&&h.lost()}
+  sr.onDisconnect().remove();
+ };
+ cr.on('value',onc);
+ tr.on('value',s=>{const v=s.val()||{};h.seats([...Array(nSeats)].map((_,i)=>v[i]||null));if(first){first=0;st.on('value',x=>alive&&h.state(x.val()))}});
+ return T;
+}
+window.NET={fb,here,counts,lobby,join,GAMES,uid:()=>{try{return uid()}catch(e){return null}}};
+})();
