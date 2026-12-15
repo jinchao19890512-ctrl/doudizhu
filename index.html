@@ -21,6 +21,7 @@ header p{margin:6px 0 0;color:var(--mut);font-size:13px}
 #gs{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px 20px;max-width:1100px;margin:0 auto;width:100%}
 .g{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;min-height:0;border-radius:18px;overflow:hidden;background:#ffffff10;color:var(--ink);border:2px solid #ffffff30;box-shadow:0 6px 18px #0006}
 .g:active{transform:translateY(2px)}
+.g:disabled{opacity:.45;cursor:default}.g:disabled:active{transform:none}
 .th{aspect-ratio:4/3;position:relative;background:radial-gradient(120% 85% at 50% 42%,#2a74b4 0,#123e6a 72%,#0a2140 100%)}
 .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .th .live{position:absolute;right:6px;top:6px;background:#000b;border-radius:14px;padding:3px 11px;font-size:13px;font-weight:800;white-space:nowrap}
@@ -45,23 +46,24 @@ footer{text-align:center;font-size:11px;color:var(--mut);opacity:.7;padding:0 16
 <script src="net.js"></script>
 <script>
 {
-// ゲームの一覧。id は net.js の GAMES と、各ページの on/<id> と同じ
+// ゲームの一覧。ready:1 は公開済み（無いものはトップで「準備中」と出し押せない）。id は net.js の GAMES と、各ページの on/<id> と同じ
 const G=[
- {id:'ddz',url:'ddz.html',nm:'闘地主',d:'地主1人と農民2人に分かれて、先に手札を出し切った側が勝ち',p:'3人'},
- {id:'daifugo',url:'daifugo.html',nm:'大富豪',d:'強い札を出し合い、早く上がった人から大富豪に。革命で強さが逆転',p:'4人'},
- {id:'poker',url:'poker.html',nm:'テキサスポーカー',d:'手札2枚と場の5枚で役を作り、チップを賭けて読み合う',p:'2〜6人'},
+ {id:'ddz',ready:1,url:'ddz.html',nm:'闘地主',d:'地主1人と農民2人に分かれて、先に手札を出し切った側が勝ち',p:'3人'},
+ {id:'daifugo',ready:1,url:'daifugo.html',nm:'大富豪',d:'強い札を出し合い、早く上がった人から大富豪に。革命で強さが逆転',p:'4人'},
+ {id:'poker',ready:1,url:'poker.html',nm:'テキサスポーカー',d:'手札2枚と場の5枚で役を作り、チップを賭けて読み合う',p:'2〜6人'},
  {id:'hanafuda',url:'hanafuda.html',nm:'花札（こいこい）',d:'同じ月の札を取って役を作る。「こいこい」で続けるか勝負するか',p:'2人'},
  {id:'matgo',url:'matgo.html',nm:'韓国花札（マッコ）',d:'韓国の2人用ゴーストップ。点を取ったら「ゴー」で続けるか「ストップ」で上がるか',p:'2人'},
- {id:'riichi',url:'riichi.html',nm:'日本麻雀',d:'リーチ・ドラありの4人打ち。役を作ってアガリを目指す',p:'4人'},
- {id:'sichuan',url:'sichuan.html',nm:'四川麻雀',d:'萬・筒・索の3種だけ。1種を捨てて、だれかがアガっても最後まで続く血戦',p:'4人'}];
+ {id:'riichi',url:'riichi.html',nm:'日本麻雀',d:'リーチ・ドラあり。4人打ちと3人打ち（三麻）。役を作ってアガリを目指す',p:'3〜4人'},
+ {id:'sichuan',url:'sichuan.html',nm:'四川麻雀',d:'萬・筒・索の3種だけ。1種を捨てて、だれかがアガっても最後まで続く血戦',p:'4人'},
+ {id:'blackjack',ready:1,url:'blackjack.html',nm:'ブラックジャック',d:'21に近い方が勝ち。ディーラーと勝負',p:'1〜5人'}];
 try{const k=localStorage.getItem('ddz-skin');if(k=='cute'||k=='cool')document.body.classList.add('sk-'+k)}catch(e){}
 document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--bg').trim();
-document.getElementById('gs').innerHTML=G.map(g=>`<button class="g" data-u="${g.url}"><div class="th"><img src="thumbs/${g.id}.svg" alt="" onerror="this.remove()"><span class="live" id="n-${g.id}"><i></i>…</span></div>
+document.getElementById('gs').innerHTML=G.map(g=>`<button class="g" ${g.ready?`data-u="${g.url}"`:'disabled'}><div class="th"><img src="thumbs/${g.id}.svg" alt="" onerror="this.remove()"><span class="live" id="n-${g.id}"><i></i>${g.ready?'…':'準備中'}</span></div>
  <div class="tx"><b>${g.nm}</b><span class="d">${g.d}</span><span class="p">${g.p}</span></div></button>`).join('');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)location.href=b.dataset.u});
 // 今そのゲームのページを開いている人数（1人で遊んでいる人も含む）
 NET.counts(c=>{for(const g of G){const el=document.getElementById('n-'+g.id),n=c?c[g.id]:null;
- el.className='live'+(n?' on':'');el.lastChild.textContent=n==null?'人数を出せません':n?`今 ${n}人`:'今 0人'}});
+ el.className='live'+(n?' on':'');el.lastChild.textContent=!g.ready?'準備中':n==null?'人数を出せません':n?`今 ${n}人`:'今 0人'}});
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>

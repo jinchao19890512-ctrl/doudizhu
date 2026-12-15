@@ -130,10 +130,13 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
 .lvs button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 16px;border-radius:14px;background:#eef3f8;color:#14212c;box-shadow:none;border:2px solid transparent}
 .lvs button span{font-weight:500;font-size:14px}
 .lvs button.sel{border-color:#1f5f9a;background:#fff}
+#lvr label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin:6px 0;border-radius:12px;background:#eef3f8;font-weight:700}
+#lvr select{font:inherit;font-size:16px;padding:4px 8px;border-radius:8px}
+.lvd{font-size:13px;margin:8px 0}.lvd dt{font-weight:700;margin-top:4px}.lvd dd{margin:0 0 0 1em}
 .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
 .nmr{display:flex;align-items:center;gap:10px;font-weight:700;margin:4px 0}
 .nmr input{flex:1;font:inherit;font-size:18px;padding:8px 12px;border:2px solid #c9d6e2;border-radius:12px;background:#fff;color:#14212c}
-.lvs button.sel b::after{content:"　（いまの難易度）";font-size:13px;color:#1f5f9a}
+.lvs button.sel b::after{content:"　（現在の設定）";font-size:13px;color:#1f5f9a}
 /* 横画面（主）：上の段に相手と底札・記牌器、真ん中に出た札、下いっぱいに手札 */
 @media (orientation:landscape) and (max-height:560px){
  #top{position:absolute;top:0;left:50%;transform:translateX(-50%);padding-top:4px}
@@ -169,12 +172,14 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
 .sk-cool .bk{border-radius:3px;background:repeating-linear-gradient(45deg,#d9ad4f22 0 2px,transparent 2px 7px),#121722;box-shadow:inset 0 0 0 2px #d9ad4f,inset 0 0 0 5px #121722,inset 0 0 0 6px #3fd2ff66,0 2px 4px #0008}
 .sk-cool .av .cnt{background:linear-gradient(#2b3346,#121722);box-shadow:inset 0 0 0 2px #d9ad4f,0 2px 4px #0006}
 .sk-cool button.go{background:linear-gradient(#f6dc8f,#c9a14a);color:#2a1d00}
+/* 縦の狭い画面：上のボタン列が1行に収まるよう詰める（375幅で実測） */
+@media (max-width:420px){#top{gap:3px;padding:6px 5px 0}#top h1{font-size:15px;margin:0}button.sm{padding:0 7px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="felt">
- <div id="top"><h1>闘地主</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="kpb">残り札</button><button class="sm" id="rules">遊び方</button></div>
+ <div id="top"><h1>闘地主</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="kpb">残り札</button><button class="sm" id="rules">ルール</button></div>
  <main id="table">
   <section class="opp" id="o2"></section>
   <section id="bt"><div id="bot"></div><div class="chip" id="info"></div></section>
@@ -192,10 +197,10 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
 </div>
 
 <dialog id="dr">
- <h2>遊び方</h2>
+ <h2>ルール</h2>
  <p>三人で遊びます。一人が「地主」、残りの二人が「農民」になって戦います。先に手札をすべて出した人の側が勝ちです。農民は二人で協力します。</p>
  <h3>はじめに：地主を決める</h3>
- <p>一人17枚ずつ配り、3枚を伏せて残します。順番に「地主になる」か「ならない」を選びます。だれかが名乗ると、まだ断っていない人は一度ずつ「奪う」ことができ、奪うたびに倍率が2倍。だれかが奪ったら、最初に名乗った人も最後に一度だけ奪い返せます。最後に名乗った（奪った）人が地主になり、伏せた3枚をもらいます。全員が断ったら配り直します。</p>
+ <p>一人17枚ずつ配り、3枚を伏せて残します。順番に「地主になる」か「ならない」を選びます。誰かが名乗ると、まだ断っていない人は一度ずつ「奪う」ことができ、奪うたびに倍率が2倍。誰かが奪ったら、最初に名乗った人も最後に一度だけ奪い返せます。最後に名乗った（奪った）人が地主になり、伏せた3枚をもらいます。全員が断ったら配り直します。</p>
  <p>地主が決まったら、三人それぞれ「倍にする」かを選びます。地主が倍にすると全員との点が2倍、農民が倍にするとその人と地主の点が2倍です。</p>
  <h3>札の強さ</h3>
  <p>左ほど弱く、右ほど強い。マークは関係ありません。</p>
@@ -208,36 +213,39 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <p>基本点10 × 倍率。倍率は、奪うたび・爆弾とロケットが出るたびに2倍。地主が農民に一度も出させずに勝つ「完封」、農民が地主に1回しか出させずに勝つ「逆完封」も2倍。地主は農民二人の分をまとめてやりとりします。</p>
  <h3>残り札</h3>
  <p>上の「残り札」を押すと、まだ出ていない札のうち相手二人の手にある枚数を表で出します（あなたの手札は数えません）。もう一度押すと隠れます。</p>
- <h3>見た目（卓と札）</h3>
- <p>あなたの画面だけが変わります（同じ卓の人には見えません）。</p>
- <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>いつもの</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>かわいい</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>かっこいい</button></div>
+ <h3>テーマ（卓と札）</h3>
+ <p>この端末の表示だけが変わります。同じ卓の相手には反映されません。</p>
+ <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <h3>操作</h3>
  <p>札をタップするか、指でなぞって選びます。「ヒント」を押すたびに、出せる札を順に選びます（1枚は要らない札から。階段は長さ違いも出ます）。</p>
- <p style="opacity:.6;font-size:12px">版 13</p>
+ <p style="opacity:.6;font-size:12px">版 16</p>
  <div class="btns"><button class="sub" id="reset">点数を0に戻す</button><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
  <h2>難易度</h2>
- <div class="lvs">
-  <button data-lv="0"><b>かんたん</b><span>考えずに押します。出せる札があれば、味方の札の上にでも必ず出します</span></button>
-  <button data-lv="1"><b>ふつう</b><span>手札の組み立てを考え、農民どうしで協力して、ほどよく強く打ちます。出た札は覚えません</span></button>
-  <button data-lv="2"><b>むずかしい</b><span>出た札をすべて覚え、相手の手札をいく通りも予想して先まで読み、一番勝てる手を選びます。相手の手札はのぞきません</span></button>
- </div>
- <p>変えると、いまの対局から効きます。</p>
+ <p>CPU の席ごとに選べます。</p>
+ <div id="lvr"></div>
+ <dl class="lvd"><dt>初級</dt><dd>深く考えずに打ちます。出せる札があれば、味方の札の上にでも出します</dd>
+ <dt>中級</dt><dd>手札の組み立てを考え、農民どうしで協力して打ちます。出た札は記憶しません</dd>
+ <dt>上級</dt><dd>出た札をすべて記憶し、相手の手札を推測して先を読み、最も勝てる手を選びます。相手の手札は見ません</dd>
+ <dt>〇〇（CPU）</dt><dd>その人の打ち方をまねます（その人が200手以上打つと選べます）</dd></dl>
+ <p>変更は現在の対局から反映されます。</p>
  <div class="btns"><button id="dlc">閉じる</button></div>
 </dialog>
 <dialog id="dlb">
  <h2>闘地主</h2>
  <label class="nmr">名前 <input id="nmi" maxlength="8" autocomplete="off" placeholder="あなた"></label>
- <h3>見た目（卓と札）</h3>
- <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>いつもの</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>かわいい</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>かっこいい</button></div>
+ <h3>テーマ（卓と札）</h3>
+ <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <div class="btns" id="lbcr"><button id="lbc">閉じて対局に戻る</button></div>
- <div class="btns"><button class="sub" id="home">← ほかのゲーム</button><button class="sub" id="solo">1人で遊ぶ（通信なし）</button></div>
- <h3>みんなで遊ぶ：卓を選ぶ</h3>
- <p>空いた席に座ると、その席のCPUと交代します（途中からなら手札を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
+ <div class="btns"><button class="sub" id="home">← ほかのゲーム</button><button class="sub" id="solo">1人で対局（CPU戦）</button></div>
+ <h3>オンライン対戦：卓を選ぶ</h3>
+ <p>空席に着くと、その席のCPUと交代します（対局の途中なら手札を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs" id="tbs"></div>
+ <p style="opacity:.6;font-size:12px">版 16</p>
 </dialog>
 
+<script src="mimic.js"></script>
 <script>
 {
 //LOGIC-START
@@ -364,9 +372,9 @@ const turns=c=>cost(dfs(c.slice()));
 // 手札の重さ：手数が少なく、弱い1枚が少なく、2・ジョーカーを持っているほど良い
 function val(c){const d=dfs(c.slice());return cost(d)*10+d.L*1.5-(c[12]*4+c[13]*5+c[14]*6)}
 
-function aiPlay(S,p){
+function aiPlay(S,p,L){ // L：段（0〜2）。省くと S.lv（読みの中の仮の対局）
  // 段：かんたん＝出せれば必ず出す、ふつう＝手札の組み立てと協力（出た札は覚えない）、むずかしい＝出た札を覚え、相手の手札を予想して先読み（手札は見ない）
- const h=S.hands[p],tg=S.last?S.last.k:null,lv=(S.lv??2)+1;
+ const h=S.hands[p],tg=S.last?S.last.k:null,lv=(L??S.lv??2)+1;
  const opts=gen(h,tg);if(!opts.length)return null;
  const fin=opts.find(o=>o.length==h.length);if(fin)return fin;
  if(lv<2){ // かんたん：考えずに、爆弾以外の一番弱い札から、なるべく多く出す
@@ -400,6 +408,8 @@ function aiPlay(S,p){
   return s;
  };
  let best=null,bs=1e9;
+ // 味方の札の後：味方が残り3枚以下なら任せる。それ以外は J 以下の札でかぶせるかを先読みで決める（2・ジョーカー・爆弾で味方にかぶせない）
+ if(lv>2&&!S.sim&&tg&&S.last.p==mate)return S.hands[mate].length<=3?null:look(S,p,opts.filter(o=>{const k=cls(o);return k.m<=8&&k.t!='bomb'&&k.t!='rocket'}).map(o=>[ev(o),o]).sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1]).concat([null]));
  if(lv>2&&!S.sim)return look(S,p,opts.map(o=>[ev(o),o]).sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1]).concat(tg?[null]:[]));
  for(const o of opts){const s=ev(o);if(s<bs){bs=s;best=o}}
  if(!tg)return best;
@@ -440,7 +450,8 @@ function look(S,p,cands){
   return false;
  };
  const w=cands.map(()=>0);
- for(let n=0;n<12;n++){const hs=world();cands.forEach((cs,i)=>{if(run(cs,hs.map(x=>x.slice())))w[i]++})}
+ // 農民は味方の手札も分からないので多めに読む
+ for(let n=0;n<(me?12:24);n++){const hs=world();cands.forEach((cs,i)=>{if(run(cs,hs.map(x=>x.slice())))w[i]++})}
  let b=0;w.forEach((x,i)=>{if(x>w[b])b=i});  // 同じ勝ち数なら、よい順で先の手
  return cands[b];
 }
@@ -464,8 +475,19 @@ const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==0?myName():CPU[p]);
 // CPU の手番・配り直しを進めるのは、座っている人のうち一番若い席の端末
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
 const save=()=>{try{localStorage.setItem('ddz-score',JSON.stringify(S.score))}catch(e){}};
-const LV=['かんたん','ふつう','むずかしい'];
-const loadLv=()=>{try{const v=+localStorage.getItem('ddz-lv');return v>=0&&v<=2&&localStorage.getItem('ddz-lv')!=null?v:1}catch(e){return 1}};
+const LV=['初級','中級','上級'];
+// 席ごとの段：0〜2 か 'p:<名前>'（人のまね）。前の版の ddz-lv（全員同じ）からも引き継ぐ
+const okLv=v=>v===0||v===1||v===2||typeof v=='string'&&v.startsWith('p:');
+const loadLvs=()=>{try{const a=JSON.parse(localStorage.getItem('ddz-lvs'));if(Array.isArray(a)&&a.length==3&&a.every(okLv))return a;const v=localStorage.getItem('ddz-lv');if(v!=null&&+v>=0&&+v<=2)return[+v,+v,+v]}catch(e){}return[1,1,1]};
+const lvOf=p=>{const v=(S.lvs||[])[p];return typeof v=='string'?MIMIC.pick('ddz',v.slice(2)):okLv(v)?v:S.lv??1};
+const lvNm=v=>typeof v=='string'?v.slice(2)+'（CPU）':LV[v??1];
+let MIM=[];MIMIC.list('ddz',a=>{MIM=a;if($('#dl').open)lvDlg()});
+function lvDlg(){
+ const ps=[0,1,2].filter(p=>p!=ME&&!human(p)),o=v=>`<option value="${esc(v)}">${esc(lvNm(v))}</option>`;
+ $('#lvr').innerHTML=ps.length?ps.map(p=>{const cur=S.lvs[p],vs=[0,1,2].concat(MIM.map(x=>'p:'+x.nm));if(!vs.includes(cur))vs.push(cur);
+  return`<label>${nm(p)}<select data-p="${p}">${vs.map(o).join('')}</select></label>`}).join(''):'<p>この卓に CPU はいません。</p>';
+ for(const el of document.querySelectorAll('#lvr select'))el.value=String(S.lvs[+el.dataset.p]);
+}
 const loadScore=()=>{try{const v=JSON.parse(localStorage.getItem('ddz-score'));if(Array.isArray(v)&&v.length==3)return v}catch(e){}return[0,0,0]};
 
 // 札の絵は Adrian Kennard さんの SVG トランプ（CC0、www.me.uk/cards）
@@ -504,7 +526,7 @@ function setZone(el,p,i){
  el.style.setProperty('--ov',n>1?Math.min(-sw*.5,(el.clientWidth-8-sw)/(n-1)-sw)+'px':'');
 }
 function render(){
- $('#lvb').textContent='CPU：'+LV[S.lv??1];
+ {const v=[0,1,2].filter(p=>p!=ME&&!human(p)).map(p=>lvNm(S.lvs?S.lvs[p]:S.lv));$('#lvb').textContent='CPU：'+(v.length&&v.every(x=>x==v[0])?v[0]:v.length?'席ごと':'なし')}
  $('#top h1').textContent=ON?'卓'+ON.t:'闘地主';$('#rst').hidden=!!ON; // 卓では全員の対局なので出さない
  for(const i of[1,2]){
   const p=(ME+i)%3,n=S.hands[p].length,el=$('#o'+i);
@@ -521,7 +543,7 @@ function render(){
  $('#kp').innerHTML=[14,13,12,11,10,9,8,7,6,5,4,3,2,1,0].map(r=>{const v=(r>=13?1:4)-c[r];return`<div class="${v?(r>=12||v==4?'hi':''):'z'}"><i>${RN[r]}</i><b>${v}</b></div>`}).join('');
  setZone($('#mz'),ME,0);
  const Q={call:'地主になりますか？',rob:'地主を奪いますか？（倍率×2）',dbl:'倍にしますか？'};
- const turnTxt=S.phase=='over'?'':S.turn==ME?(Q[S.phase]||(S.last?'あなたの番です':'あなたの番です。好きな形で出せます')):S.turn>=0?`${nm(S.turn)}が考えています…`:'';
+ const turnTxt=S.phase=='over'?'':S.turn==ME?(Q[S.phase]||(S.last?'あなたの番です':'あなたの番です（自由に出せます）')):S.turn>=0?`${nm(S.turn)}が考え中…`:'';
  const msg=S.phase=='over'&&S.res?(S.res.d[ME]>0?'あなたの勝ち！':'あなたの負け…'):S.phase=='dbl'&&S.land==ME&&S.msg==nm(ME)+'が地主になりました'?'あなたが地主です（もらった3枚を浮かせています）':S.msg||'';
  $('#ms').innerHTML=`<p>${msg}<small>${turnTxt}</small></p>`;
  drawAct();drawHand();drawRes();
@@ -554,7 +576,7 @@ function drawRes(){
  el.hidden=false;
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;
  const win=R.d[ME]>0;
- el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝ち！':'負け…'}</h2>
+ el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利！':'敗北…'}</h2>
  <p class="sub">${R.lw?'地主':'農民'}の勝ち（${R.wn}が出し切りました）</p>
  <table>${R.rows.concat([['あなたの倍率',multOf(ME)]]).map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
  <tr class="tot"><td>あなたの点</td><td style="color:${win?'#d9661f':'#2554b8'}">${sgn(R.d[ME])}</td></tr></table>
@@ -565,7 +587,7 @@ function deal(keep){
  const d=ALL.slice();
  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
  const first=Math.floor(Math.random()*3);
- S={v:S&&S.v||0,score:keep||(ON?[0,0,0]:loadScore()),lv:loadLv(),hands:[d.slice(0,17),d.slice(17,34),d.slice(34,51)].map(sortH),bottom:d.slice(51),out:[],
+ S={v:S&&S.v||0,score:keep||(ON?[0,0,0]:loadScore()),lvs:ON&&S&&S.lvs||loadLvs(),hands:[d.slice(0,17),d.slice(17,34),d.slice(34,51)].map(sortH),bottom:d.slice(51),out:[],
   land:-1,cand:-1,caller:-1,nno:0,q:[],rob:0,bombs:0,mult:1,dbl:[0,0,0],phase:'call',turn:first,last:null,passes:0,shown:[null,null,null],plays:[0,0,0],sel:[],res:null,
   msg:`${nm(first)}から始めます`};
  hintI=-1;
@@ -576,7 +598,7 @@ function bidStep(p,v){
  if(S.phase=='call'){
   S.shown[p]={txt:v?'地主になる！':'ならない',y:v};
   if(!v){
-   if(++S.nno==3){S.msg='全員ならなかったので配り直します';S.turn=-1;return go()} // 配り直しは sched()
+   if(++S.nno==3){S.msg='全員が辞退したため配り直します';S.turn=-1;return go()} // 配り直しは sched()
    S.turn=(p+1)%3;return go();
   }
   // 名乗った人より後で、まだ断っていない人が一度ずつ奪える
@@ -590,7 +612,7 @@ function bidStep(p,v){
   S.phase='play';S.turn=S.land;S.shown=[null,null,null];S.msg=`${nm(S.land)}が地主。${nm(S.land)}から出します`;
   return go();
  }
- // 奪い合いの続き：だれかが奪ったら、最初に名乗った人が最後に一度だけ奪い返せる
+ // 奪い合いの続き：誰かが奪ったら、最初に名乗った人が最後に一度だけ奪い返せる
  if(S.phase=='call'&&S.q.length){S.phase='rob';S.turn=S.q.shift();return go()}
  if(S.phase=='rob'){
   if(S.q.length){S.turn=S.q.shift();return go()}
@@ -604,6 +626,9 @@ function bidStep(p,v){
  go();
 }
 function playStep(p,cs){
+ // 人のまね用：人が選べた手だけ、打つ前の局面で各段の CPU が選ぶ手と比べて数える
+ if(p==ME&&human(ME)&&S.phase=='play'&&(!S.last||gen(S.hands[ME],S.last.k).length)){const k=cs&&cls(cs);
+  MIMIC.record('ddz',myName(),{human:cs,lv:[0,1,2].map(l=>aiPlay(S,ME,l)),f:{pass:cs?0:1,bomb:k&&(k.t=='bomb'||k.t=='rocket')?1:0}})}
  if(!cs){
   S.shown[p]={txt:'パス'};S.msg='';
   if(++S.passes==2){S.last=null;S.passes=0}
@@ -614,7 +639,7 @@ function playStep(p,cs){
   if(k.t=='bomb'||k.t=='rocket'){S.mult*=2;S.bombs++}
   S.last={p,k,cs};S.passes=0;S.plays[p]++;
   S.shown[p]={cs:sortH(cs.slice())};
-  S.msg=`${nm(p)}：${NAME[k.t]}${k.t=='bomb'||k.t=='rocket'?'！ 倍率が2倍に':''}`;
+  S.msg=`${nm(p)}：${NAME[k.t]}${k.t=='bomb'||k.t=='rocket'?'！ 倍率2倍':''}`;
   if(!S.hands[p].length)return end(p);
  }
  S.turn=(p+1)%3;hintI=-1;
@@ -649,7 +674,7 @@ function sched(){
  // 出せる札がなければ、すぐ自動でパス（席に「パス」の吹き出しが出る）
  if(S.turn==ME&&S.phase=='play'&&S.last&&!gen(S.hands[ME],S.last.k).length)timer=setTimeout(()=>{if(S.turn==ME&&S.phase=='play'){S.sel=[];playStep(ME,null)}},300);
 }
-function cpu(){const p=S.turn;if(p<0||human(p)||S.phase=='over')return;if(S.phase=='play')playStep(p,aiPlay(S,p));else bidStep(p,aiBid(S,p))}
+function cpu(){const p=S.turn;if(p<0||human(p)||S.phase=='over')return;if(S.phase=='play')playStep(p,aiPlay(S,p,lvOf(p)));else bidStep(p,aiBid(S,p))}
 // 卓の状態を送る。版 v が手元と同じときだけ書く（同時に動いたら先の人が勝ち、負けた側は届いた状態に合わせる）
 function push(){
  if(!ON)return save();
@@ -685,18 +710,23 @@ function hint(){
  hintI=(hintI+1)%opts.length;S.sel=opts[hintI].slice();
  S.msg=`ヒント ${hintI+1}／${opts.length}：${NAME[cls(S.sel).t]}`;render();
 }
+document.addEventListener('change',e=>{
+ const el=e.target;if(!el.matches('#lvr select'))return;
+ const v=/^[012]$/.test(el.value)?+el.value:el.value;S.lvs[+el.dataset.p]=v;
+ if(!ON)try{localStorage.setItem('ddz-lvs',JSON.stringify(S.lvs))}catch(e){}
+ go();
+});
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
  if(b.id=='kpb'){const k=$('#kp');k.hidden=!k.hidden;b.classList.toggle('sel',!k.hidden);try{localStorage.setItem('ddz-kp',k.hidden?'':'1')}catch(e){}return}
  if(b.id=='rules')return $('#dr').showModal();
- if(b.id=='lvb'){for(const x of document.querySelectorAll('[data-lv]'))x.classList.toggle('sel',+x.dataset.lv==S.lv);return $('#dl').showModal()}
+ if(b.id=='lvb'){lvDlg();return $('#dl').showModal()}
  if(b.id=='dlc')return $('#dl').close();
- if(b.dataset.lv!=null){S.lv=+b.dataset.lv;try{localStorage.setItem('ddz-lv',S.lv)}catch(e){}$('#dl').close();return go()}
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='reset'){S.score=[0,0,0];$('#dr').close();return go()}
  if(b.id=='lob')return lobby();
- if(b.id=='rst'){if(confirm('この対局をやめて、最初から配り直しますか？'))next();return}
+ if(b.id=='rst'){if(confirm('この対局をやめて、点数も0に戻して最初から配り直しますか？')){S.score=[0,0,0];next()};return}
  if(b.id=='lbc'){saveName();$('#dlb').close();return render()}
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){saveName();$('#dlb').close();leave();deal();return go()}
@@ -735,7 +765,7 @@ const EX=[
  ['飛行機','2組以上の連続した3枚組。同じ数の1枚か2枚組を付けてもよい',[20,21,22,24,25,26,1,33]],
  ['4枚＋2枚','同じ数字4枚に1枚を2つ（または2枚組を2つ）',[12,13,14,15,2,27]],
  ['爆弾','同じ数字4枚。どの形にも勝ち、点数が2倍',[28,29,30,31]],
- ['ロケット','ジョーカー2枚。いちばん強く、点数が2倍',[52,53]]];
+ ['ロケット','ジョーカー2枚。最も強く、点数が2倍',[52,53]]];
 $('#exl').innerHTML=EX.map(([t,d,cs])=>`<div class="exr"><div><b>${t}</b><span>${d}</span></div><div class="ex">${cs.map(x=>card(x)).join('')}</div></div>`).join('');
 $('#exs').innerHTML=[...Array(13).keys()].map(r=>card(r*4+(r%4))).join('')+card(52)+card(53);
 try{if(localStorage.getItem('ddz-kp')){$('#kp').hidden=false;$('#kpb').classList.add('sel')}}catch(e){}
@@ -761,7 +791,7 @@ const saveName=()=>{try{localStorage.setItem('ddz-nm',$('#nmi').value.trim().sli
 function drawTables(v,err){
  $('#tbs').innerHTML=[...Array(TABLES)].map((_,i)=>{
   const t=i+1,st=v&&v[t]||{},who=[0,1,2].map(n=>st[n]?esc(st[n].nm):null),full=who.every(x=>x);
-  const txt=err?err:!v&&v!==null?'つないでいます…':who.some(x=>x)?who.map(x=>x||'CPU').join('・'):'だれもいません（座るとCPU2人と始まります）';
+  const txt=err?err:!v&&v!==null?'接続中…':who.some(x=>x)?who.map(x=>x||'CPU').join('・'):'空席（着席するとCPU2人と開始）';
   return`<button data-t="${t}" ${err||full||v===undefined?'disabled':''}><b>卓${t}${full?'（満席）':''}</b><span>${txt}</span></button>`;
  }).join('');
 }
@@ -770,8 +800,8 @@ function lobby(){
  $('#lbcr').hidden=!(run||ON);// 対局が動いているときだけ閉じて戻れる（起動直後は配っただけで CPU が動かないので閉じさせない）
  if(!$('#dlb').open)$('#dlb').showModal();
  drawTables(undefined);
- fb().then(db=>{lobRef=db.ref('seat');lobRef.on('value',s=>drawTables(s.val()),()=>drawTables(null,'つながりませんでした'))})
-  .catch(()=>drawTables(null,window.claude?'この版では使えません（公開版のページで遊べます）':'つながりませんでした（1人で遊べます）'));
+ fb().then(db=>{lobRef=db.ref('seat');lobRef.on('value',s=>drawTables(s.val()),()=>drawTables(null,'接続できませんでした'))})
+  .catch(()=>drawTables(null,window.claude?'この版では使えません（公開版のページをご利用ください）':'接続できませんでした（1人での対局は可能です）'));
 }
 let run=0;
 // トップの「今◯人」用：このページを開いている間だけ on/ddz/<uid> に印（閉じたら消える）
@@ -798,13 +828,14 @@ async function join(t){
   if(!x.val()||!ON||ON.sr!==sr)return;
   const r=await sr.transaction(c=>c&&c.uid!=uid?undefined:{uid,nm:name});
   if(!ON||ON.sr!==sr)return;
-  if(!r.committed){leave();alert('席がほかの人に座られました');return lobby()}
+  if(!r.committed){leave();alert('この席には別の方が着席しました');return lobby()}
   sr.onDisconnect().remove();
  });
  let first=1;
  db.ref('seat/'+t).on('value',s=>{
   const v=s.val()||{};ON.seats=[0,1,2].map(i=>v[i]||null);
-  if(first){first=0;ON.st.on('value',x=>recv(x.val()))}else if(S){render();sched()}
+  // 自分しか座っていない卓は、前に遊んだ人の対局と点数が残っていても新しく始める
+  if(first){first=0;(ON.seats.filter(x=>x).length==1?ON.st.remove():Promise.resolve()).then(()=>ON&&ON.sr===sr&&ON.st.on('value',x=>recv(x.val())))}else if(S){render();sched()}
  });
 }
 window.claude?.hot?.snapshot?.(()=>S);
