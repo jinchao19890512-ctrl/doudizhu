@@ -47,13 +47,13 @@
 .mg.hw{flex-wrap:wrap}
 #cn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding-top:4px}
 #cn .rv{max-width:calc(var(--rw)*8 + 2px);justify-content:center}
-#me{padding:0 6px 6px;display:flex;flex-direction:column;gap:4px}
+#me{padding:0 12px 6px;display:flex;flex-direction:column;gap:4px}
 #act{display:flex;align-items:center;gap:8px;min-height:48px}
-#mine{display:flex;align-items:center;gap:6px;flex:none}
+#mine{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0}
 #mine .av{width:40px;height:40px;font-size:17px}
 #mine .who{padding-left:2px}
 #bs{flex:1;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
-#bs button{min-width:64px;padding:0 12px}
+#bs button{min-width:0;padding:0 12px}
 #mm{display:flex;justify-content:center}
 #mm:empty{display:none}
 #hand{display:flex;justify-content:center;align-items:flex-end;padding-top:10px;touch-action:manipulation}
@@ -123,20 +123,21 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
  </ul>
  <p>アガった人は抜けて、残りの人で続けます。</p>
  <h3>5．点数</h3>
- <p>役の番数を足し、<b>1点 × 2の番数乗</b>（0番＝1点、1番＝2点、2番＝4点、3番＝8点、4番以上＝16点が上限）。ロンは捨てた人が払い、ツモはまだアガっていない全員が払います（ツモは1人あたり1点増し）。</p>
+ <p>一番高い<b>役1つ</b>の番に、ツモ・根などの<b>加番</b>を足します。点は<b>2の（番−1）乗</b>（1番＝1点、2番＝2点、3番＝4点、4番＝8点、5番＝16点、6番以上＝32点が上限）。ロンは捨てた人が払い、ツモはまだアガっていない全員が払います。</p>
+ <p>カンのあとの捨て牌でロンされたら、そのカンでもらった点もアガった人に渡します（呼叫転移）。</p>
  <div id="exl"></div>
  <h3>6．山がなくなったら（流局）</h3>
  <ul>
   <li><b>花猪（ホアジュー）</b>：欠く色の牌がまだ手に残っている人は、残っているほかの人それぞれに16点。</li>
-  <li><b>大叫（テンパイ確認）</b>：テンパイしていない人は、テンパイの人それぞれにその人の一番高いアガリの点を払います。</li>
+  <li><b>大叫（テンパイ確認）</b>：テンパイしていない人は、テンパイの人それぞれにその人の一番高いアガリの点（ツモの分は入れない）を払います。</li>
   <li><b>退税</b>：テンパイしていない人は、この局のカンでもらった点を返します。</li>
  </ul>
- <p>次の局は、この局で最初にアガった人が親です。</p>
+ <p>次の局は、この局で最初にアガった人が親です（最初のアガリが2人以上の同時ロンなら、捨てた人が親）。</p>
  <h3>テーマ（卓と牌の裏）</h3>
  <p>この端末の表示だけが変わります。同じ卓の相手には反映されません。</p>
  <div class="skr"><button data-sk=""><i></i>クラシック</button><button data-sk="cute"><i></i>ローズ</button><button data-sk="cool"><i></i>ノワール</button></div>
  <p style="font-size:12px;opacity:.7">牌の絵：FluffyStuff「riichi-mahjong-tiles」（CC0 パブリックドメイン）</p>
- <p style="opacity:.6;font-size:12px">版 1</p>
+ <p style="opacity:.6;font-size:12px">版 2</p>
  <div class="btns"><button class="sub" id="reset">点数を0に戻す</button><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
@@ -224,29 +225,44 @@ function waits(c,nm,q){const w=[];if(hasQ(c,q))return w;for(let t=0;t<27;t++){if
 // 4組＋1対の形になるか（七対子は別）
 function std(c,nm){let R=null;for(let s=0;s<3;s++){const T=stab(c.slice(s*9,s*9+9));R=R?mrg(R,T):T}return R[5+4-nm]>=0}
 
-// ── 役と点 ── c＝アガった形の手の中、ms＝鳴き、x＝{ts:ツモ, gsh:槓上開花, gsp:槓上砲, qg:搶槓, hd:海底}
+// ── 役と点 ── 欢乐麻将の番（平和＝1番、点＝2^(番−1)、6番で頭打ち）。基本役は一番高いもの1つ、加番を足す
+// c＝アガった形の手の中、ms＝鳴き、x＝{ts:ツモ, gsh:槓上開花, gsp:槓上砲, qg:搶槓, hd:海底, th:天和, dh:地和}
+const FMAX=6,ptsOf=f=>2**(Math.min(f,FMAX)-1);
+// 帯幺九：どの組・対にも1か9が入る
+function y9(c,p){
+ let i=0;while(i<27&&!c[i])i++;if(i==27)return!!p;
+ const s=i%9,T=s==0||s==8;let r=false;
+ if(T&&c[i]>=3){c[i]-=3;r=y9(c,p);c[i]+=3;if(r)return r}
+ if(T&&!p&&c[i]>=2){c[i]-=2;r=y9(c,1);c[i]+=2;if(r)return r}
+ if((s==0||s==6)&&c[i+1]&&c[i+2]){c[i]--;c[i+1]--;c[i+2]--;r=y9(c,p);c[i]++;c[i+1]++;c[i+2]++}
+ return r;
+}
 function fanOf(c,ms,x={}){
  const nm=ms.length,all=c.slice();for(const m of ms)all[m.t]+=m.k=='pon'?3:4;
  let roots=0;for(const v of all)if(v==4)roots++;
- const ss=new Set();all.forEach((v,t)=>{if(v)ss.add(su(t))});
- const cands=[];
- if(!nm&&c.every(v=>v%2==0)&&c.reduce((a,b)=>a+b)==14)cands.push(roots?[['龍七対',3]].concat(roots>1?[['根',roots-1]]:[]):[['七対子',2]]);
+ const ss=new Set();all.forEach((v,t)=>{if(v)ss.add(su(t))});const qing=ss.size==1;
+ const cands=[]; // [基本役, 番, 役に含めた根の数, 金鉤釣を含む]
+ if(!nm&&c.every(v=>v%2==0)&&c.reduce((a,b)=>a+b)==14)cands.push(roots?(qing?['清龍七対',6,1]:['龍七対',5,1]):(qing?['清七対',5,0]:['七対',3,0]));
  if(std(c,nm)){
-  const pairs=c.filter(v=>v==2).length,tt=pairs==1&&c.every(v=>v==0||v==2||v==3);
-  const y=tt?[['対々和',1]]:[];
-  if(tt&&nm==4)y.push(['金鉤釣',1]);
-  if(!y.length)y.push(['平和',0]);
-  if(roots)y.push(['根',roots]);
-  cands.push(y);
+  const tt=c.filter(v=>v==2).length==1&&c.every(v=>v==0||v==2||v==3);
+  if(nm==4&&ms.every(m=>m.k=='kan'))cands.push(['十八羅漢',7,4,1]);
+  if(tt&&all.every((v,t)=>!v||t%9%3==1))cands.push(['将対',4,0]);
+  if(tt)cands.push(qing?['清対',4,0]:['対々和',2,0]);
+  if(ms.every(m=>m.t%9==0||m.t%9==8)&&y9(c.slice(),0))cands.push(qing?['清幺対',5,0]:['帯幺九',3,0]);
+  cands.push(qing?['清一色',3,0]:['平和',1,0]);
  }
  if(!cands.length)return null;
+ if(x.th)cands.push(['天和',6,0]);if(x.dh)cands.push(['地和',6,0]);
  let best=null;
- for(const y of cands){
-  if(ss.size==1)y.push(['清一色',2]);
+ for(const[n,f0,r0,jg]of cands){
+  const y=[[n,f0]];
+  if(roots>r0)y.push(['根',roots-r0]);
+  if(nm==4&&!jg)y.push(['金鉤釣',1]);
+  if(x.ts)y.push(['自摸',1]);
   if(x.gsh)y.push(['槓上開花',1]);if(x.gsp)y.push(['槓上砲',1]);if(x.qg)y.push(['搶槓',1]);
   if(x.hd)y.push([x.ts?'海底撈月':'海底砲',1]);
   const f=y.reduce((a,b)=>a+b[1],0);
-  if(!best||f>best.f)best={f,ys:y,pts:2**Math.min(f,CAP)};
+  if(!best||f>best.f)best={f,ys:y,pts:ptsOf(f)};
  }
  return best;
 }
@@ -334,8 +350,9 @@ function doAct(S,p,a){
  if(a.k=='hu'){
   if(!o.hu)return false;
   S.lg0=S.log.length;
-  const f=fanOf(cnt27(h),S.melds[p],{ts:1,gsh:S.kanDraw,hd:!S.wall.length});
-  for(const q of ACT(S))if(q!=p)pay(S,q,p,f.pts+1,'ts');
+  const first=S.melds.every(m=>!m.length)&&!S.river[p].length,f=fanOf(cnt27(h),S.melds[p],{ts:1,gsh:S.kanDraw,hd:!S.wall.length,th:first&&p==S.dealer&&S.river.every(r=>!r.length),dh:first&&p!=S.dealer});
+  for(const q of ACT(S))if(q!=p)pay(S,q,p,f.pts,'ts');
+  if(S.nd0==null)S.nd0=p;
   win(S,p,f,'ts',-1,S.drawn);S.ev={k:'ts',p};S.kanDraw=0;
   if(S.nwon>=3)return finish(S),true;
   nextDraw(S,p);return true;
@@ -376,8 +393,12 @@ function resolve(S){
    S.hands[q].push(cl.id);srt(S.hands[q]);
    const f=fanOf(cnt27(S.hands[q]),S.melds[q],{gsp:!cl.kk&&S.afterKan,qg:cl.kk,hd:!cl.kk&&!S.wall.length});
    pay(S,cl.from,q,f.pts,cl.kk?'qg':'ron');
+   if(q==hs[0]&&!cl.kk&&S.afterKan){ // 呼叫転移：槓上砲なら、そのカンでもらった点を和了った人へ
+    const k=[...S.kans].reverse().find(k=>k.to==cl.from);if(k){S.kans.splice(S.kans.indexOf(k),1);pay(S,cl.from,q,k.a*k.fr.length,'zy')}
+   }
    win(S,q,f,cl.kk?'qg':'ron',cl.from,cl.id);
   }
+  if(S.nd0==null)S.nd0=hs.length>1?cl.from:hs[0]; // 一炮多響なら放銃した人が次の親
   S.ev={k:'ron',p:hs,from:cl.from};S.afterKan=0;
   if(S.nwon>=3)return finish(S);
   return nextDraw(S,hs[hs.length-1]);
@@ -406,13 +427,13 @@ function finish(S){
    if(b>=0)tp[p]=b;
   }
   for(const h of hz)for(const q of U)if(!hz.includes(q))pay(S,h,q,2**CAP,'hz');
-  for(const n of U)if(!hz.includes(n)&&tp[n]==null)for(const q in tp)pay(S,n,+q,2**Math.min(tp[q],CAP),'dj');
+  for(const n of U)if(!hz.includes(n)&&tp[n]==null)for(const q in tp)pay(S,n,+q,ptsOf(tp[q]),'dj');
   for(const n of U)if(tp[n]==null)for(const k of S.kans)if(k.to==n)for(const f of k.fr)pay(S,n,f,k.a,'tz');
   S.tp=tp;S.hz=hz;
  }
  S.phase='over';S.st='';S.turn=-1;S.cl=null;
  const w=[0,1,2,3].filter(p=>S.won[p]).sort((a,b)=>S.won[a].o-S.won[b].o);
- S.nd=w.length?w[0]:S.dealer; // 次の親：最初にアガった人
+ S.nd=S.nd0??(w.length?w[0]:S.dealer); // 次の親：最初にアガった人（一炮多響なら放銃した人）
 }
 
 // ── CPU ── 見てよいのは自分の手・河・鳴き・欠く色・アガった人の手だけ（ほかの人の手はのぞかない）
@@ -571,9 +592,10 @@ const human=p=>ON?!!ON.seats[p]:p==0;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==0?myName():CPU[p]);
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
-const save=()=>{try{localStorage.setItem('sc-score',JSON.stringify(S.score));localStorage.setItem('sc-st',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('sc-score',JSON.stringify(S.score));localStorage.setItem('sc-st',JSON.stringify(S));localStorage.setItem('sc-sh',seenHu)}catch(e){}};
 // 1人対局の続き：保存した局面（壊れていれば捨てる）
-const loadSt=()=>{try{const v=JSON.parse(localStorage.getItem('sc-st'));if(v&&Array.isArray(v.hands)&&v.hands.length==4&&Array.isArray(v.lvs)&&v.lvs.length==4)return v}catch(e){}return null};
+const A4=a=>Array.isArray(a)&&a.length==4;
+const loadSt=()=>{try{const v=JSON.parse(localStorage.getItem('sc-st'));if(v&&['hands','lvs','melds','river','que','swp','got','won','score','d'].every(k=>A4(v[k]))&&['wall','hus','log','kans'].every(k=>Array.isArray(v[k]))&&['swap','que','play','over'].includes(v.phase))return v}catch(e){}return null};
 // 席ごとの段：0〜3 か 'p:<名前>'（人のまね）。前の版の sc-lv（全員同じ、旧3段）は 初級・上級・達人 として引き継ぐ
 const okLv=v=>[0,1,2,3].includes(v)||typeof v=='string'&&v.startsWith('p:');
 const loadLvs=()=>{try{const a=JSON.parse(localStorage.getItem('sc-lvs'));if(Array.isArray(a)&&a.length==4&&a.every(okLv))return a;const v=localStorage.getItem('sc-lv');if(v!=null&&+v>=0&&+v<=2){const l=[0,2,3][+v];return[l,l,l,l]}}catch(e){}return[1,1,1,1]};
@@ -610,7 +632,7 @@ function meldH(m){
  const a=m.k=='pon'?[0,0,0]:[0,0,0,0];
  return`<span class="mg">${a.map((_,i)=>m.an&&(i==0||i==3)?back():tt(m.t)).join('')}</span>`;
 }
-const queB=p=>S.que[p]>=0?`<span class="qb q${S.que[p]}">欠 ${SUN[S.que[p]]}</span>`:S.phase=='swap'?`<span class="qb">${S.swp[p]?'交換済み':'交換を選択中'}</span>`:S.phase=='que'?`<span class="qb">欠く色を選択中</span>`:'';
+const queB=p=>S.que[p]>=0&&(S.phase!='que'||p==ME)?`<span class="qb q${S.que[p]}">欠 ${SUN[S.que[p]]}</span>`:S.phase=='swap'?`<span class="qb">${S.swp[p]?'交換済み':'交換を選択中'}</span>`:S.phase=='que'?`<span class="qb">${S.que[p]>=0?'欠く色を決定':'欠く色を選択中'}</span>`:'';
 const wonB=p=>S.won[p]?`<span class="wn">${S.won[p].o}番目に${S.won[p].how=='ts'?'ツモ':'ロン'}</span>`:'';
 function seatH(p){
  const n=S.hands[p].length,show=S.won[p]||S.phase=='over';
@@ -637,7 +659,7 @@ function render(){
  {const v=[0,1,2,3].filter(p=>p!=ME&&!human(p)).map(p=>lvNm(S.lvs[p]));$('#lvb').textContent='CPU：'+(v.length&&v.every(x=>x==v[0])?v[0]:v.length?'席ごと':'なし')}
  $('#top h1').textContent=ON?'卓'+ON.t:'四川麻雀';$('#rst').hidden=!!ON;$('#reset').hidden=!!ON;
  for(const i of[1,2,3]){const p=(ME+i)%4,el=$('#o'+i);el.className='seat'+(S.turn==p&&S.phase=='play'?' on':'');el.innerHTML=seatH(p)}
- $('#cn').innerHTML=`<div class="chip">残り <b>${S.wall.length}</b> 枚${S.phase=='swap'?`　交換：${DIR[S.dir]}へ`:''}</div><div class="rv">${S.river[ME].map(tile).join('')}</div>`;
+ $('#cn').innerHTML=`<div class="chip">残り <b>${S.wall.length}</b> 枚</div><div class="rv">${S.river[ME].map(tile).join('')}</div>`;
  $('#mine').className=S.turn==ME&&S.phase=='play'?'on':'';
  $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}${S.dealer==ME?' 親':''}</span>${queB(ME)}${wonB(ME)}<span class="sc">${S.score[ME]}点${S.d[ME]?` <b class="${S.d[ME]>0?'plus':'minus'}">${sgn(S.d[ME])}</b>`:''}</span></div>`;
  $('#mm').innerHTML=`<div class="ml">${S.melds[ME].map(meldH).join('')}</div>`;
@@ -649,14 +671,14 @@ function msgTxt(){
  const ev=evTxt();
  if(S.phase=='over')return'この局は終了です'+`<small>${ev}</small>`;
  if(S.phase=='swap')return S.swp[ME]?'ほかの人を待っています…':`交換する<b>同じ色の3枚</b>を選んでください（${DIR[S.dir]}に渡します）`;
- if(S.phase=='que')return S.que[ME]>=0?'ほかの人を待っています…':`欠く色を選んでください<small>${ev}。その色を全部捨てるまでアガれません</small>`;
- const t=S.st=='claim'&&S.cl.op[ME]&&S.cl.an[ME]==null?`${nm(S.cl.from)}の${tname(S.cl.id>>2)}を…`:S.turn==ME&&S.st=='act'?(S.pon?'捨てる牌を選んでください':'あなたの番です。捨てる牌をタップ（もう一度で捨てます）'):S.won[ME]?'アガったので見ています':S.turn>=0?`${nm(S.turn)}の番です`:'';
+ if(S.phase=='que')return S.que[ME]>=0?'ほかの人を待っています…':`欠く色を選んでください<small>${ev}。その色を全部捨てるまでアガれません。光っている色がおすすめです</small>`;
+ const t=S.st=='claim'&&S.cl.op[ME]&&S.cl.an[ME]==null?`${nm(S.cl.from)}の${tname(S.cl.id>>2)}を…`:S.turn==ME&&S.st=='act'?(S.pon?'捨てる牌を選んでください':'あなたの番です。捨てる牌をタップ（もう一度で捨てます）')+(hasQ(cnt27(S.hands[ME]),S.que[ME])?'<br>赤い線の牌（欠く色）から捨てましょう':''):S.won[ME]?'アガったので見ています':S.turn>=0?`${nm(S.turn)}の番です`:'';
  return`${t}<small>${ev}</small>`;
 }
 function drawAct(){
  const a=$('#bs');let h='';
  if(S.phase=='over')h=hideRes?'<button class="go" id="bn">次の局</button>':'';
- else if(S.phase=='swap'&&!S.swp[ME])h=`<button class="bl" id="bauto">おまかせ</button><button class="go" id="bsw" ${okSwap(S,ME,sel)?'':'disabled'}>この3枚を渡す</button>`;
+ else if(S.phase=='swap'&&!S.swp[ME])h=`<button class="bl" id="bauto">おまかせ</button><button class="go" id="bsw" ${okSwap(S,ME,sel)?'':'disabled'}>3枚を渡す</button>`;
  else if(S.phase=='que'&&S.que[ME]<0){const r=queVal(cnt27(S.hands[ME]),cnt27(S.hands[ME])).q;h=`<div class="qs">${[0,1,2].map(s=>`<button data-q="${s}" class="${s==r?'go rec':''}">${SUN[s]}</button>`).join('')}</div>`}
  else if(S.st=='claim'&&S.cl.op[ME]&&S.cl.an[ME]==null){const o=S.cl.op[ME];h=(o.includes('hu')?'<button class="go" data-c="hu">ロン</button>':'')+(o.includes('kan')?'<button data-c="kan">カン</button>':'')+(o.includes('pon')?'<button data-c="pon">ポン</button>':'')+'<button data-c="pass">見送る</button>'}
  else if(S.phase=='play'&&S.st=='act'&&S.turn==ME){const o=actOpts(S,ME);h=(o.hu?'<button class="go" id="bts">ツモ</button>':'')+o.kan.map((k,i)=>`<button data-k="${i}">${k.k=='ankan'?'暗カン':'加カン'} ${tname(k.t)}</button>`).join('')+`<button class="bl" id="bdis" ${sel.length==1?'':'disabled'}>捨てる</button>`}
@@ -668,7 +690,7 @@ function drawHand(){
  const dr=S.turn==ME&&S.st=='act'&&S.drawn!=null&&h.includes(S.drawn)&&!S.won[ME]?S.drawn:null;
  if(dr!=null)h.splice(h.indexOf(dr),1);
  h.sort((a,b)=>((su(a>>2)==q)-(su(b>>2)==q))||a-b); // 欠く色は右端に
- const n=h.length+(dr!=null?1.4:0),W=(el.clientWidth||innerWidth)-12;
+ const n=h.length+(dr!=null?1.4:0),W=(el.clientWidth||innerWidth-24)-4;
  const tw=Math.floor(Math.max(20,Math.min(land?Math.min(56,innerHeight*.15):56,W/Math.max(n,10))));
  const R=document.documentElement.style;R.setProperty('--tw',tw+'px');
  R.setProperty('--rw',Math.round(land?Math.max(14,Math.min(24,innerHeight*.05)):Math.max(14,Math.min(22,innerWidth*.046)))+'px');
@@ -676,7 +698,7 @@ function drawHand(){
  const cls=x=>(sel.includes(x)?'up ':'')+(q>=0&&su(x>>2)==q?'qe ':'')+(S.phase=='que'&&S.got[ME].includes(x)?'nw ':'');
  el.innerHTML=h.map(x=>tile(x,cls(x))).join('')+(dr!=null?'<span class="gap"></span>'+tile(dr,cls(dr)):'');
 }
-const WHY={ron:'ロン',ts:'ツモ',qg:'搶槓',ak:'暗カン',jk:'加カン',mk:'明カン',hz:'花猪',dj:'大叫（テンパイ確認）',tz:'退税（カンの点を返す）'};
+const WHY={zy:'呼叫転移（槓上砲でカンの点を渡す）',ron:'ロン',ts:'ツモ',qg:'搶槓',ak:'暗カン',jk:'加カン',mk:'明カン',hz:'花猪',dj:'大叫（テンパイ確認）',tz:'退税（カンの点を返す）'};
 function drawRes(){
  const el=$('#res');
  if(S.phase=='over'&&S.d)window.RANK&&RANK.done('sichuan',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:S.d[ME]>0,p:S.d[ME],id:S.id}); // 人の成績（rank.js）。勝ち＝その局で点がプラス
@@ -688,8 +710,8 @@ function drawRes(){
   <p class="sub">${hu.how=='ts'?'ツモ':nm(hu.from)+'から'+(hu.how=='qg'?'搶槓':'ロン')}（${tname(hu.id>>2)}）</p>
   <div class="yk">${ms.map(meldH).join(' ')} ${S.hands[p].map(x=>tile(x,x==hu.id?'nw':'')).join('')}</div>
   <table>${hu.f.ys.map(([a,b])=>`<tr><td>${a}</td><td>${b}番</td></tr>`).join('')}
-  <tr class="tot"><td>合計 ${hu.f.f}番${hu.f.f>CAP?'（上限4番）':''}</td><td>${hu.f.pts}点${hu.how=='ts'?'＋1':''}</td></tr>
-  ${hu.pay.map(([w,f,t,a])=>`<tr><td>${nm(f)} → ${nm(t)}</td><td>${a}点</td></tr>`).join('')}</table>
+  <tr class="tot"><td>合計 ${hu.f.f}番${hu.f.f>FMAX?'（上限6番）':''}</td><td>${hu.f.pts}点${hu.how=='ts'?'（1人あたり）':''}</td></tr>
+  ${hu.pay.map(([w,f,t,a])=>`<tr><td>${w=='zy'?'呼叫転移：':''}${nm(f)} → ${nm(t)}</td><td>${a}点</td></tr>`).join('')}</table>
   <div class="btns"><button class="go" id="rh">続ける</button></div>`;
   return;
  }
@@ -699,6 +721,7 @@ function drawRes(){
  const dr=!S.wall.length&&S.nwon<3;
  el.innerHTML=`<h2 class="${S.d[ME]>=0?'win':'lose'}">${dr?'流局':'終局'}</h2>
  <p class="sub">${dr?'山がなくなりました':'3人がアガりました'}</p>
+ ${S.hus.length?`<table>${S.hus.map((h,i)=>`<tr><td>${i+1}．${nm(h.p)}：${h.how=='ts'?'ツモ':nm(h.from)+'から'+(h.how=='qg'?'搶槓':'ロン')}（${h.f.ys.map(y=>y[0]).join('・')}）</td><td>${h.f.f}番</td></tr>`).join('')}</table>`:''}
  ${ex.length?`<table>${ex.map(([w,f,t,a])=>`<tr><td>${WHY[w]}：${nm(f)} → ${nm(t)}</td><td>${a}点</td></tr>`).join('')}</table>`:''}
  ${dr?`<p class="sub">${[0,1,2,3].filter(p=>!S.won[p]).map(p=>nm(p)+(S.hz.includes(p)?'：花猪':S.tp[p]!=null?'：テンパイ':'：ノーテン')).join('　')}</p>`:''}
  <table>${[0,1,2,3].map(p=>`<tr><td>${nm(p)}${p==ME&&nm(p)!='あなた'?'（あなた）':''}</td><td class="${S.d[p]>0?'plus':''}" style="color:${S.d[p]>0?'#d9661f':S.d[p]<0?'#2554b8':''}">${sgn(S.d[p])}</td></tr>`).join('')}</table>
@@ -745,7 +768,7 @@ document.addEventListener('click',e=>{
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){saveName();$('#dlb').close();leave();deal();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
- if(b.id=='rh'){seenHu++;render();return sched()}
+ if(b.id=='rh'){seenHu++;if(!ON)save();render();return sched()}
  if(b.id=='rv'){hideRes=1;return render()}
  if(b.id=='rn'||b.id=='bn')return next();
  if(b.id=='bauto'){sel=aiSwap({...S,lvs:[3,3,3,3]},ME);return render()}
@@ -777,18 +800,20 @@ addEventListener('resize',()=>{if(S)render()});
 // ルール：役の一覧（牌の絵つき）
 const H=s=>s.split(' ').map(g=>{const su0=TF.indexOf({m:'Man',p:'Pin',s:'Sou'}[g.slice(-1)]);return`<span class="g">${[...g.slice(0,-1)].map(d=>tt(su0*9+ +d-1)).join('')}</span>`}).join('');
 const EX=[
- ['平和（素和）','0番・1点','役なしの通常のアガリ','123m 456m 234p 678p 55m'],
- ['対々和','1番','4組がすべて同じ3枚','111m 555m 777p 999p 22p'],
- ['清一色','2番','1色だけでできたアガリ','123m 345m 567m 789m 99m'],
- ['七対子','2番','7つの対子','11m 33m 55m 22p 44p 66p 88p'],
- ['龍七対','3番','七対子に同じ牌4枚が入る','1111m 55m 22p 44p 66p 88p'],
- ['金鉤釣','＋1番','4組を全部ポン・カンして、最後の1枚待ち（対々和と重なります）','5m'],
- ['根','1つごとに＋1番','同じ牌4枚（カン・手の中の4枚）','2222m'],
- ['槓上開花・槓上砲','＋1番','カンのあとに引いた牌でツモ／カンのあとの捨て牌でロン',''],
- ['搶槓','＋1番','人の加カンの牌でロン',''],
- ['海底撈月・海底砲','＋1番','最後の1枚でツモ／最後の捨て牌でロン',''],
- ['ツモ','各＋1点','ツモは払う人それぞれ1点増し','']];
-$('#exl').innerHTML=EX.map(([a,f,d,s])=>`<div class="exr"><b>${a}</b><span>${f}　${d}</span>${s?`<div class="ex">${H(s)}</div>`:''}</div>`).join('')+'<p>番は足し算です。例：清一色（2）＋対々和（1）＝3番＝8点。</p>';
+ ['平和','1番・1点','役のない普通のアガリ','123m 456m 234p 678p 55m'],
+ ['対々和','2番','4組がすべて同じ3枚','111m 555m 777p 999p 22p'],
+ ['清一色','3番','1色だけでできたアガリ','123m 345m 567m 789m 99m'],
+ ['帯幺九','3番','どの組・対にも1か9が入る','123m 789m 111p 789p 99p'],
+ ['七対','3番','7つの対子','11m 33m 55m 22p 44p 66p 88p'],
+ ['清対・将対','4番','清一色の対々和／2・5・8だけの対々和','222m 555m 888p 222p 55p'],
+ ['清七対・清幺対','5番','清一色の七対／清一色の帯幺九',''],
+ ['龍七対','5番','七対に同じ牌4枚が入る（その根は数えない）','1111m 55m 22p 44p 66p 88p'],
+ ['天和・地和・清龍七対','6番','親が配牌でツモ／子が最初のツモでアガる／清一色の龍七対',''],
+ ['十八羅漢','7番','4組を全部カンして単騎待ち',''],
+ ['加番：根','1つごとに＋1番','同じ牌4枚（カン・手の中の4枚）','2222m'],
+ ['加番：ツモ・金鉤釣','各＋1番','ツモでアガる／4組を全部鳴いて最後の1枚待ち',''],
+ ['加番：槓上開花・槓上砲・搶槓・海底','各＋1番','カンのあとのツモ／カンのあとの捨て牌でロン／人の加カンでロン／最後の1枚','']];
+$('#exl').innerHTML=EX.map(([a,f,d,s])=>`<div class="exr"><b>${a}</b><span>${f}　${d}</span>${s?`<div class="ex">${H(s)}</div>`:''}</div>`).join('')+'<p>役は一番高いもの1つだけ。例：清対（4）＋ツモ（1）＝5番＝16点。</p>';
 
 // ── ロビーと卓（net.js） ──
 const TABLES=4;let lobStop=null;
@@ -827,7 +852,8 @@ async function join(t){
  if(me.pend)recv(...me.pend);
 }
 NET.here('sichuan');
-S=loadSt();if(S){S.v=0;seenHu=S.hus.length;run=1}else deal();render();lobby();
+S=loadSt();if(S){S.v=0;const h0=localStorage.getItem('sc-sh'),h=h0==null?-1:+h0;seenHu=h>=0&&h<=S.hus.length?h:S.hus.length;run=1;try{render()}catch(e){localStorage.removeItem('sc-st');S=null;seenHu=0;run=0}}
+if(!S)deal();render();lobby();
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
