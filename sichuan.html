@@ -65,10 +65,14 @@
 .exr b{font-size:15px}.exr span{font-size:13px;color:#4a5a64;margin-left:6px}
 .ex{display:flex;flex-wrap:wrap;gap:4px;padding-top:4px}.ex .tl{--w:22px}.ex .g{display:flex}
 dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
+#lvr label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin:6px 0;border-radius:12px;background:#eef3f8;font-weight:700}
+#lvr select{font:inherit;font-size:16px;padding:4px 8px;border-radius:8px}
+.lvd{font-size:13px;margin:8px 0}.lvd dt{font-weight:700;margin-top:4px}.lvd dd{margin:0 0 0 1em}
 #lbcr[hidden]{display:none}
 .skr i{display:flex;justify-content:center;align-items:center;gap:6px}.skr .tl img{height:100%;border-radius:0}
 .qs{display:flex;gap:8px}
 .qs button.rec{box-shadow:0 0 0 3px #ffd34d,0 3px 0 #0007}
+@media (max-width:420px){#top{gap:3px;padding:6px 5px 0;flex-wrap:nowrap}#top h1{font-size:15px;margin:0;white-space:nowrap}button.sm{padding:0 7px;font-size:12px;white-space:nowrap}}
 /* 横画面：上の段に3人、手札は下いっぱい */
 @media (orientation:landscape) and (max-height:560px){
  #top{position:absolute;top:0;left:50%;transform:translateX(-50%);padding-top:4px;flex-wrap:nowrap}
@@ -83,7 +87,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
 </head>
 <body>
 <div id="felt">
- <div id="top"><h1>四川麻雀</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">遊び方</button></div>
+ <div id="top"><h1>四川麻雀</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">ルール</button></div>
  <main id="table">
   <section class="seat" id="o2"></section>
   <section class="seat" id="o3"></section>
@@ -100,7 +104,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
 </div>
 
 <dialog id="dr">
- <h2>遊び方</h2>
+ <h2>ルール</h2>
  <p>中国・四川の麻雀です。萬子・筒子・索子の3種類（各1〜9が4枚ずつ、108枚）だけを使い、4人で遊びます。字牌・花牌・赤ドラはありません。<b>だれかがアガっても終わらず、3人がアガるか山がなくなるまで続けます</b>（血戦到底）。</p>
  <h3>1．配る</h3>
  <p>13枚ずつ配ります。親は14枚から始めます。</p>
@@ -126,36 +130,39 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
   <li><b>退税</b>：テンパイしていない人は、この局のカンでもらった点を返します。</li>
  </ul>
  <p>次の局は、この局で最初にアガった人が親です。</p>
- <h3>見た目（卓と牌の裏）</h3>
- <p>あなたの画面だけが変わります。</p>
- <div class="skr"><button data-sk=""><i></i>いつもの</button><button data-sk="cute"><i></i>かわいい</button><button data-sk="cool"><i></i>かっこいい</button></div>
+ <h3>テーマ（卓と牌の裏）</h3>
+ <p>この端末の表示だけが変わります。同じ卓の相手には反映されません。</p>
+ <div class="skr"><button data-sk=""><i></i>クラシック</button><button data-sk="cute"><i></i>ローズ</button><button data-sk="cool"><i></i>ノワール</button></div>
  <p style="font-size:12px;opacity:.7">牌の絵：FluffyStuff「riichi-mahjong-tiles」（CC0 パブリックドメイン）</p>
  <p style="opacity:.6;font-size:12px">版 1</p>
  <div class="btns"><button class="sub" id="reset">点数を0に戻す</button><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
  <h2>難易度</h2>
- <div class="lvs">
-  <button data-lv="0"><b>かんたん</b><span>欠く色は少ない色。浮いた牌をなんとなく捨て、ポン・カンできれば必ずします</span></button>
-  <button data-lv="1"><b>ふつう</b><span>アガリまでの近さ（向聴数）と、待ちの広さを数えて捨てます。ポンは手が進むときだけ</span></button>
-  <button data-lv="2"><b>むずかしい</b><span>交換と欠く色を手の形で選びます。アガリまでの近さを第一に、待ちの広さ（チーがないので、ポンで取れる対子の受けを重く見る）と点の高さ（清一色・対々和・根）で捨てます。危ない人がいれば当たりにくい牌を選びます。相手の手はのぞきません</span></button>
- </div>
- <p>変えると、いまの局から効きます。</p>
+ <p>CPU の席ごとに選べます。</p>
+ <div id="lvr"></div>
+ <dl class="lvd"><dt>初級</dt><dd>ルールを知っている初心者。欠く色は少ない色。浮いた牌をなんとなく捨て、ポン・カンできれば必ずします</dd>
+ <dt>中級</dt><dd>アガリまでの近さ（向聴数）だけを見て、つながりの薄い牌から捨てます。ポンは手が進むときだけ</dd>
+ <dt>上級</dt><dd>向聴数に加えて、見えている牌を引いた残り枚数で待ちの広さを数えて捨てます</dd>
+ <dt>達人</dt><dd>交換と欠く色を手の形で選びます。アガリまでの近さを第一に、待ちの広さ（チーがないので、ポンで取れる対子の受けを重く見る）と点の高さ（清一色・対々和・根）で捨てます。他家の欠く色・捨て牌・鳴きからテンパイの気配を読み、自分の手が遠いほど当たりにくい牌を選びます。相手の手と山は見ません</dd>
+ <dt>〇〇（CPU）</dt><dd>その人の打ち方をまねます（その人が200手以上打つと選べます）</dd></dl>
+ <p>変更は現在の対局から反映されます。</p>
  <div class="btns"><button id="dlc">閉じる</button></div>
 </dialog>
 <dialog id="dlb">
  <h2>四川麻雀</h2>
  <label class="nmr">名前 <input id="nmi" maxlength="8" autocomplete="off" placeholder="あなた"></label>
- <h3>見た目（卓と牌の裏）</h3>
- <div class="skr"><button data-sk=""><i></i>いつもの</button><button data-sk="cute"><i></i>かわいい</button><button data-sk="cool"><i></i>かっこいい</button></div>
+ <h3>テーマ（卓と牌の裏）</h3>
+ <div class="skr"><button data-sk=""><i></i>クラシック</button><button data-sk="cute"><i></i>ローズ</button><button data-sk="cool"><i></i>ノワール</button></div>
  <div class="btns" id="lbcr"><button id="lbc">閉じて対局に戻る</button></div>
- <div class="btns"><button class="sub" id="home">← ほかのゲーム</button><button class="sub" id="solo">1人で遊ぶ（通信なし）</button></div>
- <h3>みんなで遊ぶ：卓を選ぶ</h3>
- <p>空いた席に座ると、その席のCPUと交代します（途中からなら手牌を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
+ <div class="btns"><button class="sub" id="home">← ほかのゲーム</button><button class="sub" id="solo">1人で対局（CPU戦）</button></div>
+ <h3>オンライン対戦：卓を選ぶ</h3>
+ <p>空席に着くと、その席のCPUと交代します（途中からなら手牌を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs" id="tbs"></div>
 </dialog>
 
 <script src="net.js"></script>
+<script src="mimic.js"></script>
 <script>
 {
 //LOGIC-START
@@ -406,7 +413,8 @@ function finish(S){
 }
 
 // ── CPU ── 見てよいのは自分の手・河・鳴き・欠く色・アガった人の手だけ（ほかの人の手はのぞかない）
-const lvOf=(S,p)=>S.lvs?S.lvs[p]:S.lv;
+// 段：0初級 1中級 2上級 3達人。'p:<名前>' は人のまね（MIMIC が 0〜2 を返す）
+const lvOf=(S,p)=>{const v=S.lvs?S.lvs[p]:S.lv;return typeof v=='string'?(typeof MIMIC!='undefined'?MIMIC.pick('sichuan',v.slice(2)):1):v??1};
 function seen(S,p){
  const v=cnt27(S.hands[p]);
  for(let q=0;q<4;q++){for(const x of S.river[q])v[x>>2]++;for(const m of S.melds[q])v[m.t]+=m.k=='pon'?3:4;if(q!=p&&S.won[q])for(const x of S.hands[q])v[x>>2]++}
@@ -429,7 +437,7 @@ function fest(c,ms,qing){
  if(ms.length>=2){let pr=0;for(const x of c)if(x>=2)pr++;if(pr>=4-ms.length)f++}
  return f;
 }
-// むずかしい：牌効率（向聴数が最優先、同じ向聴なら受け入れ枚数。ポンで取れる牌は4倍）に点の高さを掛ける。清一色に寄せても向聴が同じなら寄せる
+// 達人：牌効率（向聴数が最優先、同じ向聴なら受け入れ枚数。ポンで取れる牌は4倍）に点の高さを掛ける。清一色に寄せても向聴が同じなら寄せる
 function hval(S,p,c,ms,v){
  const q=S.que[p],ex=1<<q,cs=[0,0,0];
  c.forEach((x,t)=>cs[su(t)]+=x);for(const m of ms)cs[su(m.t)]+=3;
@@ -470,10 +478,11 @@ function pickDis(S,p){
  else if(lv==0)t=Math.random()<.3?types[Math.floor(Math.random()*types.length)]:types.map(x=>[isoScore(c,x)-c[x]*0+Math.random()*2,x]).sort((a,b)=>a[0]-b[0])[0][1];
  else{
   const v=seen(S,p),ex=1<<q;let bs=-1e9;
-  const sh0=lv==2?shanten(c,nm,ex):0;
+  const sh0=lv==3?shanten(c,nm,ex):0;
   for(const x of types){
    c[x]--;let s;
-   if(lv==1){const e=ev1(c,nm,ex,v);s=-e.sh*1000+e.uk-(x%9==0||x%9==8?0:.5)}
+   if(lv==1)s=-shanten(c,nm,ex)*1000-isoScore(c,x); // 中級：向聴数だけ。同じなら孤立した牌から
+   else if(lv==2){const e=ev1(c,nm,ex,v);s=-e.sh*1000+e.uk-(x%9==0||x%9==8?0:.5)}
    else s=hval(S,p,c,ms,v)-danger(S,p,x,v)*(sh0>=2?40:sh0==1?15:4); // 守りは同じ向聴の中でだけ効く
    c[x]++;
    if(s>bs){bs=s;t=x}
@@ -501,7 +510,7 @@ function aiClaim(S,p){
  if(op.includes('kan')){const c2=c.slice();c2[t]-=3;if(shanten(c2,nm+1,ex)<=sh0)return'kan'}
  if(!op.includes('pon'))return'pass';
  const c2=c.slice();c2[t]-=2;const ms2=ms.concat([{k:'pon',t}]);
- if(lv==1){let b=9;for(let u=0;u<27;u++)if(c2[u]){c2[u]--;b=Math.min(b,shanten(c2,nm+1,ex));c2[u]++}return b<sh0?'pon':'pass'}
+ if(lv<=2){let b=9;for(let u=0;u<27;u++)if(c2[u]){c2[u]--;b=Math.min(b,shanten(c2,nm+1,ex));c2[u]++}return b<sh0?'pon':'pass'}
  const v=seen(S,p);v[t]=Math.min(4,v[t]+1);
  const now=hval(S,p,c,ms,v);let aft=-1;
  for(let u=0;u<27;u++)if(c2[u]){c2[u]--;aft=Math.max(aft,hval(S,p,c2,ms2,v));c2[u]++}
@@ -513,7 +522,7 @@ function aiSwap(S,p){
  const ok=[0,1,2].filter(s=>cs[s].length>=3);
  if(lv==0){const s=ok[Math.floor(Math.random()*ok.length)],a=cs[s].slice().sort(()=>Math.random()-.5);return a.slice(0,3)}
  const give=(s,score)=>{const a=[],cc=c.slice();for(let n=0;n<3;n++){let b=null,bs=1e9;for(const x of cs[s]){if(a.includes(x))continue;const sc=score(cc,x>>2);if(sc<bs){bs=sc;b=x}}a.push(b);cc[b>>2]--}return a};
- if(lv==1){const s=ok.sort((a,b)=>cs[a].length-cs[b].length)[0];return give(s,isoScore)}
+ if(lv<=2){const s=ok.sort((a,b)=>cs[a].length-cs[b].length)[0];return give(s,isoScore)}
  const v=cnt27(h);let best=null,bv=1e9;
  for(const s of ok){
   const a=give(s,(cc,t)=>{cc[t]--;const r=queVal(cc,v).v;cc[t]++;return r});
@@ -530,10 +539,19 @@ function queVal(c,v){
 }
 function aiQue(S,p){
  const h=S.hands[p],lv=lvOf(S,p),c=cnt27(h),n=[0,1,2].map(s=>h.filter(x=>su(x>>2)==s).length);
- if(lv==2)return queVal(c,c).q;
+ if(lv==3)return queVal(c,c).q;
  const pr=[0,1,2].map(s=>{let k=0;for(let i=s*9;i<s*9+9;i++)if(c[i]>=2)k++;return k});
  return[0,1,2].sort((a,b)=>n[a]-n[b]||(lv?pr[a]-pr[b]:Math.random()-.5))[0];
 }
+// 人まね用：その段の CPU ならこの局面で何をするか（S は変えない）。{k:'swap',ids}|{k:'que',s}|{k:'claim',a}|{k:'dis',id}|{k:'hu'}|{k:'ankan'|'kakan',t}
+function aiAs(S,p,lv){
+ const T={...S,lvs:[0,1,2,3].map(q=>q==p?lv:lvOf(S,q))};
+ if(S.phase=='swap')return{k:'swap',ids:aiSwap(T,p).slice().sort((a,b)=>a-b)};
+ if(S.phase=='que')return{k:'que',s:aiQue(T,p)};
+ if(S.st=='claim')return{k:'claim',a:aiClaim(T,p)};
+ const a=aiAct(T,p);return a.k=='dis'?{k:'dis',t:a.id>>2}:a;
+}
+const lvMoves=(S,p)=>[0,1,2].map(l=>aiAs(S,p,l)); // MIMIC.record の lv（初級・中級・上級。達人は統合役の合図のあとで足す）
 function cpuMove(S,p){
  if(S.phase=='swap')return doSwap(S,p,aiSwap(S,p));
  if(S.phase=='que')return doQue(S,p,aiQue(S,p));
@@ -542,7 +560,7 @@ function cpuMove(S,p){
 }
 //LOGIC-END
 const $=s=>document.querySelector(s);
-const CPU=['ミキ','ケン','リュウ','ハナ'],LV=['かんたん','ふつう','むずかしい'],DIR=['','右の人','向かいの人','左の人'];
+const CPU=['ミキ','ケン','リュウ','ハナ'],LV=['初級','中級','上級','達人'],DIR=['','右の人','向かいの人','左の人'];
 const TF=['Man','Pin','Sou'];
 let S,timer,ME=0,ON=null,sel=[],seenHu=0,hideRes=0,run=0;
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
@@ -551,7 +569,17 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==0?myName():CPU[p]);
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
 const save=()=>{try{localStorage.setItem('sc-score',JSON.stringify(S.score))}catch(e){}};
-const loadLv=()=>{try{const v=localStorage.getItem('sc-lv');return v!=null&&+v>=0&&+v<=2?+v:1}catch(e){return 1}};
+// 席ごとの段：0〜3 か 'p:<名前>'（人のまね）。前の版の sc-lv（全員同じ、かんたん・ふつう・むずかしい）は 初級・上級・達人 として引き継ぐ
+const okLv=v=>[0,1,2,3].includes(v)||typeof v=='string'&&v.startsWith('p:');
+const loadLvs=()=>{try{const a=JSON.parse(localStorage.getItem('sc-lvs'));if(Array.isArray(a)&&a.length==4&&a.every(okLv))return a;const v=localStorage.getItem('sc-lv');if(v!=null&&+v>=0&&+v<=2){const l=[0,2,3][+v];return[l,l,l,l]}}catch(e){}return[1,1,1,1]};
+const lvNm=v=>typeof v=='string'?v.slice(2)+'（CPU）':LV[v??1];
+let MIM=[];MIMIC.list('sichuan',a=>{MIM=a;if($('#dl').open)lvDlg()});
+function lvDlg(){
+ const ps=[0,1,2,3].filter(p=>p!=ME&&!human(p)),o=v=>`<option value="${esc(v)}">${esc(lvNm(v))}</option>`;
+ $('#lvr').innerHTML=ps.length?ps.map(p=>{const cur=S.lvs[p],vs=[0,1,2,3].concat(MIM.map(x=>'p:'+x.nm));if(!vs.includes(cur))vs.push(cur);
+  return`<label>${nm(p)}<select data-p="${p}">${vs.map(o).join('')}</select></label>`}).join(''):'<p>この卓に CPU はいません。</p>';
+ for(const el of document.querySelectorAll('#lvr select'))el.value=String(S.lvs[+el.dataset.p]);
+}
 const loadScore=()=>{try{const v=JSON.parse(localStorage.getItem('sc-score'));if(Array.isArray(v)&&v.length==4)return v}catch(e){}return[0,0,0,0]};
 // 見た目：卓と牌の裏の色だけ替える（牌の絵は1種類）。localStorage 'ddz-skin' を全ゲームで共有
 function setSkin(k){
@@ -596,7 +624,7 @@ function evTxt(){
  return'';
 }
 function render(){
- $('#lvb').textContent='CPU：'+LV[S.lv];
+ {const v=[0,1,2,3].filter(p=>p!=ME&&!human(p)).map(p=>lvNm(S.lvs[p]));$('#lvb').textContent='CPU：'+(v.length&&v.every(x=>x==v[0])?v[0]:v.length?'席ごと':'なし')}
  $('#top h1').textContent=ON?'卓'+ON.t:'四川麻雀';$('#rst').hidden=!!ON;
  for(const i of[1,2,3]){const p=(ME+i)%4,el=$('#o'+i);el.className='seat'+(S.turn==p&&S.phase=='play'?' on':'');el.innerHTML=seatH(p)}
  $('#cn').innerHTML=`<div class="chip">残り <b>${S.wall.length}</b> 枚${S.phase=='swap'?`　交換：${DIR[S.dir]}へ`:''}</div><div class="rv">${S.river[ME].map(tile).join('')}</div>`;
@@ -609,7 +637,7 @@ function render(){
 }
 function msgTxt(){
  const ev=evTxt();
- if(S.phase=='over')return'この局はおしまい'+`<small>${ev}</small>`;
+ if(S.phase=='over')return'この局は終了です'+`<small>${ev}</small>`;
  if(S.phase=='swap')return S.swp[ME]?'ほかの人を待っています…':`交換する<b>同じ色の3枚</b>を選んでください（${DIR[S.dir]}に渡します）`;
  if(S.phase=='que')return S.que[ME]>=0?'ほかの人を待っています…':`欠く色を選んでください<small>${ev}。その色を全部捨てるまでアガれません</small>`;
  const t=S.st=='claim'&&S.cl.op[ME]&&S.cl.an[ME]==null?`${nm(S.cl.from)}の${tname(S.cl.id>>2)}を…`:S.turn==ME&&S.st=='act'?(S.pon?'捨てる牌を選んでください':'あなたの番です。捨てる牌をタップ（もう一度で捨てます）'):S.won[ME]?'アガったので見ています':S.turn>=0?`${nm(S.turn)}の番です`:'';
@@ -666,7 +694,7 @@ function drawRes(){
  <div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">次の局</button></div>`;
 }
 function deal(keep,dealer){
- S=Object.assign(newHand(keep||(ON?[0,0,0,0]:loadScore()),dealer??Math.floor(Math.random()*4),loadLv()),{v:S&&S.v||0});
+ S=Object.assign(newHand(keep||(ON?[0,0,0,0]:loadScore()),dealer??Math.floor(Math.random()*4),1),{v:S&&S.v||0,lvs:ON&&S&&S.lvs||loadLvs()});
  sel=[];seenHu=0;hideRes=0;
 }
 function go(){run=1;clearTimeout(timer);push();render();sched()}
@@ -695,9 +723,8 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
  if(b.id=='rules')return $('#dr').showModal();
- if(b.id=='lvb'){for(const x of document.querySelectorAll('[data-lv]'))x.classList.toggle('sel',+x.dataset.lv==S.lv);return $('#dl').showModal()}
+ if(b.id=='lvb'){lvDlg();return $('#dl').showModal()}
  if(b.id=='dlc')return $('#dl').close();
- if(b.dataset.lv!=null){S.lv=+b.dataset.lv;try{localStorage.setItem('sc-lv',S.lv)}catch(e){}$('#dl').close();return go()}
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='reset'){S.score=[0,0,0,0];$('#dr').close();return go()}
  if(b.id=='lob')return lobby();
@@ -709,7 +736,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rh'){seenHu++;render();return sched()}
  if(b.id=='rv'){hideRes=1;return render()}
  if(b.id=='rn'||b.id=='bn')return next();
- if(b.id=='bauto'){sel=aiSwap({...S,lvs:[2,2,2,2]},ME);return render()}
+ if(b.id=='bauto'){sel=aiSwap({...S,lvs:[3,3,3,3]},ME);return render()}
  if(b.id=='bsw'){if(doSwap(S,ME,sel)){sel=[];go()}return}
  if(b.dataset.q!=null){if(doQue(S,ME,+b.dataset.q))go();return}
  if(b.dataset.c){if(doClaim(S,ME,b.dataset.c))go();return}
@@ -726,6 +753,12 @@ $('#hand').addEventListener('click',e=>{
   return render();
  }
  if(S.phase=='play'&&S.st=='act'&&S.turn==ME){if(sel[0]===id)return discard(id);sel=[id];render()}
+});
+document.addEventListener('change',e=>{
+ const el=e.target;if(!el.matches('#lvr select'))return;
+ const v=/^[0-3]$/.test(el.value)?+el.value:el.value;S.lvs[+el.dataset.p]=v;
+ if(!ON)try{localStorage.setItem('sc-lvs',JSON.stringify(S.lvs))}catch(e){}
+ go();
 });
 addEventListener('resize',()=>{if(S)render()});
 
@@ -751,7 +784,7 @@ const saveName=()=>{try{localStorage.setItem('ddz-nm',$('#nmi').value.trim().sli
 function drawTables(v,err){
  $('#tbs').innerHTML=[...Array(TABLES)].map((_,i)=>{
   const t=i+1,st=v&&v[t]||{},who=[0,1,2,3].map(n=>st[n]?esc(st[n].nm):null),full=who.every(x=>x);
-  const txt=err?err:v===undefined?'つないでいます…':who.some(x=>x)?who.map(x=>x||'CPU').join('・'):'だれもいません（座るとCPU3人と始まります）';
+  const txt=err?err:v===undefined?'接続中…':who.some(x=>x)?who.map(x=>x||'CPU').join('・'):'空席（着席するとCPU3人と開始）';
   return`<button data-t="${t}" ${err||full||v===undefined?'disabled':''}><b>卓${t}${full?'（満席）':''}</b><span>${txt}</span></button>`;
  }).join('');
 }
@@ -774,8 +807,8 @@ async function join(t){
  try{T=await NET.join('sichuan',t,4,myName(),{
   seats:a=>{me.seats=a;if(ON===me&&me.T&&S){render();sched()}},
   state:(d,f)=>{if(ON!==me)return;if(!me.T){me.pend=[d,f];return}recv(d,f)},
-  lost:()=>{if(ON!==me)return;leave();alert('席がほかの人に座られました');lobby()}})}
- catch(e){ON=null;alert('つながりませんでした');return}
+  lost:()=>{if(ON!==me)return;leave();alert('この席には別の方が着席しました');lobby()}})}
+ catch(e){ON=null;alert('接続できませんでした');return}
  if(T.me==null){ON=null;alert('満席です');return lobby()}
  $('#dlb').close();
  me.T=T;ME=T.me;S=null;

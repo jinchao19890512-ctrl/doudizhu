@@ -28,8 +28,8 @@ function vs(a,b){ // 段 a 1人 対 段 b 3人
  console.log(`${NM[a]}1人 vs ${NM[b]}3人：${NM[a]}の平均 ${m>=0?'+':''}${m.toFixed(2)}点/局（±${(1.96*se).toFixed(2)}）、${NM[b]}の平均 ${(sb/G).toFixed(2)}、${NM[a]}のアガリ率 ${(100*wa/G).toFixed(0)}%　${((Date.now()-t0)/G).toFixed(0)}ms/局`);
  return m;
 }
-const NM=['かんたん','ふつう','むずかしい'];
+const NM=['初級','中級','上級','達人'];
 // 段ごとの成績：同じ段だけの卓でのアガリ率・流局の様子
-for(const lv of[0,1,2]){let w=0,dr=0,hz=0;const n=Math.min(G,200);for(let g=0;g<n;g++){const S=play([lv,lv,lv,lv]);w+=S.nwon;if(S.nwon<3)dr++;hz+=S.hz.length}
+for(const lv of[0,1,2,3]){let w=0,dr=0,hz=0;const n=Math.min(G,200);for(let g=0;g<n;g++){const S=play([lv,lv,lv,lv]);w+=S.nwon;if(S.nwon<3)dr++;hz+=S.hz.length}
  console.log(`${NM[lv]}だけの卓：1局のアガリ人数 ${(w/n).toFixed(2)}、流局 ${(100*dr/n).toFixed(0)}%、花猪 ${(hz/n).toFixed(2)}人/局`)}
-vs(1,0);vs(2,1);vs(2,0);
+vs(1,0);vs(2,1);vs(3,2);
