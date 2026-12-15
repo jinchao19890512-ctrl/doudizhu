@@ -446,10 +446,14 @@ function aiPro(S,p,lite){
    if(L.toCall==0)return C;
    return lim&&c<=.2||pos==1&&c<=.45&&!lim?C:F;
   }
-  const rr=Math.max(...rs.map(q=>stat(S,q,lite).pf)),lvl=S.cur/BB;
+  // 達人は上げた人の席も見る（後ろの席のオープンほど幅が広い）
+  const rr=Math.max(...rs.map(q=>Math.max(stat(S,q,lite).pf,lite?0:OPEN[(q-S.dealer+N)%N]))),lvl=S.cur/BB;
   if(lvl<=5){ // 1回上げられた：3ベットか、ついていくか
    if(c<=Math.max(.03,rr*.22))return R(S.cur*(pos<=1||pos==2?3.5:3));
-   if(c<=rr*(pos==2?1:.7)&&L.toCall<=stack*.1)return C;
+   // BB の守り：定石は 37〜58%（Pokerskill BB defense）。上級は狭いまま
+   const cw=!lite&&pos==2&&rs.length==1&&!lim?Math.min(.58,.2+rr*.9):rr*(pos==2?1:.7);
+   if(c<=cw&&L.toCall<=stack*.1)return C;
+   if(!lite&&rr>=.25&&c<=cw+.06&&r<.5)return R(S.cur*(pos<=2?3.5:3)); // ブラフの3ベット：ついていく幅のすぐ外の手で
    return F;
   }
   if(c<=.026)return R(S.cur*2.3); // QQ 以上・AK
@@ -468,11 +472,16 @@ function aiPro(S,p,lite){
   if(nO<=2&&ff>.5&&st<3&&r<.6)return R(pot*.5); // よく降りる相手からは、手が無くても取りにいく
   if(nO==1&&ff>be+.05&&!sta){
    if(st==1&&S.ag[p][0]==2&&r<.7)return R(pot*.5); // 上げて入った人のフロップのベット
-   if(st==3&&e<.2&&r<.35)return R(pot*.6);          // リバーのブラフ（価値の賭けの約3分の1）
+   // リバーのブラフ：大きな価値の賭けと同じ額 sz で、賭けのうちブラフを sz/(1+2sz) に（相手のコールが損得なしになる割合）
+   if(st==3&&e<.2){const sz=.7,f=sz/(1+2*sz);if(r<f/(1-f))return R(pot*sz)}
   }
   return C;
  }
  if(big&&L.canRaise)return R(S.cur*2.5+pot*.3);
+ if(!lite&&I.draw&&st<3&&nO==1&&L.canRaise&&r<.35){ // セミブラフのレイズ（チェックのあとならチェックレイズ）：降ろす分と引いて勝つ分で、コールより得なら
+  const x=S.cur*2.5+pot*.3,add=x-S.bet[p],oa=x-S.cur;
+  if(ff*pot+(1-ff)*(e*(pot+add+oa)-add)>e*(pot+L.toCall)-L.toCall)return R(x);
+ }
  const need=st<3&&I.draw?odds*.8:odds;
  return e>need?C:F;
 }
