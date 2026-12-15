@@ -74,7 +74,7 @@ function show(game,m){
  if(GN[game])cur.g=game;if(m=='s'||m=='o')cur.m=m;
  if(!dlg){
   const st=document.createElement('style');
-  st.textContent='#rkd .tbs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}#rkd .tbs button{padding:7px 12px}#rkd table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}#rkd th,#rkd td{padding:5px 4px;border-bottom:1px solid #e3e9ef;text-align:right;white-space:nowrap}#rkd th:nth-child(2),#rkd td:nth-child(2){text-align:left;white-space:normal;word-break:break-all}#rkd tr.me td{background:#fff4c7;font-weight:800}#rkd .mine{background:#eef3f8;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:15px}#rkd .note{font-size:12px;color:#5a6a78}';
+  st.textContent='#rkd .tbs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}#rkd .tbs button.sel b::after{content:none}#rkd .tbs button{padding:7px 12px}#rkd table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}#rkd th,#rkd td{padding:5px 4px;border-bottom:1px solid #e3e9ef;text-align:right;white-space:nowrap}#rkd th:nth-child(2),#rkd td:nth-child(2){text-align:left;white-space:normal;word-break:break-all}#rkd tr.me td{background:#fff4c7;font-weight:800}#rkd .mine{background:#eef3f8;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:15px}#rkd .note{font-size:12px;color:#5a6a78}';
   document.head.appendChild(st);
   dlg=document.createElement('dialog');dlg.id='rkd';document.body.appendChild(dlg);
   dlg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -83,7 +83,7 @@ function show(game,m){
  }
  const tab=(k,v,lab)=>`<button class="${cur[k]==v?'sel':''}" data-${k}="${v}"><b>${lab}</b></button>`;
  dlg.innerHTML=`<h2>ランキング</h2><div class="lvs tbs">${Object.keys(GN).map(g=>tab('g',g,GN[g])).join('')}</div>
-  <div class="lvs tbs">${tab('m','s','一人（CPU 相手）')}${tab('m','o','オンライン（人と）')}</div>
+  <div class="lvs tbs">${tab('m','s','一人')}${tab('m','o','オンライン')}</div>
   <div id="rkl"><p>読み込んでいます…</p></div>
   <p class="note">勝ち＝${WIN[cur.g]}。勝率の順位は ${MIN}戦以上の人だけ。名前を付けて遊ぶと数えます（「あなた」のままだと数えません）。</p>
   <div class="btns"><button id="rkx">閉じる</button></div>`;
