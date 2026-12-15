@@ -17,8 +17,10 @@
 :root{--t:20px;--ht:40px}
 #tb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0;padding:2px 4px;position:relative}
 #sq{position:relative;width:calc(var(--t)*17.2);height:calc(var(--t)*17.2);flex:none}
+/* 縦画面：卓は残りの真ん中、案内とボタンは手牌のすぐ上（親指の届く所） */
+@media (orientation:portrait){#sq{margin:auto 0}}
 /* 牌：白い本体（Front.svg）に図柄を重ねる */
-.tl{--w:var(--t);display:block;width:var(--w);height:calc(var(--w)*1.333);background:url(mahjong/Front.svg) center/100% 100%;position:relative;flex:none;border-radius:calc(var(--w)*.12);box-shadow:0 1px 2px #0006}
+.tl{display:block;width:var(--w,var(--t));height:calc(var(--w,var(--t))*1.333);background:url(mahjong/Front.svg) center/100% 100%;position:relative;flex:none;border-radius:calc(var(--w,var(--t))*.12);box-shadow:0 1px 2px #0006}
 .tl img{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 /* 牌の裏：闘地主の札の裏（.bk）と同じ紺に白い縁。スキンで変わる */
 .tl.b{background:#244a86;box-shadow:inset 0 0 0 1px #fff,inset 0 0 0 2px #244a86,inset 0 0 0 3px #ffffff66,0 1px 2px #0005}
@@ -821,8 +823,8 @@ function render(){
 }
 function layout(){
  const W=innerWidth,H=innerHeight,land=W>H*1.15;
- const n=S?S.hands[ME].length:14,mt=S?S.melds[ME].reduce((a,m)=>a+(m.ids.length==4?4:3)*.72+.6,0)+(S.kita&&S.kita[ME].length?S.kita[ME].length+.6:0):0; // 北は横向き（幅＝高さ .72×1.333、少し余裕）
- const ht=Math.floor(Math.min(land?Math.min(54,H*.13):56,(W-16-4*(S?S.melds[ME].length+(S.kita&&S.kita[ME].length?1:0):0))/(n+.5+mt))); // 鳴きの組の間は 4px 固定
+ const n=S?S.hands[ME].length:14,nk=S&&S.kita?S.kita[ME].length:0,mt=S?S.melds[ME].reduce((a,m)=>a+(m.t=='ankan'?4*.72:m.t=='kakan'?2*.72+.96:m.ids.length==4?3*.72+.96:2*.72+.96),0)+nk*.96+(S.melds[ME].length||nk?.35:0):0; // 鳴きの牌は .72ht、横向きは .96ht、組の前に .35ht
+ const ht=Math.floor(Math.min(land?Math.min(54,H*.13):56,(W-10-4*(S?S.melds[ME].length+(S.kita&&S.kita[ME].length?1:0):0))/(n+.5+mt))); // 鳴きの組の間は 4px 固定
  const hh=ht*1.333+20,top=land?0:40;
  const t=land?Math.min((H-hh-10)/17.2,(W-250)/17.2):Math.min((W-8)/17.2,(H-top-hh-110)/17.2);
  const R=document.documentElement.style;R.setProperty('--ht',ht+'px');R.setProperty('--t',Math.max(12,Math.floor(t*10)/10)+'px');
