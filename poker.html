@@ -637,7 +637,7 @@ function drawCtl(){
 const rzLabel=()=>{const b=$('#br');if(b)b.textContent=RZ>=S.bet[ME]+S.chips[ME]?'オールイン '+fmt(RZ):S.cur?fmt(RZ)+' までレイズ':'ベット '+fmt(RZ)};
 function drawRes(){
  const el=$('#res'),R=S.res;
- if(R)window.RANK&&RANK.done('poker',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.net[ME]>0,p:R.net[ME],id:R.k}); // 人の成績（rank.js）。降りて終わったハンドも数える
+ if(R)window.RANK&&RANK.done('poker',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.net[ME]>0,p:R.net[ME],id:R.k},S);else window.RANK&&RANK.live('poker',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。降りて終わったハンドも数える
  if(!R||!R.sd||S.hideRes){el.hidden=true;return}
  el.hidden=false;
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;

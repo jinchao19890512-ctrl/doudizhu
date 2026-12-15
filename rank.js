@@ -2,14 +2,15 @@
 // 置き場：rk/<game>/<s|o>/<名前のキー> = {nm:名前, n:戦数, w:勝ち数, p:点・チップの増減の合計}  s＝一人（CPU 相手）、o＝オンライン（ほかに人がいた局）
 //        ru/<名前のキー> = その名前を最初に記録した端末の uid（ほかの端末からは同じ名前の成績に書けない）
 // 使い方：
-//  RANK.done(game,nm,{on,win,p,id}) … 人が1局（1回）終えたときに呼ぶ。on＝ほかの席に人がいたか、win＝勝ったか、p＝点の増減、
+//  RANK.live(game,nm,on,S)            … 局の途中（結果の前）の描き直しで呼ぶ。S＝その局の状態（S.rk を付ける）
+//  RANK.done(game,nm,{on,win,p,id},S) … 人が1局（1回）終えたときに呼ぶ。on＝ほかの席に人がいたか、win＝勝ったか、p＝点の増減、
 //                                      id＝その局だけの値（同じ id は2回数えない。オンラインで同じ結果が何度届いても1回）
 //  RANK.list(game,m,cb)  … cb([{nm,n,w,p}]) を変わるたびに呼ぶ（つながらなければ cb(null)）。止めるときは戻り値の関数を呼ぶ
 //  RANK.show(game,m)     … ランキングの画面（白い dialog）を開く。game を省くと闘地主、m は 's'（一人）か 'o'（オンライン）
 //  RANK.taken(nm)        … その名前がほかの端末の持ち物で、ここでは数えられないなら true
 // 名前が空・「あなた」・「ゲスト」のときは数えない（だれの成績か分からないため）
 (()=>{
-const Q='rank-q',IDS='rank-ids',TK='rank-taken';
+const Q='rank-q',IDS='rank-ids',TK='rank-taken',OP='rank-open',LK='rank-lock',ME=Math.random().toString(36).slice(2);
 const key=nm=>encodeURIComponent(nm).replace(/[.%]/g,c=>c=='.'?'_2E':'_'); // mimic.js と同じ
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -23,39 +24,69 @@ function db(){
   return{D:app.database(),uid:a.currentUser.uid};
  }).catch(e=>{dbp=null;throw e}));
 }
-function done(game,nm,{on,win,p,id}){
+const okNm=nm=>(nm=(nm||'').trim())&&nm!='あなた'&&nm!='ゲスト'?nm:'';
+const add=(k,nm,n,w,p)=>{const q=ld(Q,{}),c=q[k]||{nm,n:0,w:0,p:0};c.n+=n;c.w+=w;c.p+=Math.round(+p||0);q[k]=c;sv(Q,q);flush()};
+// 局の途中（結果が出る前）に毎回の描き直しで呼ぶ。最初の1回でその局を「始まった局」として端末に覚え（rank-open）、一人／オンラインをここで決める。
+// 一人の局が終局せずに終わったら負け1と数える：次に別の局が始まったとき、または12時間たっても結果が来ないとき。
+// （サーバーのルールは1回の書き込みで戦数が1以上増えるものしか通さないので、始まった時点では送らず、結果か負けが決まってから1戦として入れる）
+// 局の見分けは S.rk（ここで付け、done で外す）。途中保存から戻った局は S.rk が同じなので数え直さない
+const OLD=12*3600e3;
+const lose=(o,g)=>{const r=o[g];delete o[g];if(r.ch)add(r.k,r.nm,1,0,0)}; // o は呼んだ側が保存する
+function live(game,nm,on,S){
+ if(S&&!(S.rk&&S.rk==seen[game]))setTimeout(()=>live2(game,nm,on,S)); // 描いた直後に遊ぶ前の画面を開くゲームがあるので、開いたかは後で見る
+}
+function live2(game,nm,on,S){
  try{
- nm=(nm||'').trim();if(!nm||nm=='あなた'||nm=='ゲスト'||id==null)return; // id の無い結果は数えない（何度届いても1回にできないため）
+ if(!(nm=okNm(nm))||document.querySelector('dialog#dlb[open]'))return; // 遊ぶ前の画面の裏の配りは数えない
+ if(S.rk&&S.rk==seen[game])return;
+ S.rk=S.rk||Date.now().toString(36)+Math.random().toString(36).slice(2,6);seen[game]=S.rk;
+ const o=ld(OP,{});if(o[game]&&o[game].id==S.rk)return;
+ if(o[game])lose(o,game); // 前の局は終局せずに終わった
+ o[game]={id:S.rk,k:game+'/'+(on?'o':'s')+'/'+key(nm),nm,ch:!on,t:Date.now()};sv(OP,o);
+ }catch(e){}
+}
+const seen={};
+function done(game,nm,{on,win,p,id},S){
+ try{
+ if(!(nm=okNm(nm))||id==null)return; // id の無い結果は数えない（何度届いても1回にできないため）
  const ids=ld(IDS,[]),u=game+'/'+id;if(ids.includes(u))return;ids.push(u);sv(IDS,ids.slice(-100));
- const q=ld(Q,{}),k=game+'/'+(on?'o':'s')+'/'+key(nm),c=q[k]||{nm,n:0,w:0,p:0};
- c.n++;c.w+=win?1:0;c.p+=Math.round(+p||0);q[k]=c;sv(Q,q);flush();
+ const o=ld(OP,{}),r=o[game],me=r&&S&&r.id==S.rk;
+ if(me)delete o[game];else if(r)lose(o,game); // 違う局の覚えは、その局が終局せずに終わった印
+ sv(OP,o);if(S)delete S.rk;
+ add(me?r.k:game+'/'+(on?'o':'s')+'/'+key(nm),nm,1,win?1:0,p);
  }catch(e){} // 記録に失敗しても対局は続ける
 }
+// 12時間たっても結果の来ない一人の局は負け1（閉じたまま戻らなかった局）
+function stale(){try{const o=ld(OP,{});let c=0;for(const g in o)if(!(Date.now()-o[g].t<OLD)){lose(o,g);c=1}if(c)sv(OP,o)}catch(e){}}
 // たまった分を送る。送れた分だけ手元から引く（オフラインなら次に回す）
-let busy=0;
+let busy=0,again=0;
 async function flush(){
- if(busy)return;busy=1;let more=0;
+ if(busy){again=1;return} // 送っている間に増えた分は、終わってから送る
+ // 同じ端末で送るのは1タブだけ（2タブが同時に読んでから書くと片方の分が消える）。15秒たった鍵は持ち主が閉じたとみなす
+ const lk=ld(LK,null);if(lk&&lk.me!=ME&&Date.now()-lk.t<15000){setTimeout(flush,3000);return}
+ busy=1;again=0;sv(LK,{me:ME,t:Date.now()});let more=0;
  try{
   const q=ld(Q,{}),ks=Object.keys(q);if(!ks.length)return;
   const{D,uid}=await db();
   for(const k of ks){
-   const d=q[k],nk=k.split('/')[2];
+   sv(LK,{me:ME,t:Date.now()});
+   const nk=k.split('/')[2],nm=q[k].nm;
    const ro=D.ref('ru/'+nk),o=(await ro.once('value')).val();
    if(o!=null&&o!=uid){ // ほかの端末の名前：数えられないので捨て、画面で知らせられるよう残す
-    const q2=ld(Q,{});delete q2[k];sv(Q,q2);const t=ld(TK,[]);if(!t.includes(d.nm))sv(TK,[...t,d.nm]);continue;
+    const q2=ld(Q,{});delete q2[k];sv(Q,q2);const t=ld(TK,[]);if(!t.includes(nm))sv(TK,[...t,nm]);continue;
    }
    if(o==null)await ro.set(uid); // 同時にほかの端末が取ったらルールで弾かれ、次の flush で上に入る
-   sv(TK,ld(TK,[]).filter(x=>x!=d.nm));
+   sv(TK,ld(TK,[]).filter(x=>x!=nm));
    // 書くのはこの端末だけなので読んでから書く。ルールは1回に戦数1〜50増えるだけを通すので50局ずつ送る
-   // 送る分は先に手元から引き、失敗したら戻す（同じ端末のほかのタブが同じ分を送らないように）
+   // 送る分は送る直前に手元を読み直して引き（待つ間に同じ端末のほかのタブが送った分は残っていない）、失敗したら戻す
+   const q3=ld(Q,{}),d=q3[k];if(!d||d.n<=0)continue;
    const m=Math.min(d.n,50),x={n:m,w:Math.min(d.w,m),p:m==d.n?d.p:Math.round(d.p*m/d.n)};
-   const sub=sg=>{const q3=ld(Q,{}),e=q3[k]||{nm:d.nm,n:0,w:0,p:0};e.n-=sg*x.n;e.w-=sg*x.w;e.p-=sg*x.p;if(e.n<=0)delete q3[k];else q3[k]=e;sv(Q,q3)};
-   sub(1);
-   try{const rr=D.ref('rk/'+k),c=(await rr.once('value')).val()||{};await rr.set({nm:d.nm,n:(c.n||0)+x.n,w:(c.w||0)+x.w,p:(c.p||0)+x.p})}
-   catch(e){sub(-1);throw e}
-   if(m<d.n)more=1;
+   if(m<d.n){d.n-=m;d.w-=x.w;d.p-=x.p;more=1}else delete q3[k];sv(Q,q3);
+   const sub=()=>{const q4=ld(Q,{}),e=q4[k]||{nm,n:0,w:0,p:0};e.n+=x.n;e.w+=x.w;e.p+=x.p;q4[k]=e;sv(Q,q4)};
+   try{const rr=D.ref('rk/'+k),c=(await rr.once('value')).val()||{};await rr.set({nm,n:(c.n||0)+x.n,w:(c.w||0)+x.w,p:(c.p||0)+x.p})}
+   catch(e){sub();more=0;throw e}
   }
- }catch(e){}finally{busy=0;if(more)setTimeout(flush,1000)}
+ }catch(e){}finally{busy=0;if((ld(LK,{}).me)==ME)sv(LK,null);if(more||again)setTimeout(flush,more?1000:0)}
 }
 function list(game,m,cb){
  let off=()=>{},stop=0;
@@ -104,6 +135,6 @@ function show(game,m){
    +(a.length?'':'<p>まだだれの記録もありません</p>');
  });
 }
-window.RANK={done,list,taken,flush,key,show};
-addEventListener('online',flush);setTimeout(flush,3000);
+window.RANK={done,live,list,taken,flush,key,show};
+addEventListener('online',flush);setTimeout(()=>{stale();flush()},3000);
 })();

@@ -446,6 +446,7 @@ function render(){
  // 案内
  let msg='',sub='';
  const me=S.act[ME];
+ if(me&&ph!='bet'&&ph!='over')window.RANK&&RANK.live('blackjack',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）：配ったら始まった局
  if(ph=='bet'){
   msg=S.rebuy.includes(ME)?'チップを 1,000 に買い直しました':S.shuf&&S.hand>1?'札を混ぜ直しました':'賭けてください';
   sub=!me?'次のハンドから加わります':S.bet[ME]?'ほかの人を待っています':`チップを選んで「配る」<br>賭けは ${MINB}〜${MAXB}`;
@@ -458,7 +459,7 @@ function render(){
  }else if(ph=='dealer')msg='ディーラーの番です';
  else{
   const n=me?R.net[ME]:0;
-  if(me)window.RANK&&RANK.done('blackjack',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:n>0,p:n,id:R.k}); // 人の成績（rank.js）。参加したハンドだけ。勝ち＝チップが増えた
+  if(me)window.RANK&&RANK.done('blackjack',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:n>0,p:n,id:R.k},S); // 人の成績（rank.js）。参加したハンドだけ。勝ち＝チップが増えた
   msg=R.dbj?'ディーラーはブラックジャック':R.d>21?'ディーラーはバースト！':'ディーラーは '+R.d;
   sub=me?(n>0?'あなたは '+sgn(n)+'！':n<0?'あなたは '+sgn(n):'あなたは ±0'):'';
  }
