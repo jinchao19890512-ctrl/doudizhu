@@ -124,9 +124,10 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
   <li><b>ヒット</b>：もう1枚引きます。</li>
   <li><b>スタンド</b>：引くのをやめます。</li>
   <li><b>ダブル</b>：最初の2枚のときだけ。賭けを2倍にして、1枚だけ引いて終わります。</li>
-  <li><b>スプリット</b>：最初の2枚が同じ点数のとき、同じ額をもう一度賭けて2つの手に分けます。分けるのは1回まで。A を分けたら1枚ずつ配って終わり。分けたあとの A と 10点は 21 で、ブラックジャックではありません。分けたあともダブルできます。</li>
+  <li><b>スプリット</b>：最初の2枚が同じ点数のとき、同じ額をもう一度賭けて2つの手に分けます。分けた手がまた同じ点数なら、4つの手まで分け直せます。A を分けたら1枚ずつ配って終わり（A は分け直せません）。分けたあとの A と 10点は 21 で、ブラックジャックではありません。分けたあともダブルできます。</li>
   <li><b>サレンダー</b>：最初の2枚のときだけ。賭けの半分を返してもらって降ります。</li>
-  <li><b>インシュランス</b>：賭けの半分を出して、ディーラーのブラックジャックに備えます。当たれば3倍で戻ります。</li>
+  <li><b>インシュランス</b>：ディーラーの表が A のとき、賭けの半分を出して、ディーラーのブラックジャックに備えます。当たれば 2：1 で払われます（出した額と合わせて3倍が戻ります）。外れたら出した額はなくなります。</li>
+  <li><b>イーブンマネー</b>：自分がブラックジャックでディーラーの表が A のとき、その場で 1：1 の勝ちを確定できます（中身は、ブラックジャックでインシュランスに入るのと同じ）。</li>
  </ul>
  <h3>配当</h3>
  <ul>
@@ -143,7 +144,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
  <h3>テーマ（卓と札）</h3>
  <p>この端末の表示だけが変わります。同じ卓の相手には反映されません。</p>
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
- <p style="opacity:.6;font-size:12px">版 1</p>
+ <p style="opacity:.6;font-size:12px">版 2</p>
  <div class="btns"><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
@@ -166,6 +167,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <div class="btns" id="lbcr"><button id="lbc">閉じて対局に戻る</button></div>
  <div class="btns"><button class="sub" id="home">← ほかのゲーム</button><button class="sub" id="solo">1人で対局（CPU戦）</button></div>
+ <div class="btns"><button class="sub" id="rank" onclick="window.RANK&amp;&amp;RANK.show('blackjack')">成績・ランキング</button></div>
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（チップも引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs tbs" id="tbs"></div>
@@ -246,7 +248,7 @@ function legal(S,p){
  const H=S.hands[p],h=H&&H[S.th];
  if(S.phase!='play'||S.tp!=p||!h)return null;
  const two=h.c.length==2;
- return{dbl:two&&S.chips[p]>=h.b,split:two&&H.length==1&&val(h.c[0])==val(h.c[1])&&S.chips[p]>=h.b,sur:two&&H.length==1};
+ return{dbl:two&&S.chips[p]>=h.b,split:two&&H.length<4&&val(h.c[0])==val(h.c[1])&&S.chips[p]>=h.b,sur:two&&H.length==1}; // 分け直しは4手まで（WoO の標準）。分けた A は1枚ずつで終わるので分け直せない
 }
 // a：'h' ヒット、's' スタンド、'd' ダブル、'p' スプリット、'r' サレンダー
 function act(S,p,a){
@@ -258,8 +260,9 @@ function act(S,p,a){
  else if(a=='r'){h.sur=1;h.done=1}
  else{
   pay(S,p,h.b);
-  S.hands[p]=[{c:[h.c[0],draw(S)],b:h.b,sp:1},{c:[h.c[1],draw(S)],b:h.b,sp:1}];
-  if(val(h.c[0])==11)for(const x of S.hands[p])x.done=1; // A は1枚ずつで終わり
+  const nh=[{c:[h.c[0],draw(S)],b:h.b,sp:1},{c:[h.c[1],draw(S)],b:h.b,sp:1}];
+  if(val(h.c[0])==11)for(const x of nh)x.done=1; // A は1枚ずつで終わり
+  S.hands[p].splice(S.th,1,...nh);
  }
  for(const x of S.hands[p]){const t=tot(x.c).t;if(t>21){x.bust=1;x.done=1}else if(t==21)x.done=1}
  if(S.hands[p][S.th].done)nextTurn(S);
@@ -375,9 +378,10 @@ const mimRec=(kind,human,f)=>mm(M=>M.record('blackjack',myName(),{human,lv:lvMov
 let MIM=[];mm(M=>M.list('blackjack',a=>{MIM=a;if($('#dl').open)drawLv()}));
 const ld=(k,d,ok)=>{try{const v=localStorage.getItem(k);return v!=null&&ok(+v)?+v:d}catch(e){return d}};
 const loadLv=()=>{try{const v=JSON.parse(localStorage.getItem('bj-lvs4'));if(Array.isArray(v)&&v.length==N)return v}catch(e){}return Array(N).fill(2)},loadNc=()=>ld('bj-nc',2,v=>v>=0&&v<=4);
-// 1人で遊ぶときの持ちチップ。ハンドの途中で閉じたら、そのハンドで出した分は戻す
+// 1人で遊ぶときは局面ごと保存する（途中で閉じても、賭けた分が戻らずそのハンドの続きから）。前の版の bj-chips（持ちチップだけ）も読む
 const loadChips=()=>{try{const v=JSON.parse(localStorage.getItem('bj-chips'));if(v&&v.c.length==N&&v.c.every(x=>x>=0))return v}catch(e){}return{c:null,r:null}};
-const save=()=>{try{localStorage.setItem('bj-chips',JSON.stringify({c:S.chips.map((x,i)=>x+(S.phase=='over'?0:S.put[i])),r:S.rb}))}catch(e){}};
+const soloGame=()=>{try{const v=JSON.parse(localStorage.getItem('bj-st'));if(v&&v.hands&&v.chips&&v.chips.length==N&&v.lvs&&v.phase){v.v=0;return v}}catch(e){}const c=loadChips();S=newGame(loadLv(),loadNc(),c.c,c.r);startHand(S,actArr());return S};
+const save=()=>{try{localStorage.setItem('bj-st',JSON.stringify(S))}catch(e){}};
 // このハンドに加わる席：座っている人と、空いた席の S.nc 人の CPU
 const actArr=()=>{const a=ALL.map(human);let k=S.nc;for(const p of[1,4,2,3,0])if(!a[p]&&k>0){a[p]=true;k--}return a}; // 左右に交互に座らせる
 
@@ -401,7 +405,7 @@ function chips(n){
  return`<span class="bt"><span class="stk">${h}</span><span class="am">${fmt(n)}</span></span>`;
 }
 const sgn=v=>(v>0?'＋':v<0?'−':'±')+fmt(Math.abs(v));
-const ttx=(cs,sp)=>{const T=tot(cs);return !sp&&isBJ(cs)?'BJ':T.soft&&T.t<21?`${T.t-10}／${T.t}`:''+T.t};
+const ttx=(cs,sp,fin)=>{const T=tot(cs);return !sp&&isBJ(cs)?'BJ':!fin&&T.soft&&T.t<21?`${T.t-10}／${T.t}`:''+T.t};
 const RW={bj:'ブラックジャック！',win:'勝ち',lose:'負け',push:'引き分け',bust:'バースト',sur:'降りた'};
 const ACT={h:'ヒット',s:'スタンド',d:'ダブル',p:'スプリット',r:'サレンダー'};
 // ほかの席の位置（卓の中の %）。自分（下）から時計回り
@@ -410,7 +414,7 @@ function hands(p,big){
  const H=S.hands[p],R=S.res;
  return H.map((h,k)=>{
   const cur=S.phase=='play'&&S.tp==p&&S.th==k&&H.length>1,r=R&&R.r[p][k];
-  const info=`<span class="tt">${ttx(h.c,h.sp)}</span>${r?`<span class="rs ${r}">${big||r!='bj'?RW[r]:'勝ち'}</span>`:h.bust?'<span class="rs">バースト</span>':h.sur?'<span class="rs">降りた</span>':h.dbl?'<span class="rs">ダブル</span>':''}`;
+  const info=`<span class="tt">${ttx(h.c,h.sp,h.done||S.phase=='over')}</span>${r?`<span class="rs ${r}">${big||r!='bj'?RW[r]:'勝ち'}</span>`:h.bust?'<span class="rs">バースト</span>':h.sur?'<span class="rs">降りた</span>':h.dbl?'<span class="rs">ダブル</span>':''}`;
   return big?`<div class="mh${cur?' cur':''}"><div class="hd">${h.c.map(card).join('')}</div><div class="ln">${info}${chips(h.b)}</div></div>`
    :`<div class="hr${cur?' cur':''}"><div class="hd">${h.c.map(card).join('')}</div><div class="ln">${info}</div></div>`;
  }).join('');
@@ -421,10 +425,11 @@ function render(){
  $('#top h1').textContent=ON?'卓'+ON.t:'ブラックジャック';$('#rst').hidden=!!ON;
  const land=innerWidth>innerHeight&&innerHeight<=560,P=POS[land?'l':'p'],R=S.res,ph=S.phase;
  document.documentElement.style.setProperty('--dw',Math.round(land?Math.min(44,innerHeight*.11):Math.min(54,innerWidth*.13,innerHeight*.065))+'px');
- document.documentElement.style.setProperty('--mw',Math.round(land?Math.min(52,innerHeight*.13):Math.min(64,innerWidth*.16,innerHeight*.075))+'px');
+ const MH=S.hands[ME]||[],cw=MH.reduce((a,h)=>a+1+.5*(h.c.length-1),0); // 札の幅の合計（重ねて半分ずつ見せる）。分けた手が全部1行に収まる大きさにする
+ document.documentElement.style.setProperty('--mw',Math.round(Math.min(land?Math.min(52,innerHeight*.13):Math.min(64,innerWidth*.16,innerHeight*.075),cw?(innerWidth*(land?.5:1)-120-12*MH.length)/cw:99))+'px');
  // ディーラー
  const dc=S.dl.length?S.dl.map((c,i)=>i==1&&!S.rev?'<i class="bk"></i>':card(c)).join(''):'';
- $('#dealer').innerHTML=`<span class="lb">ディーラー（残り ${S.shoe.length}枚）</span><div class="hd">${dc}</div>${S.dl.length?`<span class="tt">${S.rev?ttx(S.dl)+(tot(S.dl).t>21?' バースト':''):val(S.dl[0])==11?'A':val(S.dl[0])}</span>`:''}`;
+ $('#dealer').innerHTML=`<span class="lb">ディーラー（残り ${S.shoe.length}枚）</span><div class="hd">${dc}</div>${S.dl.length?`<span class="tt">${S.rev?ttx(S.dl,0,1)+(tot(S.dl).t>21?' バースト':''):val(S.dl[0])==11?'A':val(S.dl[0])}</span>`:''}`;
  // ほかの席
  let h='';
  for(let i=1;i<N;i++){
@@ -441,10 +446,12 @@ function render(){
  // 案内
  let msg='',sub='';
  const me=S.act[ME];
+ if(me&&ph!='bet'&&ph!='over')window.RANK&&RANK.live('blackjack',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）：配ったら始まった局
  if(ph=='bet'){
   msg=S.rebuy.includes(ME)?'チップを 1,000 に買い直しました':S.shuf&&S.hand>1?'札を混ぜ直しました':'賭けてください';
-  sub=!me?'次のハンドから加わります':S.bet[ME]?'ほかの人を待っています':'チップを選んで「配る」';
- }else if(ph=='ins'){msg='ディーラーの表が A です';sub=me&&S.ins[ME]==null?'インシュランスに入りますか？':'ほかの人を待っています'}
+  sub=!me?'次のハンドから加わります':S.bet[ME]?'ほかの人を待っています':`チップを選んで「配る」<br>賭けは ${MINB}〜${MAXB}`;
+  sub+='<br>ブラックジャックは 3：2<br>インシュランスは 2：1<br>ディーラーはソフト17で止まる'; // 卓に書いてあるルール（定番の卓と同じ）
+ }else if(ph=='ins'){msg='ディーラーの表が A です';sub=!(me&&S.ins[ME]==null)?'ほかの人を待っています':isBJ(S.hands[ME][0].c)?'イーブンマネー：今 1：1 で勝ちを確定できます（しなければ 3：2、ディーラーも BJ なら引き分け）':`インシュランス：賭けの半分（${fmt(S.bet[ME]/2)}）を出し、ディーラーがブラックジャックなら 2：1 で払われます`}
  else if(ph=='play'){
   msg=S.tp==ME?'あなたの番です':`${nm(S.tp)}が考えています…`;
   if(S.tp==ME&&HINT&&HINT.k==hkey())sub='ヒント：'+HINT.t;
@@ -452,7 +459,7 @@ function render(){
  }else if(ph=='dealer')msg='ディーラーの番です';
  else{
   const n=me?R.net[ME]:0;
-  if(me)window.RANK&&RANK.done('blackjack',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:n>0,p:n,id:R.k}); // 人の成績（rank.js）。参加したハンドだけ。勝ち＝チップが増えた
+  if(me)window.RANK&&RANK.done('blackjack',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:n>0,p:n,id:R.k},S); // 人の成績（rank.js）。参加したハンドだけ。勝ち＝チップが増えた
   msg=R.dbj?'ディーラーはブラックジャック':R.d>21?'ディーラーはバースト！':'ディーラーは '+R.d;
   sub=me?(n>0?'あなたは '+sgn(n)+'！':n<0?'あなたは '+sgn(n):'あなたは ±0'):'';
  }
@@ -476,7 +483,7 @@ function drawCtl(){
   return;
  }
  if(ph=='ins'&&me&&S.ins[ME]==null){
-  el.innerHTML=`<div id="bs"><button id="iy" class="bl${hb('y')}" ${S.chips[ME]<S.bet[ME]/2?'disabled':''}>入る（${fmt(S.bet[ME]/2)}）</button><button id="in" class="${hb('n')}">入らない</button><button id="bh">ヒント</button></div>`;
+  el.innerHTML=`<div id="bs">${isBJ(S.hands[ME][0].c)?`<button id="iy" class="bl${hb('y')}" ${S.chips[ME]<S.bet[ME]/2?'disabled':''}>1：1 で確定</button><button id="in" class="${hb('n')}">しない</button>`:`<button id="iy" class="bl${hb('y')}" ${S.chips[ME]<S.bet[ME]/2?'disabled':''}>入る（${fmt(S.bet[ME]/2)}）</button><button id="in" class="${hb('n')}">入らない</button>`}<button id="bh">ヒント</button></div>`;
   return;
  }
  if(ph=='play'&&S.tp==ME){
@@ -495,6 +502,8 @@ function hint(){
  HINT={k:hkey(),a,t:ACT[a]+(a!={D:'d',X:'d',R:'r'}[c]&&why?why:'')+`　あなた ${ttx(h.c)} 対 ディーラー ${val(S.dl[0])==11?'A':val(S.dl[0])}`};
  render();
 }
+// 自分の操作 f を状態にかける。卓で同時に書いて負けたときは送り直さない（net.js が押した人に「もう一度」と知らせる。新しい局面ではその操作が出せないことがある）
+function mine(f){if(f(S)!==false)return go();render();sched()}
 // 自分が状態を変えたら go()：保存（卓なら送る）→ 描く → 次の手番を予約
 function go(){run=1;clearTimeout(timer);if(ON)ON.T.push(S);else save();render();sched()}
 function sched(){
@@ -537,16 +546,16 @@ document.addEventListener('click',e=>{
  if(b.id=='rst'){if(confirm('みんなのチップを 1,000 に戻して、最初から始めますか？')){S=newGame(S.lvs,S.nc);startHand(S,actArr());go()}return}
  if(b.id=='lbc'){saveName();closeLobby();return render()}
  if(b.id=='home')return location.href='./';
- if(b.id=='solo'){saveName();closeLobby();leave();const c=loadChips();S=newGame(loadLv(),loadNc(),c.c,c.r);startHand(S,actArr());return go()}
+ if(b.id=='solo'){saveName();closeLobby();leave();if(S.v)S=soloGame();return go()} // 卓から戻ったとき（S.v は卓の版）は1人用の局面を読み直す
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='bn')return next();
  if(b.dataset.b){BET=Math.min(MAXB,S.chips[ME],(BET||0)+ +b.dataset.b);BET-=BET%10;return render()}
  if(b.id=='bclr'){BET=0;return render()}
- if(b.id=='bdeal'){try{localStorage.setItem('bj-bet',BET)}catch(e){}if(S.phase=='bet'&&S.act[ME]&&!S.bet[ME])mimRec('bet',BET,{b:BET,nb:1});placeBet(S,ME,BET);return go()}
+ if(b.id=='bdeal'){try{localStorage.setItem('bj-bet',BET)}catch(e){}if(S.phase=='bet'&&S.act[ME]&&!S.bet[ME])mimRec('bet',BET,{b:BET,nb:1});const b=BET;return mine(S=>placeBet(S,ME,b))}
  if(b.id=='bh')return hint();
- if(b.id=='iy'){if(S.ins[ME]==null)mimRec('ins',true,{ins:1});insure(S,ME,true);return go()}
- if(b.id=='in'){if(S.ins[ME]==null)mimRec('ins',false,{});insure(S,ME,false);return go()}
- if(b.dataset.a){if(legal(S,ME))mimRec('play',b.dataset.a,{[b.dataset.a]:1});if(act(S,ME,b.dataset.a))go()}
+ if(b.id=='iy'){if(S.ins[ME]==null)mimRec('ins',true,{ins:1});return mine(S=>insure(S,ME,true))}
+ if(b.id=='in'){if(S.ins[ME]==null)mimRec('ins',false,{});return mine(S=>insure(S,ME,false))}
+ if(b.dataset.a){const a=b.dataset.a;if(legal(S,ME))mimRec('play',a,{[a]:1});return mine(S=>act(S,ME,a))}
 });
 addEventListener('resize',()=>render());
 
@@ -598,10 +607,11 @@ async function join(t){
 }
 NET.here('blackjack');
 window.claude?.hot?.snapshot?.(()=>S);
-const start=d=>{if(d&&d.hands){S=d;go()}else{const c=loadChips();S=newGame(loadLv(),loadNc(),c.c,c.r);startHand(S,actArr());render();lobby()}};
+const start=d=>{if(d&&d.hands){S=d;go()}else{S=soloGame();render();sched();lobby()}}; // 続きが CPU やディーラーの番でも止まらない
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
+<script src="lobby.js"></script>
 </body>
 </html>
