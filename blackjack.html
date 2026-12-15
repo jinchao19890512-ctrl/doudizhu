@@ -63,6 +63,8 @@
 #ctl{display:flex;flex-direction:column;gap:6px;min-height:50px;justify-content:center}
 #bs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #bs button{flex:1 1 28%;max-width:170px;padding:0 6px}
+#bs.row{flex-wrap:nowrap;gap:6px}#bs.row button{flex:1 1 0;min-width:0;padding:0 2px;font-size:15px}#bs.row.n5 button{font-size:13px}
+#ms button.hb{margin-top:4px;min-height:30px;padding:0 12px;font-size:13px}
 button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
 #cbs{display:flex;gap:10px;justify-content:center;align-items:center}
 #cbs .ch{--chw:50px;min-width:0;min-height:0;padding:0;font-size:14px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000;cursor:pointer;display:grid;place-items:center;border-width:4px}
@@ -144,7 +146,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
  <h3>テーマ（卓と札）</h3>
  <p>この端末の表示だけが変わります。同じ卓の相手には反映されません。</p>
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
- <p style="opacity:.6;font-size:12px">版 2</p>
+ <p style="opacity:.6;font-size:12px">版 3</p>
  <div class="btns"><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
@@ -461,7 +463,8 @@ function render(){
   msg=R.dbj?'ディーラーはブラックジャック':R.d>21?'ディーラーはバースト！':'ディーラーは '+R.d;
   sub=me?(n>0?'あなたは '+sgn(n)+'！':n<0?'あなたは '+sgn(n):'あなたは ±0'):'';
  }
- $('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;
+ const myt=ph=='ins'&&me&&S.ins[ME]==null||ph=='play'&&S.tp==ME;
+ $('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>${myt?'<button class="sm hb" id="bh">ヒント</button>':''}`;
  // 自分
  const net=R&&me?R.net[ME]:0;
  $('#mine').className=S.tp==ME?'on':'';
@@ -477,17 +480,17 @@ function drawCtl(){
  if(ph=='bet'&&me&&!S.bet[ME]){
   const b=Math.min(BET,MAXB,S.chips[ME]);
   el.innerHTML=`<div id="cbs">${[[10,'w'],[50,'r'],[100,'b'],[500,'v']].map(([v,c])=>`<button class="ch ${c}" data-b="${v}" aria-label="${v} 足す">${v}</button>`).join('')}</div>
-   <div id="bs"><button id="bclr">クリア</button><button class="go" id="bdeal" ${b<MINB?'disabled':''}>配る ${fmt(b)}</button></div>`;
+   <div id="bs"><button id="bclr">クリア</button><button id="bx2" ${b*2>Math.min(MAXB,S.chips[ME])?'disabled':''}>2倍</button><button class="go" id="bdeal" ${b<MINB?'disabled':''}>配る ${fmt(b)}</button></div>`;
   return;
  }
  if(ph=='ins'&&me&&S.ins[ME]==null){
-  el.innerHTML=`<div id="bs">${isBJ(S.hands[ME][0].c)?`<button id="iy" class="bl${hb('y')}" ${S.chips[ME]<S.bet[ME]/2?'disabled':''}>1：1 で確定</button><button id="in" class="${hb('n')}">しない</button>`:`<button id="iy" class="bl${hb('y')}" ${S.chips[ME]<S.bet[ME]/2?'disabled':''}>入る（${fmt(S.bet[ME]/2)}）</button><button id="in" class="${hb('n')}">入らない</button>`}<button id="bh">ヒント</button></div>`;
+  el.innerHTML=`<div id="bs">${isBJ(S.hands[ME][0].c)?`<button id="iy" class="bl${hb('y')}" ${S.chips[ME]<S.bet[ME]/2?'disabled':''}>1：1 で確定</button><button id="in" class="${hb('n')}">しない</button>`:`<button id="iy" class="bl${hb('y')}" ${S.chips[ME]<S.bet[ME]/2?'disabled':''}>入る（${fmt(S.bet[ME]/2)}）</button><button id="in" class="${hb('n')}">入らない</button>`}</div>`;
   return;
  }
  if(ph=='play'&&S.tp==ME){
   const L=legal(S,ME);
-  el.innerHTML=`<div id="bs"><button class="go${hb('h')}" data-a="h">ヒット</button><button class="bl${hb('s')}" data-a="s">スタンド</button><button class="${hb('d')}" data-a="d" ${L.dbl?'':'disabled'}>ダブル</button>
-   <button class="${hb('p')}" data-a="p" ${L.split?'':'disabled'}>スプリット</button><button class="${hb('r')}" data-a="r" ${L.sur?'':'disabled'}>サレンダー</button><button id="bh">ヒント</button></div>`;
+  const bs=[['h','ヒット','go'],['s','スタンド','bl'],L.dbl&&['d','ダブル',''],L.split&&['p','スプリット',''],L.sur&&['r','サレンダー','']].filter(Boolean); // できる操作だけ出す
+  el.innerHTML=`<div id="bs" class="row${bs.length>4?' n5':''}">${bs.map(([a,t,c])=>`<button class="${c}${hb(a)}" data-a="${a}">${t}</button>`).join('')}</div>`;
   return;
  }
  el.innerHTML=`<p class="wait">${!me?'このハンドは見ています':ph=='bet'?'配るのを待っています':ph=='ins'?'ほかの人がインシュランスを決めています':ph=='play'?(S.tp<ME?'自分の番を待っています':'ほかの人の番です'):'ディーラーが引いています'}</p>`;
@@ -549,6 +552,7 @@ document.addEventListener('click',e=>{
  if(b.id=='bn')return next();
  if(b.dataset.b){BET=Math.min(MAXB,S.chips[ME],(BET||0)+ +b.dataset.b);BET-=BET%10;return render()}
  if(b.id=='bclr'){BET=0;return render()}
+ if(b.id=='bx2'){BET=Math.min(MAXB,S.chips[ME],BET*2);return render()}
  if(b.id=='bdeal'){try{localStorage.setItem('bj-bet',BET)}catch(e){}if(S.phase=='bet'&&S.act[ME]&&!S.bet[ME])mimRec('bet',BET,{b:BET,nb:1});const b=BET;return mine(S=>placeBet(S,ME,b))}
  if(b.id=='bh')return hint();
  if(b.id=='iy'){if(S.ins[ME]==null)mimRec('ins',true,{ins:1});return mine(S=>insure(S,ME,true))}
