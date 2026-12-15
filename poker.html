@@ -16,6 +16,8 @@
 #felt::before{left:6%;right:6%;top:12%;bottom:26%}
 #top .chip{margin-left:auto}
 #table{flex:1;position:relative;min-height:0;margin:0 4px}
+/* 幅の狭い iPhone：上の列がボタンで埋まるので、ブラインドは列の下（卓の右上の空き）に重ねる */
+@media(max-width:420px) and (orientation:portrait){#top .chip{position:absolute;right:10px;top:100%;margin-top:4px}#table{margin-top:32px}}
 /* 席：卓の楕円のまわりに置く（位置は JS が % で入れる） */
 .st{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;width:96px;z-index:2;text-align:center}
 .st .av{width:44px;height:44px;font-size:18px}
@@ -26,6 +28,8 @@
 .st .sd{display:flex;gap:2px;margin-top:2px}.st .sd .cd{--w:30px}
 .st .hn{font-size:11px;font-weight:800;background:#ffd34d;color:#3a1d00;border-radius:6px;padding:0 6px;white-space:nowrap}
 .st .bub{position:absolute;bottom:100%;margin-bottom:2px;font-size:13px;padding:2px 10px;z-index:3}
+.st .hn.mk{background:#000a;color:#ddd}
+.st.up .sd{position:absolute;bottom:calc(100% + 17px)}.st.up .hn{position:absolute;bottom:100%;margin-bottom:1px}
 .st.fd{opacity:.45}.st.wn .av{box-shadow:0 0 0 3px #ffd34d,0 0 18px #ffd34d}
 .st .dl{font-size:18px}
 .cp{display:none}
@@ -248,7 +252,7 @@ function startHand(S){
  S.hole=ALL.map(()=>[d.pop(),d.pop()]);S.deck=d;S.board=[];
  S.bet=Array(N).fill(0);S.put=Array(N).fill(0);S.fold=Array(N).fill(false);S.acted=Array(N).fill(false);
  seen(S);
- S.ag=ALL.map(()=>[0,0,0,0]);S.shown=Array(N).fill(null);S.street=0;S.phase='bet';S.res=null;
+ S.ag=ALL.map(()=>[0,0,0,0]);S.shown=Array(N).fill(null);S.street=0;S.phase='bet';S.res=null;S.al=Array(N).fill(0);S.la=null;
  const sb=(S.dealer+1)%N,bb=(S.dealer+2)%N;pay(S,sb,SB);pay(S,bb,BB);
  S.cur=BB;S.minR=BB;S.turn=-2;
  for(let i=1;i<=N;i++){const q=(bb+i)%N;if(need(S,q)){S.turn=q;break}}
@@ -257,8 +261,8 @@ function startHand(S){
 function legal(S,p){
  const toCall=Math.min(S.cur-S.bet[p],S.chips[p]),max=S.bet[p]+S.chips[p];
  const other=ALL.some(q=>q!=p&&!S.fold[q]&&S.chips[q]>0);
- // 一度動いた人は、誰かがきちんと上げ直したときだけもう一度上げられる（足りないオールインでは上げ直せない）
- return{toCall,canRaise:!S.acted[p]&&S.chips[p]>toCall&&other,min:Math.min(S.cur+S.minR,max),max};
+ // 一度動いた人は、自分が動いたあとの上げの合計が満額（直前の上げ幅）以上のときだけもう一度上げられる（TDA 49-A：足りないオールインが重なって満額に届けば上げ直せる）
+ return{toCall,canRaise:(!S.acted[p]||!!S.al&&S.cur-S.al[p]>=S.minR)&&S.chips[p]>toCall&&other,min:Math.min(S.cur+S.minR,max),max};
 }
 // a：'f' フォールド、'c' チェック／コール、'r' ベット／レイズ（to＝このラウンドで出す合計）
 function act(S,p,a,to){
@@ -273,22 +277,30 @@ function act(S,p,a,to){
   const inc=to-S.cur;pay(S,p,to-S.bet[p]);
   if(inc>=S.minR){S.minR=inc;S.acted.fill(false)}
   S.shown[p]={txt:!S.chips[p]?'オールイン':S.cur?'レイズ':'ベット',y:1};
-  S.cur=to;S.ag[p][st]=2;
+  S.cur=to;S.ag[p][st]=2;S.la=[st,p]; // la：最後に攻めた人（ショーダウンで先に見せる）
  }
- S.acted[p]=true;
+ S.acted[p]=true;if(S.al)S.al[p]=S.cur; // al：動いたときの額
  if(ALL.filter(q=>!S.fold[q]).length==1)return finish(S);
  for(let i=1;i<=N;i++){const q=(p+i)%N;if(need(S,q)){S.turn=q;return}}
  S.turn=-2; // この段は終わり。nextStreet() で次の札を開く
 }
 function nextStreet(S){
- S.bet.fill(0);S.cur=0;S.minR=BB;S.acted.fill(false);S.shown.fill(null);
+ S.bet.fill(0);S.cur=0;S.minR=BB;S.acted.fill(false);S.shown.fill(null);S.al=Array(N).fill(0);
  if(S.street==3)return finish(S);
  S.street++;S.board.push(...S.deck.splice(-(S.street==1?3:1)));
  S.turn=-2;
  for(let i=1;i<=N;i++){const q=(S.dealer+i)%N;if(need(S,q)){S.turn=q;break}}
  // 誰も動けない（オールイン同士）ときは turn が -2 のまま。続けて nextStreet() で最後まで開く
 }
-function finish(S){S.bet.fill(0);S.res=settle(S);S.phase='over';S.turn=-1}
+function finish(S){S.bet.fill(0);const ai=ALL.some(i=>!S.fold[i]&&!S.chips[i]);S.res=settle(S);if(S.res.sd)S.res.shw=shows(S,S.res.vals,ai);S.phase='over';S.turn=-1}
+// ショーダウンで札を見せる人（TDA 18-A：リバーで最後に攻めた人から、賭けが無ければボタンの左から順に。前の人に負ける手は伏せて捨てる。オールインがいれば全員見せる）
+function shows(S,vals,ai){
+ const live=ALL.filter(i=>!S.fold[i]),la=S.la&&S.la[0]==3&&!S.fold[S.la[1]]?S.la[1]:-1;
+ const first=la>=0?la:(S.dealer+1)%N; // 降りていてもよい（そこから時計回りに近い順）
+ const shw=Array(N).fill(false);let best=-1;
+ for(const i of live.sort((a,b)=>(a-first+N)%N-(b-first+N)%N))if(ai||vals[i]>=best){shw[i]=true;best=Math.max(best,vals[i])}
+ return shw;
+}
 
 // ── CPU ──
 // 配られた2枚の点数（Chen の式。AA＝20、72 の色違い＝−1）
@@ -527,7 +539,10 @@ function drawLv(){
 }
 // 1人で遊ぶときの持ちチップ。ハンドの途中で閉じたら、そのハンドで出した分は戻す
 const loadChips=()=>{try{const v=JSON.parse(localStorage.getItem('poker-chips'));if(v&&v.c.length==N&&v.c.every(x=>x>=0))return v}catch(e){}return{c:null,r:null}};
-const save=()=>{try{localStorage.setItem('poker-chips',JSON.stringify({c:S.chips.map((x,i)=>x+(S.phase=='over'?0:S.put[i])),r:S.rb}))}catch(e){}};
+const save=()=>{try{localStorage.setItem('poker-chips',JSON.stringify({c:S.chips.map((x,i)=>x+(S.phase=='over'?0:S.put[i])),r:S.rb}));localStorage.setItem('poker-solo',JSON.stringify(S))}catch(e){}};
+// 1人対局の途中の局面（閉じて開き直しても、そのハンドの続きから）。壊れていれば使わない
+const loadSolo=()=>{try{const v=JSON.parse(localStorage.getItem('poker-solo'));if(v&&v.hole&&v.chips&&v.chips.length==N&&v.al)return v}catch(e){}return null};
+const soloS=()=>{const v=loadSolo();if(v){v.lvs=loadLv();if(v.phase=='over')startHand(v);return v}const c=loadChips(),g=newGame(loadLv(),c.c,c.r);startHand(g);return g};
 const potTot=()=>S.put.reduce((a,b)=>a+b,0);
 
 // 札の絵は Adrian Kennard さんの SVG トランプ（CC0、www.me.uk/cards）
@@ -572,25 +587,28 @@ function render(){
   if(S.bet[p])h+=`<div class="bt" style="left:${bx}%;top:${by}%">${chips(S.bet[p])}</div>`;
   if(p==S.dealer)h+=`<div class="db" style="left:${lerp(x,cx,i==0?.3:.2)+(i==0||i==3?12:x<50?4:-4)}%;top:${lerp(y,cy,i==0?(land?.36:.3):.2)+(i==0||i==3?0:8)}%">D</div>`;
   if(i==0)continue;
-  const show=over&&R.sd&&!S.fold[p],won=over&&R.win[p]>0;
-  h+=`<div class="st${S.turn==p&&!over?' on':''}${S.fold[p]?' fd':''}${won?' wn':''}" style="left:${x}%;top:${y}%">
+  const show=over&&R.sd&&!S.fold[p]&&(!R.shw||R.shw[p]),muck=over&&R.sd&&!S.fold[p]&&!show,won=over&&R.win[p]>0;
+  // up：縦画面の上の左右2席は、見せた札を席の上に出す（下に出すと場の札に重なる）
+  h+=`<div class="st${S.turn==p&&!over?' on':''}${S.fold[p]||muck?' fd':''}${won?' wn':''}${!land&&(i==2||i==4)?' up':''}" style="left:${x}%;top:${y}%">
    ${S.shown[p]&&!over?`<span class="bub ${S.shown[p].y?'y':''}">${S.shown[p].txt}</span>`:''}
-   <div class="av c${p}">${nm1(p)}${!S.fold[p]&&!show?'<span class="hc"><i class="bk"></i><i class="bk"></i></span>':''}</div>
+   <div class="av c${p}">${nm1(p)}${!S.fold[p]&&!show&&!muck?'<span class="hc"><i class="bk"></i><i class="bk"></i></span>':''}</div>
    <div class="who2"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span><span class="sc">${fmt(S.chips[p])}</span>
    ${over&&R.net[p]&&(R.sd||won)?`<b class="dl ${R.net[p]>0?'plus':'minus'}">${sgn(R.net[p])}</b>`:''}</div>
-   ${show?`<div class="sd">${S.hole[p].map(c=>card(c,b5&&!b5.includes(c)?'dim':'')).join('')}</div><span class="hn">${hname(R.vals[p])}</span>`:''}
+   ${muck?'<span class="hn mk">伏せた</span>':''}${show?`<div class="sd">${S.hole[p].map(c=>card(c,b5&&!b5.includes(c)?'dim':'')).join('')}</div><span class="hn">${hname(R.vals[p])}</span>`:''}
   </div>`;
  }
  $('#seats').innerHTML=h;
  const inPot=potTot()-S.bet.reduce((a,b)=>a+b,0);
- $('#pot').innerHTML=!over&&inPot?chips(inPot).replace('class="am">','class="am">ポット '):'';
+ const tot=potTot(); // 定番の卓のように、前に出ている賭けも足した合計を出す（「ポット」ボタンの基準）
+ $('#pot').innerHTML=over||!tot?'':(inPot?chips(inPot).replace('class="am">','class="am">ポット '):'')+(tot>inPot?`<span class="am">合計 ${fmt(tot)}</span>`:'');
  $('#board').innerHTML=[0,1,2,3,4].map(i=>S.board[i]!=null?card(S.board[i],b5&&!b5.includes(S.board[i])?'dim':''):'<div class="ph"></div>').join('');
  const SN=['配った直後','フロップ','ターン','リバー'];
  let msg='',sub='';
  if(over){
   const ws=[...new Set(R.pots.filter(x=>!R.sd||!x.u).flatMap(x=>x.w))];
-  // サイドポットを別の人が取ったときは、人ごとに役を書く
-  msg=R.sd?(new Set(ws.map(i=>R.vals[i])).size>1?ws.map(i=>nm(i)+'（'+hname(R.vals[i])+'）').join('・')+'の勝ち':ws.map(nm).join('・')+'の勝ち（'+hname(R.vals[ws[0]])+'）'):`${nm(ws[0])}が ${fmt(R.win[ws[0]])} をもらいました`;
+  // 役の名前ごとにまとめる（サイドポットを別の人が取ったときも、同じ役を人ごとに繰り返さない）
+  const gs={};for(const i of ws)(gs[hname(R.vals[i])]??=[]).push(nm(i));
+  msg=R.sd?Object.entries(gs).map(([k,v])=>v.join('・')+'（'+k+'）').join('、')+'の勝ち':`${nm(ws[0])}が ${fmt(R.win[ws[0]])} をもらいました`;
   sub=R.sd?'':'ほかの人が全員降りました';
  }else{
   msg=S.rebuy&&S.rebuy.length&&S.street==0&&!S.put.some((x,i)=>x>(i==(S.dealer+1)%N?SB:i==(S.dealer+2)%N?BB:0))?S.rebuy.map(nm).join('・')+'がチップを 2,000 に買い直しました':SN[S.street];
@@ -615,7 +633,7 @@ function drawCtl(){
   `<div id="bs"><button id="bf" ${L.toCall?'':'disabled'}>フォールド</button><button id="bc" class="bl">${L.toCall?(L.toCall>=S.chips[ME]?'オールイン ':'コール ')+fmt(L.toCall):'チェック'}</button>${L.canRaise?`<button class="go" id="br"></button>`:''}</div>`;
  rzLabel();
 }
-const rzLabel=()=>{const b=$('#br');if(b)b.textContent=(RZ>=S.bet[ME]+S.chips[ME]?'オールイン ':S.cur?'レイズ ':'ベット ')+fmt(RZ)};
+const rzLabel=()=>{const b=$('#br');if(b)b.textContent=RZ>=S.bet[ME]+S.chips[ME]?'オールイン '+fmt(RZ):S.cur?fmt(RZ)+' までレイズ':'ベット '+fmt(RZ)};
 function drawRes(){
  const el=$('#res'),R=S.res;
  if(R)window.RANK&&RANK.done('poker',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.net[ME]>0,p:R.net[ME],id:R.k}); // 人の成績（rank.js）。降りて終わったハンドも数える
@@ -669,7 +687,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rst'){if(confirm('みんなのチップを 2,000 に戻して、最初から始めますか？')){S=newGame(S.lvs);startHand(S);go()}return}
  if(b.id=='lbc'){saveName();closeLobby();return render()}
  if(b.id=='home')return location.href='./';
- if(b.id=='solo'){saveName();closeLobby();leave();const c=loadChips();S=newGame(loadLv(),c.c,c.r);startHand(S);return go()}
+ if(b.id=='solo'){saveName();closeLobby();leave();S=soloS();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rn'||b.id=='bn')return next();
@@ -735,7 +753,7 @@ async function join(t){
 }
 NET.here('poker');
 window.claude?.hot?.snapshot?.(()=>S);
-const start=d=>{if(d&&d.hole){S=d;if(!Array.isArray(S.lvs))S.lvs=Array(N).fill(S.lv??1);if(S.phase=='over')startHand(S);go()}else{const c=loadChips();S=newGame(loadLv(),c.c,c.r);startHand(S);render();lobby()}};
+const start=d=>{if(d&&d.hole){S=d;if(!Array.isArray(S.lvs))S.lvs=Array(N).fill(S.lv??1);if(S.phase=='over')startHand(S);go()}else{S=soloS();render();lobby()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
