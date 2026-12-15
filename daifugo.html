@@ -313,7 +313,7 @@ function aiPlay(S,p){
 function look(S,p,cands,ex){
  const h=S.hands[p],fix=S.hands.map(()=>[]),cap=S.hands.map(()=>99);
  if(ex)for(const g of S.gv||[]){
-  if(g.f==p)fix[g.t].push(...g.cs.filter(x=>!S.out.includes(x)));
+  if(g.f==p)fix[g.t].push(...g.cs.filter(x=>!S.out.includes(x)&&!h.includes(x))); // 渡した札が交換で返ってきたら、それは自分の手にある
   else if(g.t==p&&S.title&&S.title[g.f]>S.title[p])cap[g.f]=Math.min(cap[g.f],...g.cs); // 貧しい側は最も強い札を渡す
  }
  const unseen=ALL.filter(x=>!h.includes(x)&&!S.out.includes(x)&&!fix.some(f=>f.includes(x)));
