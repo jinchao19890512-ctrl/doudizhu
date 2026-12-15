@@ -590,7 +590,7 @@ addEventListener('resize',()=>render());
 const saveName=()=>{try{localStorage.setItem('ddz-nm',$('#nmi').value.trim().slice(0,8))}catch(e){}};
 function drawTables(v,err){
  $('#tbs').innerHTML=[1,2,3,4].map(t=>{
-  const st=v&&v[t]||{},who=ALL.map(n=>st[n]?esc(st[n].nm):null),full=who.every(x=>x),k=who.filter(x=>x).length;
+  const st=v&&v[t]||{},who=ALL.map(n=>st[n]?esc((x=>x&&x!='あなた'?x:'ゲスト'+(n+1))((st[n].nm||'').trim())):null),full=who.every(x=>x),k=who.filter(x=>x).length;
   const txt=err?err:v===undefined?'接続中…':k?who.filter(x=>x).join('・')+`（${k}人）`:`空席（着席するとCPU${S?S.nc:loadNc()}人と開始）`;
   return`<button data-t="${t}" ${err||full||v===undefined?'disabled':''}><b>卓${t}${full?'（満席）':''}</b><span>${txt}</span></button>`;
  }).join('');
