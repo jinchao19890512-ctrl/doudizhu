@@ -539,7 +539,7 @@ function drawMsg(){
    if(S.sel<0)s='あなたの番です。手札を1枚選んでください';
    else{const k=matches(S,S.sel).length;s=k==2?'取る札を場から選んでください（光っている2枚）':k?'「出す」かもう一度押すと、光っている札を取ります':'合う札が場にありません。「出す」かもう一度押すと場に置きます'}
   }
- }else if(S.phase!='draw')s=`${nm(S.turn)}が考えています…`;
+ }else s=S.phase=='draw'?`${nm(S.turn)}が山をめくります…`:`${nm(S.turn)}が考えています…`;
  $('#ms').innerHTML=`<p>${p}<small>${s}</small></p>`;
 }
 function drawRes(){
