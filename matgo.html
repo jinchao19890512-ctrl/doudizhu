@@ -260,7 +260,7 @@ function chong(S,take){ // 総統で上がる（10点）か、そのまま先手
 }
 function goStop(S,go){
  const p=S.turn;
- if(!go)return end(S,p);
+ if(!go){end(S,p);S.res.stop=1;return}
  S.go[p]++;S.gs[p]=best(S.caps[p]).sum;S.ev=['고'];S.stole=0;S.played=null;S.flip=null;S.took=[];next(S);
 }
 function end(S,w){
@@ -470,10 +470,11 @@ function render(){
  // 直前の手で何が起きたか：出した札・山からめくった札・取った枚数、と特別なこと
  const cn=c=>`${mo(c)+1}月${TN[ty(c)]}`,pp=[];
  if(S.lastP>=0&&!S.ev.includes('고')&&(S.played||S.flip!=null)){
-  pp.push(S.played?cn(S.played[0])+(S.played.length>1?`ほか${S.played.length}枚`:'')+'を出す':'めくるだけ');
+  const done=S.phase!='pick2'||S.turn!=S.lastP;
+  pp.push(S.played?cn(S.played[0])+(S.played.length>1?`ほか${S.played.length-1}枚`:'')+(!done?'を出す':S.took.includes(S.played[0])?'を出して取り':'を出して場へ'):'めくるだけ');
   const fw=S.phase=='pick2'&&S.turn==S.lastP?'をめくった':S.took.includes(S.flip)?'をめくって取った':'をめくって場へ';
   if(S.flip!=null)pp.push(`山から${cn(S.flip)}${fw}`);
-  if(S.phase!='pick2'||S.turn!=S.lastP)pp.push(S.took.length?`合わせて${S.took.length}枚取った`:'取れずに場へ');
+  if(done&&S.took.length)pp[pp.length-1]+=`（計${S.took.length}枚取った）`;
  }
  const sp=S.ev&&S.ev.length?S.ev.map(x=>EVN[x]).join(' ')+(S.stole?`（かすを${S.stole}枚もらう）`:''):'';
  const ev=pp.length||sp?who+'：'+pp.join('、')+(pp.length&&sp?'。':'')+sp:'';
@@ -546,7 +547,7 @@ function drawRes(){
  if(R.w<0){el.innerHTML=`<h2>流れ（나가리）</h2><p class="sub">誰も上がらないまま札がなくなりました。次の局は点が${Math.min(S.nag*2,8)}倍です</p><div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">次の局</button></div>`;return}
  const win=R.w==ME,bd=S.bon?S.bon[ME]-S.bon[1-ME]:0;
  el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利！':'敗北…'}</h2>
- <p class="sub">${win?'あなた':nm(R.w)}が上がりました</p>
+ <p class="sub">${win?'あなた':nm(R.w)}が${R.stop?'ストップして':''}上がりました${R.stop?'（7点以上でゴーかストップを選べます）':''}</p>
  <table>${R.rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
  <tr class="tot"><td>あなたの点</td><td style="color:${win?'#d9661f':'#2554b8'}">${sgn(win?R.pay:-R.pay)}</td></tr>${bd?`<tr><td>첫뻑・연뻑（その場で受け渡し済み）</td><td>${sgn(bd)}</td></tr><tr class="tot"><td>この局の通算の増減</td><td>${sgn((win?R.pay:-R.pay)+bd)}</td></tr>`:''}</table>
  <div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">次の局</button></div>`;
