@@ -57,11 +57,13 @@ def back(cx, cy, w, rot=0):  # common.css の .bk と同じ色
             f'<rect x="{-w/2+12:.1f}" y="{-h/2+12:.1f}" width="{w-24:.1f}" height="{h-24:.1f}" rx="5" fill="none" stroke="#ffffff66" stroke-width="2"/></g>')
 
 
-def tile(name, cx, cy, w, rot=0):  # 麻雀牌：裏（Back）を少し下にずらして厚みを出し、表（Front）に図柄を重ねる
-    h, d = w * 4 / 3, w * .16
+def tile(name, cx, cy, w, rot=0):  # 麻雀牌：青い裏（common.css の .bk の色）を少し下にずらして厚みを出し、表（Front）に図柄を重ねる。name='Back' は伏せた牌
+    h, d, r = w * 4 / 3, w * .16, w * .13
     u = lambda n, y: f'<use href="#c{n}" x="{-w/2:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}"/>'
-    return (f'<g transform="translate({cx:.1f} {cy:.1f}) rotate({rot:.1f})" filter="url(#sh)">'
-            + u('Back', -h/2 + d) + u('Front', -h/2) + (u(name, -h/2) if name else '') + '</g>')
+    bk = lambda y, k: (f'<rect x="{-w/2:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{r:.1f}" fill="#244a86" stroke="#fff" stroke-width="{w*.04:.1f}"/>'
+                       + (f'<rect x="{-w/2+w*.12:.1f}" y="{y+w*.12:.1f}" width="{w*.76:.1f}" height="{h-w*.24:.1f}" rx="{r*.6:.1f}" fill="none" stroke="#ffffff66" stroke-width="{w*.025:.1f}"/>' if k else ''))
+    face = bk(-h/2, True) if name == 'Back' else u('Front', -h/2) + u(name, -h/2)
+    return (f'<g transform="translate({cx:.1f} {cy:.1f}) rotate({rot:.1f})" filter="url(#sh)">' + bk(-h/2 + d, False) + face + '</g>')
 
 
 def hwatu_back(cx, cy, w, rot=0):  # 韓国の花札（화투）の裏は赤
@@ -133,6 +135,10 @@ SCENES = {
              + row(['01h', '03h', '08h'], 330, 205, 124, 74)  # 光
              + row(['02t', '04t', '08t'], 140, 430, 124, 74)  # 고도리（鳥の3枚）
              + row(['01r', '02r', '03r'], 512, 430, 124, 74),  # 홍단（赤い短冊3枚）
+    'blackjack': card('9C', 348, 182, 120, -5) + back(452, 184, 120, 5)  # ディーラー：1枚は伏せたまま
+                 + chips(130, 500, 7, '#d8322a') + chips(214, 548, 3, '#222b3a', '#ffd34d') + chips(660, 520, 4, '#2f8fd8')
+                 + '<ellipse cx="400" cy="458" rx="150" ry="104" fill="none" stroke="#ffffff44" stroke-width="5"/>'  # 賭けの丸
+                 + card('QH', 354, 446, 150, -8) + card('AS', 448, 452, 150, 7),  # 自分：ブラックジャック
     'hanafuda': fan(['01h', '03h', '08h', '11h', '12h'], 400, 250, 172, 700, 10, 282),
 }
 
