@@ -412,18 +412,20 @@ const lvName=v=>LV[v]??(typeof v=='string'&&v.startsWith('p:')?v.slice(2)+'（CP
 const altActs=(S,p)=>[0,1,2].map(l=>aiAct({...S,lvs:ALL.map(()=>l)},p));
 // 手の比べ方：降りる・つく・上げる・オールインの4つ（上げる額はぴったりそろわないので比べない）
 const actKey=(S,p,d)=>d.a=='r'&&d.to>=legal(S,p).max?'a':d.a;
+// mimic.js が読めない・失敗しても対局は続ける（MIMIC を使うところは全部これを通す）
+const mm=(f,d)=>{try{return window.MIMIC?f(MIMIC):d}catch(e){return d}};
 // 人が1手打つたびに数える。癖 bp＝上げた額（いまの額からの上乗せ）÷ポットの %、上げた回数で割ると平均
 function mimRec(a,to){
  const k=actKey(S,ME,{a,to}),pot=potTot();
- MIMIC.record('poker',myName(),{human:k,lv:altActs(S,ME).map(d=>actKey(S,ME,d)),f:{[k]:1,bp:a=='r'&&k!='a'&&pot?Math.round((to-S.cur)*100/pot):0}});
+ mm(M=>M.record('poker',myName(),{human:k,lv:altActs(S,ME).map(d=>actKey(S,ME,d)),f:{[k]:1,bp:a=='r'&&k!='a'&&pot?Math.round((to-S.cur)*100/pot):0}}));
 }
 // 人まね CPU：一致の割合で段を選び、上げる額はその人の平均の上げ幅に寄せる
 function mimAct(S,p,name){
- const l=MIMIC.pick('poker',name),d=aiAct({...S,lvs:ALL.map(()=>l)},p),f=(MIMIC.prof('poker',name)||{}).f||{},L=legal(S,p);
- if(d.a=='r'&&d.to<L.max&&f.r>=5)d.to=Math.max(L.min,Math.min(L.max,Math.round((S.cur+f.bp/f.r/100*potTot())/10)*10));
+ const l=mm(M=>M.pick('poker',name),1),d=aiAct({...S,lvs:ALL.map(()=>l)},p),f=mm(M=>M.prof('poker',name),null)?.f||{},L=legal(S,p);
+ if(d.a=="r"&&d.to<L.max&&f.r>=5&&f.bp>0)d.to=Math.max(L.min,Math.min(L.max,Math.round((S.cur+f.bp/f.r/100*potTot())/10)*10));
  return d;
 }
-let MIM=[];MIMIC.list('poker',a=>{MIM=a;if($('#dl').open)drawLv()});
+let MIM=[];mm(M=>M.list('poker',a=>{MIM=a;if($('#dl').open)drawLv()}));
 function drawLv(){
  $('#lvsel').innerHTML=ALL.filter(p=>!human(p)).map(p=>`<div class="lvr"><span>${nm(p)}</span>${(v=>v.includes(S.lvs[p])?v:v.concat(S.lvs[p]))([0,1,2].concat(MIM.map(x=>'p:'+x.nm))).map(l=>`<button class="sm${S.lvs[p]===l?' sel':''}" data-lp="${p}" data-lv="${esc(l)}">${esc(lvName(l))}</button>`).join('')}</div>`).join('')+
   `<div class="lvr"><span>全員</span>${[0,1,2].map(l=>`<button class="sm" data-lp="a" data-lv="${l}">${LV[l]}</button>`).join('')}</div>`;
@@ -576,7 +578,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rn'||b.id=='bn')return next();
  if(!S||S.turn!=ME||S.phase!='bet')return;
  if(b.dataset.q)return quick(b.dataset.q);
- if(/^b[fcr]$/.test(b.id))mimRec(b.id[1],RZ);
+ if(/^b[fcr]$/.test(b.id))try{mimRec(b.id[1],RZ)}catch(e){}
  if(b.id=='bf'){act(S,ME,'f');return go()}
  if(b.id=='bc'){act(S,ME,'c');return go()}
  if(b.id=='br'){act(S,ME,'r',RZ);return go()}
