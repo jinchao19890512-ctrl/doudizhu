@@ -12,7 +12,7 @@
 //  T.leave()                           … 席を立つ
 (()=>{
 const FB={apiKey:'AIzaSyA1c152NDK340kwjV13qjIMP6agDo48y5c',authDomain:'doudizhu-90e0d.firebaseapp.com',databaseURL:'https://doudizhu-90e0d-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'doudizhu-90e0d',appId:'1:1017983262799:web:041c121bda7c2d9a2f8a3a'};
-const GAMES=['ddz','daifugo','poker','hanafuda','matgo','riichi','sichuan'];
+const GAMES=['ddz','daifugo','poker','hanafuda','matgo','riichi','sichuan','blackjack'];
 let fbp=null;
 function fb(){
  return fbp||(fbp=new Promise((ok,ng)=>{
