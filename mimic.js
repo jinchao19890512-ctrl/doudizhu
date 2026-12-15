@@ -11,7 +11,7 @@
 const MIN=200,Q='mimic-q',cache={};
 const key=nm=>encodeURIComponent(nm).replace(/[.%]/g,c=>c=='.'?'_2E':'_');
 // 1拍おいて呼ぶ：闘地主は fb をページの後ろで宣言するので、読み込み中に呼ぶとまだ無い。失敗しても投げずに reject で返す
-const db=()=>Promise.resolve().then(()=>window.NET?NET.fb():window.fb());
+const db=()=>Promise.resolve().then(()=>{const f=window.NET?NET.fb:window.fb;if(typeof f!='function')throw Error('fb がまだ無い');return f()});
 // 手が同じか：配列はソートして比べる（札の並び順の違いは同じ手）
 const norm=a=>Array.isArray(a)?JSON.stringify(a.slice().sort()):JSON.stringify(a===undefined?null:a);
 const load=()=>{try{return JSON.parse(localStorage.getItem(Q))||{}}catch(e){return{}}};
@@ -31,11 +31,11 @@ function record(game,nm,{human,lv,f}){
 let busy=0;
 function flush(){
  if(busy)return;busy=1;
- const q=load(),ids=Object.keys(q);
+ let q,ids;try{q=load();ids=Object.keys(q)}catch(e){ids=[]}
  if(!ids.length){busy=0;return}
  db().then(D=>Promise.all(ids.map(id=>{const d=q[id];
   return D.ref('prof/'+id).transaction(c=>add(c,d)).then(r=>{if(r.committed){const q2=load();q2[id]=add(q2[id],d,-1);if(q2[id].n<=0)delete q2[id];store(q2)}});
- }))).catch(()=>{}).then(()=>{busy=0});
+ }))).catch(()=>{}).finally(()=>{busy=0});
 }
 function list(game,cb){
  let off=()=>{};

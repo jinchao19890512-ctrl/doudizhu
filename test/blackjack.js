@@ -65,12 +65,30 @@ const BS=[['TS 6H','TD',two,'r'],['TS 4H 2C','TD',no,'h'],['AS 7H','3D',two,'d']
  ['9S 9H','7D',two,'s'],['9S 9H','8D',two,'p'],['6S 5H','AD',two,'h'],['6S 5H','TD',two,'d'],['TS 2H','4D',two,'s'],['TS 2H','2D',two,'h'],['5S 5H','9D',two,'d'],
  ['TS TH','6D',two,'s'],['AS AH','TD',two,'p'],['AS 6H','2D',two,'h'],['AS 6H','3D',two,'d'],['4S 4H','5D',two,'p'],['4S 4H','5D',{dbl:true,split:false,sur:false},'h'],['9S 8H','AD',two,'s'],['AS 8H','6D',two,'s']];
 for(const[c,u,l,a]of BS)eq(basic(H(c),id(u),l),a,'基本戦略 '+c+' 対 '+u);
-// 席ごとの段：16 対 10（3枚）で初級・中級はヒット、カウントが高ければ上級はスタンド
-{const S=newGame([1,0,1,2,1],0,Array(N).fill(1000));startHand(S,[1,1,1,1,0]);S.shoe=H('TS 9H 4D 2C TD 5S 3H 4C 5C 6C 2D 8D 2H 7S 7D').reverse();for(const p of[0,1,2,3])placeBet(S,p,100);
- // 席1〜3 に同じ 16（3枚）を持たせる
+// 席ごとの段：16 対 10（3枚）で中級・上級はヒット、カウントが高ければ達人はスタンド
+{const S=newGame([2,1,2,3,2],0,Array(N).fill(1000));startHand(S,[1,1,1,1,0]);S.shoe=H('TS 9H 4D 2C TD 5S 3H 4C 5C 6C 2D 8D 2H 7S 7D').reverse();for(const p of[0,1,2,3])placeBet(S,p,100);
  S.hands[1][0].c=H('TS 4H 2C');S.hands[2][0].c=H('TS 4H 2C');S.hands[3][0].c=H('TS 4H 2C');S.dl=H('TD 7C');S.rc=20;
- S.tp=1;S.th=0;eq(cpuAct(S,1),'h','席1 初級は 16 なら引く');S.tp=2;eq(cpuAct(S,2),'h','席2 中級は 16 対 10 でヒット');S.tp=3;eq(cpuAct(S,3),'s','席3 上級はカウントが高いと 16 対 10 でスタンド');
- eq(B.lvMoves(S,3,'play'),['h','h','s'],'人の手番で各段の手');eq(B.lvMoves(S,3,'bet')[0],50,'各段の賭け額（初級は50）');ok(B.lvMoves(S,3,'bet')[2]==300,'上級はカウントが高いと 300')}
+ S.tp=1;S.th=0;eq(cpuAct(S,1),'h','席1 中級は 16 対 10 でヒット');S.tp=2;eq(cpuAct(S,2),'h','席2 上級は 16 対 10 でヒット');S.tp=3;eq(cpuAct(S,3),'s','席3 達人はカウントが高いと 16 対 10 でスタンド');
+ eq(B.lvMoves(S,3,'play').slice(1),['h','h','s'],'人の手番で各段の手（中級・上級・達人）');eq(B.lvMoves(S,3,'bet'),[50,50,50,150],'各段の賭け額（達人だけカウントで変わる）');eq(cpuBet(S,3),150,'達人はカウントが高いと 150');ok(cpuIns(S,3)&&!cpuIns(S,2),'インシュランスは達人だけ（TC 3 以上）')}
+// 段ごとの手：cs 対 表 u を、トゥルーカウント tc（rc を残り枚数に合わせて作る）で打たせる
+function lvAct(lv,cs,u,tc=0){
+ const S=newGame(lv,0,Array(N).fill(1000));startHand(S,[1,0,0,0,0]);S.shoe=Array(312).fill(id('5S'));placeBet(S,0,100);
+ S.phase='play';S.tp=0;S.th=0;S.hands[0]=[{c:H(cs),b:100}];S.dl=[id(u),id('5S')];S.rc=tc*S.shoe.length/52;return cpuAct(S,0);
+}
+const LVT=[
+ // [段, 手, 表, TC, 期待, 説明]
+ [1,'AS 7H','3D',0,'s','中級はソフト18をダブルしない'],[2,'AS 7H','3D',0,'d','上級はソフト18 対 3 でダブル'],
+ [1,'9S 9H','5D',0,'s','中級は 9・9 を分けない'],[1,'8S 8H','TD',0,'p','中級も 8・8 は分ける'],[1,'TS 6H','TD',0,'h','中級はサレンダーしない'],
+ [1,'6S 5H','9D',0,'d','中級もハード 11 はダブル'],[1,'TS 2H','4D',0,'s','中級：ハード 12 対 4 はスタンド'],
+ [3,'TS 4H','TD',3,'r','達人：14 対 10 は TC+3 でサレンダー'],[3,'TS 4H','TD',2,'h','達人：14 対 10 は TC+2 ならヒット'],
+ [3,'TS 5H','TD',-1,'h','達人：15 対 10 は TC 0 未満ならヒット'],[3,'TS 5H','AD',1,'r','達人：15 対 A は TC+1 でサレンダー'],
+ [3,'TS TH','6D',4,'p','達人：10・10 対 6 は TC+4 で分ける'],[3,'TS TH','5D',4,'s','達人：10・10 対 5 は TC+4 では分けない'],
+ [3,'6S 5H','AD',1,'d','達人：11 対 A は TC+1 でダブル'],[3,'TS 2H','4D',-1,'h','達人：12 対 4 は TC 0 未満ならヒット'],
+ [3,'TS 3H','2D',-2,'h','達人：13 対 2 は TC−1 未満ならヒット'],[3,'TS 6H','TD',-1,'r','達人：16 対 10 は表どおりサレンダー'],
+ [3,'8S 8H','TD',5,'p','達人：8・8 は降りずに分ける'],[3,'AS 7H','9D',5,'h','達人：ソフトの手は表どおり'],
+];
+for(const[lv,c,u,tc,a,m]of LVT)eq(lvAct(lv,c,u,tc),a,m);
+{let h=0,s0=0;for(let i=0;i<2000;i++){const x=lvAct(0,'TS 3H','TD');x=='h'?h++:s0++}ok(h>1200&&h<1470&&s0>0,'初級は 13 を勘で引いたり止めたり（約 2/3 引く） '+h)}
 console.log('基本戦略：',ng?'NG あり':'OK','（'+BS.length+' 手）');
 
 // 4) 回す：席 act の CPU が段 lv で打つ。edge＝損した額÷最初に賭けた額
@@ -88,18 +106,23 @@ function sim(hands,lv,seats=1,check){
    for(let p=0;p<seats;p++)if(S.res.net[p]!=S.res.win[p]-S.put[p])throw'増減が合わない'}
  }
  const m=net/wag,se=Math.sqrt(sq/hands-(net/hands)**2)/Math.sqrt(hands)/(wag/hands);
- return{m,se,avg:wag/hands};
+ return{m,se,avg:wag/hands,ph:net/hands,phse:Math.sqrt(sq/hands-(net/hands)**2)/Math.sqrt(hands)};
 }
 const ALL5=[...Array(N).keys()];
 const act_=S=>act(S,S.tp,cpuAct(S,S.tp));
-sim(200000,2,5,true);console.log('5席・上級で20万ハンド：持ちチップの合計と増減が毎ハンド一致 OK');
+sim(200000,3,5,true);console.log('5席・達人で20万ハンド：持ちチップの合計と増減が毎ハンド一致 OK');
 // 靴を最後まで数えるとランニングカウントは 0
 {const S=newGame(1,0);startHand(S,[1,0,0,0,0]);let rc=0;for(const c of S.shoe)rc+=B.hilo(c);eq(rc,0,'ハイロー法で6デッキを全部数えると 0')}
 console.log('確かめ：',n,'件中 NG',ng);
+if(process.argv[2]==='0'){process.exitCode=ng?1:0;return}
 const M=+process.argv[2]||2e6;
 const pct=x=>(x*100).toFixed(3)+'%';
-for(const[lv,nm]of[[1,'中級（基本戦略・定額）'],[0,'初級（ディーラーのまね）'],[2,'上級（基本戦略＋ハイロー法・賭け 20〜300）']]){
- const t=Date.now(),r=sim(M,lv);
- console.log(`${nm}：${M.toLocaleString()} ハンド、プレイヤーの損 ${pct(-r.m)} ± ${pct(r.se)}（1ハンドの平均の賭け ${r.avg.toFixed(1)}、${((Date.now()-t)/1000).toFixed(1)}秒）`);
+// 4段の強さ：賭けた額あたり（m）と1ハンドあたり（ph）の収支。95% の幅（±1.96×標準誤差）が隣の段と重ならないこと
+const NM=['初級（勘）','中級（表の一部）','上級（基本戦略・定額 50）','達人（基本戦略＋ハイロー法・賭け 10〜150）'],RS=[];
+for(const lv of[0,1,2,3]){
+ const t=Date.now(),r=sim(M,lv);RS.push(r);
+ console.log(`${NM[lv]}：${M.toLocaleString()} ハンド、賭けた額あたり ${pct(r.m)} ± ${pct(1.96*r.se)}、1ハンドあたり ${r.ph.toFixed(3)} ± ${(1.96*r.phse).toFixed(3)} チップ（平均の賭け ${r.avg.toFixed(1)}、${((Date.now()-t)/1000).toFixed(1)}秒）`);
 }
+for(let lv=1;lv<4;lv++){const a=RS[lv-1],b=RS[lv];
+ console.log(`${NM[lv]} ＞ ${NM[lv-1]}：賭けた額あたり ${b.m-1.96*b.se>a.m+1.96*a.se?'重ならない':'重なる'}、1ハンドあたり ${b.ph-1.96*b.phse>a.ph+1.96*a.phse?'重ならない':'重なる'}`)}
 process.exitCode=ng?1:0;
