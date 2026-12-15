@@ -154,7 +154,7 @@
 const TY=['hrkk','trkk','hrkk','trkk','trkk','trkk','trkk','htkk','trkk','trkk','htrk','hkkk'];
 const MN=['松','梅','桜','藤','菖蒲','牡丹','萩','芒','菊','紅葉','柳','桐'];
 const ALL=[...Array(48).keys()];
-const mon=id=>id>>2,typ=id=>TY[id>>2][id&3];
+const TYA=ALL.map(id=>TY[id>>2][id&3]),mon=id=>id>>2,typ=id=>TYA[id];
 const SAKE=32,RAIN=40;
 const SP={0:'松に鶴',1:'松に赤短',4:'梅に鶯',5:'梅に赤短',8:'桜に幕',9:'桜に赤短',12:'藤に不如帰',13:'藤に短冊',16:'菖蒲に八橋',17:'菖蒲に短冊',20:'牡丹に蝶',21:'牡丹に青短',
  24:'萩に猪',25:'萩に短冊',28:'芒に月',29:'芒に雁',32:'菊に盃',33:'菊に青短',36:'紅葉に鹿',37:'紅葉に青短',40:'柳に小野道風',41:'柳に燕',42:'柳に短冊',44:'桐に鳳凰'};
@@ -188,7 +188,7 @@ const total=A=>yaku(A).reduce((s,x)=>s+x[1],0);
 function prog(A,B){
  const a=A.has?A:tally(A),b=B.has?B:tally(B),out=[];
  out.push(['光',a.h,3,5-b.h<3]);
- for(const[n,s]of SETS)out.push([n,s.filter(x=>a.has[x]).length,s.length,s.some(x=>b.has[x])]);
+ for(const[n,s]of SETS){let c=0,d=false;for(const x of s){if(a.has[x])c++;if(b.has[x])d=true}out.push([n,c,s.length,d])}
  for(const[n,t,need,all]of CNTS)out.push([n,a[t],need,all-b[t]<need]);
  return out;
 }
@@ -202,7 +202,7 @@ function newRound(R){
  let d;
  for(;;){d=shuf(ALL.slice());const f=d.slice(16,24),c=Array(12).fill(0);f.forEach(x=>c[mon(x)]++);if(!c.includes(4))break}
  R.hands=[sortC(d.slice(0,8)),sortC(d.slice(8,16))];R.field=d.slice(16,24);R.deck=d.slice(24);
- R.caps=[[],[]];R.koi=[0,0];R.base=[0,0];R.turn=R.oya;R.phase='play';R.drawn=-1;R.act=null;R.res=null;
+ R.caps=[[],[]];R.koi=[0,0];R.base=[0,0];R.no=[0,0];R.turn=R.oya;R.phase='play';R.drawn=-1;R.act=null;R.res=null;
  const f=[instant(R.hands[0]),instant(R.hands[1])];
  if(f[0]||f[1]){const w=f[R.oya]?R.oya:1-R.oya;R.res={w,y:[[f[w],6]],pts:6,tot:6,inst:1};R.phase='over'}
 }
@@ -216,6 +216,7 @@ function take(R,p,c,t){
 }
 function playHand(R,p,c,t){
  R.hands[p]=R.hands[p].filter(x=>x!=c);
+ if(R.no&&!matches(R,c).length)for(const f of R.field)R.no[p]|=1<<mon(f); // 合わせずに捨てた＝場にある月の札は持っていない見込み（達人が使う）
  R.act={p,hc:c,hg:take(R,p,c,t).filter(x=>x!=c),dc:-1,dg:[]};
  R.phase='draw';
 }
@@ -252,19 +253,22 @@ function win(R,p){
 function hidden(R,p){const s=new Uint8Array(48);for(const a of[R.hands[p],R.field,R.caps[0],R.caps[1]])for(const x of a)s[x]=1;if(R.drawn>=0)s[R.drawn]=1;return ALL.filter(x=>!s[x])}
 // 役への近さを点に直したもの（できた役は1点＝10、途中の役は集まり具合の2乗。相手に止められた役は数えない）
 function pot(A,B){
- let v=total(A)*10;
- for(const[n,x,need,dead]of prog(A,B))if(x&&x<need&&!dead)v+=(n=='たね'||n=='たん'||n=='かす'?2:5)*6*(x/need)**2;
+ const a=A.has?A:tally(A),b=B.has?B:tally(B); // 数え直しを減らす（A・B は札の並びでも tally の結果でもよい）
+ let v=total(a)*10;
+ for(const[n,x,need,dead]of prog(a,b))if(x&&x<need&&!dead)v+=(n=='たね'||n=='たん'||n=='かす'?2:5)*6*(x/need)**2;
  return v;
 }
-const ev=(A,B)=>pot(A,B)-.9*pot(B,A);
+const ev=(A,B)=>{const a=tally(A),b=tally(B);return pot(a,b)-.9*pot(b,a)};
+// 数え表 o に札 x を1枚足した写し
+const tadd=(o,x)=>{const n={h:o.h,t:o.t,r:o.r,k:o.k,has:o.has.slice()};n[typ(x)]++;n.has[x]=1;if(x==SAKE)n.k++;return n};
 // 場の札 f を相手が次の番までに取れる見込み（相手の手札＋次にめくる1枚に同じ月があるか）
 function pHas(hid,m,h){
  const N=hid.length,u=hid.filter(x=>mon(x)==m).length,k=Math.min(N,h+1);if(!u)return 0;
  let q=1;for(let i=0;i<k;i++)q*=(N-u-i)/(N-i);return 1-q;
 }
 function risk(field,A,B,hid,h){ // A＝自分の取り札、B＝相手の取り札
- const b0=pot(B,A);let r=0;
- for(const f of field){const p=pHas(hid,mon(f),h);if(p)r+=p*(pot(B.concat(f),A)-b0)}
+ const a=tally(A),b=tally(B),b0=pot(b,a);let r=0;
+ for(const f of field){const p=pHas(hid,mon(f),h);if(p)r+=p*(pot(tadd(b,f),a)-b0)}
  return r;
 }
 function moves(R,p){
@@ -294,8 +298,8 @@ function aiMove(R,p,lv){
  }
  const hid=hidden(R,p),sc=ms.map(m=>score1(R,p,m.c,m.t,hid));
  const ord=ms.map((m,i)=>[sc[i],m]).sort((a,b)=>b[0]-a[0]);
- if(lv==1||ms.length==1)return ord[0][1];
- return mc(R,p,ord.slice(0,4).map(x=>x[1]),(W,m)=>playHand(W,p,m.c,m.t));
+ if(lv<3||ms.length==1)return ord[0][1]; // 中級・上級は評価の一番の手。達人は上位4手を試し打ちで読む
+ return mc(R,p,ord.slice(0,4).map(x=>x[1]),(W,m)=>playHand(W,p,m.c,m.t),0,lv);
 }
 function aiPick(R,p,lv){
  const ms=matches(R,R.drawn);
@@ -303,7 +307,7 @@ function aiPick(R,p,lv){
  const hid=hidden(R,p),o=1-p,s=t=>{const A=R.caps[p].concat(R.drawn,t);return ev(A,R.caps[o])-risk(R.field.filter(x=>x!=t),A,R.caps[o],hid,R.hands[o].length)};
  const ord=s(ms[0])>=s(ms[1])?[ms[0],ms[1]]:[ms[1],ms[0]];
  if(lv<2)return ord[0];
- return mc(R,p,ord,(W,t)=>finishDraw(W,p,t));
+ return mc(R,p,ord,(W,t)=>finishDraw(W,p,t),0,lv);
 }
 // 相手があと1枚でできる役を持っているか（その札がまだ見えないか場にある）
 function threat(R,p){
@@ -314,18 +318,22 @@ function aiKoi(R,p,lv){
  const n=R.hands[p].length,pts=total(R.caps[p]);
  if(lv==0)return n>=3;
  if(lv==1)return!(pts>=7||R.koi[1-p]||threat(R,p)||n<4);
- // 上級：止めたときの点と、続けたときの平均の点を比べる
+ // 上級・達人：止めたときの点と、続けたときの平均の点を比べる
  const stop=pts*(pts>=7?2:1)*(R.koi[1-p]?2:1);
- const go=mc(R,p,[1],(W)=>koi(W,p,true),1);
+ const go=mc(R,p,[1],(W)=>koi(W,p,true),1,lv);
  return go>stop;
 }
-// 上級：見えない札を相手の手札と山に配り直した「ありうる局面」を何通りも作り、
-// 候補の手（中級の評価の上位4手）ごとに最後まで（両者中級の打ち方で）打ち切って、自分の点の平均が一番高い手を選ぶ（本当の手札と山の順は見ない）
+// 上級・達人：見えない札を相手の手札と山に配り直した「ありうる局面」を何通りも作り、
+// 候補（達人の手は中級の評価の上位4手、上級・達人の拾いは2枚、こいこいは続けた場合）ごとに最後まで（両者中級の打ち方で）打ち切って、自分の点の平均が一番高い手を選ぶ（本当の手札と山の順は見ない）
+// 達人（lv3）はさらに、相手が合わせずに捨てた月の札を相手の手札に配らない（推し量り）
 let MCN=80;
-function mc(R,p,cands,apply,raw){
- const o=1-p,hid=hidden(R,p),nh=R.hands[o].length,sum=cands.map(()=>0),N=raw?MCN*2:MCN;
+function mc(R,p,cands,apply,raw,lv){
+ const o=1-p,hid=hidden(R,p),nh=R.hands[o].length,sum=cands.map(()=>0),N=(raw?2:1)*MCN;
+ const no=lv>2&&R.no?R.no[o]:0,ok=hid.filter(x=>!(no>>mon(x)&1)),ng=hid.filter(x=>no>>mon(x)&1);
  for(let n=0;n<N;n++){
-  const u=shuf(hid.slice()),oh=u.slice(0,nh),dk=u.slice(nh);
+  let u;
+  if(no&&ok.length>=nh){const a=shuf(ok.slice());u=a.slice(0,nh).concat(shuf(a.slice(nh).concat(ng)))}else u=shuf(hid.slice());
+  const oh=u.slice(0,nh),dk=u.slice(nh);
   cands.forEach((m,i)=>{
    const W={hands:[],field:R.field.slice(),deck:dk.slice(),caps:R.caps.map(x=>x.slice()),koi:R.koi.slice(),base:R.base.slice(),turn:R.turn,phase:R.phase,drawn:R.drawn,oya:R.oya,act:null,res:null};
    W.hands[p]=R.hands[p].slice();W.hands[o]=oh.slice();
@@ -346,10 +354,10 @@ function rollout(W,me){
  }
  const r=W.res;return!r||r.w<0?0:r.w==me?r.tot:-r.tot;
 }
-// 人の手番で、各段の CPU ならどう打つか（mimic.js に渡す手本用）。場面ごとに [初級,中級,上級] の答え
+// 人の手番で、各段の CPU ならどう打つか（mimic.js に渡す手本用）。場面ごとに [初級,中級,上級,達人] の答え
 function cpuChoices(R,p){
  const f=R.phase=='play'?lv=>aiMove(R,p,lv):R.phase=='pick'?lv=>aiPick(R,p,lv):R.phase=='koi'?lv=>aiKoi(R,p,lv):null;
- return f?[0,1,2].map(f):null;
+ return f?[0,1,2,3].map(f):null;
 }
 //LOGIC-END
 const $=s=>document.querySelector(s);
@@ -361,11 +369,11 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); // 名�
 const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==0?myName():CPU[p]);
 // CPU の手番・山をめくるのは、座っている人のうち一番若い席の端末
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
-const LV=['初級','中級','上級'];
+const LV=['初級','中級','上級','達人'];
 const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}};
-// CPU の段は席ごと（S.lvs[席]：0・1・2。のちに 'p:<名前>' も入る）。選んだ段は localStorage 'hf-lvs' に残す
-const LVD=["深く考えずに打ちます。取れるときは格の高い札を取り、役ができると手札が残っていればたいていこいこいします", "役の集まり具合と、相手の役のじゃまを考えて札を選びます。こいこいは相手の様子を見て決めます", "出た札をすべて記憶し、見えない札（相手の手札と山）を何通りも配り直して最後まで打ってみて、最も点が取れる手を選びます。こいこいも、続けたときと止めたときの点を比べて決めます。相手の手札は見ません"];
-const okLv=v=>v===0||v===1||v===2||typeof v=='string'&&v.startsWith('p:');
+// CPU の段は席ごと（S.lvs[席]：0〜3。のちに 'p:<名前>' も入る）。選んだ段は localStorage 'hf-lvs' に残す
+const LVD=["深く考えずに打ちます。取れるときは格の高い札を取り、役ができると手札が残っていればたいていこいこいします", "役の集まり具合と、相手の役のじゃまを考えて札を選びます。こいこいは相手の様子を見て決めます", "札の選び方は中級と同じです。こいこいと、取る札を2枚から選ぶときは、出た札を記憶し、見えない札（相手の手札と山）を何通りも配り直して最後まで打ってみて決めます。相手の手札は見ません", "上級の読みを、出す札の選択にも使います。さらに、相手が場に合わせずに捨てた月の札は相手の手札に無いと読んで配り直します。相手の手札は見ません"];
+const okLv=v=>v===0||v===1||v===2||v===3||typeof v=='string'&&v.startsWith('p:');
 const loadLvs=()=>{let v;try{v=JSON.parse(ls('hf-lvs','null'))}catch(e){}if(!Array.isArray(v)){const o=+ls('hf-lv',1);v=[o,o]}return[0,1].map(i=>okLv(v[i])?v[i]:1)};
 const lvOf=p=>{const v=S.lvs?S.lvs[p]:1;return typeof v=='number'?v:2}; // shortcut: 'p:<名前>' は手本（mimic.js）ができるまで上級で打つ
 const loadMo=()=>{const v=+ls('hf-mo',3);return[3,6,12].includes(v)?v:3};

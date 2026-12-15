@@ -1,5 +1,5 @@
 // 花札こいこいの確かめ：node test/hanafuda.js [対局数]
-// ① 役と点を手で作った例と照合 ② 進行の決まり（取り方・こいこい・倍）③ 段の強さ（初級<中級<上級）
+// ① 役と点を手で作った例と照合 ② 進行の決まり（取り方・こいこい・倍）③ 段の強さ（初級<中級<上級<達人）
 const fs=require('fs'),path=require('path');
 const L=fs.readFileSync(path.join(__dirname,'..','hanafuda.html'),'utf8').split('//LOGIC-START')[1].split('//LOGIC-END')[0];
 const M=new Function(L+';return{yaku,total,prog,newRound,playHand,draw,finishDraw,koi,win,matches,aiMove,aiPick,aiKoi,cfile,cname,instant,setMC:n=>MCN=n,typ,mon}')();
@@ -97,6 +97,7 @@ function vs(a,b,n){ // 親を交互に、席も入れ替えて n 月。a 側の1
  for(let i=0;i<n;i++){const sw=i%2,r=round(sw?[b,a]:[a,b],(i>>1)%2),x=sw?r[1]:r[0];d+=x;d2+=x*x;if(x>0)w++;else if(x<0)l++}
  const m=d/n;return{n,avg:m.toFixed(2),se:Math.sqrt((d2/n-m*m)/n).toFixed(2),win:w,lose:l,ms:Math.round((Date.now()-t0)/n)};
 }
-const LV=['初級','中級','上級'];
-for(const[a,b,n]of[[1,0,N*4],[2,1,N],[2,0,N]]){const r=vs(a,b,n);console.log(`${LV[a]} 対 ${LV[b]}：${r.n}か月で 1か月あたり ${r.avg>0?'+':''}${r.avg}±${r.se}点（上がり ${r.win}回／負け ${r.lose}回、1か月 ${r.ms}ms）`)}
+const LV=['初級','中級','上級','達人'];
+// 達人は1か月に十数秒かかるので、達人 対 上級 は N/3 か月（大きく測るときは別に並べて回す）
+for(const[a,b,n]of[[1,0,N*4],[2,1,N],[3,2,Math.ceil(N/3)]]){const r=vs(a,b,n);console.log(`${LV[a]} 対 ${LV[b]}：${r.n}か月で 1か月あたり ${r.avg>0?'+':''}${r.avg}点、95%の幅 ${(r.avg-1.96*r.se).toFixed(2)}〜${(+r.avg+1.96*r.se).toFixed(2)}（上がり ${r.win}回／負け ${r.lose}回、1か月 ${r.ms}ms）`)}
 process.exit(bad?1:0);
