@@ -67,13 +67,13 @@ SKINS = {
                TINT=('#f1ecff', '#ffeef5'), JTINT=('#f3eeff', '#fff0f6'),
                FONT="font-family=\"'Arial Rounded MT Bold','Hiragino Maru Gothic ProN','Varela Round',Arial,sans-serif\" font-weight=\"900\"",
                JPAL=(('#ec4f86', '#ffc94d', '#7fc8ff'), ('#6a4ab0', '#b9a6ee', '#8f7bd0'))),
- # かっこいい：黒い札に金の縁・角は鋭く、赤は朱、黒は白銀。縦長の細い字
- 'cards-cool': dict(BG='#151a24', EDGE='#c9a14a', EW=4, RX=7, RED='#ff4a5e', BLK='#e6edf6', GOLD='#d9ad4f', GOLD2='#b0882f', INK='#0b0e14', OUT='#0b0e14',
-               DECO='<rect x="9" y="9" width="222" height="318" rx="3" fill="none" stroke="#3fd2ff55" stroke-width="2"/>'
-                    '<path d="M231 270L231 327L174 327Z" fill="#c9a14a33"/>',
-               TINT=('#202838', '#2a1a22'), JTINT=('#1d2431', '#2a1d22'),
+ # かっこいい：白銀の札に金の縁・角は鋭く、赤は深紅、黒は濃紺。縦長の細い字（黒地に赤は見づらいと言われたので明るい地）
+ 'cards-cool': dict(BG='#f4f6f9', EDGE='#c9a14a', EW=4, RX=7, RED='#c8102e', BLK='#1c2333', GOLD='#d9ad4f', GOLD2='#a67c22', INK='#1c2333', OUT='#1c2333',
+               DECO='<rect x="9" y="9" width="222" height="318" rx="3" fill="none" stroke="#1c233333" stroke-width="2"/>'
+                    '<path d="M231 270L231 327L174 327Z" fill="#c9a14a40"/>',
+               TINT=('#e4e8ef', '#f6e4e7'), JTINT=('#e4e8ef', '#f6e4e7'),
                FONT="font-family=\"'Avenir Next Condensed','DIN Condensed','Arial Narrow','Arial Black',Arial,sans-serif\" font-weight=\"800\"",
-               JPAL=(('#ff4a5e', '#d9ad4f', '#3fd2ff'), ('#e6edf6', '#7d8a99', '#4a5566'))),
+               JPAL=(('#c8102e', '#d9ad4f', '#2b5fa8'), ('#1c2333', '#7d8a99', '#4a5566'))),
 }
 def build():
     out.mkdir(exist_ok=True)
