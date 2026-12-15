@@ -2,7 +2,7 @@
 // 使い方：node test/daifugo-sim.js daifugo.html [各組の回数]
 const fs=require('fs'),assert=require('assert');
 const L=fs.readFileSync(process.argv[2]||'daifugo.html','utf8').split('//LOGIC-START')[1].split('//LOGIC-END')[0];
-const M=new Function(L+';return{kinds,beats,pick,gen,step,newRound,giveBack,nBack,aiPlay,aiBack,actv,JK,PTS}')();
+const M=new Function(L+';return{kinds,beats,pick,gen,step,newRound,giveBack,nBack,aiPlay,aiBack,actv,cpuAll,JK,PTS}')();
 const {kinds,pick,gen,step,newRound,giveBack,nBack,aiPlay,aiBack,actv,JK,PTS}=M;
 const id=(r,s)=>r*4+s; // r: 0=3 … 12=2、s: 0♠1♥2♣3♦
 // ── 決まりの確かめ ──
@@ -29,6 +29,7 @@ assert(!pick([id(3,0),id(3,1)],k1([id(5,0)]),0),'枚数違いは出せない');
  assert(R.hands[0].every(x=>x<Math.min(...top)),'渡すのはいちばん強い2枚');assert(R.phase=='xchg'&&R.turn==1);
  const b=aiBack(R,1);assert(b.length==2&&b.every(x=>R.hands[1].includes(x)));giveBack(R,1,b);assert(R.turn==2&&nBack(R,2)==1,'次は富豪が1枚');
  giveBack(R,2,aiBack(R,2));assert(R.phase=='play'&&R.turn==0&&R.hands.reduce((a,h)=>a+h.length,0)==53,'交換後は大貧民から');}
+{const S=newRound(null);S.lvs=[2,0,0,0];const a=M.cpuAll(S,S.turn);assert(a.length==3&&a.every(cs=>cs&&pick(cs,null,0)),'各段の手');assert(S.lvs[0]==2,'cpuAll は S を変えない')}
 console.log('決まりの確かめ：すべて通りました');
 
 // ── 対局を回す。毎手、反則でないかを確かめる ──
