@@ -1,10 +1,10 @@
 // 人のまね CPU（全ゲーム共通）。人の打ち方が各段の CPU とどれだけ一致したかの「数」だけを集め、その割合で段を選んで打つ
-// 置き場：prof/<game>/<名前のキー> = {nm:名前, n:手数, m:[初級,中級,上級の一致数], x:どれとも違った数, f:{癖の名前:数}}
+// 置き場：prof/<game>/<名前のキー> = {nm:名前, n:手数, m:[初級,中級,上級,達人の一致数], x:どれとも違った数（m は段の数ぶん。達人のあるゲームは4つ）, f:{癖の名前:数}}
 // 使い方：
-//  MIMIC.record(game,name,{human:人の手, lv:[初級の手,中級の手,上級の手], f:{pass:1,...}})
+//  MIMIC.record(game,name,{human:人の手, lv:[初級の手,中級の手,上級の手(,達人の手)], f:{pass:1,...}})
 //      … 人が1手打つたびに呼ぶ（打つ前の局面で各段の CPU が選ぶ手を lv に入れる）。手は札の配列か null（パス）など
 //  MIMIC.list(game,cb)  … cb([{nm,n,m,x,f}]) を、MIMIC.MIN 手以上たまった人について変わるたびに呼ぶ
-//  MIMIC.pick(game,name) … 0・1・2 を一致の割合に比例して返す（どれとも違った分は 0＝初級）。まだ読めていなければ 1
+//  MIMIC.pick(game,name) … 段の番号（0〜3）を一致の割合に比例して返す（どれとも違った分は 0＝初級）。まだ読めていなければ 1
 //  MIMIC.prof(game,name) … 集まった数（f を各ゲームで使うとき）。無ければ null
 // 名前が空・「あなた」のときは記録しない（だれのまねか分からないため）
 (()=>{
@@ -17,7 +17,7 @@ const norm=a=>Array.isArray(a)?JSON.stringify(a.slice().sort()):JSON.stringify(a
 const load=()=>{try{return JSON.parse(localStorage.getItem(Q))||{}}catch(e){return{}}};
 const store=q=>{try{localStorage.setItem(Q,JSON.stringify(q))}catch(e){}};
 const add=(a,b,sg=1)=>{
- a=a||{};const r={nm:b.nm||a.nm,n:(a.n||0)+sg*b.n,m:[0,1,2].map(i=>((a.m||[])[i]||0)+sg*b.m[i]),x:(a.x||0)+sg*b.x,f:{...(a.f||{})}};
+ a=a||{};const r={nm:b.nm||a.nm,n:(a.n||0)+sg*b.n,m:[...Array(Math.max((a.m||[]).length,b.m.length)).keys()].map(i=>((a.m||[])[i]||0)+sg*(b.m[i]||0)),x:(a.x||0)+sg*b.x,f:{...(a.f||{})}};
  for(const k in b.f)r.f[k]=(r.f[k]||0)+sg*b.f[k];
  return r;
 };
@@ -45,10 +45,10 @@ function list(game,cb){
 const prof=(game,nm)=>(cache[game]||{})[key(nm)]||null;
 function pick(game,nm){
  const p=prof(game,nm);if(!p||!p.n)return 1;
- const w=[(p.m[0]||0)+(p.x||0),p.m[1]||0,p.m[2]||0],t=w[0]+w[1]+w[2];
+ const m=p.m||[],w=[0,1,2,3].map(i=>(m[i]||0)+(i?0:p.x||0)),t=w[0]+w[1]+w[2]+w[3];
  if(!t)return 0;
- let r=Math.random()*t;for(let i=0;i<3;i++){if((r-=w[i])<0)return i}
- return 2;
+ let r=Math.random()*t;for(let i=0;i<4;i++){if((r-=w[i])<0)return i}
+ return w[3]?3:2;
 }
 window.MIMIC={record,list,pick,prof,flush,key,MIN};
 addEventListener('online',flush);setTimeout(flush,3000);
