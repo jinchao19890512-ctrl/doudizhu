@@ -240,6 +240,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <div class="btns" id="lbcr"><button id="lbc">閉じて対局に戻る</button></div>
  <div class="btns"><button class="sub" id="home">← ほかのゲーム</button><button class="sub" id="solo">1人で対局（CPU戦）</button></div>
+ <div class="btns"><button class="sub" id="rank" onclick="window.RANK&amp;&amp;RANK.show('ddz')">成績・ランキング</button></div>
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（対局の途中なら手札を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs" id="tbs"></div>
@@ -615,7 +616,7 @@ function drawHand(){
 }
 function drawRes(){
  const el=$('#res'),R=S.res;
- if(R)window.RANK&&RANK.done('ddz',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.d[ME]>0,p:R.d[ME],id:R.k}); // 人の成績（rank.js）。同じ局は id で1回
+ if(R)window.RANK&&RANK.done('ddz',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.d[ME]>0,p:R.d[ME],id:R.k},S);else window.RANK&&RANK.live('ddz',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。同じ局は id で1回
  if(!R||S.hideRes){el.hidden=true;return}
  el.hidden=false;
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;
@@ -858,7 +859,8 @@ let run=0;
 fb().then(db=>{const r=db.ref('on/ddz/'+firebase.auth().currentUser.uid);db.ref('.info/connected').on('value',x=>{if(x.val()){r.onDisconnect().remove();r.set(Date.now())}})}).catch(()=>{});
 $('#dlb').addEventListener('cancel',e=>{if(run||ON){saveName();setTimeout(render)}else e.preventDefault()});
 function leave(){
- if(ON){ON.cr.off();ON.sr.onDisconnect().cancel();ON.sr.remove();ON.db.ref('seat/'+ON.t).off();ON.st.off();ON=null}
+ // 席の uid が自分のときだけ消す（つながり直す間に座った人の席を消さない）。.info/connected は自分の見張りだけ外す
+ if(ON){const u=ON.uid;ON.cr.off('value',ON.oc);ON.sr.onDisconnect().cancel();ON.sr.transaction(c=>!c||c.uid==u?null:undefined);ON.db.ref('seat/'+ON.t).off();ON.st.off();ON=null}
  clearTimeout(timer);ME=0;
 }
 async function join(t){
@@ -872,13 +874,14 @@ async function join(t){
  if(me<0){alert('満席です');return lobby()}
  $('#dlb').close();
  const sr=db.ref(`seat/${t}/${me}`),cr=db.ref('.info/connected');
- ON={t,db,sr,cr,st:db.ref('st/'+t),seats:[null,null,null]};ME=me;S=null;clearTimeout(timer);zkey.fill('');
+ ON={t,db,sr,cr,uid,st:db.ref('st/'+t),seats:[null,null,null]};ME=me;S=null;clearTimeout(timer);zkey.fill('');
  // アプリを閉じたら席は CPU に戻る。iPhone がスリープから戻ってつながり直したら、席を取り直す
- cr.on('value',async x=>{
+ cr.on('value',ON.oc=async x=>{
   if(!x.val()||!ON||ON.sr!==sr)return;
   const r=await sr.transaction(c=>c&&c.uid!=uid?undefined:{uid,nm:name});
   if(!ON||ON.sr!==sr)return;
-  if(!r.committed){leave();alert('この席には別の方が着席しました');return lobby()}
+  // 席を取られたら1人用の局に戻す（オンラインの局を1人用として続けると、1人用の保存が上書きされる）
+  if(!r.committed){leave();const o=loadSt();if(o&&o.phase!='over'){S=o;S.score=loadScore()}else deal();render();alert('この席には別の方が着席しました');return lobby()}
   sr.onDisconnect().remove();
  });
  let first=1;
@@ -894,5 +897,6 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
+<script src="lobby.js"></script>
 </body>
 </html>
