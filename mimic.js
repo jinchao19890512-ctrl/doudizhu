@@ -10,7 +10,8 @@
 (()=>{
 const MIN=200,Q='mimic-q',cache={};
 const key=nm=>encodeURIComponent(nm).replace(/[.%]/g,c=>c=='.'?'_2E':'_');
-const db=()=>window.NET?NET.fb():window.fb();
+// 1拍おいて呼ぶ：闘地主は fb をページの後ろで宣言するので、読み込み中に呼ぶとまだ無い。失敗しても投げずに reject で返す
+const db=()=>Promise.resolve().then(()=>window.NET?NET.fb():window.fb());
 // 手が同じか：配列はソートして比べる（札の並び順の違いは同じ手）
 const norm=a=>Array.isArray(a)?JSON.stringify(a.slice().sort()):JSON.stringify(a===undefined?null:a);
 const load=()=>{try{return JSON.parse(localStorage.getItem(Q))||{}}catch(e){return{}}};

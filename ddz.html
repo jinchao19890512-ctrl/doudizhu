@@ -130,6 +130,9 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
 .lvs button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:10px 16px;border-radius:14px;background:#eef3f8;color:#14212c;box-shadow:none;border:2px solid transparent}
 .lvs button span{font-weight:500;font-size:14px}
 .lvs button.sel{border-color:#1f5f9a;background:#fff}
+#lvr label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin:6px 0;border-radius:12px;background:#eef3f8;font-weight:700}
+#lvr select{font:inherit;font-size:16px;padding:4px 8px;border-radius:8px}
+.lvd{font-size:13px;margin:8px 0}.lvd dt{font-weight:700;margin-top:4px}.lvd dd{margin:0 0 0 1em}
 .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
 .nmr{display:flex;align-items:center;gap:10px;font-weight:700;margin:4px 0}
 .nmr input{flex:1;font:inherit;font-size:18px;padding:8px 12px;border:2px solid #c9d6e2;border-radius:12px;background:#fff;color:#14212c}
@@ -215,16 +218,17 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <h3>操作</h3>
  <p>札をタップするか、指でなぞって選びます。「ヒント」を押すたびに、出せる札を順に選びます（1枚は要らない札から。階段は長さ違いも出ます）。</p>
- <p style="opacity:.6;font-size:12px">版 15</p>
+ <p style="opacity:.6;font-size:12px">版 16</p>
  <div class="btns"><button class="sub" id="reset">点数を0に戻す</button><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
  <h2>難易度</h2>
- <div class="lvs">
-  <button data-lv="0"><b>初級</b><span>深く考えずに打ちます。出せる札があれば、味方の札の上にでも出します</span></button>
-  <button data-lv="1"><b>中級</b><span>手札の組み立てを考え、農民どうしで協力して打ちます。出た札は記憶しません</span></button>
-  <button data-lv="2"><b>上級</b><span>出た札をすべて記憶し、相手の手札を推測して先を読み、最も勝てる手を選びます。相手の手札は見ません</span></button>
- </div>
+ <p>CPU の席ごとに選べます。</p>
+ <div id="lvr"></div>
+ <dl class="lvd"><dt>初級</dt><dd>深く考えずに打ちます。出せる札があれば、味方の札の上にでも出します</dd>
+ <dt>中級</dt><dd>手札の組み立てを考え、農民どうしで協力して打ちます。出た札は記憶しません</dd>
+ <dt>上級</dt><dd>出た札をすべて記憶し、相手の手札を推測して先を読み、最も勝てる手を選びます。相手の手札は見ません</dd>
+ <dt>〇〇（CPU）</dt><dd>その人の打ち方をまねます（その人が200手以上打つと選べます）</dd></dl>
  <p>変更は現在の対局から反映されます。</p>
  <div class="btns"><button id="dlc">閉じる</button></div>
 </dialog>
@@ -238,9 +242,10 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（対局の途中なら手札を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs" id="tbs"></div>
- <p style="opacity:.6;font-size:12px">版 15</p>
+ <p style="opacity:.6;font-size:12px">版 16</p>
 </dialog>
 
+<script src="mimic.js"></script>
 <script>
 {
 //LOGIC-START
@@ -367,9 +372,9 @@ const turns=c=>cost(dfs(c.slice()));
 // 手札の重さ：手数が少なく、弱い1枚が少なく、2・ジョーカーを持っているほど良い
 function val(c){const d=dfs(c.slice());return cost(d)*10+d.L*1.5-(c[12]*4+c[13]*5+c[14]*6)}
 
-function aiPlay(S,p){
+function aiPlay(S,p,L){ // L：段（0〜2）。省くと S.lv（読みの中の仮の対局）
  // 段：かんたん＝出せれば必ず出す、ふつう＝手札の組み立てと協力（出た札は覚えない）、むずかしい＝出た札を覚え、相手の手札を予想して先読み（手札は見ない）
- const h=S.hands[p],tg=S.last?S.last.k:null,lv=(S.lv??2)+1;
+ const h=S.hands[p],tg=S.last?S.last.k:null,lv=(L??S.lv??2)+1;
  const opts=gen(h,tg);if(!opts.length)return null;
  const fin=opts.find(o=>o.length==h.length);if(fin)return fin;
  if(lv<2){ // かんたん：考えずに、爆弾以外の一番弱い札から、なるべく多く出す
@@ -471,7 +476,18 @@ const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==0?myName():CPU[p]);
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
 const save=()=>{try{localStorage.setItem('ddz-score',JSON.stringify(S.score))}catch(e){}};
 const LV=['初級','中級','上級'];
-const loadLv=()=>{try{const v=+localStorage.getItem('ddz-lv');return v>=0&&v<=2&&localStorage.getItem('ddz-lv')!=null?v:1}catch(e){return 1}};
+// 席ごとの段：0〜2 か 'p:<名前>'（人のまね）。前の版の ddz-lv（全員同じ）からも引き継ぐ
+const okLv=v=>v===0||v===1||v===2||typeof v=='string'&&v.startsWith('p:');
+const loadLvs=()=>{try{const a=JSON.parse(localStorage.getItem('ddz-lvs'));if(Array.isArray(a)&&a.length==3&&a.every(okLv))return a;const v=localStorage.getItem('ddz-lv');if(v!=null&&+v>=0&&+v<=2)return[+v,+v,+v]}catch(e){}return[1,1,1]};
+const lvOf=p=>{const v=(S.lvs||[])[p];return typeof v=='string'?MIMIC.pick('ddz',v.slice(2)):okLv(v)?v:S.lv??1};
+const lvNm=v=>typeof v=='string'?v.slice(2)+'（CPU）':LV[v??1];
+let MIM=[];MIMIC.list('ddz',a=>{MIM=a;if($('#dl').open)lvDlg()});
+function lvDlg(){
+ const ps=[0,1,2].filter(p=>p!=ME&&!human(p)),o=v=>`<option value="${esc(v)}">${esc(lvNm(v))}</option>`;
+ $('#lvr').innerHTML=ps.length?ps.map(p=>{const cur=S.lvs[p],vs=[0,1,2].concat(MIM.map(x=>'p:'+x.nm));if(!vs.includes(cur))vs.push(cur);
+  return`<label>${nm(p)}<select data-p="${p}">${vs.map(o).join('')}</select></label>`}).join(''):'<p>この卓に CPU はいません。</p>';
+ for(const el of document.querySelectorAll('#lvr select'))el.value=String(S.lvs[+el.dataset.p]);
+}
 const loadScore=()=>{try{const v=JSON.parse(localStorage.getItem('ddz-score'));if(Array.isArray(v)&&v.length==3)return v}catch(e){}return[0,0,0]};
 
 // 札の絵は Adrian Kennard さんの SVG トランプ（CC0、www.me.uk/cards）
@@ -510,7 +526,7 @@ function setZone(el,p,i){
  el.style.setProperty('--ov',n>1?Math.min(-sw*.5,(el.clientWidth-8-sw)/(n-1)-sw)+'px':'');
 }
 function render(){
- $('#lvb').textContent='CPU：'+LV[S.lv??1];
+ {const v=[0,1,2].filter(p=>p!=ME&&!human(p)).map(p=>lvNm(S.lvs?S.lvs[p]:S.lv));$('#lvb').textContent='CPU：'+(v.length&&v.every(x=>x==v[0])?v[0]:v.length?'席ごと':'なし')}
  $('#top h1').textContent=ON?'卓'+ON.t:'闘地主';$('#rst').hidden=!!ON; // 卓では全員の対局なので出さない
  for(const i of[1,2]){
   const p=(ME+i)%3,n=S.hands[p].length,el=$('#o'+i);
@@ -571,7 +587,7 @@ function deal(keep){
  const d=ALL.slice();
  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
  const first=Math.floor(Math.random()*3);
- S={v:S&&S.v||0,score:keep||(ON?[0,0,0]:loadScore()),lv:loadLv(),hands:[d.slice(0,17),d.slice(17,34),d.slice(34,51)].map(sortH),bottom:d.slice(51),out:[],
+ S={v:S&&S.v||0,score:keep||(ON?[0,0,0]:loadScore()),lvs:ON&&S&&S.lvs||loadLvs(),hands:[d.slice(0,17),d.slice(17,34),d.slice(34,51)].map(sortH),bottom:d.slice(51),out:[],
   land:-1,cand:-1,caller:-1,nno:0,q:[],rob:0,bombs:0,mult:1,dbl:[0,0,0],phase:'call',turn:first,last:null,passes:0,shown:[null,null,null],plays:[0,0,0],sel:[],res:null,
   msg:`${nm(first)}から始めます`};
  hintI=-1;
@@ -610,6 +626,9 @@ function bidStep(p,v){
  go();
 }
 function playStep(p,cs){
+ // 人のまね用：人が選べた手だけ、打つ前の局面で各段の CPU が選ぶ手と比べて数える
+ if(p==ME&&human(ME)&&S.phase=='play'&&(!S.last||gen(S.hands[ME],S.last.k).length)){const k=cs&&cls(cs);
+  MIMIC.record('ddz',myName(),{human:cs,lv:[0,1,2].map(l=>aiPlay(S,ME,l)),f:{pass:cs?0:1,bomb:k&&(k.t=='bomb'||k.t=='rocket')?1:0}})}
  if(!cs){
   S.shown[p]={txt:'パス'};S.msg='';
   if(++S.passes==2){S.last=null;S.passes=0}
@@ -655,7 +674,7 @@ function sched(){
  // 出せる札がなければ、すぐ自動でパス（席に「パス」の吹き出しが出る）
  if(S.turn==ME&&S.phase=='play'&&S.last&&!gen(S.hands[ME],S.last.k).length)timer=setTimeout(()=>{if(S.turn==ME&&S.phase=='play'){S.sel=[];playStep(ME,null)}},300);
 }
-function cpu(){const p=S.turn;if(p<0||human(p)||S.phase=='over')return;if(S.phase=='play')playStep(p,aiPlay(S,p));else bidStep(p,aiBid(S,p))}
+function cpu(){const p=S.turn;if(p<0||human(p)||S.phase=='over')return;if(S.phase=='play')playStep(p,aiPlay(S,p,lvOf(p)));else bidStep(p,aiBid(S,p))}
 // 卓の状態を送る。版 v が手元と同じときだけ書く（同時に動いたら先の人が勝ち、負けた側は届いた状態に合わせる）
 function push(){
  if(!ON)return save();
@@ -691,14 +710,19 @@ function hint(){
  hintI=(hintI+1)%opts.length;S.sel=opts[hintI].slice();
  S.msg=`ヒント ${hintI+1}／${opts.length}：${NAME[cls(S.sel).t]}`;render();
 }
+document.addEventListener('change',e=>{
+ const el=e.target;if(!el.matches('#lvr select'))return;
+ const v=/^[012]$/.test(el.value)?+el.value:el.value;S.lvs[+el.dataset.p]=v;
+ if(!ON)try{localStorage.setItem('ddz-lvs',JSON.stringify(S.lvs))}catch(e){}
+ go();
+});
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
  if(b.id=='kpb'){const k=$('#kp');k.hidden=!k.hidden;b.classList.toggle('sel',!k.hidden);try{localStorage.setItem('ddz-kp',k.hidden?'':'1')}catch(e){}return}
  if(b.id=='rules')return $('#dr').showModal();
- if(b.id=='lvb'){for(const x of document.querySelectorAll('[data-lv]'))x.classList.toggle('sel',+x.dataset.lv==S.lv);return $('#dl').showModal()}
+ if(b.id=='lvb'){lvDlg();return $('#dl').showModal()}
  if(b.id=='dlc')return $('#dl').close();
- if(b.dataset.lv!=null){S.lv=+b.dataset.lv;try{localStorage.setItem('ddz-lv',S.lv)}catch(e){}$('#dl').close();return go()}
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='reset'){S.score=[0,0,0];$('#dr').close();return go()}
  if(b.id=='lob')return lobby();
