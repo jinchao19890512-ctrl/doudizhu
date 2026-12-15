@@ -488,19 +488,20 @@ const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==0?myName():CPU[p]);
 // CPU の手番・次の札を開くのは、座っている人のうち一番若い席の端末
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
 const LV=['初級','中級','上級','達人'];
-// CPU の難易度は席ごと（0 初級・1 中級・2 上級・3 達人、'p:<名前>' は人の打ち方を覚えた CPU。人まねの記録 lv は m.3 が許されるまで 0〜2 だけ）。端末には席ごとの選択を残す
+// CPU の難易度は席ごと（0 初級・1 中級・2 上級・3 達人、'p:<名前>' は人の打ち方を覚えた CPU。人まねの記録 lv も 0〜3 の4つ）。端末には席ごとの選択を残す
 const loadLv=()=>{try{const v=JSON.parse(localStorage.getItem('poker-lvs'));if(Array.isArray(v)&&v.length==N)return v;const o=localStorage.getItem('poker-lv');return Array(N).fill(o!=null&&+o>=0&&+o<=2?+o:1)}catch(e){return Array(N).fill(1)}};
 const lvName=v=>LV[v]??(typeof v=='string'&&v.startsWith('p:')?v.slice(2)+'（CPU）':LV[1]);
 // 人が1手打つとき、各段の CPU ならどう打ったか（人の打ち方を覚える mimic.js に渡す）
-const altActs=(S,p)=>[0,1,2].map(l=>aiAct({...S,lvs:ALL.map(()=>l)},p));
+const altActs=(S,p)=>[0,1,2,3].map(l=>aiAct({...S,lvs:ALL.map(()=>l)},p));
 // 手の比べ方：降りる・つく・上げる・オールインの4つ（上げる額はぴったりそろわないので比べない）
 const actKey=(S,p,d)=>d.a=='r'&&d.to>=legal(S,p).max?'a':d.a;
 // mimic.js が読めない・失敗しても対局は続ける（MIMIC を使うところは全部これを通す）
 const mm=(f,d)=>{try{return window.MIMIC?f(MIMIC):d}catch(e){return d}};
 // 人が1手打つたびに数える。癖 bp＝上げた額（いまの額からの上乗せ）÷ポットの %、上げた回数で割ると平均
+// 達人の計算は1手で1秒近くかかることがあるので、押す前の局面を写しておき、画面を描いたあとで数える
 function mimRec(a,to){
- const k=actKey(S,ME,{a,to}),pot=potTot();
- mm(M=>M.record('poker',myName(),{human:k,lv:altActs(S,ME).map(d=>actKey(S,ME,d)),f:{[k]:1,bp:a=='r'&&k!='a'&&pot?Math.round((to-S.cur)*100/pot):0}}));
+ const T=JSON.parse(JSON.stringify(S)),me=ME,nm=myName(),k=actKey(T,me,{a,to}),pot=potTot();T.trials=100;
+ setTimeout(()=>mm(M=>M.record('poker',nm,{human:k,lv:altActs(T,me).map(d=>actKey(T,me,d)),f:{[k]:1,bp:a=='r'&&k!='a'&&pot?Math.round((to-T.cur)*100/pot):0}})),50);
 }
 // 人まね CPU：一致の割合で段を選び、上げる額はその人の平均の上げ幅に寄せる
 function mimAct(S,p,name){
