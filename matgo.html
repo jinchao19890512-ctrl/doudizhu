@@ -612,7 +612,7 @@ async function join(t){
  try{T=await NET.join('matgo',t,2,myName(),{
   seats:a=>{if(k!=jn)return;seats=a;if(ON&&S){render();sched()}},
   state:(d,f)=>{if(k!=jn)return;if(ON)recv(d,f);else pendD=[d,f]},
-  lost:()=>{if(k!=jn)return;ON=null;seats=[null,null];ME=0;clearTimeout(timer);alert('席がほかの人に座られました');lobby()}})}catch(e){if(k==jn){jt=null;alert('つながりませんでした')}return}
+  lost:()=>{if(k!=jn)return;ON=null;seats=[null,null];ME=0;clearTimeout(timer);alert('席がほかの人に座られました');lobby()}})}catch(e){if(k==jn){jt=null;alert('接続できませんでした')}return}
  // shortcut: 今座りに行っている卓と同じなら、席の記録が同じ場所なので消さない（古い方の見張りは残る）。気になるなら net.js に席を消さない off を足す
  if(k!=jn){if(T.me!=null&&jt!==T.t&&!(ON&&ON.t==T.t))T.leave();return}
  jt=null;

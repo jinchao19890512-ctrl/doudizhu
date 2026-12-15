@@ -43,8 +43,8 @@ function counts(cb){
 }
 function lobby(game,cb){
  let ref=null,stop=0;
- fb().then(db=>{if(stop)return;ref=db.ref(`g/${game}/seat`);ref.on('value',s=>cb(s.val()||{}),()=>cb(null,'つながりませんでした'))})
-  .catch(()=>cb(null,window.claude?'この版では使えません（公開版のページで遊べます）':'つながりませんでした（1人で遊べます）'));
+ fb().then(db=>{if(stop)return;ref=db.ref(`g/${game}/seat`);ref.on('value',s=>cb(s.val()||{}),()=>cb(null,'接続できませんでした'))})
+  .catch(()=>cb(null,window.claude?'この版では使えません（公開版のページをご利用ください）':'接続できませんでした（1人での対局は可能です）'));
  return()=>{stop=1;if(ref)ref.off()};
 }
 async function join(game,t,nSeats,name,h){
@@ -52,6 +52,8 @@ async function join(game,t,nSeats,name,h){
  let me=null;
  for(let n=0;n<nSeats&&me==null;n++){const r=await db.ref(`${base}/seat/${t}/${n}`).transaction(c=>c&&c.uid!=me0?undefined:{uid:me0,nm:name});if(r.committed)me=n}
  if(me==null)return{me:null};
+ // 誰もいない卓に座ったら、前の対局の状態を消して新しく始める（ロビーの「空席（着席するとCPU◯人と開始）」どおり）
+ {const v=(await db.ref(`${base}/seat/${t}`).once('value')).val()||{};if(!Object.values(v).some(x=>x&&x.uid!=me0))await db.ref(`${base}/st/${t}`).remove()}
  const sr=db.ref(`${base}/seat/${t}/${me}`),cr=db.ref('.info/connected'),tr=db.ref(`${base}/seat/${t}`),st=db.ref(`${base}/st/${t}`);
  let alive=1,first=1;
  const T={me,t,leave(){if(!alive)return;alive=0;cr.off('value',onc);tr.off();st.off();sr.onDisconnect().cancel();sr.remove()},
