@@ -24,6 +24,7 @@
 .bz{min-height:30px;display:flex;align-items:center;justify-content:center}
 #fz{grid-area:fz;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0}
 #fc{display:flex;min-height:calc(var(--fw,56px)*1.42)}
+#fc:empty{min-height:0} /* 場が空なら札の高さを取らない（375×667 の交換中、3行の説明に「場に札はありません」が重なった） */
 #fc .cd{--w:var(--fw,56px);margin-left:var(--ov,0);animation:in .28s ease-out backwards}
 #fc .cd:first-child{margin-left:0}
 #fz.dead #fc{opacity:.4}
@@ -296,8 +297,8 @@ function move(R,f,t,cs){R.hands[f]=R.hands[f].filter(x=>!cs.includes(x));R.hands
 const nBack=(R,p)=>R.title[p]==0?2:1;
 // 富む側 p が返す札を決める。全員決めたら一度に入れ替えて、大貧民から始める
 function giveBack(R,p,cs){
- R.pend.push({f:p,t:R.title.indexOf(3-R.title[p]),cs:cs.slice()});
- if(R.q.length){R.turn=R.q.shift();return}
+ (R.pend=R.pend||[]).push({f:p,t:R.title.indexOf(3-R.title[p]),cs:cs.slice()}); // 古い版の局は貧しい側の札を配ったときに渡し済みで pend が無い
+ if(R.q&&R.q.length){R.turn=R.q.shift();return}
  for(const g of R.pend)R.hands[g.f]=R.hands[g.f].filter(x=>!g.cs.includes(x));
  for(const g of R.pend)move(R,g.f,g.t,g.cs); // 先に全員の手から抜くので、返した札がもらった札に混ざらない
  R.pend=null;R.phase='play';R.turn=R.title.indexOf(3);
@@ -411,7 +412,7 @@ function cpuAll(S,p,n=4){return[0,1,2,3].slice(0,n).map(l=>aiPlay({...S,lvs:null
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['ケン','リュウ','ハナ','ミキ'];
-let S,timer,hintI=-1,ME=0,ON=null,run=0,stopLob=()=>{}; // ME＝自分の席、ON＝卓に座っているときの通信の状態
+let S,timer,hintI=-1,ME=0,ON=null,run=0,resum=0,stopLob=()=>{}; // ME＝自分の席、ON＝卓に座っているときの通信の状態
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
 const human=p=>ON?!!ON.seats[p]:p==0;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); // 名前は他人が付けるので HTML として扱わない
@@ -425,8 +426,16 @@ const lvRaw=p=>S.lvs?S.lvs[p]:S.lv??1,lvName=v=>typeof v=='string'?v.slice(2)+'�
 // 席ごとの段を端末に残す（前の 'dfg-lv' があれば全席それに）
 const loadLvs=()=>{try{const a=JSON.parse(localStorage.getItem('dfg-lvs'));if(Array.isArray(a)&&a.length==4)return a;const v=localStorage.getItem('dfg-lv');if(v!=null&&+v>=0&&+v<=3)return[+v,+v,+v,+v]}catch(e){}return[1,1,1,1]};
 const okScore=v=>Array.isArray(v)&&v.length==4&&v.every(x=>x!==null&&x!==''&&Number.isFinite(+x)); // 壊れた保存（文字など）は使わない
-const loadScore=()=>{try{const v=JSON.parse(localStorage.getItem('dfg-score'));if(okScore(v))return v.map(Number)}catch(e){}return[0,0,0,0]};
-const loadSt=()=>{try{const d=JSON.parse(localStorage.getItem('dfg-st'));if(d&&Array.isArray(d.hands)&&d.hands.length==4&&d.phase&&okScore(d.score)){d.score=d.score.map(Number);d.sel=[];d.rnd=Math.min(+d.rnd||1,4);return d}}catch(e){}return null};
+const loadScore=()=>{try{const v=JSON.parse(localStorage.getItem('dfg-score'));if(okScore(v)&&localStorage.getItem('dfg-st'))return v.map(Number)}catch(e){}return[0,0,0,0]};
+// 保存した局が壊れていないか：札は 0〜53 が重ならずに全部そろう、画面と進行が使う配列がある。壊れていれば捨てて新しく配る
+const A4=v=>Array.isArray(v)&&v.length==4,okSt=d=>{
+ if(!d||!A4(d.hands)||!d.hands.every(Array.isArray)||!okScore(d.score)||!A4(d.shown)||!['play','xchg','over'].includes(d.phase))return false;
+ if(!['out','fin','pd','bad','pz','gv','bl'].every(k=>Array.isArray(d[k]))||!Number.isInteger(d.turn)||!Number.isInteger(d.f0))return false;
+ if(d.phase=='xchg'&&!(A4(d.title)&&Array.isArray(d.q)&&Array.isArray(d.pend)))return false;
+ const all=[...d.hands.flat(),...d.out,...d.bl];
+ return all.length==54&&new Set(all).size==54&&all.every(x=>Number.isInteger(x)&&x>=0&&x<54);
+};
+const loadSt=()=>{try{const d=JSON.parse(localStorage.getItem('dfg-st'));if(okSt(d)){d.score=d.score.map(Number);d.sel=[];d.rnd=Math.min(+d.rnd||1,4);return d}}catch(e){}return null};
 
 // 札の絵は Adrian Kennard さんの SVG トランプ（CC0、www.me.uk/cards）
 const CR=['3','4','5','6','7','8','9','T','J','Q','K','A','2'],CS='SHCD';
@@ -461,7 +470,8 @@ let revSeen=null;
 const fx=t=>{const e=$('#fx');e.innerHTML=`<b>${t}</b>`;e.hidden=false;clearTimeout(fx.t);fx.t=setTimeout(()=>e.hidden=true,1300)};
 function render(){
  {const cs=[0,1,2,3].filter(p=>!human(p)),ls=[...new Set(cs.map(p=>lvName(lvRaw(p))))];$('#lvb').textContent='CPU：'+(ls.length==1?ls[0]:ls.length?'混合':lvName(lvRaw((ME+1)%4)))}
- $('#top h1').textContent=ON?'卓'+ON.t:'大富豪';$('#rst').hidden=!!ON;$('#reset').hidden=!!ON; // 卓では全員の対局なので出さない
+ $('#top h1').textContent=ON?'卓'+ON.t:'大富豪';$('#rst').hidden=!!ON||S.phase=='over'; // 結果の画面で配り直すと、足した点のまま同じゲームをやり直すので出さない
+ $('#reset').hidden=!!ON; // 卓では全員の対局なので出さない
  for(const i of[1,2,3]){
   const p=(ME+i)%4,n=S.hands[p].length,el=$('#o'+i);
   el.className='opp'+(S.turn==p&&S.phase!='over'?' on':'');
@@ -633,10 +643,10 @@ document.addEventListener('click',e=>{
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='reset'){if(ON||!confirm('点数を0にして、セットを最初からやり直しますか？'))return;deal([0,0,0,0],null,0);$('#dr').close();return go()} // オンラインでは全員の点が消えるので押せない
  if(b.id=='lob')return lobby();
- if(b.id=='rst'){if(confirm('この回をやめて、配り直しますか？'))deal(S.score,S.title,S.rnd-1,S.bl),go();return}
- if(b.id=='lbc'){saveName();$('#dlb').close();return render()}
+ if(b.id=='rst'){if(S.phase!='over'&&confirm('この回をやめて、配り直しますか？'))deal(S.score,S.title,S.rnd-1,S.bl),go();return}
+ if(b.id=='lbc'){saveName();$('#dlb').close();return run?render():go()} // 開き直したあとの「続ける」は、残した局をここから動かす
  if(b.id=='home')return location.href='./';
- if(b.id=='solo'){saveName();$('#dlb').close();const fr=!!ON;leave();const d=!fr&&S&&S.phase?null:loadSt();if(d)S=d;else if(fr||!S)deal();return go()}
+ if(b.id=='solo'){saveName();$('#dlb').close();const fr=!!ON,c=!$('#lbcr').hidden;leave();const d=fr?loadSt():null;if(d)S=d;else if(c||!S)deal([0,0,0,0],null,0);return go()} // 対局があるとき（主が「続ける」）は「最初から1人で対局」＝点0の新しいセット。卓からは1人用の続き
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rn'||b.id=='bn')return next();
@@ -683,7 +693,7 @@ function drawTables(v,err){
 }
 function lobby(){
  $('#nmi').value=myName()=='あなた'?'':myName();
- $('#lbcr').hidden=!(run||ON); // 対局が動いているときだけ閉じて戻れる
+ $('#lbcr').hidden=!(run||ON||resum); // 対局が動いているか、残した局があるときだけ「続ける」
  if(!$('#dlb').open)$('#dlb').showModal();
  drawTables(undefined);
  stopLob();stopLob=NET.lobby('daifugo',drawTables);
@@ -714,7 +724,7 @@ async function join(t){
  if(o.pd)recv(...o.pd);
 }
 window.claude?.hot?.snapshot?.(()=>S);
-const start=d=>{if(d&&d.hands&&d.hands.length==4){S=d;S.sel=S.sel||[];if(S.phase=='over')deal(S.score,S.nt,S.rnd,S.bl);go()}else{S=loadSt();if(!S)deal();render();lobby()}};
+const start=d=>{if(d&&d.hands&&d.hands.length==4){S=d;S.sel=S.sel||[];if(S.phase=='over')deal(S.score,S.nt,S.rnd,S.bl);go()}else{S=loadSt();resum=!!S&&S.phase!='over';if(!S)deal();render();lobby()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
