@@ -487,7 +487,7 @@ function resolve(S,ai=aiCall){
  if(rqs.length){rqs.forEach((q,i)=>agari(S,q,p,id,S.ck,i>0));return} // ダブロン：本場・供託は打った人から近い順の最初の人
  // 見逃し：同巡内フリテン（リーチ中はずっと）
  for(const q of ord)if(waits(cnt34(S.hands[q]),S.melds[q]).includes(k)){S.tf[q]=1;if(S.riichi[q])S.rf[q]=1}
- if(S.ck==2){S.ck=0;return draw(S,p,true)} // 抜いた北が通った：嶺上から補充
+ if(S.ck==2){S.ck=0;S.first=Z(S);S.ipp=Z(S);return draw(S,p,true)} // 抜いた北が通った：一発・第一打を消して嶺上から補充（天鳳：巡消しはロンの打診の後）
  if(S.ck){S.ck=0;S.kans++;S.kanP++;S.ipp=Z(S);return draw(S,p,true)}
  if(S.rpend>=0){const q=S.rpend;S.riichi[q]=S.rdbl;S.score[q]-=1000;S.kyotaku++;S.ipp[q]=1;S.rpend=-1;S.rAt=S.rAt||[-1,-1,-1,-1];S.rAt[q]=S.nd-1}
  if(S.n==4&&S.riichi.every(x=>x))return abort(S,'四家立直');
@@ -516,7 +516,7 @@ function ankan(S,p,k){
 }
 // 北抜き（三麻）：北を横に出して抜きドラ1枚、補充を引く
 function kita(S,p){
- const h=S.hands[p],id=h.find(x=>kd(x)==30);h.splice(h.indexOf(id),1);S.kita[p].push(id);S.shout={p,txt:'北'};S.first=Z(S);S.ipp=Z(S);S.drawn=null;
+ const h=S.hands[p],id=h.find(x=>kd(x)==30);h.splice(h.indexOf(id),1);S.kita[p].push(id);S.shout={p,txt:'北'};S.drawn=null;
  S.last={p,id};S.ck=2;askAll(S,p,id,2); // 天鳳：抜いた北でロンできる。通れば resolve が嶺上から補充
 }
 function kakan(S,p,k){
@@ -568,7 +568,7 @@ function gameOver(S,a,k0){
  const last=S.len*S.n-1,top=rank(S)[0],ok=S.score[top]>=goal(S);
  if(S.score.some(x=>x<0))return true;
  if(k0<last)return false;
- if(k0==last&&a.ren)return top==S.oya&&ok; // オーラスの親の和了やめ・テンパイやめ
+ if(a.ren)return top==S.oya&&ok; // オーラスと延長：親の連荘が先。親がトップで届いていれば和了やめ・テンパイやめ（天鳳）
  return ok||S.kyoku>(S.len+1)*S.n-1;
 }
 function nextKyoku(S,rnd=Math.random){
