@@ -77,6 +77,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
 .lgd{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px}.lgd b{display:inline-block;padding:0 5px;border-radius:4px}
 .ncs{display:flex;gap:6px}.ncs button{flex:1;min-width:0;padding:0;background:#eef3f8;color:#14212c;box-shadow:none;border:2px solid transparent;border-radius:12px}
 .ncs button.sel{border-color:#1f5f9a;background:#fff}
+.lvrow{display:grid;grid-template-columns:4.5em 1fr;align-items:center;gap:8px;margin:4px 0;font-weight:700}.lvrow .ncs button{min-height:38px;font-size:14px}
 @media (max-width:420px){#top{gap:3px;padding:6px 5px 0}#top h1{font-size:15px;margin:0}button.sm{padding:0 7px;font-size:12px}}
 /* 横画面：自分の欄を1列に */
 @media (orientation:landscape) and (max-height:560px){
@@ -91,7 +92,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
 </head>
 <body>
 <div id="felt">
- <div id="top"><h1>ブラックジャック</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">ルール</button><span class="chip">残り <b id="shoe"></b>枚</span></div>
+ <div id="top"><h1>ブラックジャック</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">ルール</button></div>
  <main id="table">
   <div id="dealer"></div>
   <div id="seats"></div>
@@ -134,7 +135,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
   <li>引き分け：賭けが戻ります。バーストした手は、ディーラーがバーストしても負けです。</li>
  </ul>
  <h3>チップ</h3>
- <p>最初は 1,000。10 より少なくなったら、次のハンドで 1,000 に買い直します。1人で遊ぶときは、持ちチップをこの端末に残します。</p>
+ <p>最初は 1,000。10 より少なくなったら、次のハンドで 1,000 に買い直します。1人で対局するときは、持ちチップをこの端末に残します。</p>
  <h3>基本戦略の早見表</h3>
  <p>この表どおりに打つのが、長く遊んだときに一番損の少ない打ち方です（このルールで、賭けた額の約 0.4% の損）。「ヒント」を押すと、この表どおりの手を教えます。</p>
  <div class="lgd"><span><b style="background:#f2f4f6">引</b>ヒット</span><span><b style="background:#ffe27a">止</b>スタンド</span><span><b style="background:#8fe0a0">倍</b>ダブル（できなければヒット）</span><span><b style="background:#c5efcf">倍止</b>ダブル（できなければスタンド）</span><span><b style="background:#9cc9ff">分</b>スプリット</span><span><b style="background:#ffb0a8">降</b>サレンダー（できなければヒット）</span></div>
@@ -147,14 +148,14 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
 </dialog>
 <dialog id="dl">
  <h2>CPU</h2>
- <div class="lvs">
-  <button data-lv="0"><b>初級</b><span>ディーラーと同じ打ち方です。16 以下なら引き、17 以上で止まります。ダブルやスプリットはしません</span></button>
-  <button data-lv="1"><b>中級</b><span>基本戦略の表どおりに打ちます。賭け額はいつも同じです</span></button>
-  <button data-lv="2"><b>上級</b><span>基本戦略に加えて、出た札を数えて（ハイロー法）残りの札の良し悪しを読みます。良いときは大きく賭け、表と違う手も打ちます</span></button>
- </div>
+ <p><b>初級</b>：ディーラーと同じ打ち方。16 以下なら引き、17 以上で止まります。ダブルやスプリットはしません。</p>
+ <p><b>中級</b>：基本戦略の表どおりに打ちます。賭け額はいつも同じです。</p>
+ <p><b>上級</b>：基本戦略に加えて、出た札を数えて（ハイロー法）残りの札の良し悪しを読みます。良いときは大きく賭け、表と違う手も打ちます。</p>
+ <h3>席ごとの強さ</h3>
+ <div id="lvr"></div>
  <h3>一緒に遊ぶCPUの人数</h3>
  <div class="ncs" id="ncs"></div>
- <p>強さはすぐに、人数は次のハンドから反映されます。</p>
+ <p>強さの変更は現在の対局から、人数は次のハンドから反映されます。</p>
  <div class="btns"><button id="dlc">閉じる</button></div>
 </dialog>
 <dialog id="dlb">
@@ -163,7 +164,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
  <h3>テーマ（卓と札）</h3>
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <div class="btns" id="lbcr"><button id="lbc">閉じて対局に戻る</button></div>
- <div class="btns"><button class="sub" id="home">← ほかのゲーム</button><button class="sub" id="solo">1人で遊ぶ（通信なし）</button></div>
+ <div class="btns"><button class="sub" id="home">← ほかのゲーム</button><button class="sub" id="solo">1人で対局（CPU戦）</button></div>
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（チップも引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs tbs" id="tbs"></div>
@@ -184,7 +185,8 @@ const isBJ=cs=>cs.length==2&&tot(cs).t==21;
 const natural=(S,p,h)=>S.hands[p].length==1&&isBJ(h.c); // スプリット後の 21 はブラックジャックではない
 const hilo=c=>{const v=val(c);return v<=6?1:v>=10?-1:0};
 const tcount=S=>S.rc/Math.max(.5,S.shoe.length/52); // トゥルーカウント＝ランニングカウント÷残りデッキ数
-function newGame(lv,nc,chips,rb){return{v:0,lv,nc,chips:chips||Array(N).fill(BUY),rb:rb||Array(N).fill(0),shoe:[],rc:0,hand:0}}
+// lvs[席]＝その席の CPU の段（0 初級・1 中級・2 上級。のちに 'p:<名前>' の人まねも入る）
+function newGame(lvs,nc,chips,rb){return{v:0,lvs:Array.isArray(lvs)?lvs.slice():Array(N).fill(lvs),nc,chips:chips||Array(N).fill(BUY),rb:rb||Array(N).fill(0),shoe:[],rc:0,hand:0}}
 function draw(S,up=true){const c=S.shoe.pop();if(up)S.rc+=hilo(c);return c}
 function pay(S,p,x){S.chips[p]-=x;S.put[p]+=x}
 // act[p]＝このハンドに加わる席
@@ -300,21 +302,24 @@ function basic(cs,up,L){
 }
 // 上級の「表と違う手」：ハード合計 t・表の札 u で、トゥルーカウントが k 以上なら a（ハイロー法の Illustrious 18 から）
 const DEV=[[16,10,0,'s'],[15,10,4,'s'],[12,3,2,'s'],[12,2,3,'s'],[11,11,1,'d'],[10,10,4,'d'],[10,11,4,'d'],[9,2,1,'d'],[9,7,3,'d'],[16,9,5,'s']];
-function cpuAct(S,p){
+const lvOf=(S,p)=>typeof S.lvs[p]=='number'?S.lvs[p]:1; // shortcut: 'p:<名前>' はまだ中級。mimic.js の手本が来たら MIMIC.pick にする
+function cpuAct(S,p,lv=lvOf(S,p)){
  const h=S.hands[p][S.th],L=legal(S,p),T=tot(h.c);
- if(S.lv==0)return T.t<17?'h':'s';
+ if(lv==0)return T.t<17?'h':'s';
  let a=basic(h.c,S.dl[0],L);
- if(S.lv==2&&!T.soft&&a!='p'&&a!='r'){
+ if(lv==2&&!T.soft&&a!='p'&&a!='r'){
   const tc=tcount(S),u=val(S.dl[0]);
   for(const[t,v,k,x]of DEV)if(T.t==t&&u==v&&tc>=k){a=x=='d'&&!L.dbl?'h':x;break}
  }
  return a;
 }
-function cpuBet(S,p){
- if(S.lv<2)return 50;
+function cpuBet(S,p,lv=lvOf(S,p)){
+ if(lv<2)return 50;
  const tc=tcount(S);return tc<1?20:tc<2?50:tc<3?100:tc<4?200:300;
 }
-const cpuIns=(S,p)=>S.lv==2&&tcount(S)>=3;
+const cpuIns=(S,p,lv=lvOf(S,p))=>lv==2&&tcount(S)>=3;
+// 人の手番で、各段の CPU ならどうするか（人まね CPU の記録用。kind：'bet' 賭け額・'ins' インシュランス・'play' 手）
+const lvMoves=(S,p,kind)=>[0,1,2].map(l=>kind=='bet'?cpuBet(S,p,l):kind=='ins'?cpuIns(S,p,l):cpuAct(S,p,l));
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['タロウ','ケン','リュウ','ハナ','ミキ'];
@@ -329,7 +334,7 @@ const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==ME?myName():CPU[p]);
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
 const LV=['初級','中級','上級'];
 const ld=(k,d,ok)=>{try{const v=localStorage.getItem(k);return v!=null&&ok(+v)?+v:d}catch(e){return d}};
-const loadLv=()=>ld('bj-lv',1,v=>v>=0&&v<=2),loadNc=()=>ld('bj-nc',2,v=>v>=0&&v<=4);
+const loadLv=()=>{try{const v=JSON.parse(localStorage.getItem('bj-lvs'));if(Array.isArray(v)&&v.length==N)return v}catch(e){}return Array(N).fill(1)},loadNc=()=>ld('bj-nc',2,v=>v>=0&&v<=4);
 // 1人で遊ぶときの持ちチップ。ハンドの途中で閉じたら、そのハンドで出した分は戻す
 const loadChips=()=>{try{const v=JSON.parse(localStorage.getItem('bj-chips'));if(v&&v.c.length==N&&v.c.every(x=>x>=0))return v}catch(e){}return{c:null,r:null}};
 const save=()=>{try{localStorage.setItem('bj-chips',JSON.stringify({c:S.chips.map((x,i)=>x+(S.phase=='over'?0:S.put[i])),r:S.rb}))}catch(e){}};
@@ -372,15 +377,14 @@ function hands(p,big){
 }
 function render(){
  if(!S)return;
- $('#lvb').textContent='CPU：'+LV[S.lv??1];
+ $('#lvb').textContent='CPU：'+(S.lvs.every(x=>x===S.lvs[0])&&typeof S.lvs[0]=='number'?LV[S.lvs[0]]:'席ごと');
  $('#top h1').textContent=ON?'卓'+ON.t:'ブラックジャック';$('#rst').hidden=!!ON;
- $('#shoe').textContent=S.shoe.length;
  const land=innerWidth>innerHeight&&innerHeight<=560,P=POS[land?'l':'p'],R=S.res,ph=S.phase;
  document.documentElement.style.setProperty('--dw',Math.round(land?Math.min(44,innerHeight*.11):Math.min(54,innerWidth*.13,innerHeight*.065))+'px');
  document.documentElement.style.setProperty('--mw',Math.round(land?Math.min(52,innerHeight*.13):Math.min(64,innerWidth*.16,innerHeight*.075))+'px');
  // ディーラー
  const dc=S.dl.length?S.dl.map((c,i)=>i==1&&!S.rev?'<i class="bk"></i>':card(c)).join(''):'';
- $('#dealer').innerHTML=`<span class="lb">ディーラー</span><div class="hd">${dc}</div>${S.dl.length?`<span class="tt">${S.rev?ttx(S.dl)+(tot(S.dl).t>21?' バースト':''):val(S.dl[0])==11?'A':val(S.dl[0])}</span>`:''}`;
+ $('#dealer').innerHTML=`<span class="lb">ディーラー（残り ${S.shoe.length}枚）</span><div class="hd">${dc}</div>${S.dl.length?`<span class="tt">${S.rev?ttx(S.dl)+(tot(S.dl).t>21?' バースト':''):val(S.dl[0])==11?'A':val(S.dl[0])}</span>`:''}`;
  // ほかの席
  let h='';
  for(let i=1;i<N;i++){
@@ -470,21 +474,26 @@ function recv(d,force){
  S=JSON.parse(d.j);S.v=d.v;
  render();sched();
 }
+// 難易度の画面：人の座っていない席ごとに 初級・中級・上級 を選ぶ
+function drawLv(){
+ const row=(lb,cur,q)=>`<div class="lvrow"><span>${lb}</span><div class="ncs">${LV.map((t,v)=>`<button data-lv="${v}" ${q!=null?`data-p="${q}"`:''} class="${cur===v?'sel':''}">${t}</button>`).join('')}</div></div>`;
+ $('#lvr').innerHTML=row('全員',S.lvs.every(x=>x===S.lvs[0])?S.lvs[0]:-1)+ALL.filter(p=>!human(p)).map(p=>row(nm(p),S.lvs[p],p)).join('');
+ $('#ncs').innerHTML=[0,1,2,3,4].map(n=>`<button data-nc="${n}" class="${n==S.nc?'sel':''}">${n}人</button>`).join('');
+}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
  if(b.id=='rules')return $('#dr').showModal();
  if(b.id=='lvb'){
-  for(const x of document.querySelectorAll('[data-lv]'))x.classList.toggle('sel',+x.dataset.lv==S.lv);
-  $('#ncs').innerHTML=[0,1,2,3,4].map(n=>`<button data-nc="${n}" class="${n==S.nc?'sel':''}">${n}人</button>`).join('');
+  drawLv();
   return $('#dl').showModal();
  }
  if(b.id=='dlc')return $('#dl').close();
- if(b.dataset.lv!=null){S.lv=+b.dataset.lv;try{localStorage.setItem('bj-lv',S.lv)}catch(e){}$('#dl').close();return go()}
- if(b.dataset.nc!=null){S.nc=+b.dataset.nc;try{localStorage.setItem('bj-nc',S.nc)}catch(e){}for(const x of document.querySelectorAll('[data-nc]'))x.classList.toggle('sel',x==b);return go()}
+ if(b.dataset.lv!=null){const v=+b.dataset.lv,q=b.dataset.p;for(const p of ALL)if(q==null||+q==p)S.lvs[p]=v;try{localStorage.setItem('bj-lvs',JSON.stringify(S.lvs))}catch(e){}drawLv();return go()}
+ if(b.dataset.nc!=null){S.nc=+b.dataset.nc;try{localStorage.setItem('bj-nc',S.nc)}catch(e){}drawLv();return go()}
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='lob')return lobby();
- if(b.id=='rst'){if(confirm('みんなのチップを 1,000 に戻して、最初から始めますか？')){S=newGame(S.lv,S.nc);startHand(S,actArr());go()}return}
+ if(b.id=='rst'){if(confirm('みんなのチップを 1,000 に戻して、最初から始めますか？')){S=newGame(S.lvs,S.nc);startHand(S,actArr());go()}return}
  if(b.id=='lbc'){saveName();closeLobby();return render()}
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){saveName();closeLobby();leave();const c=loadChips();S=newGame(loadLv(),loadNc(),c.c,c.r);startHand(S,actArr());return go()}
@@ -516,7 +525,7 @@ const saveName=()=>{try{localStorage.setItem('ddz-nm',$('#nmi').value.trim().sli
 function drawTables(v,err){
  $('#tbs').innerHTML=[1,2,3,4].map(t=>{
   const st=v&&v[t]||{},who=ALL.map(n=>st[n]?esc(st[n].nm):null),full=who.every(x=>x),k=who.filter(x=>x).length;
-  const txt=err?err:v===undefined?'つないでいます…':k?who.filter(x=>x).join('・')+`（${k}人）`:'だれもいません';
+  const txt=err?err:v===undefined?'接続中…':k?who.filter(x=>x).join('・')+`（${k}人）`:`空席（着席するとCPU${S?S.nc:loadNc()}人と開始）`;
   return`<button data-t="${t}" ${err||full||v===undefined?'disabled':''}><b>卓${t}${full?'（満席）':''}</b><span>${txt}</span></button>`;
  }).join('');
 }

@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(path.join(__dirname,'..','blackjack.html'),'utf8');
 const L=src.split('//LOGIC-START')[1].split('//LOGIC-END')[0];
-const B=new Function(L+';return{N,tot,isBJ,newGame,startHand,placeBet,insure,act,legal,dealerStep,basic,cpuAct,cpuBet,cpuIns,tcount,hilo}')();
+const B=new Function(L+';return{N,tot,isBJ,newGame,startHand,placeBet,insure,act,legal,dealerStep,basic,cpuAct,cpuBet,cpuIns,tcount,hilo,lvMoves}')();
 const{N,tot,isBJ,newGame,startHand,placeBet,insure,act,legal,dealerStep,basic,cpuAct,cpuBet,cpuIns}=B;
 const id=s=>{const r='23456789TJQKA'.indexOf(s[0]);if(r<0)throw s;return r*4+'SHCD'.indexOf(s[1]||'S')};
 const H=s=>s.split(' ').map(id);
@@ -65,6 +65,12 @@ const BS=[['TS 6H','TD',two,'r'],['TS 4H 2C','TD',no,'h'],['AS 7H','3D',two,'d']
  ['9S 9H','7D',two,'s'],['9S 9H','8D',two,'p'],['6S 5H','AD',two,'h'],['6S 5H','TD',two,'d'],['TS 2H','4D',two,'s'],['TS 2H','2D',two,'h'],['5S 5H','9D',two,'d'],
  ['TS TH','6D',two,'s'],['AS AH','TD',two,'p'],['AS 6H','2D',two,'h'],['AS 6H','3D',two,'d'],['4S 4H','5D',two,'p'],['4S 4H','5D',{dbl:true,split:false,sur:false},'h'],['9S 8H','AD',two,'s'],['AS 8H','6D',two,'s']];
 for(const[c,u,l,a]of BS)eq(basic(H(c),id(u),l),a,'基本戦略 '+c+' 対 '+u);
+// 席ごとの段：16 対 10（3枚）で初級・中級はヒット、カウントが高ければ上級はスタンド
+{const S=newGame([1,0,1,2,1],0,Array(N).fill(1000));startHand(S,[1,1,1,1,0]);S.shoe=H('TS 9H 4D 2C TD 5S 3H 4C 5C 6C 2D 8D 2H 7S 7D').reverse();for(const p of[0,1,2,3])placeBet(S,p,100);
+ // 席1〜3 に同じ 16（3枚）を持たせる
+ S.hands[1][0].c=H('TS 4H 2C');S.hands[2][0].c=H('TS 4H 2C');S.hands[3][0].c=H('TS 4H 2C');S.dl=H('TD 7C');S.rc=20;
+ S.tp=1;S.th=0;eq(cpuAct(S,1),'h','席1 初級は 16 なら引く');S.tp=2;eq(cpuAct(S,2),'h','席2 中級は 16 対 10 でヒット');S.tp=3;eq(cpuAct(S,3),'s','席3 上級はカウントが高いと 16 対 10 でスタンド');
+ eq(B.lvMoves(S,3,'play'),['h','h','s'],'人の手番で各段の手');eq(B.lvMoves(S,3,'bet')[0],50,'各段の賭け額（初級は50）');ok(B.lvMoves(S,3,'bet')[2]==300,'上級はカウントが高いと 300')}
 console.log('基本戦略：',ng?'NG あり':'OK','（'+BS.length+' 手）');
 
 // 4) 回す：席 act の CPU が段 lv で打つ。edge＝損した額÷最初に賭けた額
