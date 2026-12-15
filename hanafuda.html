@@ -201,11 +201,16 @@ function instant(h){const c=Array(12).fill(0);h.forEach(x=>c[mon(x)]++);return c
 // 月の始め：配る（場に同じ月4枚なら配り直し）
 function newRound(R){
  let d;
- for(;;){d=shuf(ALL.slice());const f=d.slice(16,24),c=Array(12).fill(0);f.forEach(x=>c[mon(x)]++);if(!c.includes(4))break}
+ for(;;){d=shuf(ALL.slice());const f=d.slice(16,24),c=Array(12).fill(0);f.forEach(x=>c[mon(x)]++);if(!instant(f))break} // 場に同じ月4枚・くっつき（2枚×4組）なら配り直す
  R.hands=[sortC(d.slice(0,8)),sortC(d.slice(8,16))];R.field=d.slice(16,24);R.deck=d.slice(24);
  R.caps=[[],[]];R.koi=[0,0];R.base=[0,0];R.no=[0,0];R.turn=R.oya;R.phase='play';R.drawn=-1;R.act=null;R.res=null;
+ dealt(R);
+}
+// 配った手札の手四・くっつき：片方だけなら6点で上がり、2人ともなら得点なしで流れ
+function dealt(R){
  const f=[instant(R.hands[0]),instant(R.hands[1])];
- if(f[0]||f[1]){const w=f[R.oya]?R.oya:1-R.oya;R.res={w,y:[[f[w],6]],pts:6,tot:6,inst:1};R.phase='over'}
+ if(f[0]&&f[1]){R.res={w:-1};R.phase='over'}
+ else if(f[0]||f[1]){const w=f[0]?0:1;R.res={w,y:[[f[w],6]],pts:6,tot:6,inst:1};R.phase='over'}
 }
 // 札 c で場から取る（t＝2枚から選んだ札）。取った札（c を含む）を返す。取れなければ場に置いて [] を返す
 function take(R,p,c,t){
@@ -413,7 +418,8 @@ function newSeries(){
 }
 function nextMonth(){
  if(S.mon>=S.months)return newSeries(),go();
- S.mon++;if(S.res&&S.res.w>=0)S.oya=S.res.w;S.sel=-1;S.kmsg='';S.hideRes=0;newRound(S);go();
+ S.mon++;if(S.res)S.oya=S.res.w>=0?S.res.w:1-S.oya; // 上がった人が親、流れたら親を交代
+ S.sel=-1;S.kmsg='';S.hideRes=0;newRound(S);go();
 }
 // 月の終わり：点を足すのは一度だけ
 function settle(){if(S.phase=='over'&&S.res&&!S.res.k){S.res.k=Date.now();if(S.res.w>=0)S.score[S.res.w]+=S.res.tot;S.hideRes=0}}
@@ -612,7 +618,9 @@ $('#dlb').addEventListener('cancel',e=>{if(run||ON){saveName();setTimeout(()=>{r
 $('#dlb').addEventListener('close',()=>{if(stopLob){stopLob();stopLob=null}});
 // 卓を抜けたら1人用の局に戻す（オンラインの局を1人用として続けると、相手の手札が見え、hf-st も上書きされる）
 function leave(){if(ON){ON.T&&ON.T.leave();ON=null;loadSolo()}clearTimeout(timer);ME=0}
-function loadSolo(){S=null;try{const d=JSON.parse(ls('hf-st','null'));if(d&&d.hands&&d.caps){S=d;S.sel=-1;S.lvs=loadLvs();delete S.lv}}catch(e){}if(S)return 1;newSeries();return 0}
+// 保存が壊れていたら捨てる（形が合わない局で描くと止まる）
+const okSt=d=>{const A=Array.isArray,two=a=>A(a)&&a.length==2;return d&&two(d.hands)&&d.hands.every(A)&&two(d.caps)&&d.caps.every(A)&&A(d.field)&&A(d.deck)&&two(d.score)&&two(d.koi)&&two(d.base)&&[d.mon,d.months,d.oya,d.turn].every(Number.isInteger)&&typeof d.phase=='string'};
+function loadSolo(){S=null;try{const d=JSON.parse(ls('hf-st','null'));if(okSt(d)){S=d;S.sel=-1;S.lvs=loadLvs();delete S.lv}}catch(e){}if(S)return 1;try{localStorage.removeItem('hf-st')}catch(e){}newSeries();return 0}
 async function join(t){
  saveName();
  if(ON&&ON.t==t){$('#dlb').close();return}
@@ -640,7 +648,8 @@ function recv(d,force){
 NET.here(G);
 // 起動：前の続きがあれば戻せるようにして、ロビーを出す
 run=loadSolo();
-render();lobby(); // 続きは「閉じて対局に戻る」で動き出す
+try{render()}catch(e){try{localStorage.removeItem('hf-st')}catch(e){}newSeries();run=0;render()}
+lobby(); // 続きは「閉じて対局に戻る」で動き出す
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>

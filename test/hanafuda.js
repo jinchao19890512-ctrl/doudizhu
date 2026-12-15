@@ -2,7 +2,7 @@
 // ① 役と点を手で作った例と照合 ② 進行の決まり（取り方・こいこい・倍）③ 段の強さ（初級<中級<上級<達人）
 const fs=require('fs'),path=require('path');
 const L=fs.readFileSync(path.join(__dirname,'..','hanafuda.html'),'utf8').split('//LOGIC-START')[1].split('//LOGIC-END')[0];
-const M=new Function(L+';return{yaku,total,prog,newRound,playHand,draw,finishDraw,koi,win,matches,aiMove,aiPick,aiKoi,cfile,cname,instant,setMC:n=>MCN=n,typ,mon}')();
+const M=new Function(L+';return{yaku,total,prog,newRound,playHand,draw,finishDraw,koi,win,matches,aiMove,aiPick,aiKoi,cfile,cname,instant,dealt,setMC:n=>MCN=n,typ,mon}')();
 let bad=0;const eq=(a,b,msg)=>{const A=JSON.stringify(a),B=JSON.stringify(b);if(A!=B){bad++;console.log('NG',msg,'\n  got ',A,'\n  want',B)}};
 // 札の番号：月(1〜12)と月の中の順。たとえば id(3,0)＝桜に幕
 const id=(m,i)=>(m-1)*4+i;
@@ -72,7 +72,14 @@ const R0=()=>({oya:0,hands:[[],[]],field:[],deck:[],caps:[[],[]],koi:[0,0],base:
   const all=[...R.hands[0],...R.hands[1],...R.field,...R.deck].sort((a,b)=>a-b);
   if(all.join()!=[...Array(48).keys()].join()||R.hands[0].length!=8||R.field.length!=8||R.deck.length!=24){bad++;console.log('NG 配り');break}
   const c=Array(12).fill(0);R.field.forEach(x=>c[x>>2]++);if(c.includes(4)){bad++;console.log('NG 場に4枚');break}
-  if(R.phase=='over'&&!(R.res.inst&&R.res.tot==6)){bad++;console.log('NG 手四');break}}
+  if(M.instant(R.field)){bad++;console.log('NG 場に手四・くっつき');break}
+  if(R.phase=='over'&&!(R.res.inst&&R.res.tot==6||R.res.w<0)){bad++;console.log('NG 手四');break}}
+}
+{ // 配った手の手四・くっつき：片方だけなら6点、2人ともなら流れ
+ const T=h=>{const R={hands:h,phase:'play'};M.dealt(R);return R.res&&[R.res.w,R.res.tot]};
+ eq(T([[0,1,2,3,4,8,12,16],[5,9,13,17,20,24,28,32]]),[0,6],'席0だけ手四で6点');
+ eq(T([[5,9,13,17,20,24,28,32],[0,1,4,5,8,9,12,13]]),[1,6],'席1だけくっつきで6点');
+ eq(T([[0,1,2,3,4,8,12,16],[5,6,9,10,13,14,17,18]]),[-1,undefined],'2人とも手四・くっつきなら流れ');
 }
 
 // ③ 1か月を最後まで（両者 CPU）。毎手、札が増えも減りもしないことを確かめる
