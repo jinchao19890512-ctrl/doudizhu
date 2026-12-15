@@ -143,6 +143,7 @@
 
 <script src="net.js"></script>
 <script src="mimic.js"></script>
+<script src="rank.js"></script>
 <script>
 {
 //LOGIC-START
@@ -466,6 +467,7 @@ function drawLv(){
 }
 function drawRes(){
  const el=$('#res'),R=S.res;
+ if(R)window.RANK&&RANK.done('daifugo',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:place(ME)<=1,p:R.d[ME],id:R.k}); // 人の成績（rank.js）。勝ち＝大富豪・富豪
  if(!R||S.hideRes){el.hidden=true;return}
  el.hidden=false;
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;

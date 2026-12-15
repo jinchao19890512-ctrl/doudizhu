@@ -142,6 +142,7 @@
 
 <script src="net.js"></script>
 <script src="mimic.js"></script>
+<script src="rank.js"></script>
 <script>
 {
 //LOGIC-START
@@ -170,7 +171,7 @@ function deal(first,nag,rnd=Math.random){
  let d;do d=shuf([...Array(48).keys()],rnd);while(cntM(d.slice(20,28)).includes(4)); // 場に同じ月4枚は配り直し
  const S={hands:[d.slice(0,10),d.slice(10,20)],floor:d.slice(20,28),deck:d.slice(28),caps:[[],[]],go:[0,0],gs:[6,6],shake:[0,0],bomb:[0,0],dummy:[0,0],rev:[[],[]],
   ppk:{},turn:first,first,phase:'play',nag:nag||1,ev:[],pend:null,flip:null,played:null,took:[],res:null};
- for(const p of[0,1])if(cntM(S.hands[p]).includes(4)){S.res={w:p,pay:10*S.nag,rows:[['총통（同じ月の4枚が手に）',10]].concat(S.nag>1?[['나가리の持ち越し','×'+S.nag]]:[])};S.phase='over';S.turn=-1;break}
+ for(const p of[0,1])if(cntM(S.hands[p]).includes(4)){S.res={k:Date.now()+Math.random(),w:p,pay:10*S.nag,rows:[['총통（同じ月の4枚が手に）',10]].concat(S.nag>1?[['나가리の持ち越し','×'+S.nag]]:[])};S.phase='over';S.turn=-1;break}
  return S;
 }
 // 今の手番の人ができること
@@ -235,7 +236,7 @@ function fin(S,take,steal){
 const left=(S,p)=>S.hands[p].length+S.dummy[p];
 function next(S){
  const p=S.turn,o=1-p;S.phase='play';
- if(!left(S,o)&&!left(S,p)){S.phase='over';S.turn=-1;S.res={nag:1,w:-1,pay:0,rows:[]};return}
+ if(!left(S,o)&&!left(S,p)){S.phase='over';S.turn=-1;S.res={k:Date.now()+Math.random(),nag:1,w:-1,pay:0,rows:[]};return}
  if(left(S,o))S.turn=o;
 }
 function goStop(S,go){
@@ -244,7 +245,7 @@ function goStop(S,go){
  S.go[p]++;S.gs[p]=best(S.caps[p]).sum;S.ev=['고'];S.played=null;S.flip=null;S.took=[];next(S);
 }
 function end(S,w){
- S.res=settle(S,w);S.phase='over';S.turn=-1;
+ S.res=settle(S,w);S.res.k=Date.now()+Math.random();S.phase='over';S.turn=-1;
  if(S.score){S.score[w]+=S.res.pay;S.score[1-w]-=S.res.pay}
 }
 // 上がりの点。9月のたねは、上がった人は高くなる方、負けた人は払いが減る方で数える
@@ -477,6 +478,7 @@ function drawHand(){
 }
 function drawRes(){
  const el=$('#res'),R=S.res;
+ if(R)window.RANK&&RANK.done('matgo',myName(),{on:!!ON&&seats.some((x,i)=>x&&i!=ME),win:R.w==ME,p:R.w<0?0:R.w==ME?R.pay:-R.pay,id:R.k}); // 人の成績（rank.js）
  if(!R||S.hideRes){el.hidden=true;return}
  el.hidden=false;
  const k=JSON.stringify([R.w,R.pay,S.score]);if(el.dataset.k==k)return;el.dataset.k=k;
