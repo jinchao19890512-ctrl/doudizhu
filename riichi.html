@@ -32,7 +32,7 @@
 .rv>*{margin-bottom:1px}
 #r1{transform:rotate(-90deg)}#r2{transform:rotate(180deg)}#r3{transform:rotate(90deg)}
 .rv .cl{opacity:.42}
-.rv .ls{outline:2px solid #ffd34d;outline-offset:1px;border-radius:3px}
+.rv .ls,.mld.ls{outline:2px solid #ffd34d;outline-offset:1px;border-radius:3px}
 /* 真ん中：局・残り・ドラ、四方に風と点 */
 #cn{position:absolute;left:calc(var(--t)*5.4);top:calc(var(--t)*5.4);width:calc(var(--t)*6.4);height:calc(var(--t)*6.4);background:#0009;border-radius:calc(var(--t)*.5);box-shadow:inset 0 0 0 1px #fff3}
 .sl{position:absolute;left:0;top:calc(var(--t)*5.3);width:calc(var(--t)*6.4);height:calc(var(--t)*1.1);transform-origin:calc(var(--t)*3.2) calc(var(--t)*-2.1);
@@ -789,6 +789,8 @@ function meldHTML(m,q){
 const RND=S=>['東','南','西','北'][Math.floor(S.kyoku/S.n)]+(S.kyoku%S.n+1)+'局';
 const lvName=v=>typeof v=='number'?LV[v]:String(v).slice(2)+'（CPU）';
 const lvLabel=()=>{const v=[...Array(S.n).keys()].filter(q=>!human(q)).map(q=>S.lvs?S.lvs[q]:1);return'CPU：'+(!v.length?'なし':v.every(x=>x===v[0])?lvName(v[0]):'席ごと')};
+// 鳴いた組を並べる。鳴いたばかりの組は、鳴いた人が捨てるまで光らせる
+const meldsHTML=q=>{const M=S.melds[q],j=S.last&&M.length&&M[M.length-1].ids[0]===S.last.id?M.length-1:-1;return M.map((m,i)=>i==j?meldHTML(m,q).replace('class="mld"','class="mld ls"'):meldHTML(m,q)).join('')};
 const kitaHTML=q=>S.kita&&S.kita[q].length?`<span class="mld">${S.kita[q].map(x=>tile(x,'',1)).join('')}</span>`:'';
 const sgn=v=>(v>0?'＋':v<0?'−':'±')+Math.abs(v);
 
@@ -801,13 +803,13 @@ function render(){
  const live=S.phase=='turn'||S.phase=='call';
  for(let q=0;q<S.n;q++){
   const r=pos(q),ri=S.river[q];
-  const lastI=S.last&&S.last.p==q&&S.phase=='call'&&!S.ck?ri.length-1:-1; // 加槓・北への問いでは河の牌を光らせない
+  const lastI=S.last&&S.last.p==q&&ri.length&&ri[ri.length-1].id==S.last.id&&!ri[ri.length-1].c&&!S.ck?ri.length-1:-1; // 最後の捨て牌は次の打牌まで光らせる（加槓・北・鳴かれた牌は除く）
   $('#r'+r).innerHTML=ri.map((e,i)=>tile(e.id,(e.c?'cl ':'')+(i==lastI?'ls':''),e.r)).join('');
   const w=(q-S.oya+S.n)%S.n;
   $('#l'+r).className='sl'+(w==0?' oy':'')+(S.turn==q&&live?' tn':'');
   $('#l'+r).innerHTML=`<b>${WN[w]}</b><span>${S.score[q]}</span>${S.riichi[q]?'<i>リーチ</i>':''}`;
   const sh=S.shout&&S.shout.p==q?`<span class="bub y">${S.shout.txt}</span>`:'';
-  const ml=`<div class="ml">${S.melds[q].map(m=>meldHTML(m,q)).join('')}${kitaHTML(q)}</div>`;
+  const ml=`<div class="ml">${meldsHTML(q)}${kitaHTML(q)}</div>`;
   const hd=`<div class="hd"><div class="av c${q}">${nm(q)[0]}</div><div class="who"><span class="nm">${nm(q)}${human(q)?'':'<i class="cp">（CPU）</i>'}</span></div></div>`;
   const el=$('#c'+r);el.className='cor'+(S.turn==q&&live?' on':'');
   if(r==0){
@@ -838,7 +840,7 @@ function drawHand(){
  const o=my?turnOpts(S,ME):null;
  const ok=id=>!my||S.riichi[ME]?false:rmode?o.riichi.includes(kd(id)):!(S.kk||[]).includes(kd(id));
  const cls=id=>(sel===id?'up ':'')+(my&&!ok(id)&&!S.riichi[ME]?'dim':'');
- el.innerHTML=base.map(id=>tile(id,cls(id))).join('')+(dr!=null?tile(dr,cls(dr)+' nw'):'')+(S.melds[ME].length||kitaHTML(ME)?`<span class="myml">${S.melds[ME].map(m=>meldHTML(m,ME)).join('')}${kitaHTML(ME)}</span>`:'');
+ el.innerHTML=base.map(id=>tile(id,cls(id))).join('')+(dr!=null?tile(dr,cls(dr)+' nw'):'')+(S.melds[ME].length||kitaHTML(ME)?`<span class="myml">${meldsHTML(ME)}${kitaHTML(ME)}</span>`:'');
 }
 function drawMsg(){
  let m='',s='',b='';
@@ -889,7 +891,7 @@ function nextTxt(){
 function drawRes(){
  const el=$('#res');
  const R=S.phase=='end'?S.fin:S.phase=='over'?S.res:null;
- if(S.phase=='over'&&R)window.RANK&&RANK.done(S.n==3?'riichi3':'riichi',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.t=='agari'&&R.w==ME,p:R.d[ME],id:R.k},S);else if(S.phase=='turn'||S.phase=='call') window.RANK&&RANK.live(S.n==3?'riichi3':'riichi',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。1局、勝ち＝和了。三麻は別に数える
+ if(S.phase=='over'&&R)window.RANK&&RANK.done(S.n==3?'riichi3':'riichi',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.t=='agari'&&[R,...(R.more||[])].some(x=>x.w==ME),p:[R,...(R.more||[])].reduce((a,x)=>a+x.d[ME],0),id:R.k},S);else if(S.phase=='turn'||S.phase=='call') window.RANK&&RANK.live(S.n==3?'riichi3':'riichi',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。1局、勝ち＝和了。三麻は別に数える // 人の成績（rank.js）。ダブロンは2人目のアガリも数える
  if(!R||hideRes){el.hidden=true;return}
  el.hidden=false;if(el.dataset.k==R.k)return;el.dataset.k=R.k;
  const pl=d=>[...Array(S.n).keys()].map(q=>`<tr><td>${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}</td><td class="${d[q]>0?'plus':''}">${sgn(d[q])}</td></tr>`).join('');

@@ -218,14 +218,14 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <h3>操作</h3>
  <p>札をタップするか、指でなぞって選びます。「ヒント」を押すたびに、出せる札を順に選びます（1枚は要らない札から。階段は長さ違いも出ます）。</p>
- <p style="opacity:.6;font-size:12px">版 21</p>
+ <p style="opacity:.6;font-size:12px">版 22</p>
  <div class="btns"><button class="sub" id="reset">点数を0に戻す</button><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
  <h2>難易度</h2>
  <p>CPU の席ごとに選べます。</p>
  <div id="lvr"></div>
- <dl class="lvd"><dt>初級</dt><dd>深く考えずに打ちます。出せる札があれば、味方の札の上にでも出します</dd>
+ <dl class="lvd"><dt>初級</dt><dd>深く考えずに打ちます。手が弱くても地主に名乗りがちで、出せる札があれば味方の札の上にでも出します</dd>
  <dt>中級</dt><dd>手札の組み立てを考え、農民どうしで協力して打ちます。出た札は記憶しません</dd>
  <dt>上級</dt><dd>出た札をすべて記憶し、相手の手札を推測して先を読み、最も勝てる手を選びます。相手の手札は見ません</dd>
  <dt>達人</dt><dd>上級より多くの局面を読み、残りの札が少なくなったら最後まで全部の手を読み切って打ちます。相手の手札は見ません</dd>
@@ -244,7 +244,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（対局の途中なら手札を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs" id="tbs"></div>
- <p style="opacity:.6;font-size:12px">版 21</p>
+ <p style="opacity:.6;font-size:12px">版 22</p>
 </dialog>
 
 <script src="mimic.js"></script>
@@ -493,9 +493,10 @@ function look(S,p,cands,pro){
  return cands[b];
 }
 // 入札：S.phase が 'call'（地主になる）・'rob'（奪う）・'dbl'（倍にする）。1＝する、0＝しない
-function aiBid(S,p){
+// 初級は初心者らしく強気に名乗り・奪い・倍にする（しきい値が3低い。上級の入札に1配り −0.85点）
+function aiBid(S,p,lv=2){
  const c=cnt(S.hands[p]),t=turns(c);
- let s=c[12]*2+c[13]*3+c[14]*4+c[11]*.5-(t-7)*1.2;
+ let s=c[12]*2+c[13]*3+c[14]*4+c[11]*.5-(t-7)*1.2+(lv?0:3);
  c.forEach((v,r)=>{if(v==4&&r<13)s+=4});if(c[13]&&c[14])s+=2;
  if(S.phase=='dbl')return s>=(p==S.land?12:8.5)?1:0;
  return s>=(S.phase=='rob'?8:5.5)?1:0;
@@ -719,7 +720,7 @@ function sched(){
  // 出せる札がなければ、すぐ自動でパス（席に「パス」の吹き出しが出る）
  if(S.turn==ME&&S.phase=='play'&&S.last&&!gen(S.hands[ME],S.last.k).length)timer=setTimeout(()=>{if(S.turn==ME&&S.phase=='play'){S.sel=[];playStep(ME,null)}},300);
 }
-function cpu(){const p=S.turn;if(p<0||human(p)||S.phase=='over')return;if(S.phase=='play')playStep(p,aiPlay(S,p,lvOf(p)));else bidStep(p,aiBid(S,p))}
+function cpu(){const p=S.turn;if(p<0||human(p)||S.phase=='over')return;if(S.phase=='play')playStep(p,aiPlay(S,p,lvOf(p)));else bidStep(p,aiBid(S,p,lvOf(p)))}
 // 卓の状態を送る。版 v が手元と同じときだけ書く（同時に動いたら先の人が勝ち、負けた側は届いた状態に合わせる）
 function push(){
  if(!ON)return save();
