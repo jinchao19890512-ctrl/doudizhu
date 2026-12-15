@@ -584,13 +584,16 @@ function render(){
  for(let i=0;i<N;i++){
   const p=(ME+i)%N,[x,y]=P[i],cx=50,cy=land?46:48;
   let bx=lerp(x,cx,i==0?.5:i==3?.4:.3),by=lerp(y,cy,i==0?(land?.42:.38):i==3?.4:.3);
-  if(land&&i==3){bx=x+11;by=y+6} // 横画面は上の人のチップをポットに重ねない
+  if(land&&i==3)by=y+6; // 横画面は上の人のチップをポットに重ねない
   let bs=`left:${bx}%;top:${by}%`;
   // 縦画面：左右の席の賭けは席の内側の端に揃えて真ん中へ伸ばす。上の段は顔の高さ（右は吹き出しの幅だけ内へ）、下の段は案内の下、上の人は持ちチップの右、自分は卓の下の空き。チップは1枚と額だけ（375 幅でポット・案内・持ちチップに重ならない）
   if(!land)bs=!i?`left:50%;top:calc(${y}% - 40px)`:i==3?`left:calc(50% + 58px);top:calc(${y}% + 30px);transform:translate(0,-50%)`:(t=>x<50?`left:calc(${x}% + 52px);top:${t};transform:translate(0,-50%)`:`left:calc(${x}% - 38px);top:${t};transform:translate(-100%,-50%)`)(i==2||i==4?`calc(${y}% - 24px)`:`calc(${y}% + 12px)`);
-  if(S.bet[p])h+=`<div class="bt" style="${bs}">${chips(S.bet[p],land?5:1)}</div>`;
+  // 横画面：上の人は持ちチップの右、上の左右は席の下、下の左右は席の内側で吹き出しより下（席の持ちチップ・顔・札の裏に重なった）
+  if(land&&i)bs=i==3?`left:calc(${x}% + 52px);top:${by}%;transform:translate(0,-50%)`:i==2?`left:calc(${x}% - 46px);top:calc(${y}% + 40px);transform:translate(0,-50%)`:i==4?`left:calc(${x}% + 46px);top:calc(${y}% + 40px);transform:translate(-100%,-50%)`:i==1?`left:calc(${x}% + 52px);top:calc(${y}% + 10px);transform:translate(0,-50%)`:`left:calc(${x}% - 62px);top:calc(${y}% + 10px);transform:translate(-100%,-50%)`;
+  if(S.bet[p])h+=`<div class="bt" style="${bs}">${chips(S.bet[p],1)}</div>`;
   // 縦画面の左右の席の D：下の段は賭けの下、上の段は持ちチップの真下（ポットの行・賭けに重なった）
-  if(p==S.dealer)h+=`<div class="db" style="${!land&&(i==2||i==4)?`left:${x}%;top:calc(${y}% + 54px)`:`left:${lerp(x,cx,i==0?.3:.2)+(i==0||i==3?12:x<50?4:-4)}%;top:${!land&&(i==1||i==5)?`calc(${y}% + 42px)`:lerp(y,cy,i==0?(land?.36:.3):.2)+(i==0||i==3?0:8)+'%'}`}">D</div>`;
+  // 横画面の左右の席の D：上の段は席の外側の下（ポットの「合計」に重なった）、下の段は席の下（賭けに重なった）
+  if(p==S.dealer)h+=`<div class="db" style="${land&&(i==2||i==4)?`left:calc(${x}% ${i==2?'-':'+'} 60px);top:calc(${y}% + 40px)`:land&&(i==1||i==5)?`left:${lerp(x,cx,.2)+(x<50?4:-4)}%;top:calc(${y}% + 36px)`:!land&&(i==2||i==4)?`left:${x}%;top:calc(${y}% + 54px)`:`left:${lerp(x,cx,i==0?.3:.2)+(i==0||i==3?12:x<50?4:-4)}%;top:${!land&&(i==1||i==5)?`calc(${y}% + 42px)`:lerp(y,cy,i==0?(land?.36:.3):.2)+(i==0||i==3?0:8)+'%'}`}">D</div>`;
   if(i==0)continue;
   const show=over&&R.sd&&!S.fold[p]&&(!R.shw||R.shw[p]),muck=over&&R.sd&&!S.fold[p]&&!show,won=over&&R.win[p]>0;
   // up：縦画面の上の左右2席は、見せた札を席の上に出す（下に出すと場の札に重なる）
