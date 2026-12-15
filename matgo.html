@@ -45,7 +45,7 @@
 #mine{display:flex;align-items:center;gap:4px;flex:0 1 auto;min-width:0}
 #mine .nm,#oi .nm{display:inline-block;max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 #mine .av{width:40px;height:40px;font-size:17px}
-#bs{flex:1;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+#bs{flex:1 1 auto;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 #bs button{min-width:0;padding:0 12px;white-space:nowrap}
 #hand{padding-top:12px}
 .row{display:flex;justify-content:center}
@@ -213,9 +213,9 @@ function step(S,a,ch){
   if(st.k=='put'){rm(S.floor,st.c);take.push(st.c,f);steal++;S.ev.push('쪽')}
   else if(st.k=='one'&&!S.deck.length){take.push(...st.cs,f)} // 最後の番はポクにならず3枚とも取る（ko.wikipedia 고스톱）
   else if(st.k=='one'){S.floor.push(...st.cs,f);S.ppk[mf]=p;S.ev.push('뻑');
-   if(S.pk){ // 첫뻑（最初の番）7点・연뻑（最初の2番続けて）14点を相手から。ポク3回（쓰리뻑）はその場で7点の上がり（ハンゲームのガイド）
+   if(S.pk){ // 첫뻑（最初の番）7点・연뻑（最初の2番続けて）14点を相手から。ポク3回（쓰리뻑）はその場で7点の上がり、最初の3番続けてなら＋21点（7+14+21+7=49、ハンゲーム신맞고ガイド）
     const k=++S.pk[p],t=S.tn[p];
-    if(k==3){S.ev.push('3뻑');S.res={k:Date.now()+Math.random(),w:p,pay:7*S.nag,rows:[['쓰리뻑（ポク3回）',7]].concat(S.nag>1?[['나가리の持ち越し','×'+S.nag]]:[])};S.phase='over';S.turn=-1;if(S.score){S.score[p]+=S.res.pay;S.score[1-p]-=S.res.pay}return}
+    if(k==3){const r3=t==3?21:0;S.ev.push('3뻑');S.res={k:Date.now()+Math.random(),w:p,pay:7*S.nag+r3,rows:[['쓰리뻑（ポク3回）',7]].concat(S.nag>1?[['나가리の持ち越し','×'+S.nag]]:[],r3?[['3연뻑（最初の3番続けて）','＋21']]:[])};S.phase='over';S.turn=-1;if(S.score){S.score[p]+=S.res.pay;S.score[1-p]-=S.res.pay}return}
     const b=t==1?7:t==2&&k==2?14:0;if(b){S.ev.push(b==7?'첫뻑':'연뻑');if(S.score){S.score[p]+=b;S.score[1-p]-=b}}
    }}
   else{rm(S.floor,st.rest);take.push(...st.cs,st.rest,f);steal++;S.ev.push('따닥')}
@@ -475,7 +475,7 @@ function render(){
  else if(S.turn==ME){
   const sc=best(S.caps[ME]).sum;
   sub=S.phase=='chong'?`総統（총통）：${mo(S.hands[ME].find(c=>cntM(S.hands[ME])[mo(c)]==4))+1}月の4枚がそろいました。上がる（10点）か、続けるかを選んでください`:S.phase=='go'?`${sc}点。ストップなら＋${settle(S,ME).pay}点で上がり（倍を含む）。ゴーなら${(g=>g<3?`＋${g}点`:`＋${g}点・×${2**(g-2)}`)(S.go[ME]+1)}で続けるが、相手が先に上がると2倍払い（고박）`:S.phase=='pick2'?'めくった札で取る札を、場の光っている札から選んでください':
-   sel!=null?(needPick(sel)?'取る札を場の光っている札から選んでください':'もう一度タップか「出す」で出します'):(S.hands[ME].some(c=>S.floor.some(x=>mo(x)==mo(c)))?'あなたの番です。金の枠の札は場の札と合い、出せば取れます':'あなたの番です。場と合う札がありません。手札を1枚選んで場に置きます');
+   sel!=null?(needPick(sel)?'取る札を場の光っている札から選んでください':'もう一度タップか「出す」でそのまま出します。下のボタンで爆弾・흔들기もできます'):(S.hands[ME].some(c=>S.floor.some(x=>mo(x)==mo(c)))?'あなたの番です。札をタップすると出します。金の枠の札は場の札と合い、出せば取れます':'あなたの番です。場と合う札がありません。タップした札を場に置きます');
  }else if(S.turn>=0)sub=`${nm(S.turn)}が考えています…`;
  $('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;
  drawAct();drawHand();drawRes();fitFloor();
@@ -568,6 +568,8 @@ function tap(id){
  if(S.phase!='play')return;
  if(S.hands[ME].includes(id)){
   if(sel==id&&!needPick(id))return doAct({c:id});
+  // 1回のタップで出す（ハンゲーム・피망と同じ）。止まるのは取る札を選ぶとき・爆弾/흔들기を選べるときだけ
+  if(!needPick(id)&&!myActs().some(x=>x.bomb&&mo(x.c)==mo(id)||x.shake&&x.c==id))return doAct({c:id});
   sel=id;return render();
  }
  if(sel!=null&&needPick(sel)&&mo(id)==mo(sel)&&S.floor.includes(id))return doAct({c:sel,pick:id});
@@ -611,7 +613,7 @@ const SP=[
  ['振る（흔들기）','同じ月の3枚を手に持ち、場にその月が無いとき、見せてから出せる。点が2倍',[36,37,38]],
  ['爆弾（폭탄）','同じ月の3枚を手に持ち、場にその月が1枚あるとき、3枚まとめて出して4枚取る。かすを1枚もらい、点が2倍。あとの2回は「めくるだけ」で番を進められる',[24,25,26,27]],
  ['総統（총통）','配られた手札に同じ月が4枚あれば、その場で10点の上がり',[]],
- ['첫뻑・연뻑・쓰리뻑','最初の番でポクすると相手から7点（첫뻑）、最初の2番続けてポクすると14点（연뻑）。1局でポク3回はその場で7点の上がり（쓰리뻑）',[]]];
+ ['첫뻑・연뻑・쓰리뻑','最初の番でポクすると相手から7点（첫뻑）、最初の2番続けてポクすると14点（연뻑）。1局でポク3回はその場で7点の上がり（쓰리뻑）。最初の3番続けてなら、さらに21点（7＋14＋21＋7＝49点）',[]]];
 const EX=[
  ['5光','15点',[0,8,28,40,44]],['4光','4点',[0,8,28,44]],['3光','3点（柳の光が入ると2点）',[0,8,28]],
  ['고도리','梅・藤・すすきの鳥3枚で5点',GODORI],['홍단','赤い字の短冊3枚で3点',HONG],['청단','青い短冊3枚で3点',CHEONG],['초단','藤・菖蒲・萩の短冊3枚で3点',CHO],
