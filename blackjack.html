@@ -584,7 +584,7 @@ async function join(t){
   seats:s=>{o.seats=s;if(ON===o&&o.T&&S){render();sched()}},
   state:(d,f)=>{if(ON!==o)return;if(!o.T){o.pend=[d,f];return}recv(d,f)},
   lost:()=>{if(ON!==o)return;ON=null;alert('席がほかの人に座られました');lobby()}})}
- catch(e){ON=null;alert('つながりませんでした');return}
+ catch(e){ON=null;alert('接続できませんでした');return}
  if(T.me==null){ON=null;alert('満席です');return}
  closeLobby();
  o.T=T;ME=T.me;S=null;

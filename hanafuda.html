@@ -615,7 +615,7 @@ async function join(t){
   seats:s=>{if(ON!==me)return;me.seats=s;if(S&&me.T){render();sched()}},
   state:(d,force)=>{if(ON!==me)return;if(!me.T){me.pend=[d,force];return}recv(d,force)},
   lost:()=>{if(ON!==me)return;leave();alert('席がほかの人に座られました');lobby()}})}
- catch(e){if(ON===me)ON=null;alert('つながりませんでした');return}
+ catch(e){if(ON===me)ON=null;alert('接続できませんでした');return}
  if(ON!==me){T.me!=null&&T.leave();return}
  if(T.me==null){ON=null;alert('満席です');return lobby()}
  me.T=T;ME=T.me;S=null;$('#dlb').close();

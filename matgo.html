@@ -606,7 +606,7 @@ async function join(t){
  try{T=await NET.join('matgo',t,2,myName(),{
   seats:a=>{seats=a;if(ON&&S){render();sched()}},
   state:(d,f)=>{if(ON)recv(d,f);else pendD=[d,f]},
-  lost:()=>{ON=null;seats=[null,null];ME=0;clearTimeout(timer);alert('席がほかの人に座られました');lobby()}})}catch(e){alert('つながりませんでした');return}
+  lost:()=>{ON=null;seats=[null,null];ME=0;clearTimeout(timer);alert('席がほかの人に座られました');lobby()}})}catch(e){alert('接続できませんでした');return}
  if(T.me==null){alert('満席です');return lobby()}
  $('#dlb').close();
  ON=T;ME=T.me;S=null;sel=null;
