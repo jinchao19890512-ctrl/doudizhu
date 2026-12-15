@@ -384,12 +384,15 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); // 名�
 const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==0?myName():CPU[p]);
 // CPU の手番・配り直しを進めるのは、座っている人のうち一番若い席の端末
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
-const save=()=>{try{localStorage.setItem('dfg-score',JSON.stringify(S.score))}catch(e){}};
+// 1人対局は局面ごと残す（開き直したら続きから。回の番号・前回の順位も）
+const save=()=>{try{localStorage.setItem('dfg-score',JSON.stringify(S.score));localStorage.setItem('dfg-st',JSON.stringify({...S,sel:[]}))}catch(e){}};
 const LV=['初級','中級','上級','達人'];
 const lvRaw=p=>S.lvs?S.lvs[p]:S.lv??1,lvName=v=>typeof v=='string'?v.slice(2)+'のまね':LV[v]||LV[1];
 // 席ごとの段を端末に残す（前の 'dfg-lv' があれば全席それに）
 const loadLvs=()=>{try{const a=JSON.parse(localStorage.getItem('dfg-lvs'));if(Array.isArray(a)&&a.length==4)return a;const v=localStorage.getItem('dfg-lv');if(v!=null&&+v>=0&&+v<=3)return[+v,+v,+v,+v]}catch(e){}return[1,1,1,1]};
-const loadScore=()=>{try{const v=JSON.parse(localStorage.getItem('dfg-score'));if(Array.isArray(v)&&v.length==4)return v}catch(e){}return[0,0,0,0]};
+const okScore=v=>Array.isArray(v)&&v.length==4&&v.every(x=>x!==null&&x!==''&&Number.isFinite(+x)); // 壊れた保存（文字など）は使わない
+const loadScore=()=>{try{const v=JSON.parse(localStorage.getItem('dfg-score'));if(okScore(v))return v.map(Number)}catch(e){}return[0,0,0,0]};
+const loadSt=()=>{try{const d=JSON.parse(localStorage.getItem('dfg-st'));if(d&&Array.isArray(d.hands)&&d.hands.length==4&&d.phase&&okScore(d.score)){d.score=d.score.map(Number);d.sel=[];return d}}catch(e){}return null};
 
 // 札の絵は Adrian Kennard さんの SVG トランプ（CC0、www.me.uk/cards）
 const CR=['3','4','5','6','7','8','9','T','J','Q','K','A','2'],CS='SHCD';
@@ -422,7 +425,7 @@ const need=(k,cs)=>(k.b&&!k.j?`${k.b.split(',').map(x=>SU[x]).join('')}しばり
 const kname=(k,cs)=>k.t=='one'?cname(cs[0]):k.t=='grp'?`${RN[k.m]}が${k.n}枚`:`${SU[k.s]}の階段（${k.n}枚）`;
 function render(){
  {const cs=[0,1,2,3].filter(p=>!human(p)),ls=[...new Set(cs.map(p=>lvName(lvRaw(p))))];$('#lvb').textContent='CPU：'+(ls.length==1?ls[0]:ls.length?'混合':lvName(lvRaw((ME+1)%4)))}
- $('#top h1').textContent=ON?'卓'+ON.t:'大富豪';$('#rst').hidden=!!ON; // 卓では全員の対局なので出さない
+ $('#top h1').textContent=ON?'卓'+ON.t:'大富豪';$('#rst').hidden=!!ON;$('#reset').hidden=!!ON; // 卓では全員の対局なので出さない
  for(const i of[1,2,3]){
   const p=(ME+i)%4,n=S.hands[p].length,el=$('#o'+i);
   el.className='opp'+(S.turn==p&&S.phase!='over'?' on':'');
@@ -585,12 +588,12 @@ document.addEventListener('click',e=>{
  if(b.id=='dlc')return $('#dl').close();
  if(b.dataset.lv!=null){if(!S.lvs)S.lvs=[0,1,2,3].map(p=>lvOf(S,p));S.lvs[+b.dataset.p]=/^[0-3]$/.test(b.dataset.lv)?+b.dataset.lv:b.dataset.lv;try{localStorage.setItem('dfg-lvs',JSON.stringify(S.lvs))}catch(e){}drawLv();return go()}
  if(b.id=='dc')return $('#dr').close();
- if(b.id=='reset'){S.score=[0,0,0,0];$('#dr').close();return go()}
+ if(b.id=='reset'){if(ON)return;S.score=[0,0,0,0];$('#dr').close();return go()} // オンラインでは全員の点が消えるので押せない
  if(b.id=='lob')return lobby();
  if(b.id=='rst'){if(confirm('この回をやめて、配り直しますか？'))deal(S.score,S.title,S.rnd-1),go();return}
  if(b.id=='lbc'){saveName();$('#dlb').close();return render()}
  if(b.id=='home')return location.href='./';
- if(b.id=='solo'){saveName();$('#dlb').close();leave();deal();return go()}
+ if(b.id=='solo'){saveName();$('#dlb').close();const fr=!!ON;leave();const d=!fr&&S&&S.phase?null:loadSt();if(d)S=d;else if(fr||!S)deal();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rn'||b.id=='bn')return next();
@@ -668,7 +671,7 @@ async function join(t){
  if(o.pd)recv(...o.pd);
 }
 window.claude?.hot?.snapshot?.(()=>S);
-const start=d=>{if(d&&d.hands&&d.hands.length==4){S=d;S.sel=S.sel||[];if(S.phase=='over')deal(S.score,S.nt,S.rnd);go()}else{deal();render();lobby()}};
+const start=d=>{if(d&&d.hands&&d.hands.length==4){S=d;S.sel=S.sel||[];if(S.phase=='over')deal(S.score,S.nt,S.rnd);go()}else{S=loadSt();if(!S)deal();render();lobby()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
