@@ -34,8 +34,9 @@ console.log('決まりの確かめ：すべて通りました');
 
 // ── 対局を回す。毎手、反則でないかを確かめる ──
 let moves=0,ms=[0,0,0,0],cnt=[0,0,0,0];
-function round(lvs,title){
+function round(lvs,title,deal){
  const S=newRound(title);
+ if(deal){S.hands=deal.map(h=>h.slice());S.turn=S.hands.findIndex(h=>h.includes(3))} // 同じ配りで席を入れ替えて打つ用
  while(S.phase=='xchg'){const p=S.turn,cs=aiBack(S,p);assert(cs.length==nBack(S,p)&&cs.every(x=>S.hands[p].includes(x)),'返す札が反則');giveBack(S,p,cs)}
  assert.equal(S.hands.reduce((a,h)=>a+h.length,0),53);
  for(let n=0;S.phase!='over';n++){
@@ -58,12 +59,13 @@ const G=+process.argv[3]||200,N=['初級','中級','上級','達人'],PR=(proces
 // RAW=1 のときは交換つきの確かめを飛ばし、回ごとの差を JSON で出す（いくつかの node に分けて回し、あとで合わせる用）
 {let title=null;for(let i=0;i<(process.env.RAW?0:Math.min(G,100));i++)title=round(i%2?[0,1,2,3]:[3,2,1,0],i%5?title:null);if(!process.env.RAW)console.log(`交換つきで ${Math.min(G,100)} 回、${moves} 手：反則なし`)}
 // 段の強さ：A の2人と B の2人を交互の席に座らせ、交換なしの回で平均の点（4人同じなら1.5点）を比べる。
-// 回ごとの差（B の平均点−A の平均点）の平均と、95%の幅（±1.96×標準誤差）。幅が0をまたがなければ B がはっきり強い
+// 同じ配りを席を入れ替えて2回打ち（札の運を打ち消す）、その2回の差の平均を1組とする。
+// 組ごとの差（B の平均点−A の平均点）の平均と、95%の幅（±1.96×標準誤差）。幅が0をまたがなければ B がはっきり強い
 for(const[a,b]of PR){
  const d=[];
- for(let i=0;i<G;i++){const lvs=i%2?[a,b,a,b]:[b,a,b,a],t=round(lvs,null),pt={[a]:0,[b]:0};lvs.forEach((l,q)=>pt[l]+=PTS[t[q]]/2);d.push(pt[b]-pt[a])}
+ for(let i=0;i<G;i++){const deal=newRound(null).hands;let x=0;for(const lvs of[[b,a,b,a],[a,b,a,b]]){const t=round(lvs,null,deal),pt={[a]:0,[b]:0};lvs.forEach((l,q)=>pt[l]+=PTS[t[q]]/2);x+=(pt[b]-pt[a])/2}d.push(x)}
  if(process.env.RAW)console.log('RAW'+JSON.stringify({a,b,d}));
  const m=d.reduce((x,y)=>x+y,0)/G,se=Math.sqrt(d.reduce((x,y)=>x+(y-m)**2,0)/(G-1)/G);
- console.log(`${N[a]} 対 ${N[b]}（${G}回）：${N[b]}が1回あたり ${m.toFixed(3)} 点多い、95%の幅 ${(m-1.96*se).toFixed(3)}〜${(m+1.96*se).toFixed(3)}${m-1.96*se>0?'（はっきり強い）':'（差ははっきりしない）'}`);
+ console.log(`${N[a]} 対 ${N[b]}（${G}組＝${2*G}回）：${N[b]}が1回あたり ${m.toFixed(3)} 点多い、95%の幅 ${(m-1.96*se).toFixed(3)}〜${(m+1.96*se).toFixed(3)}${m-1.96*se>0?'（はっきり強い）':'（差ははっきりしない）'}`);
 }
 console.log('1手の考える時間（平均ms）：'+N.map((x,i)=>x+' '+(ms[i]/Math.max(1,cnt[i])).toFixed(1)).join('、'));
