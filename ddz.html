@@ -774,7 +774,7 @@ document.addEventListener('click',e=>{
  if(b.id=='reset'){if(ON)return;S.score=[0,0,0];$('#dr').close();return go()}
  if(b.id=='lob')return lobby();
  if(b.id=='rst'){if(confirm('この対局をやめて、点数も0に戻して最初から配り直しますか？')){S.score=[0,0,0];next()};return}
- if(b.id=='lbc'){saveName();$('#dlb').close();return render()}
+ if(b.id=='lbc'){saveName();$('#dlb').close();render();return sched()} // 戻した局が CPU の番でも止まらない
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){saveName();$('#dlb').close();leave();const o=loadSt();if(o&&o.phase!='over'){S=o;S.score=loadScore()}else deal();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
@@ -877,7 +877,7 @@ async function join(t){
   const r=await sr.transaction(c=>c&&c.uid!=uid?undefined:{uid,nm:name});
   if(!ON||ON.sr!==sr)return;
   // 席を取られたら1人用の局に戻す（オンラインの局を1人用として続けると、1人用の保存が上書きされる）
-  if(!r.committed){leave();const o=loadSt();if(o&&o.phase!='over'){S=o;S.score=loadScore()}else deal();render();alert('この席には別の方が着席しました');return lobby()}
+  if(!r.committed){leave();const o=loadSt();if(o&&o.phase!='over'){S=o;S.score=loadScore()}else deal();render();sched();alert('この席には別の方が着席しました');return lobby()}
   sr.onDisconnect().remove();
  });
  let first=1;
