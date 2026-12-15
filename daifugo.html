@@ -705,7 +705,8 @@ async function join(t){
  try{T=await NET.join('daifugo',t,4,myName(),{
   seats:s=>{o.seats=s;if(ON===o&&o.T&&S){render();sched()}},
   state:(d,f)=>{if(ON!==o)return;if(!o.T){o.pd=[d,f];return}recv(d,f)},
-  lost:()=>{if(ON!==o)return;ON=null;alert('席がほかの人に座られました');lobby()}})}
+ // 席を取られたら1人用の局に戻す（オンラインの局を1人用として続けると、1人用の保存が上書きされる）
+  lost:()=>{if(ON!==o)return;leave();S=loadSt();if(!S)deal();render();alert('席がほかの人に座られました');lobby()}})}
  catch(e){if(ON===o)ON=null;alert('接続できませんでした');return lobby()}
  if(ON!==o)return T.me!=null&&T.leave();
  if(T.me==null){ON=null;alert('満席です');return lobby()}
