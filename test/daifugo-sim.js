@@ -2,7 +2,7 @@
 // 使い方：node test/daifugo-sim.js daifugo.html [各組の回数] [組：01,12,23 のように。省くと全部]
 const fs=require('fs'),assert=require('assert');
 const L=fs.readFileSync(process.argv[2]||'daifugo.html','utf8').split('//LOGIC-START')[1].split('//LOGIC-END')[0];
-const M=new Function(L+';return{kinds,beats,pick,gen,step,newRound,giveBack,nBack,aiPlay,aiBack,actv,cpuAll,JK,PTS}')();
+const M=new Function(L+';return{kinds,beats,pick,gen,step,newRound,giveBack,nBack,aiPlay,aiBack,actv,cpuAll,foul,JK,PTS}')();
 const {kinds,pick,gen,step,newRound,giveBack,nBack,aiPlay,aiBack,actv,JK,PTS}=M;
 const id=(r,s)=>r*4+s; // r: 0=3 … 12=2、s: 0♠1♥2♣3♦
 // ── 決まりの確かめ ──
@@ -30,6 +30,23 @@ assert(!pick([id(3,0),id(3,1)],k1([id(5,0)]),0),'枚数違いは出せない');
  const b=aiBack(R,1);assert(b.length==2&&b.every(x=>R.hands[1].includes(x)));giveBack(R,1,b);assert(R.turn==2&&nBack(R,2)==1,'次は富豪が1枚');
  giveBack(R,2,aiBack(R,2));assert(R.phase=='play'&&R.turn==0&&R.hands.reduce((a,h)=>a+h.length,0)==53,'交換後は大貧民から');}
 {const S=newRound(null);S.lvs=[2,0,0,0];const a=M.cpuAll(S,S.turn);assert(a.length==4&&M.cpuAll(S,S.turn,3).length==3&&a.every(cs=>cs&&pick(cs,null,0)),'各段の手');assert(S.lvs[0]==2,'cpuAll は S を変えない')}
+// 公式ルール（日本大富豪連盟）に合わせた分
+const P0=()=>({fin:[],ochi:-1,rich:-1,out:[],rev:0,last:null,passes:0,phase:'play',turn:0});
+assert(!k1([id(4,1),id(5,1),id(6,1)]).e,'8を含む階段は8切りにならない');
+assert(k1([id(5,0),JK]).e,'ジョーカーで8の代わりをした組は8切り');
+{const S={...P0(),hands:[[id(1,1),id(2,1),id(3,1),id(4,1),id(6,1),id(0,0)],[id(9,0)],[id(10,0)],[id(11,0)]]};
+ const E=step(S,0,[id(1,1),id(2,1),id(3,1),id(4,1)]);assert(!E.rev&&!S.rev,'階段では革命しない')}
+{const S={...P0(),hands:[[id(3,0),id(0,1)],[id(4,0),id(6,0)],[id(5,1),id(7,0)],[id(8,0),id(9,0)]]};
+ step(S,0,[id(3,0)]);step(S,1,null);assert(S.turn==2,'パスの次の人');step(S,2,[id(7,0)]);assert(S.turn==3,'');step(S,3,[id(9,0)]);
+ assert(S.turn==0);step(S,0,null);assert(S.turn==2,'パスした席1は飛ばす');step(S,2,null);assert(!S.last&&S.turn==3,'全員パスで流れ、最後に出した席3から')}
+{const S={...P0(),hands:[[id(1,1),id(9,1),id(0,0)],[id(3,1),id(10,1),id(11,0)],[id(4,1),id(12,0)],[id(5,2),id(6,2)]]};
+ step(S,0,[id(1,1)]);const E=step(S,1,[id(3,1)]);assert(E.lock=='1'&&S.last.k.b=='1','同じマークが2回続くとしばり');
+ assert(!pick([id(4,2)],S.last.k,0)&&pick([id(9,1)],S.last.k,0),'しばり中は同じマークだけ');assert(pick([JK],S.last.k,0),'しばり中もジョーカーは出せる')}
+{const S={...P0(),hands:[[id(12,0)],[id(9,0),id(1,1)],[id(10,0),id(1,2)],[id(11,0),id(1,3)]]};
+ const E=step(S,0,[id(12,0)]);assert(E.foul&&S.bad[0]==0&&!S.fin.length,'2で上がると反則上がり');
+ step(S,1,null);step(S,2,null);step(S,3,null);assert(!S.last&&S.turn==1,'流れて次の人から');
+ step(S,1,[id(9,0)]);step(S,2,null);step(S,3,null);step(S,1,[id(1,1)]);assert(S.fin[0]==1);step(S,2,[id(10,0)]);step(S,3,null);step(S,2,[id(1,2)]);assert(S.phase=='over'&&S.fin.join()=='1,2,3,0','反則上がりは最下位：'+S.fin)}
+assert(M.foul([id(0,0)],0)&&M.foul([id(0,0)],1)&&!M.foul([id(1,0)],1)&&!M.foul([id(12,0),id(12,1)],1)&&M.foul([id(0,1)],1)&&M.foul([id(5,0),id(5,1)],0)&&!M.foul([id(4,1),id(5,1),id(6,1)],0),'反則上がりの判定');
 console.log('決まりの確かめ：すべて通りました');
 
 // ── 対局を回す。毎手、反則でないかを確かめる ──
@@ -42,7 +59,7 @@ function round(lvs,title,deal){
  for(let n=0;S.phase!='over';n++){
   assert(n<2000,'終わらない');
   const p=S.turn;S.lv=lvs[p];
-  assert(actv(S).includes(p),'抜けた人の番');
+  assert(actv(S).includes(p),'抜けた人の番');assert(!(S.pd||[]).includes(p),'パスした人の番（場が流れるまで出せない）');
   const t0=Date.now(),cs=aiPlay(S,p);ms[lvs[p]]+=Date.now()-t0;cnt[lvs[p]]++;
   if(!cs){assert(S.last,'場が空なのにパス');assert(!gen(S.hands[p],S.last.k,S.rev).some(()=>false))}
   else{
