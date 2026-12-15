@@ -34,7 +34,9 @@ eq(M.total([0,8,28,44,24,36,20]),8+5,'四光＋猪鹿蝶＝13');
 const cnt={h:0,t:0,r:0,k:0};for(let i=0;i<48;i++)cnt[M.typ(i)]++;
 eq(cnt,{h:5,t:9,r:10,k:24},'札の種類の数');
 eq([0,1,2,3,32,40,41,42,43,44,45,46,47].map(M.cfile),['01h','01r','01k1','01k2','09t','11h','11t','11r','11k1','12h','12k1','12k2','12k3'],'絵のファイル名');
-const files=fs.readdirSync(path.join(__dirname,'..','..','game-hub','hanafuda')).filter(f=>/^\d\d/.test(f)).map(f=>f.replace('.svg',''));
+// 絵はリポジトリの hanafuda/ に。まだ無ければ親の作業フォルダの分を見る（どちらも無ければ空）
+const dir=[path.join(__dirname,'..','hanafuda'),path.join(__dirname,'..','..','game-hub','hanafuda')].find(d=>fs.existsSync(d));
+const files=(dir?fs.readdirSync(dir):[]).filter(f=>/^\d\d/.test(f)).map(f=>f.replace('.svg',''));
 const want=[...Array(48).keys()].map(M.cfile);
 console.log('絵のファイル：名前の規則に合う',files.filter(f=>want.includes(f)).length,'／いま手元にある',files.length,'（48枚＋裏が親の作業フォルダにそろう予定）');
 eq(files.filter(f=>!want.includes(f)),[],'絵のファイル名が全部規則どおり');
@@ -95,6 +97,6 @@ function vs(a,b,n){ // 親を交互に、席も入れ替えて n 月。a 側の1
  for(let i=0;i<n;i++){const sw=i%2,r=round(sw?[b,a]:[a,b],(i>>1)%2),x=sw?r[1]:r[0];d+=x;if(x>0)w++;else if(x<0)l++}
  return{n,avg:(d/n).toFixed(2),win:w,lose:l,ms:Math.round((Date.now()-t0)/n)};
 }
-const LV=['かんたん','ふつう','むずかしい'];
+const LV=['初級','中級','上級'];
 for(const[a,b,n]of[[1,0,N*4],[2,1,N],[2,0,N]]){const r=vs(a,b,n);console.log(`${LV[a]} 対 ${LV[b]}：${r.n}か月で 1か月あたり ${r.avg>0?'+':''}${r.avg}点（上がり ${r.win}回／負け ${r.lose}回、1か月 ${r.ms}ms）`)}
 process.exit(bad?1:0);
