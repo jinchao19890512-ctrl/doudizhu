@@ -247,6 +247,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
 </dialog>
 
 <script src="mimic.js"></script>
+<script src="rank.js"></script>
 <script>
 {
 //LOGIC-START
@@ -601,6 +602,7 @@ function drawHand(){
 }
 function drawRes(){
  const el=$('#res'),R=S.res;
+ if(R)window.RANK&&RANK.done('ddz',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.d[ME]>0,p:R.d[ME],id:R.k}); // 人の成績（rank.js）。同じ局は id で1回
  if(!R||S.hideRes){el.hidden=true;return}
  el.hidden=false;
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;
@@ -747,6 +749,7 @@ document.addEventListener('change',e=>{
  go();
 });
 document.addEventListener('click',e=>{
+ if(!S&&!e.target.closest('dialog,#lob,#rules,#kpb'))return; // 卓に座って最初の状態が届くまで、盤のボタン・札は押せない
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
  if(b.id=='kpb'){const k=$('#kp');k.hidden=!k.hidden;b.classList.toggle('sel',!k.hidden);try{localStorage.setItem('ddz-kp',k.hidden?'':'1')}catch(e){}return}
@@ -774,7 +777,7 @@ let drag=null;
 const hand=$('#hand');
 const cardAt=(x,y)=>{const el=document.elementFromPoint(x,y);const c=el&&el.closest('#hand .cd');return c?+c.dataset.id:null};
 const mark=()=>{for(const c of hand.querySelectorAll('.cd'))c.classList.toggle('hv',drag.has(+c.dataset.id))};
-hand.addEventListener('pointerdown',e=>{const id=cardAt(e.clientX,e.clientY);if(id==null)return;drag=new Set([id]);hand.setPointerCapture(e.pointerId);mark()});
+hand.addEventListener('pointerdown',e=>{if(!S)return;const id=cardAt(e.clientX,e.clientY);if(id==null)return;drag=new Set([id]);hand.setPointerCapture(e.pointerId);mark()});
 hand.addEventListener('pointermove',e=>{if(!drag)return;const id=cardAt(e.clientX,e.clientY);if(id!=null&&!drag.has(id)){drag.add(id);mark()}});
 const finish=()=>{if(!drag)return;const add=[...drag].filter(id=>!S.sel.includes(id)).length;for(const id of drag){const i=S.sel.indexOf(id);i<0?S.sel.push(id):S.sel.splice(i,1)}drag=null;hintI=-1;
  if(add>1&&S.phase=='play'){const tg=S.turn==ME&&S.last?S.last.k:null,k=cls(S.sel,tg);
@@ -852,7 +855,7 @@ async function join(t){
  if(me<0){alert('満席です');return lobby()}
  $('#dlb').close();
  const sr=db.ref(`seat/${t}/${me}`),cr=db.ref('.info/connected');
- ON={t,db,sr,cr,st:db.ref('st/'+t),seats:[null,null,null]};ME=me;S=null;zkey.fill('');
+ ON={t,db,sr,cr,st:db.ref('st/'+t),seats:[null,null,null]};ME=me;S=null;clearTimeout(timer);zkey.fill('');
  // アプリを閉じたら席は CPU に戻る。iPhone がスリープから戻ってつながり直したら、席を取り直す
  cr.on('value',async x=>{
   if(!x.val()||!ON||ON.sr!==sr)return;

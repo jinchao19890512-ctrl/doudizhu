@@ -44,6 +44,7 @@
 .ml{display:flex;flex-wrap:wrap;gap:3px;align-items:flex-end}
 .ml .tl{--w:var(--mw)}
 .mg{display:flex}
+.mg.hw{flex-wrap:wrap}
 #cn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding-top:4px}
 #cn .rv{max-width:calc(var(--rw)*8 + 2px);justify-content:center}
 #me{padding:0 6px 6px;display:flex;flex-direction:column;gap:4px}
@@ -80,6 +81,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
  #table{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"o3 o2 o1" "o3 cn o1" "ms ms ms";padding:4px 14px 0}
  #o2{padding-top:38px}
  #o2 .rv{max-width:calc(var(--rw)*10 + 2px)}
+ .mg.hw .tl{--w:calc(var(--rw)*.8)}
  #felt::before{top:4%;bottom:24%}
  #ms p{font-size:13px}
 }
@@ -141,7 +143,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
  <h2>難易度</h2>
  <p>CPU の席ごとに選べます。</p>
  <div id="lvr"></div>
- <dl class="lvd"><dt>初級</dt><dd>ルールを知っている初心者。欠く色は少ない色。浮いた牌をなんとなく捨て、ポン・カンできれば必ずします</dd>
+ <dl class="lvd"><dt>初級</dt><dd>ルールを知っている初心者。交換と欠く色は少ない色から。浮いた牌をなんとなく捨て、ポン・カンできれば必ずします</dd>
  <dt>中級</dt><dd>アガリまでの近さ（向聴数）だけを見て、つながりの薄い牌から捨てます。ポンは手が進むときだけ</dd>
  <dt>上級</dt><dd>向聴数に加えて、見えている牌を引いた残り枚数で待ちの広さを数えて捨てます</dd>
  <dt>達人</dt><dd>交換と欠く色を手の形で選びます。アガリまでの近さを第一に、待ちの広さ（チーがないので、ポンで取れる対子の受けを重く見る）と点の高さ（清一色・対々和・根）で捨てます。他家の欠く色・捨て牌・鳴きからテンパイの気配を読み、自分の手が遠いほど当たりにくい牌を選びます。相手の手と山は見ません</dd>
@@ -163,6 +165,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
 
 <script src="net.js"></script>
 <script src="mimic.js"></script>
+<script src="rank.js"></script>
 <script>
 {
 //LOGIC-START
@@ -475,7 +478,7 @@ function pickDis(S,p){
  const qt=types.filter(t=>su(t)==q);
  let t;
  if(qt.length)t=qt.sort((a,b)=>c[a]-c[b])[0]; // 欠く色から先に捨てる
- else if(lv==0)t=Math.random()<.3?types[Math.floor(Math.random()*types.length)]:types.map(x=>[isoScore(c,x)-c[x]*0+Math.random()*2,x]).sort((a,b)=>a[0]-b[0])[0][1];
+ else if(lv==0)t=Math.random()<.1?types[Math.floor(Math.random()*types.length)]:types.map(x=>[isoScore(c,x)-c[x]*0+Math.random()*2,x]).sort((a,b)=>a[0]-b[0])[0][1];
  else{
   const v=seen(S,p),ex=1<<q;let bs=-1e9;
   const sh0=lv==3?shanten(c,nm,ex):0;
@@ -520,7 +523,7 @@ function aiClaim(S,p){
 function aiSwap(S,p){
  const h=S.hands[p],lv=lvOf(S,p),c=cnt27(h),cs=[0,1,2].map(s=>h.filter(x=>su(x>>2)==s));
  const ok=[0,1,2].filter(s=>cs[s].length>=3);
- if(lv==0){const s=ok[Math.floor(Math.random()*ok.length)],a=cs[s].slice().sort(()=>Math.random()-.5);return a.slice(0,3)}
+ if(lv==0){const s=ok.sort((a,b)=>cs[a].length-cs[b].length)[0],a=cs[s].slice().sort(()=>Math.random()-.5);return a.slice(0,3)}
  const give=(s,score)=>{const a=[],cc=c.slice();for(let n=0;n<3;n++){let b=null,bs=1e9;for(const x of cs[s]){if(a.includes(x))continue;const sc=score(cc,x>>2);if(sc<bs){bs=sc;b=x}}a.push(b);cc[b>>2]--}return a};
  if(lv<=2){const s=ok.sort((a,b)=>cs[a].length-cs[b].length)[0];return give(s,isoScore)}
  const v=cnt27(h);let best=null,bv=1e9;
@@ -568,7 +571,9 @@ const human=p=>ON?!!ON.seats[p]:p==0;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==0?myName():CPU[p]);
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
-const save=()=>{try{localStorage.setItem('sc-score',JSON.stringify(S.score))}catch(e){}};
+const save=()=>{try{localStorage.setItem('sc-score',JSON.stringify(S.score));localStorage.setItem('sc-st',JSON.stringify(S))}catch(e){}};
+// 1人対局の続き：保存した局面（壊れていれば捨てる）
+const loadSt=()=>{try{const v=JSON.parse(localStorage.getItem('sc-st'));if(v&&Array.isArray(v.hands)&&v.hands.length==4&&Array.isArray(v.lvs)&&v.lvs.length==4)return v}catch(e){}return null};
 // 席ごとの段：0〜3 か 'p:<名前>'（人のまね）。前の版の sc-lv（全員同じ、旧3段）は 初級・上級・達人 として引き継ぐ
 const okLv=v=>[0,1,2,3].includes(v)||typeof v=='string'&&v.startsWith('p:');
 const loadLvs=()=>{try{const a=JSON.parse(localStorage.getItem('sc-lvs'));if(Array.isArray(a)&&a.length==4&&a.every(okLv))return a;const v=localStorage.getItem('sc-lv');if(v!=null&&+v>=0&&+v<=2){const l=[0,2,3][+v];return[l,l,l,l]}}catch(e){}return[1,1,1,1]};
@@ -612,7 +617,7 @@ function seatH(p){
  const hand=show?S.hands[p].map(x=>tile(x,S.won[p]&&x==S.won[p].id?'nw':'')).join(''):'';
  const lastId=S.last&&S.last.p==p?S.last.id:-1;
  return`<div class="hd ${S.turn==p&&S.phase=='play'?'on':''}"><div class="av c${p}">${nm(p)[0]}<span class="cnt">${n}</span></div><div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}${S.dealer==p?' 親':''}</span>${queB(p)}${wonB(p)}<span class="sc">${S.score[p]}点</span>${S.d[p]?`<b class="dl ${S.d[p]>0?'plus':'minus'}" style="font-size:15px">${sgn(S.d[p])}</b>`:''}</div></div>
- <div class="ml">${S.melds[p].map(meldH).join('')}${hand?`<span class="mg">${hand}</span>`:''}</div>
+ <div class="ml">${S.melds[p].map(meldH).join('')}${hand?`<span class="mg hw">${hand}</span>`:''}</div>
  <div class="rv">${S.river[p].map((x,i)=>tile(x,x==lastId&&i==S.river[p].length-1&&S.st=='claim'?'ls':'')).join('')}</div>`;
 }
 function evTxt(){
@@ -630,7 +635,7 @@ function evTxt(){
 }
 function render(){
  {const v=[0,1,2,3].filter(p=>p!=ME&&!human(p)).map(p=>lvNm(S.lvs[p]));$('#lvb').textContent='CPU：'+(v.length&&v.every(x=>x==v[0])?v[0]:v.length?'席ごと':'なし')}
- $('#top h1').textContent=ON?'卓'+ON.t:'四川麻雀';$('#rst').hidden=!!ON;
+ $('#top h1').textContent=ON?'卓'+ON.t:'四川麻雀';$('#rst').hidden=!!ON;$('#reset').hidden=!!ON;
  for(const i of[1,2,3]){const p=(ME+i)%4,el=$('#o'+i);el.className='seat'+(S.turn==p&&S.phase=='play'?' on':'');el.innerHTML=seatH(p)}
  $('#cn').innerHTML=`<div class="chip">残り <b>${S.wall.length}</b> 枚${S.phase=='swap'?`　交換：${DIR[S.dir]}へ`:''}</div><div class="rv">${S.river[ME].map(tile).join('')}</div>`;
  $('#mine').className=S.turn==ME&&S.phase=='play'?'on':'';
@@ -674,6 +679,7 @@ function drawHand(){
 const WHY={ron:'ロン',ts:'ツモ',qg:'搶槓',ak:'暗カン',jk:'加カン',mk:'明カン',hz:'花猪',dj:'大叫（テンパイ確認）',tz:'退税（カンの点を返す）'};
 function drawRes(){
  const el=$('#res');
+ if(S.phase=='over'&&S.d)window.RANK&&RANK.done('sichuan',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:S.d[ME]>0,p:S.d[ME],id:S.id}); // 人の成績（rank.js）。勝ち＝その局で点がプラス
  const hu=S.hus[seenHu];
  if(hu){
   el.hidden=false;const key=S.id+'h'+seenHu;if(el.dataset.k==key)return;el.dataset.k=key;
@@ -725,16 +731,17 @@ function recv(d,force){
 function next(){deal(S.score,S.nd??S.dealer);go()}
 
 document.addEventListener('click',e=>{
+ if(!S&&!e.target.closest('dialog,#lob,#rules,#kpb'))return; // 卓に座って最初の状態が届くまで、盤のボタン・札は押せない
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
  if(b.id=='rules')return $('#dr').showModal();
  if(b.id=='lvb'){lvDlg();return $('#dl').showModal()}
  if(b.id=='dlc')return $('#dl').close();
  if(b.id=='dc')return $('#dr').close();
- if(b.id=='reset'){S.score=[0,0,0,0];$('#dr').close();return go()}
+ if(b.id=='reset'){if(ON)return;S.score=[0,0,0,0];$('#dr').close();return go()}
  if(b.id=='lob')return lobby();
  if(b.id=='rst'){if(confirm('この局をやめて、最初から配り直しますか？'))next();return}
- if(b.id=='lbc'){saveName();$('#dlb').close();return render()}
+ if(b.id=='lbc'){saveName();$('#dlb').close();render();return sched()}
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){saveName();$('#dlb').close();leave();deal();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
@@ -751,7 +758,7 @@ document.addEventListener('click',e=>{
 });
 function discard(id){if(id==null)return;if(S.turn==ME&&S.st=='act')mimRec(String(id>>2));if(doAct(S,ME,{k:'dis',id})){sel=[];go()}}
 $('#hand').addEventListener('click',e=>{
- const t=e.target.closest('.tl');if(!t)return;const id=+t.dataset.id;
+ const t=e.target.closest('.tl');if(!t||!S)return;const id=+t.dataset.id;
  if(S.phase=='swap'&&!S.swp[ME]){
   const i=sel.indexOf(id);
   if(i>=0)sel.splice(i,1);else{if(sel.length&&su(sel[0]>>2)!=su(id>>2))sel=[];if(sel.length<3)sel.push(id)}
@@ -800,7 +807,7 @@ function lobby(){
  drawTables(undefined);
  if(lobStop)lobStop();lobStop=NET.lobby('sichuan',(v,err)=>drawTables(v,err));
 }
-$('#dlb').addEventListener('cancel',e=>{if(run||ON){saveName();setTimeout(render)}else e.preventDefault()});
+$('#dlb').addEventListener('cancel',e=>{if(run||ON){saveName();setTimeout(()=>{render();sched()})}else e.preventDefault()});
 $('#dlb').addEventListener('close',()=>{if(lobStop){lobStop();lobStop=null}});
 function leave(){if(ON&&ON.T)ON.T.leave();ON=null;clearTimeout(timer);ME=0}
 async function join(t){
@@ -820,7 +827,7 @@ async function join(t){
  if(me.pend)recv(...me.pend);
 }
 NET.here('sichuan');
-deal();render();lobby();
+S=loadSt();if(S){S.v=0;seenHu=S.hus.length;run=1}else deal();render();lobby();
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
