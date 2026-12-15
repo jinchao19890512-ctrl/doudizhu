@@ -218,7 +218,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <h3>操作</h3>
  <p>札をタップするか、指でなぞって選びます。「ヒント」を押すたびに、出せる札を順に選びます（1枚は要らない札から。階段は長さ違いも出ます）。</p>
- <p style="opacity:.6;font-size:12px">版 20</p>
+ <p style="opacity:.6;font-size:12px">版 21</p>
  <div class="btns"><button class="sub" id="reset">点数を0に戻す</button><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
@@ -243,7 +243,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（対局の途中なら手札を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs" id="tbs"></div>
- <p style="opacity:.6;font-size:12px">版 20</p>
+ <p style="opacity:.6;font-size:12px">版 21</p>
 </dialog>
 
 <script src="mimic.js"></script>
@@ -278,12 +278,17 @@ function cls(cs,tg){
   if(!ok)continue;
   const rest=n-3*k;
   if(rest==0)R.push({t:'plane',m:t,l:k});
-  if(rest==k)R.push({t:'plane1',m:t,l:k});
-  if(rest==2*k){const d=c.slice();for(let r=t-k+1;r<=t;r++)d[r]-=3;if(d.every(v=>v%2==0))R.push({t:'plane2',m:t,l:k})}
+  // 翼（Pagat）：本体の数字は使わない。単の翼に王2枚は付けない。対の翼は互いに違う数字
+  const d=c.slice();for(let r=t-k+1;r<=t;r++)d[r]-=3;
+  if(d.some((v,r)=>v&&r>=t-k+1&&r<=t))continue;
+  if(rest==k&&!(d[13]&&d[14]))R.push({t:'plane1',m:t,l:k});
+  if(rest==2*k&&d.every(v=>v==0||v==2))R.push({t:'plane2',m:t,l:k})
  }
  for(let f=0;f<13;f++)if(c[f]==4){
-  if(n==6)R.push({t:'four2',m:f,l:1});
-  if(n==8){const d=c.slice();d[f]=0;if(d.every(v=>v%2==0))R.push({t:'four22',m:f,l:1})}
+  // 4枚＋2枚は違う数字の2枚（王2枚は不可）、4枚＋2枚組は違う数字の2組（Pagat）
+  const d=c.slice();d[f]=0;
+  if(n==6&&d.every(v=>v<=1)&&!(d[13]&&d[14]))R.push({t:'four2',m:f,l:1});
+  if(n==8&&d.every(v=>v==0||v==2))R.push({t:'four22',m:f,l:1})
  }
  const same=R.filter(k=>tg&&k.t==tg.t&&k.l==tg.l);
  return same.find(k=>beats(k,tg))||same[0]||R[0]||null;
@@ -301,6 +306,7 @@ function gen(h,tg){
  const take=(r,k)=>by[r].slice(0,k);
  const want=x=>!tg||t==x;
  const kick=(ex,k,sz)=>{const o=[];for(let r=0;r<15;r++)if(!ex.includes(r)&&c[r]>=sz&&c[r]<4)o.push(r);
+  if(o.includes(13)&&o.includes(14))o.splice(o.indexOf(14),1); // 王2枚は付け札にしない（Pagat）
   o.sort((a,b)=>((a>=12)-(b>=12))||(c[a]-c[b])||(a-b));
   // 1枚の付け札は、違う数字が足りなければ同じ数字からも取る（555666＋99 など）
   if(o.length<k){if(sz>1)return null;const f=o.flatMap(r=>by[r]);return f.length<k?null:f.slice(0,k)}return o.slice(0,k).flatMap(r=>take(r,sz))};
@@ -504,7 +510,9 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); // 名�
 const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==0?myName():CPU[p]);
 // CPU の手番・配り直しを進めるのは、座っている人のうち一番若い席の端末
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
-const save=()=>{try{localStorage.setItem('ddz-score',JSON.stringify(S.score))}catch(e){}};
+const save=()=>{try{localStorage.setItem('ddz-score',JSON.stringify(S.score));localStorage.setItem('ddz-st',JSON.stringify({...S,sel:[],hideRes:undefined}))}catch(e){}};
+// 1人対局の途中（アプリを閉じても「1人で対局」で続きから）。形が壊れていれば使わない
+const loadSt=()=>{try{const v=JSON.parse(localStorage.getItem('ddz-st'));if(v&&Array.isArray(v.hands)&&v.hands.length==3&&v.hands.every(Array.isArray)&&typeof v.phase=='string'&&Array.isArray(v.score))return v}catch(e){}return null};
 const LV=['初級','中級','上級','達人'];
 // 席ごとの段：0〜3 か 'p:<名前>'（人のまね）。前の版の ddz-lv（全員同じ）からも引き継ぐ
 const okLv=v=>v===0||v===1||v===2||v===3||typeof v=='string'&&v.startsWith('p:');
@@ -518,7 +526,7 @@ function lvDlg(){
   return`<label>${nm(p)}<select data-p="${p}">${vs.map(o).join('')}</select></label>`}).join(''):'<p>この卓に CPU はいません。</p>';
  for(const el of document.querySelectorAll('#lvr select'))el.value=String(S.lvs[+el.dataset.p]);
 }
-const loadScore=()=>{try{const v=JSON.parse(localStorage.getItem('ddz-score'));if(Array.isArray(v)&&v.length==3)return v}catch(e){}return[0,0,0]};
+const loadScore=()=>{try{const v=JSON.parse(localStorage.getItem('ddz-score'));if(Array.isArray(v)&&v.length==3&&v.every(Number.isFinite))return v}catch(e){}return[0,0,0]};
 
 // 札の絵は Adrian Kennard さんの SVG トランプ（CC0、www.me.uk/cards）
 const CR=['3','4','5','6','7','8','9','T','J','Q','K','A','2'],CS='SHCD';
@@ -656,11 +664,15 @@ function bidStep(p,v){
  S.msg=`${nm(S.land)}が地主になりました`;
  go();
 }
+// 人のまね用の裏の計算：このページの LOGIC の部分をそのまま Worker で動かす
+const MW=(()=>{try{const M='//LOGIC-',t=[...document.scripts].map(x=>x.text).find(x=>x.includes(M+'END'));
+ const w=new Worker(URL.createObjectURL(new Blob([t.split(M+'START')[1].split(M+'END')[0]+';onmessage=e=>{const{S0,me,rec}=e.data;postMessage({...rec,lv:[0,1,2,3].map(l=>aiPlay(S0,me,l))})}'],{type:'text/javascript'})));
+ w.onmessage=e=>{const{nm,...r}=e.data;MIMIC.record('ddz',nm,r)};return w}catch(e){return null}})();
 function playStep(p,cs){
  // 人のまね用：人が選べた手だけ、打つ前の局面で各段の CPU が選ぶ手と比べて数える
- if(p==ME&&human(ME)&&S.phase=='play'&&(!S.last||gen(S.hands[ME],S.last.k).length)){const k=cs&&cls(cs,S.last&&S.last.k),S0=JSON.parse(JSON.stringify(S)),nm0=myName();
-  // 上級・達人の先読みは重いので、人の手を出してから打つ前の局面の写しで数える
-  setTimeout(()=>MIMIC.record('ddz',nm0,{human:cs,lv:[0,1,2,3].map(l=>aiPlay(S0,ME,l)),f:{pass:cs?0:1,bomb:k&&(k.t=='bomb'||k.t=='rocket')?1:0}}),50)}
+ if(p==ME&&human(ME)&&S.phase=='play'&&(!S.last||gen(S.hands[ME],S.last.k).length)){const k=cs&&cls(cs,S.last&&S.last.k),nm0=myName();
+  // 上級・達人の先読みは重い（PC で最大数秒）ので裏の MW で数える。名前が無い・MW が作れないときは数えない（画面を止めない）
+  if(MW&&nm0!='あなた')MW.postMessage({S0:{...S,sel:[]},me:ME,rec:{nm:nm0,human:cs,f:{pass:cs?0:1,bomb:k&&(k.t=='bomb'||k.t=='rocket')?1:0}}})}
  if(!cs){
   S.shown[p]={txt:'パス'};S.msg='';
   if(++S.passes==2){S.last=null;S.passes=0}
@@ -753,16 +765,16 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
  if(b.id=='kpb'){const k=$('#kp');k.hidden=!k.hidden;b.classList.toggle('sel',!k.hidden);try{localStorage.setItem('ddz-kp',k.hidden?'':'1')}catch(e){}return}
- if(b.id=='rules')return $('#dr').showModal();
+ if(b.id=='rules'){$('#reset').hidden=!!ON;return $('#dr').showModal()} // 卓では全員の点なので戻せない
  if(b.id=='lvb'){lvDlg();return $('#dl').showModal()}
  if(b.id=='dlc')return $('#dl').close();
  if(b.id=='dc')return $('#dr').close();
- if(b.id=='reset'){S.score=[0,0,0];$('#dr').close();return go()}
+ if(b.id=='reset'){if(ON)return;S.score=[0,0,0];$('#dr').close();return go()}
  if(b.id=='lob')return lobby();
  if(b.id=='rst'){if(confirm('この対局をやめて、点数も0に戻して最初から配り直しますか？')){S.score=[0,0,0];next()};return}
  if(b.id=='lbc'){saveName();$('#dlb').close();return render()}
  if(b.id=='home')return location.href='./';
- if(b.id=='solo'){saveName();$('#dlb').close();leave();deal();return go()}
+ if(b.id=='solo'){saveName();$('#dlb').close();leave();const o=loadSt();if(o&&o.phase!='over'){S=o;S.score=loadScore()}else deal();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rn'||b.id=='bn')return next();
