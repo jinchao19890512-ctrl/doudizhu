@@ -48,6 +48,7 @@ const P=[
  ['3枚で 21 は普通の勝ち','5S TD 6H 9C TH',['h'],100,['win']],
  ['ディーラーがバースト','TS 6D 8H TC 9S',['s'],100,['win']],
  ['スプリット後の手が片方バースト・片方勝ち','9S 6D 9H TC 7S TH TC TD',['p','h','s'],0,['bust','win']],
+ ['8・8 を分け直して3手（18 勝ち・17 引き分け・11 から 21 勝ち）','8S TD 8H 7C 8C 3S TH 9C TD',['p','p','s','s','h'],200,['win','push','win']],
 ];
 let np=0;
 for(const[m,c,a,net,r,o]of P){const x=run(c,a,o);eq([x.net,x.r],[net,r],m);eq(x.chips,1000+net,'持ちチップ '+m);np++}
@@ -57,6 +58,10 @@ const d=run('TS TD 6H 6C TH',['h']);eq(d.dl,2,'全員バーストならディー
  eq(legal(S,0),{dbl:true,split:false,sur:true},'最初の2枚でできること');act(S,0,'h');eq(legal(S,0),{dbl:false,split:false,sur:false},'3枚目からはダブル・サレンダー不可');
  ok(!act(S,0,'d'),'3枚でダブルは断る')}
 {const S=newGame(1,0,[100,1000,1000,1000,1000]);startHand(S,[1,0,0,0,0]);S.shoe=H('8S 6D 8H TC').reverse();placeBet(S,0,100);eq(legal(S,0).split,false,'チップが足りなければスプリット不可')}
+{const S=newGame(1,0,Array(N).fill(1000));startHand(S,[1,0,0,0,0]);S.shoe=H('8S TD 8H 7C 8C 2S 8D 2H 8S 3C').reverse();placeBet(S,0,100);
+ act(S,0,'p');act(S,0,'p');ok(legal(S,0).split,'3手でも同じ点数ならまだ分けられる');act(S,0,'p');eq([S.hands[0].length,legal(S,0).split],[4,false],'4手になったらもう分けない')}
+{const S=newGame(1,0,Array(N).fill(1000));startHand(S,[1,0,0,0,0]);S.shoe=H('AS TD AH 7C AC 5S').reverse();placeBet(S,0,100);
+ act(S,0,'p');eq([S.hands[0].length,S.phase],[2,'dealer'],'A は分け直さない（1枚ずつで終わり）')}
 console.log('配当・スプリット・ダブル：',ng?'NG あり':'OK','（手で作った例 '+np+' 件）');
 
 // 3) 基本戦略の抜き取り
