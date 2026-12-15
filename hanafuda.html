@@ -148,6 +148,7 @@
 
 <script src="net.js"></script>
 <script src="mimic.js"></script>
+<script src="rank.js"></script>
 <script>
 {
 //LOGIC-START
@@ -527,6 +528,7 @@ function drawMsg(){
 }
 function drawRes(){
  const el=$('#res'),R=S.res;
+ if(S.phase=='over'&&R)window.RANK&&RANK.done('hanafuda',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.w==ME,p:R.w<0?0:R.w==ME?R.tot:-R.tot,id:R.k}); // 人の成績（rank.js）。1局＝1か月
  if(S.phase!='over'||!R||S.hideRes){el.hidden=true;return}
  el.hidden=false;
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;
