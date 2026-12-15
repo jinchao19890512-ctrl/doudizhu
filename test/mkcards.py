@@ -1,6 +1,6 @@
 # 札の絵を作る：左上に大きな数字とマーク、右下に大きなマーク（スマホ向けの重ねて読める型）
 # J/Q/K は王冠・ティアラ・盾、ジョーカーは道化帽の図案（すべてこのスクリプトで描く）
-# 使い方: python test/mkcards.py   （doudizhu フォルダで）
+# 使い方: python test/mkcards.py   （doudizhu フォルダで）。cards/＝いつもの、cards-cute/＝かわいい、cards-cool/＝かっこいい
 import re, pathlib
 src, out = pathlib.Path('cards-kennard'), pathlib.Path('cards')
 RED, BLK = '#d4161c', '#1b1b1f'
@@ -15,13 +15,13 @@ def suit(s, x, y, w, col):
     return f'<path transform="translate({x} {y}) scale({w/100})" d="{SUIT[s]}" fill="{col}"/>'
 def head(defs=''):
     return ('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 240 336" width="240" height="336">'
-            f'<defs>{defs}</defs><rect x="1.5" y="1.5" width="237" height="333" rx="16" fill="#fff" stroke="#9aa3ad" stroke-width="3"/>')
+            f'<defs>{defs}</defs><rect x="1.5" y="1.5" width="237" height="333" rx="{RX}" fill="{BG}" stroke="{EDGE}" stroke-width="{EW}"/>' + DECO)
 def defs_of(name):
     t = (src / f'{name}.svg').read_text(encoding='utf-8')
     return re.search(r'<defs>(.*?)</defs>', t, re.S).group(1)
 GOLD, GOLD2, INK = '#f2b705', '#c98f00', '#3a2a00'
 def frame(col):
-    tint = '#fdeeee' if col == RED else '#eef1f6'
+    tint = TINT[col == RED]
     return (f'<rect x="66" y="92" width="164" height="234" rx="10" fill="{tint}" stroke="{col}" stroke-width="3"/>'
             f'<rect x="73" y="99" width="150" height="220" rx="6" fill="none" stroke="{GOLD}" stroke-width="2"/>')
 def face(r, s, col):
@@ -44,33 +44,58 @@ def face(r, s, col):
     return g + suit(s, 113, 226, 70, col) + f'<text x="148" y="316" font-size="18" {FONT} fill="{GOLD2}" text-anchor="middle" letter-spacing="6">{ {"K":"KING","Q":"QUEEN","J":"JACK"}[r]}</text>'
 def joker(pal):
     a, b, c = pal
-    tint = '#fff6e0' if a == RED else '#f1f2f4'
+    tint = JTINT[a == RED]
     pts = ((70, 136, a), (148, 100, c), (226, 136, b))
     hat = (f'<path d="M98 244Q82 192 70 136Q114 166 130 238Z" fill="{a}"/>'
            f'<path d="M120 240Q130 168 148 100Q166 168 176 240Z" fill="{c}"/>'
            f'<path d="M166 238Q182 166 226 136Q214 192 198 244Z" fill="{b}"/>')
-    hat = hat.replace('Z"', 'Z" stroke="#1b1b1f" stroke-width="3" stroke-linejoin="round"')
-    bells = ''.join(f'<circle cx="{x}" cy="{y}" r="11" fill="{GOLD}" stroke="#1b1b1f" stroke-width="3"/>' for x, y, _ in pts)
-    band = (f'<rect x="86" y="236" width="124" height="28" rx="8" fill="{GOLD}" stroke="#1b1b1f" stroke-width="3"/>'
+    hat = hat.replace('Z"', f'Z" stroke="{OUT}" stroke-width="3" stroke-linejoin="round"')
+    bells = ''.join(f'<circle cx="{x}" cy="{y}" r="11" fill="{GOLD}" stroke="{OUT}" stroke-width="3"/>' for x, y, _ in pts)
+    band = (f'<rect x="86" y="236" width="124" height="28" rx="8" fill="{GOLD}" stroke="{OUT}" stroke-width="3"/>'
             + ''.join(f'<path d="M{x} 242L{x+7} 250L{x} 258L{x-7} 250Z" fill="{a if i % 2 else c}"/>' for i, x in enumerate(range(104, 200, 23))))
-    star = f'<path d="M148 278L154 292L169 292L157 301L161 315L148 307L135 315L139 301L127 292L142 292Z" fill="{a}" stroke="#1b1b1f" stroke-width="2" stroke-linejoin="round"/>'
+    star = f'<path d="M148 278L154 292L169 292L157 301L161 315L148 307L135 315L139 301L127 292L142 292Z" fill="{a}" stroke="{OUT}" stroke-width="2" stroke-linejoin="round"/>'
     return f'<rect x="58" y="70" width="174" height="256" rx="12" fill="{tint}"/>' + hat + bells + band + star
-n = 0
-for r in '23456789TJQKA':
-    for s in 'SHCD':
-        col = RED if s in 'HD' else BLK
-        lab = RK.get(r, r)
-        fit = ' textLength="58" lengthAdjust="spacingAndGlyphs"' if lab == '10' else ''
-        body = f'<text x="35" y="70" font-size="70" {FONT} fill="{col}" text-anchor="middle"{fit}>{lab}</text>' + suit(s, 13, 82, 44, col)
-        defs = ''
-        if r in 'JQK':
-            body += face(r, s, col)
-        else:
-            body += suit(s, 112, 196, 116, col)
-        f = r + s
-        (out / f'{f}.svg').write_text(head(defs) + body + '</svg>', encoding='utf-8'); n += 1
-for f, col, pal in (('1J', RED, ('#d4161c', '#f2b705', '#2d5bd7')), ('2J', BLK, ('#1b1b1f', '#8a929c', '#4a4f57'))):  # 1J＝大（色付き）、2J＝小（黒）
-    letters = ''.join(f'<text x="30" y="{48+i*40}" font-size="40" {FONT} fill="{col}" text-anchor="middle">{c}</text>' for i, c in enumerate('JOKER'))
-    (out / f'{f}.svg').write_text(head() + letters + joker(pal) + '</svg>', encoding='utf-8'); n += 1
-assert n == 54, n
-print('作った札', n)
+# スキンごとの色・形（いつもの＝元の値のまま）
+SKINS = {
+ 'cards': dict(BG='#fff', EDGE='#9aa3ad', EW=3, RX=16, RED=RED, BLK=BLK, GOLD=GOLD, GOLD2=GOLD2, INK=INK, OUT='#1b1b1f', DECO='',
+               TINT=('#eef1f6', '#fdeeee'), JTINT=('#f1f2f4', '#fff6e0'), FONT=FONT,
+               JPAL=(('#d4161c', '#f2b705', '#2d5bd7'), ('#1b1b1f', '#8a929c', '#4a4f57'))),
+ # かわいい：桜色の縁・丸い角・丸い字、赤は桃色、黒はすみれ色。右下に小さな星
+ 'cards-cute': dict(BG='#fffafc', EDGE='#f4a3c3', EW=5, RX=30, RED='#ec4f86', BLK='#6a4ab0', GOLD='#ffc94d', GOLD2='#e8a21c', INK='#6b3a52', OUT='#6b3a52',
+               DECO='<rect x="9" y="9" width="222" height="318" rx="24" fill="none" stroke="#ffd9e8" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>'
+                    '<path d="M28 290L32 300L43 300L34 306L38 317L28 310L18 317L22 306L13 300L24 300Z" fill="#ffd3e4"/><circle cx="52" cy="312" r="5" fill="#d9ccff"/>',
+               TINT=('#f1ecff', '#ffeef5'), JTINT=('#f3eeff', '#fff0f6'),
+               FONT="font-family=\"'Arial Rounded MT Bold','Hiragino Maru Gothic ProN','Varela Round',Arial,sans-serif\" font-weight=\"900\"",
+               JPAL=(('#ec4f86', '#ffc94d', '#7fc8ff'), ('#6a4ab0', '#b9a6ee', '#8f7bd0'))),
+ # かっこいい：黒い札に金の縁・角は鋭く、赤は朱、黒は白銀。縦長の細い字
+ 'cards-cool': dict(BG='#151a24', EDGE='#c9a14a', EW=4, RX=7, RED='#ff4a5e', BLK='#e6edf6', GOLD='#d9ad4f', GOLD2='#b0882f', INK='#0b0e14', OUT='#0b0e14',
+               DECO='<rect x="9" y="9" width="222" height="318" rx="3" fill="none" stroke="#3fd2ff55" stroke-width="2"/>'
+                    '<path d="M231 270L231 327L174 327Z" fill="#c9a14a33"/>',
+               TINT=('#202838', '#2a1a22'), JTINT=('#1d2431', '#2a1d22'),
+               FONT="font-family=\"'Avenir Next Condensed','DIN Condensed','Arial Narrow','Arial Black',Arial,sans-serif\" font-weight=\"800\"",
+               JPAL=(('#ff4a5e', '#d9ad4f', '#3fd2ff'), ('#e6edf6', '#7d8a99', '#4a5566'))),
+}
+def build():
+    out.mkdir(exist_ok=True)
+    n = 0
+    for r in '23456789TJQKA':
+        for s in 'SHCD':
+            col = RED if s in 'HD' else BLK
+            lab = RK.get(r, r)
+            fit = ' textLength="58" lengthAdjust="spacingAndGlyphs"' if lab == '10' else ''
+            body = f'<text x="35" y="70" font-size="70" {FONT} fill="{col}" text-anchor="middle"{fit}>{lab}</text>' + suit(s, 13, 82, 44, col)
+            defs = ''
+            if r in 'JQK':
+                body += face(r, s, col)
+            else:
+                body += suit(s, 112, 196, 116, col)
+            f = r + s
+            (out / f'{f}.svg').write_text(head(defs) + body + '</svg>', encoding='utf-8'); n += 1
+    for f, col, pal in (('1J', RED, JPAL[0]), ('2J', BLK, JPAL[1])):  # 1J＝大（色付き）、2J＝小（黒）
+        letters = ''.join(f'<text x="30" y="{48+i*40}" font-size="40" {FONT} fill="{col}" text-anchor="middle">{c}</text>' for i, c in enumerate('JOKER'))
+        (out / f'{f}.svg').write_text(head() + letters + joker(pal) + '</svg>', encoding='utf-8'); n += 1
+    assert n == 54, n
+
+for name, P in SKINS.items():
+    globals().update(P); out = pathlib.Path(name); build()
+    print('作った札', name, 54)
