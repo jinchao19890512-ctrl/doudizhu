@@ -188,7 +188,7 @@ const total=A=>yaku(A).reduce((s,x)=>s+x[1],0);
 // まだできていない役の集まり具合：[名前,持っている数,要る数,相手に止められたか]
 function prog(A,B){
  const a=A.has?A:tally(A),b=B.has?B:tally(B),out=[];
- out.push(['光',a.h,3,5-b.h<3]);
+ out.push(['光',a.h-a.has[RAIN],3,4-b.h+b.has[RAIN]<3]); // 三光は柳（雨）を数えない
  for(const[n,s]of SETS){let c=0,d=false;for(const x of s){if(a.has[x])c++;if(b.has[x])d=true}out.push([n,c,s.length,d])}
  for(const[n,t,need,all]of CNTS)out.push([n,a[t],need,all-b[t]<need]);
  return out;
