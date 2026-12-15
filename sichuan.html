@@ -414,7 +414,7 @@ function finish(S){
 
 // ── CPU ── 見てよいのは自分の手・河・鳴き・欠く色・アガった人の手だけ（ほかの人の手はのぞかない）
 // 段：0初級 1中級 2上級 3達人。'p:<名前>' は人のまね（MIMIC が 0〜2 を返す）
-const lvOf=(S,p)=>{const v=S.lvs?S.lvs[p]:S.lv;return typeof v=='string'?(typeof MIMIC!='undefined'?MIMIC.pick('sichuan',v.slice(2)):1):v??1};
+const lvOf=(S,p)=>{const v=S.lvs?S.lvs[p]:S.lv;if(typeof v!='string')return v??1;try{return typeof MIMIC!='undefined'?MIMIC.pick('sichuan',v.slice(2)):1}catch(e){return 1}};
 function seen(S,p){
  const v=cnt27(S.hands[p]);
  for(let q=0;q<4;q++){for(const x of S.river[q])v[x>>2]++;for(const m of S.melds[q])v[m.t]+=m.k=='pon'?3:4;if(q!=p&&S.won[q])for(const x of S.hands[q])v[x>>2]++}
@@ -573,7 +573,12 @@ const save=()=>{try{localStorage.setItem('sc-score',JSON.stringify(S.score))}cat
 const okLv=v=>[0,1,2,3].includes(v)||typeof v=='string'&&v.startsWith('p:');
 const loadLvs=()=>{try{const a=JSON.parse(localStorage.getItem('sc-lvs'));if(Array.isArray(a)&&a.length==4&&a.every(okLv))return a;const v=localStorage.getItem('sc-lv');if(v!=null&&+v>=0&&+v<=2){const l=[0,2,3][+v];return[l,l,l,l]}}catch(e){}return[1,1,1,1]};
 const lvNm=v=>typeof v=='string'?v.slice(2)+'（CPU）':LV[v??1];
-let MIM=[];MIMIC.list('sichuan',a=>{MIM=a;if($('#dl').open)lvDlg()});
+// 人まね CPU（mimic.js）。読めない・失敗しても対局は続ける
+const mm=(f,d)=>{try{return window.MIMIC?f(MIMIC):d}catch(e){return d}};
+let MIM=[];mm(M=>M.list('sichuan',a=>{MIM=a;if($('#dl').open)lvDlg()}));
+// 人が1手打つ前に、各段（初級・中級・上級）の CPU ならどうするかを文字にして渡す。交換 sw:種類,…・欠く色 q0〜2・捨て牌は種類の番号・tsumo・ankan・kakan・hu・pon・kan・pass
+const mvKey=a=>a.k=='swap'?'sw:'+a.ids.map(x=>x>>2).sort((x,y)=>x-y).join(','):a.k=='que'?'q'+a.s:a.k=='claim'?a.a:a.k=='dis'?String(a.t):a.k=='hu'?'tsumo':a.k;
+function mimRec(h){mm(M=>M.record('sichuan',myName(),{human:h,lv:lvMoves(S,ME).map(mvKey),f:{[/^\d/.test(h)?'d':h.slice(0,2)]:1}}))}
 function lvDlg(){
  const ps=[0,1,2,3].filter(p=>p!=ME&&!human(p)),o=v=>`<option value="${esc(v)}">${esc(lvNm(v))}</option>`;
  $('#lvr').innerHTML=ps.length?ps.map(p=>{const cur=S.lvs[p],vs=[0,1,2,3].concat(MIM.map(x=>'p:'+x.nm));if(!vs.includes(cur))vs.push(cur);
@@ -737,14 +742,14 @@ document.addEventListener('click',e=>{
  if(b.id=='rv'){hideRes=1;return render()}
  if(b.id=='rn'||b.id=='bn')return next();
  if(b.id=='bauto'){sel=aiSwap({...S,lvs:[3,3,3,3]},ME);return render()}
- if(b.id=='bsw'){if(doSwap(S,ME,sel)){sel=[];go()}return}
- if(b.dataset.q!=null){if(doQue(S,ME,+b.dataset.q))go();return}
- if(b.dataset.c){if(doClaim(S,ME,b.dataset.c))go();return}
- if(b.id=='bts'){if(doAct(S,ME,{k:'hu'}))go();return}
- if(b.dataset.k!=null){const k=actOpts(S,ME).kan[+b.dataset.k];if(k&&doAct(S,ME,k)){sel=[];go()}return}
+ if(b.id=='bsw'){if(okSwap(S,ME,sel))mimRec(mvKey({k:'swap',ids:sel}));if(doSwap(S,ME,sel)){sel=[];go()}return}
+ if(b.dataset.q!=null){if(S.phase=='que'&&S.que[ME]<0)mimRec('q'+b.dataset.q);if(doQue(S,ME,+b.dataset.q))go();return}
+ if(b.dataset.c){if(S.st=='claim'&&S.cl.op[ME]&&S.cl.an[ME]==null)mimRec(b.dataset.c);if(doClaim(S,ME,b.dataset.c))go();return}
+ if(b.id=='bts'){mimRec('tsumo');if(doAct(S,ME,{k:'hu'}))go();return}
+ if(b.dataset.k!=null){const k=actOpts(S,ME).kan[+b.dataset.k];if(k)mimRec(k.k);if(k&&doAct(S,ME,k)){sel=[];go()}return}
  if(b.id=='bdis')return discard(sel[0]);
 });
-function discard(id){if(id==null)return;if(doAct(S,ME,{k:'dis',id})){sel=[];go()}}
+function discard(id){if(id==null)return;if(S.turn==ME&&S.st=='act')mimRec(String(id>>2));if(doAct(S,ME,{k:'dis',id})){sel=[];go()}}
 $('#hand').addEventListener('click',e=>{
  const t=e.target.closest('.tl');if(!t)return;const id=+t.dataset.id;
  if(S.phase=='swap'&&!S.swp[ME]){
