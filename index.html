@@ -54,7 +54,7 @@ const G=[
  {id:'hanafuda',url:'hanafuda.html',nm:'花札（こいこい）',d:'同じ月の札を取って役を作る。「こいこい」で続けるか勝負するか',p:'2人'},
  {id:'matgo',url:'matgo.html',nm:'韓国花札（マッコ）',d:'韓国の2人用ゴーストップ。点を取ったら「ゴー」で続けるか「ストップ」で上がるか',p:'2人'},
  {id:'riichi',url:'riichi.html',nm:'日本麻雀',d:'リーチ・ドラあり。4人打ちと3人打ち（三麻）。役を作ってアガリを目指す',p:'3〜4人'},
- {id:'sichuan',url:'sichuan.html',nm:'四川麻雀',d:'萬・筒・索の3種だけ。1種を捨てて、だれかがアガっても最後まで続く血戦',p:'4人'},
+ {id:'sichuan',ready:1,url:'sichuan.html',nm:'四川麻雀',d:'萬・筒・索の3種だけ。1種を捨てて、誰かがアガっても最後まで続く血戦',p:'4人'},
  {id:'blackjack',ready:1,url:'blackjack.html',nm:'ブラックジャック',d:'21に近い方が勝ち。ディーラーと勝負',p:'1〜5人'}];
 try{const k=localStorage.getItem('ddz-skin');if(k=='cute'||k=='cool')document.body.classList.add('sk-'+k)}catch(e){}
 document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--bg').trim();
