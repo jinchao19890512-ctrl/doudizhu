@@ -4,7 +4,8 @@
 // 使い方：
 //  RANK.done(game,nm,{on,win,p,id}) … 人が1局（1回）終えたときに呼ぶ。on＝ほかの席に人がいたか、win＝勝ったか、p＝点の増減、
 //                                      id＝その局だけの値（同じ id は2回数えない。オンラインで同じ結果が何度届いても1回）
-//  RANK.list(game,m,cb)  … cb([{nm,n,w,p}]) を変わるたびに呼ぶ。止めるときは戻り値の関数を呼ぶ
+//  RANK.list(game,m,cb)  … cb([{nm,n,w,p}]) を変わるたびに呼ぶ（つながらなければ cb(null)）。止めるときは戻り値の関数を呼ぶ
+//  RANK.show(game,m)     … ランキングの画面（白い dialog）を開く。game を省くと闘地主、m は 's'（一人）か 'o'（オンライン）
 //  RANK.taken(nm)        … その名前がほかの端末の持ち物で、ここでは数えられないなら true
 // 名前が空・「あなた」・「ゲスト」のときは数えない（だれの成績か分からないため）
 (()=>{
@@ -58,10 +59,51 @@ async function flush(){
 }
 function list(game,m,cb){
  let off=()=>{},stop=0;
- db().then(({D})=>{if(stop)return;const r=D.ref(`rk/${game}/${m}`),h=s=>cb(Object.values(s.val()||{}).filter(x=>x&&x.nm&&x.n>0));r.on('value',h,()=>cb([]));off=()=>r.off('value',h)}).catch(()=>cb([]));
+ db().then(({D})=>{if(stop)return;const r=D.ref(`rk/${game}/${m}`),h=s=>cb(Object.values(s.val()||{}).filter(x=>x&&x.nm&&x.n>0));r.on('value',h,()=>cb(null));off=()=>r.off('value',h)}).catch(()=>cb(null));
  return()=>{stop=1;off()};
 }
 const taken=nm=>ld(TK,[]).includes((nm||'').trim());
-window.RANK={done,list,taken,flush,key};
+// ランキングの画面。勝率の順位は MIN 戦以上の人だけ（少ない戦数の勝率は当てにならないため）。名前は人が入れたものなのでエスケープする
+const MIN=20,GN={ddz:'闘地主',daifugo:'大富豪',poker:'ポーカー',blackjack:'ブラックジャック',hanafuda:'花札',matgo:'マッコ',riichi:'日本麻雀',riichi3:'三麻',sichuan:'四川麻雀'};
+const WIN={ddz:'自分の側が勝った局',daifugo:'大富豪・富豪になった回',poker:'チップが増えたハンド',blackjack:'チップが増えたハンド',hanafuda:'上がった月',matgo:'上がった局',riichi:'和了した局（和了率）',riichi3:'和了した局（和了率）',sichuan:'点がプラスだった局'};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pct=x=>x.n?(100*x.w/x.n).toFixed(1)+'%':'-';
+const sg=v=>(v>0?'+':'')+Math.round(v).toLocaleString();
+let dlg=null,cur={g:'ddz',m:'s'},stopL=()=>{};
+function show(game,m){
+ if(GN[game])cur.g=game;if(m=='s'||m=='o')cur.m=m;
+ if(!dlg){
+  const st=document.createElement('style');
+  st.textContent='#rkd .tbs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}#rkd .tbs button{padding:7px 12px}#rkd table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}#rkd th,#rkd td{padding:5px 4px;border-bottom:1px solid #e3e9ef;text-align:right;white-space:nowrap}#rkd th:nth-child(2),#rkd td:nth-child(2){text-align:left;white-space:normal;word-break:break-all}#rkd tr.me td{background:#fff4c7;font-weight:800}#rkd .mine{background:#eef3f8;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:15px}#rkd .note{font-size:12px;color:#5a6a78}';
+  document.head.appendChild(st);
+  dlg=document.createElement('dialog');dlg.id='rkd';document.body.appendChild(dlg);
+  dlg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+   if(b.dataset.g)show(b.dataset.g);else if(b.dataset.m)show(null,b.dataset.m);else if(b.id=='rkx')dlg.close()});
+  dlg.addEventListener('close',()=>{stopL();stopL=()=>{}});
+ }
+ const tab=(k,v,lab)=>`<button class="${cur[k]==v?'sel':''}" data-${k}="${v}"><b>${lab}</b></button>`;
+ dlg.innerHTML=`<h2>ランキング</h2><div class="lvs tbs">${Object.keys(GN).map(g=>tab('g',g,GN[g])).join('')}</div>
+  <div class="lvs tbs">${tab('m','s','一人（CPU 相手）')}${tab('m','o','オンライン（人と）')}</div>
+  <div id="rkl"><p>読み込んでいます…</p></div>
+  <p class="note">勝ち＝${WIN[cur.g]}。勝率の順位は ${MIN}戦以上の人だけ。名前を付けて遊ぶと数えます（「あなた」のままだと数えません）。</p>
+  <div class="btns"><button id="rkx">閉じる</button></div>`;
+ if(!dlg.open)try{dlg.showModal()}catch(e){dlg.show()}
+ stopL();const g=cur.g,md=cur.m;
+ stopL=list(g,md,a=>{if(!dlg.open||g!=cur.g||md!=cur.m)return;const el=dlg.querySelector('#rkl');
+  let me='';try{me=(localStorage.getItem('ddz-nm')||'').trim()}catch(e){}
+  if(!a){el.innerHTML='<p>つながりませんでした（電波のあるところで開いてください）</p>';return}
+  const mine=a.find(x=>x.nm==me);
+  const top=a.filter(x=>x.n>=MIN).sort((x,y)=>y.w/y.n-x.w/x.n||y.n-x.n),few=a.filter(x=>x.n<MIN).sort((x,y)=>y.n-x.n);
+  const row=(x,r)=>`<tr class="${x.nm==me?'me':''}"><td>${r}</td><td>${esc(x.nm)}</td><td>${x.n.toLocaleString()}</td><td>${pct(x)}</td><td>${sg(x.p||0)}</td></tr>`;
+  const head='<tr><th>順位</th><th>名前</th><th>戦数</th><th>勝率</th><th>点</th></tr>';
+  el.innerHTML=(!me||me=='あなた'||me=='ゲスト'?'<div class="mine">名前を付けると、あなたの成績も数えます（遊ぶ前の画面の「名前」）</div>'
+    :taken(me)?`<div class="mine">「${esc(me)}」の成績はほかの端末で記録しています。この端末では数えられないので、別の名前にしてください</div>`
+    :`<div class="mine">${esc(me)}：${mine?`${mine.n.toLocaleString()}戦 ${mine.w.toLocaleString()}勝（勝率 ${pct(mine)}）、点 ${sg(mine.p||0)}${mine.n>=MIN?`、${top.indexOf(mine)+1}位／${top.length}人`:`。あと ${MIN-mine.n}戦で順位に入ります`}`:'まだ記録がありません'}</div>`)
+   +(top.length?`<table>${head}${top.map((x,i)=>row(x,i+1)).join('')}</table>`:'')
+   +(few.length?`<h3>${MIN}戦未満</h3><table>${head}${few.map(x=>row(x,'-')).join('')}</table>`:'')
+   +(a.length?'':'<p>まだだれの記録もありません</p>');
+ });
+}
+window.RANK={done,list,taken,flush,key,show};
 addEventListener('online',flush);setTimeout(flush,3000);
 })();
