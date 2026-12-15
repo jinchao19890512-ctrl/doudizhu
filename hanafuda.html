@@ -147,6 +147,7 @@
 </dialog>
 
 <script src="net.js"></script>
+<script src="mimic.js"></script>
 <script>
 {
 //LOGIC-START
@@ -375,7 +376,17 @@ const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e)
 const LVD=["深く考えずに打ちます。取れるときは格の高い札を取り、役ができると手札が残っていればたいていこいこいします", "役の集まり具合と、相手の役のじゃまを考えて札を選びます。こいこいは相手の様子を見て決めます", "札の選び方は中級と同じです。こいこいと、取る札を2枚から選ぶときは、出た札を記憶し、見えない札（相手の手札と山）を何通りも配り直して最後まで打ってみて決めます。相手の手札は見ません", "上級の読みを、出す札の選択にも使います。さらに、相手が場に合わせずに捨てた月の札は相手の手札に無いと読んで配り直します。相手の手札は見ません"];
 const okLv=v=>v===0||v===1||v===2||v===3||typeof v=='string'&&v.startsWith('p:');
 const loadLvs=()=>{let v;try{v=JSON.parse(ls('hf-lvs','null'))}catch(e){}if(!Array.isArray(v)){const o=+ls('hf-lv',1);v=[o,o]}return[0,1].map(i=>okLv(v[i])?v[i]:1)};
-const lvOf=p=>{const v=S.lvs?S.lvs[p]:1;return typeof v=='number'?v:2}; // shortcut: 'p:<名前>' は手本（mimic.js）ができるまで上級で打つ
+// mimic.js が読めない・失敗しても対局は続ける（MIMIC を使うところは全部これを通す）
+const mm=(f,d)=>{try{return window.MIMIC?f(MIMIC):d}catch(e){return d}};
+// 'p:<名前>' はその人の打ち方に一致した割合で段を選ぶ（人まね CPU）
+const lvOf=p=>{const v=S.lvs?S.lvs[p]:1;return typeof v=='number'?v:mm(M=>M.pick('hanafuda',v.slice(2)),1)};
+let MIM=[];mm(M=>M.list('hanafuda',a=>{MIM=a;if($('#dl').open)drawLv()}));
+// 人が1手打つたびに、打つ前の局面で各段の CPU が選ぶ手と比べて数える。上級・達人の計算は重いので画面を描いたあとで
+const mkey=(R,x)=>R.phase=='play'?(matches(R,x.c).length==2?x.c+'/'+x.t:''+x.c):x;
+function mimRec(h){
+ const T=JSON.parse(JSON.stringify(S)),nmm=myName();
+ setTimeout(()=>mm(M=>{const lv=cpuChoices(T,ME);if(lv)M.record('hanafuda',nmm,{human:mkey(T,h),lv:lv.map(x=>mkey(T,x)),f:T.phase=='koi'?{koi:h?1:0}:{}})}),50);
+}
 const loadMo=()=>{const v=+ls('hf-mo',3);return[3,6,12].includes(v)?v:3};
 const save=()=>{try{localStorage.setItem('hf-st',JSON.stringify({...S,sel:undefined,hideRes:undefined}))}catch(e){}};
 
@@ -445,7 +456,7 @@ const lvName=v=>typeof v=='string'?v.slice(2)+'（CPU）':LV[v]??LV[1];
 // 難易度の画面：CPU の席ごとに段を選ぶ欄
 function drawLv(){
  const cs=cpus();
- $('#lvrows').innerHTML=cs.length?cs.map(p=>`<h3>${nm(p)}（CPU）</h3><div class="lvs">${LVD.map((d,i)=>`<button data-p="${p}" data-lv="${i}" class="${S.lvs[p]===i?'sel':''}"><b>${LV[i]}</b><span>${d}</span></button>`).join('')}</div>`).join(''):'<p>この卓にCPUはいません。</p>';
+ $('#lvrows').innerHTML=cs.length?cs.map(p=>`<h3>${nm(p)}（CPU）</h3><div class="lvs">${LVD.map((d,i)=>`<button data-p="${p}" data-lv="${i}" class="${S.lvs[p]===i?'sel':''}"><b>${LV[i]}</b><span>${d}</span></button>`).join('')}${(v=>MIM.some(x=>'p:'+x.nm==v)||typeof v!='string'?[]:[v.slice(2)])(S.lvs[p]).concat(MIM.map(x=>x.nm)).map(n=>`<button data-p="${p}" data-lv="${esc('p:'+n)}" class="${S.lvs[p]==='p:'+n?'sel':''}"><b>${esc(n)}（人まね）</b><span>${esc(n)}さんの打ち方に近い段で打ちます</span></button>`).join('')}</div>`).join(''):'<p>この卓にCPUはいません。</p>';
 }
 function render(){
  sizes();
@@ -524,20 +535,20 @@ function tryPlay(t=-1){
  if(S.turn!=ME||S.phase!='play'||S.sel<0)return;
  const ms=matches(S,S.sel);
  if(ms.length==2&&!ms.includes(t))return render();
- const c=S.sel;S.sel=-1;S.kmsg='';playHand(S,ME,c,t);go();
+ const c=S.sel;S.sel=-1;S.kmsg='';mimRec({c,t});playHand(S,ME,c,t);go();
 }
 document.addEventListener('click',e=>{
  const cd=e.target.closest('.cd');
  if(cd&&S&&cd.closest('#hand')){const id=+cd.dataset.id;if(S.turn==ME&&S.phase=='play'){if(S.sel==id)return tryPlay();S.sel=id;return render()}return}
  if(cd&&S&&cd.closest('#fd')){const id=+cd.dataset.id;if(!canTake().includes(id))return;
-  if(S.phase=='pick'){S.kmsg='';finishDraw(S,ME,id);return go()}return tryPlay(id)}
+  if(S.phase=='pick'){S.kmsg='';mimRec(id);finishDraw(S,ME,id);return go()}return tryPlay(id)}
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
  if(b.dataset.mo){try{localStorage.setItem('hf-mo',b.dataset.mo)}catch(e){}return markMo()}
  if(b.id=='rules')return $('#dr').showModal();
  if(b.id=='lvb'){drawLv();return $('#dl').showModal()}
  if(b.id=='dlc')return $('#dl').close();
- if(b.dataset.lv!=null){const p=+b.dataset.p;S.lvs[p]=+b.dataset.lv;try{const v=loadLvs();v[p]=S.lvs[p];localStorage.setItem('hf-lvs',JSON.stringify(v))}catch(e){}drawLv();return go()}
+ if(b.dataset.lv!=null){const p=+b.dataset.p,v=b.dataset.lv;S.lvs[p]=/^\d$/.test(v)?+v:v;try{const v=loadLvs();v[p]=S.lvs[p];localStorage.setItem('hf-lvs',JSON.stringify(v))}catch(e){}drawLv();return go()}
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='reset'){S.score=[0,0];$('#dr').close();return go()}
  if(b.id=='lob')return lobby();
@@ -550,7 +561,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rn')return nextMonth();
  if(S.turn!=ME)return;
  if(b.id=='bo')return tryPlay();
- if((b.id=='ky'||b.id=='kn')&&S.phase=='koi'){S.kmsg=b.id=='ky'?'あなた：こいこい！':'';koi(S,ME,b.id=='ky');return go()}
+ if((b.id=='ky'||b.id=='kn')&&S.phase=='koi'){S.kmsg=b.id=='ky'?'あなた：こいこい！':'';mimRec(b.id=='ky');koi(S,ME,b.id=='ky');return go()}
 });
 addEventListener('resize',()=>{if(S)render()});
 
