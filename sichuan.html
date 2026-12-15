@@ -413,7 +413,7 @@ function finish(S){
 }
 
 // ── CPU ── 見てよいのは自分の手・河・鳴き・欠く色・アガった人の手だけ（ほかの人の手はのぞかない）
-// 段：0初級 1中級 2上級 3達人。'p:<名前>' は人のまね（MIMIC が 0〜2 を返す）
+// 段：0初級 1中級 2上級 3達人。'p:<名前>' は人のまね（MIMIC が 0〜3 を返す）
 const lvOf=(S,p)=>{const v=S.lvs?S.lvs[p]:S.lv;if(typeof v!='string')return v??1;try{return typeof MIMIC!='undefined'?MIMIC.pick('sichuan',v.slice(2)):1}catch(e){return 1}};
 function seen(S,p){
  const v=cnt27(S.hands[p]);
@@ -551,7 +551,7 @@ function aiAs(S,p,lv){
  if(S.st=='claim')return{k:'claim',a:aiClaim(T,p)};
  const a=aiAct(T,p);return a.k=='dis'?{k:'dis',t:a.id>>2}:a;
 }
-const lvMoves=(S,p)=>[0,1,2].map(l=>aiAs(S,p,l)); // MIMIC.record の lv（初級・中級・上級。達人は統合役の合図のあとで足す）
+const lvMoves=(S,p)=>[0,1,2,3].map(l=>aiAs(S,p,l)); // MIMIC.record の lv（初級・中級・上級・達人）
 function cpuMove(S,p){
  if(S.phase=='swap')return doSwap(S,p,aiSwap(S,p));
  if(S.phase=='que')return doQue(S,p,aiQue(S,p));
@@ -576,7 +576,7 @@ const lvNm=v=>typeof v=='string'?v.slice(2)+'（CPU）':LV[v??1];
 // 人まね CPU（mimic.js）。読めない・失敗しても対局は続ける
 const mm=(f,d)=>{try{return window.MIMIC?f(MIMIC):d}catch(e){return d}};
 let MIM=[];mm(M=>M.list('sichuan',a=>{MIM=a;if($('#dl').open)lvDlg()}));
-// 人が1手打つ前に、各段（初級・中級・上級）の CPU ならどうするかを文字にして渡す。交換 sw:種類,…・欠く色 q0〜2・捨て牌は種類の番号・tsumo・ankan・kakan・hu・pon・kan・pass
+// 人が1手打つ前に、各段（初級・中級・上級・達人）の CPU ならどうするかを文字にして渡す。交換 sw:種類,…・欠く色 q0〜2・捨て牌は種類の番号・tsumo・ankan・kakan・hu・pon・kan・pass
 const mvKey=a=>a.k=='swap'?'sw:'+a.ids.map(x=>x>>2).sort((x,y)=>x-y).join(','):a.k=='que'?'q'+a.s:a.k=='claim'?a.a:a.k=='dis'?String(a.t):a.k=='hu'?'tsumo':a.k;
 function mimRec(h){mm(M=>M.record('sichuan',myName(),{human:h,lv:lvMoves(S,ME).map(mvKey),f:{[/^\d/.test(h)?'d':h.slice(0,2)]:1}}))}
 function lvDlg(){
