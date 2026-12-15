@@ -17,9 +17,9 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;
- display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+ display:flex;flex-direction:column}
 /* 卓：青い楕円を上から見た形 */
-#felt{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative;
+#felt{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);
  background:radial-gradient(120% 85% at 50% 42%,#2a74b4 0,#1d5a93 40%,#123e6a 72%,#0a2140 100%)}
 #felt::before{content:"";position:absolute;left:4%;right:4%;top:9%;bottom:30%;border-radius:50%;border:2px solid #ffffff22;pointer-events:none}
 #top{display:flex;align-items:center;gap:6px;padding:6px 10px 0;position:relative;z-index:2}
@@ -657,7 +657,9 @@ const cardAt=(x,y)=>{const el=document.elementFromPoint(x,y);const c=el&&el.clos
 const mark=()=>{for(const c of hand.querySelectorAll('.cd'))c.classList.toggle('hv',drag.has(+c.dataset.id))};
 hand.addEventListener('pointerdown',e=>{const id=cardAt(e.clientX,e.clientY);if(id==null)return;drag=new Set([id]);hand.setPointerCapture(e.pointerId);mark()});
 hand.addEventListener('pointermove',e=>{if(!drag)return;const id=cardAt(e.clientX,e.clientY);if(id!=null&&!drag.has(id)){drag.add(id);mark()}});
-const finish=()=>{if(!drag)return;for(const id of drag){const i=S.sel.indexOf(id);i<0?S.sel.push(id):S.sel.splice(i,1)}drag=null;hintI=-1;
+const finish=()=>{if(!drag)return;const add=[...drag].filter(id=>!S.sel.includes(id)).length;for(const id of drag){const i=S.sel.indexOf(id);i<0?S.sel.push(id):S.sel.splice(i,1)}drag=null;hintI=-1;
+ if(add>1&&S.phase=='play'){const tg=S.turn==ME&&S.last?S.last.k:null,k=cls(S.sel);
+  if(!k||tg&&!beats(k,tg)){const o=gen(S.sel,tg).sort((a,b)=>b.length-a.length)[0];if(o)S.sel=o.slice()}}
  if(/ヒント|選んで|出せません|強い|浮かせて/.test(S.msg))S.msg='';render()};
 hand.addEventListener('pointerup',finish);hand.addEventListener('pointercancel',finish);
 const ro=new ResizeObserver(()=>S&&drawHand());ro.observe(hand);
