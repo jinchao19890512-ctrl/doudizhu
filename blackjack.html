@@ -15,6 +15,7 @@
 <style>
 #felt::before{left:5%;right:5%;top:-30%;bottom:34%}
 #top .chip{margin-left:auto}
+@media (orientation:portrait){body #top button.sm{min-height:44px;min-width:44px}} /* 指で押せる大きさ（44px）。lobby.js の 40px より強く */
 #table{flex:1;position:relative;min-height:0;margin:0 4px}
 .cp{display:none}
 /* 札を重ねて並べる */
@@ -67,7 +68,7 @@
 #bs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #bs button{flex:1 1 28%;max-width:170px;padding:0 6px}
 #bs.row{flex-wrap:nowrap;gap:6px}#bs.row button{flex:1 1 0;min-width:0;padding:0 2px;font-size:15px}#bs.row.n5 button{font-size:13px}
-#ms button.hb{margin-top:4px;min-height:30px;padding:0 12px;font-size:13px}
+#ms button.hb{margin-top:4px;min-height:44px;padding:0 12px;font-size:13px}
 button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
 #cbs{display:flex;gap:10px;justify-content:center;align-items:center}
 #cbs .ch{--chw:50px;min-width:0;min-height:0;padding:0;font-size:14px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000;cursor:pointer;display:grid;place-items:center;border-width:4px}
@@ -82,7 +83,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
 .lgd{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px}.lgd b{display:inline-block;padding:0 5px;border-radius:4px}
 .ncs{display:flex;gap:6px}.ncs button{flex:1;min-width:0;padding:0;background:#eef3f8;color:#14212c;box-shadow:none;border:2px solid transparent;border-radius:12px}
 .ncs button.sel{border-color:#1f5f9a;background:#fff}
-.lvrow{display:grid;grid-template-columns:4.5em 1fr;align-items:center;gap:8px;margin:4px 0;font-weight:700}.lvrow .ncs{flex-wrap:wrap}.lvrow .ncs button{min-height:38px;font-size:14px;flex:1 0 20%}
+.lvrow{display:grid;grid-template-columns:4.5em 1fr;align-items:center;gap:8px;margin:4px 0;font-weight:700}.lvrow .ncs{flex-wrap:wrap}.lvrow .ncs button{min-height:44px;font-size:14px;flex:1 0 20%}
 @media (max-width:420px){#top{gap:3px;padding:6px 5px 0}#top h1{font-size:15px;margin:0}button.sm{padding:0 7px;font-size:12px}}
 /* 横画面：自分の欄を1列に */
 @media (orientation:landscape) and (max-height:560px){
