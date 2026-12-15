@@ -144,6 +144,8 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  #ms p{font-size:13px}
  #felt::before{top:4%;bottom:24%}
 }
+/* Safari を横にしてタブバーが出ると高さ約270px。左の相手の発言が自分の欄に重ならないよう右上に寄せる */
+@media (orientation:landscape) and (max-height:330px){#z2{align-items:flex-start;justify-content:flex-end}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
