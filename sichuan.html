@@ -21,13 +21,13 @@
 #o1{align-items:flex-end}#o1 .hd{flex-direction:row-reverse}#o1 .who{align-items:flex-end}
 #o2{flex-direction:row;align-items:flex-start;gap:8px;justify-content:center}#o2 .hd{flex:none}
 #o2 .rv{max-width:calc(var(--rw)*12 + 2px)}
-.hd{display:flex;align-items:center;gap:6px}
+.hd{display:flex;align-items:center;gap:6px;max-width:100%}.hd .who{min-width:0}
 .seat .who{padding:0 2px 0 12px}#o1 .who{padding:0 12px 0 2px}
 .seat .av{width:42px;height:42px;font-size:18px}
 .seat .av .cnt{height:26px;min-width:22px;font-size:13px;right:-10px}#o1 .av .cnt{right:auto;left:-10px}
 .qb{font-size:11px;font-weight:800;padding:1px 6px;border-radius:6px;background:#0008;width:max-content;white-space:nowrap}
 .qb.q0{background:#c8321a}.qb.q1{background:#1f6fc0}.qb.q2{background:#2a8a45}
-.wn{font-size:11px;font-weight:900;padding:1px 6px;border-radius:6px;background:#ffd34d;color:#3a1d00;width:max-content;white-space:nowrap}
+.wn{font-size:11px;font-weight:900;padding:1px 6px;border-radius:6px;background:#ffd34d;color:#3a1d00;width:max-content;max-width:100%}
 /* 牌：Front.svg を下地に図柄の SVG を重ねる */
 .tl{--w:var(--tw);display:inline-block;width:var(--w);height:calc(var(--w)*4/3);flex:none;position:relative;background:url(mahjong/Front.svg) 0 0/100% 100%;vertical-align:top;transition:transform .12s}
 .tl img{display:block;width:100%;height:100%;pointer-events:none}
@@ -66,6 +66,7 @@
 .ex{display:flex;flex-wrap:wrap;gap:4px;padding-top:4px}.ex .tl{--w:22px}.ex .g{display:flex}
 dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
 #lbcr[hidden]{display:none}
+.skr i{display:flex;justify-content:center;align-items:center;gap:6px}.skr .tl img{height:100%;border-radius:0}
 .qs{display:flex;gap:8px}
 .qs button.rec{box-shadow:0 0 0 3px #ffd34d,0 3px 0 #0007}
 /* 横画面：上の段に3人、手札は下いっぱい */
@@ -137,7 +138,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
  <div class="lvs">
   <button data-lv="0"><b>かんたん</b><span>欠く色は少ない色。浮いた牌をなんとなく捨て、ポン・カンできれば必ずします</span></button>
   <button data-lv="1"><b>ふつう</b><span>アガリまでの近さ（向聴数）と、待ちの広さを数えて捨てます。ポンは手が進むときだけ</span></button>
-  <button data-lv="2"><b>むずかしい</b><span>交換と欠く色を手の形で選び、受け入れ枚数・残り巡目・点の高さ（清一色・対々和・根）から一番得な手を選びます。危ない人がいれば当たりにくい牌を選びます。相手の手はのぞきません</span></button>
+  <button data-lv="2"><b>むずかしい</b><span>交換と欠く色を手の形で選びます。アガリまでの近さを第一に、待ちの広さ（チーがないので、ポンで取れる対子の受けを重く見る）と点の高さ（清一色・対々和・根）で捨てます。危ない人がいれば当たりにくい牌を選びます。相手の手はのぞきません</span></button>
  </div>
  <p>変えると、いまの局から効きます。</p>
  <div class="btns"><button id="dlc">閉じる</button></div>
@@ -412,13 +413,13 @@ function seen(S,p){
  for(let t=0;t<27;t++)if(v[t]>4)v[t]=4;
  return v;
 }
-// 向聴数と受け入れ枚数（まだ見えていない枚数で数える）
-function ev1(c,nm,ex,v){
+// 向聴数と受け入れ枚数（まだ見えていない枚数で数える）。pw＝テンパイ前に対子を刻子にする牌の重み（チーがないので、ポンで3人の捨て牌からも取れる）
+function ev1(c,nm,ex,v,pw){
  const sh=shanten(c,nm,ex);let uk=0;
  for(let t=0;t<27;t++){if(ex>>su(t)&1)continue;const left=4-v[t];if(left<=0)continue;
   const s=t%9,b=t-s;let near=c[t];for(let d=1;d<=2;d++){if(s-d>=0)near+=c[t-d];if(s+d<9)near+=c[t+d]}
   if(!near&&sh<3)continue; // 離れた牌は向聴を進めない（序盤の浮き牌は数える）
-  c[t]++;if(shanten(c,nm,ex)<sh)uk+=left;c[t]--}
+  const k=pw&&sh>=1&&c[t]>=2?pw:1;c[t]++;if(shanten(c,nm,ex)<sh)uk+=left*k;c[t]--}
  return{sh,uk};
 }
 // 狙える点の見込み：根・清一色・対々和
@@ -428,16 +429,16 @@ function fest(c,ms,qing){
  if(ms.length>=2){let pr=0;for(const x of c)if(x>=2)pr++;if(pr>=4-ms.length)f++}
  return f;
 }
-// むずかしい：牌効率（向聴数が最優先、同じ向聴なら受け入れ枚数）に点の高さを掛ける。清一色に寄せても向聴が同じなら寄せる
+// むずかしい：牌効率（向聴数が最優先、同じ向聴なら受け入れ枚数。ポンで取れる牌は4倍）に点の高さを掛ける。清一色に寄せても向聴が同じなら寄せる
 function hval(S,p,c,ms,v){
  const q=S.que[p],ex=1<<q,cs=[0,0,0];
  c.forEach((x,t)=>cs[su(t)]+=x);for(const m of ms)cs[su(m.t)]+=3;
- const a=ev1(c,ms.length,ex,v);
+ const a=ev1(c,ms.length,ex,v,4);
  const o=[0,1,2].filter(s=>s!=q),main=cs[o[0]]>=cs[o[1]]?o[0]:o[1],oth=o[0]+o[1]-main;
  const one=!cs[oth];
  let best=-1000*a.sh+a.uk*2**Math.min(CAP,fest(c,ms,one));
  if(!one&&cs[main]>=9&&ms.every(m=>su(m.t)==main)){
-  const b=ev1(c,ms.length,ex|1<<oth,v),e=-1000*b.sh+b.uk*2**Math.min(CAP,fest(c,ms,1));
+  const b=ev1(c,ms.length,ex|1<<oth,v,4),e=-1000*b.sh+b.uk*2**Math.min(CAP,fest(c,ms,1));
   if(e>best)best=e;
  }
  return best;
@@ -572,7 +573,7 @@ function meldH(m){
  return`<span class="mg">${a.map((_,i)=>m.an&&(i==0||i==3)?back():tt(m.t)).join('')}</span>`;
 }
 const queB=p=>S.que[p]>=0?`<span class="qb q${S.que[p]}">欠 ${SUN[S.que[p]]}</span>`:S.phase=='swap'?`<span class="qb">${S.swp[p]?'交換済み':'交換を選択中'}</span>`:S.phase=='que'?`<span class="qb">欠く色を選択中</span>`:'';
-const wonB=p=>S.won[p]?`<span class="wn">${S.won[p].o}番目にアガリ ${S.won[p].how=='ts'?'ツモ':'ロン'}</span>`:'';
+const wonB=p=>S.won[p]?`<span class="wn">${S.won[p].o}番目に${S.won[p].how=='ts'?'ツモ':'ロン'}</span>`:'';
 function seatH(p){
  const n=S.hands[p].length,show=S.won[p]||S.phase=='over';
  const hand=show?S.hands[p].map(x=>tile(x,S.won[p]&&x==S.won[p].id?'nw':'')).join(''):'';
@@ -661,7 +662,7 @@ function drawRes(){
  <p class="sub">${dr?'山がなくなりました':'3人がアガりました'}</p>
  ${ex.length?`<table>${ex.map(([w,f,t,a])=>`<tr><td>${WHY[w]}：${nm(f)} → ${nm(t)}</td><td>${a}点</td></tr>`).join('')}</table>`:''}
  ${dr?`<p class="sub">${[0,1,2,3].filter(p=>!S.won[p]).map(p=>nm(p)+(S.hz.includes(p)?'：花猪':S.tp[p]!=null?'：テンパイ':'：ノーテン')).join('　')}</p>`:''}
- <table>${[0,1,2,3].map(p=>`<tr><td>${nm(p)}${p==ME?'（あなた）':''}</td><td class="${S.d[p]>0?'plus':''}" style="color:${S.d[p]>0?'#d9661f':S.d[p]<0?'#2554b8':''}">${sgn(S.d[p])}</td></tr>`).join('')}</table>
+ <table>${[0,1,2,3].map(p=>`<tr><td>${nm(p)}${p==ME&&nm(p)!='あなた'?'（あなた）':''}</td><td class="${S.d[p]>0?'plus':''}" style="color:${S.d[p]>0?'#d9661f':S.d[p]<0?'#2554b8':''}">${sgn(S.d[p])}</td></tr>`).join('')}</table>
  <div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">次の局</button></div>`;
 }
 function deal(keep,dealer){
