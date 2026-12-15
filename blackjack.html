@@ -336,10 +336,10 @@ function cpuAct(S,p,lv=lvOf(S,p)){
  for(const[t,v,k,x,y]of DEV)if(T.t==t&&u==v){const b=tc>=k?x:y;return b=='d'&&!L.dbl?'h':b}
  return a=='r'?'h':a;
 }
-// 賭け額：達人だけカウントで 10〜500（1：50）。ほかは 50
+// 賭け額：達人だけカウントで 10〜150（1：15）。ほかは 50
 function cpuBet(S,p,lv=lvOf(S,p)){
  if(lv<3)return 50;
- const tc=tcount(S);return tc<1?10:tc<2?50:tc<3?100:tc<4?200:tc<5?300:500;
+ const tc=tcount(S);return tc<2?10:tc<3?20:tc<4?40:tc<5?80:150; // 1：15。TC が1上がるごとにおよそ倍（WoO の 6デッキの目安）、持ち点 1,000 で最大 150
 }
 const cpuIns=(S,p,lv=lvOf(S,p))=>lv==3&&tcount(S)>=3;
 // 人の手番で、各段の CPU ならどうするか（人まね CPU の記録用。kind：'bet' 賭け額・'ins' インシュランス・'play' 手）
