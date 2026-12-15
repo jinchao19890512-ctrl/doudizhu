@@ -59,7 +59,8 @@ async function join(game,t,nSeats,name,h){
  {const v=(await db.ref(`${base}/seat/${t}`).once('value')).val()||{};if(!Object.values(v).some(x=>x&&x.uid!=me0))await db.ref(`${base}/st/${t}`).remove()}
  const sr=db.ref(`${base}/seat/${t}/${me}`),cr=db.ref('.info/connected'),tr=db.ref(`${base}/seat/${t}`),st=db.ref(`${base}/st/${t}`);
  let alive=1,first=1;
- const T={me,t,leave(){if(!alive)return;alive=0;cr.off('value',onc);tr.off();st.off();sr.onDisconnect().cancel();sr.remove()},
+ // 席は uid が自分のときだけ消す（つながり直す間に座った人の席を消さない）。c が空なら null を書き、サーバーと違えば取り直して比べ直す
+ const T={me,t,leave(){if(!alive)return;alive=0;cr.off('value',onc);tr.off();st.off();sr.onDisconnect().cancel();sr.transaction(c=>!c||c.uid==me0?null:undefined)},
   push(S){
    const v0=S.v||0;S.v=v0+1;
    const j=JSON.stringify(S,(k,x)=>k=='sel'||k=='hideRes'?undefined:x);
