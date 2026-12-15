@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(path.join(__dirname,'..','matgo.html'),'utf8');
 const L=src.split('//LOGIC-START')[1].split('//LOGIC-END')[0];
-const E=new Function(L+';return{pts,best,step,pick2,goStop,settle,deal,acts,aiAct,aiGo,aiPick,left,cntM,HP3,world}')();
+const E=new Function(L+';return{chong,pts,best,step,pick2,goStop,settle,deal,acts,aiAct,aiGo,aiPick,left,cntM,HP3,world}')();
 if(process.env.HP3)Object.assign(E.HP3,JSON.parse(process.env.HP3)); // 達人の設定を試すとき
 const {pts,best,step,pick2,goStop,settle,deal,acts,aiAct,aiGo,aiPick,cntM}=E,mo=c=>c>>2;
 let n=0;
@@ -10,7 +10,7 @@ const eq=(name,got,want)=>{const g=JSON.stringify(got),w=JSON.stringify(want);if
 const so=a=>a.slice().sort((x,y)=>x-y);
 // 局面を手で作る（山は最後がめくられる札）
 const mk=o=>({hands:[o.h0||[],o.h1||[]],floor:o.fl||[],deck:o.dk||[],caps:[o.c0||[],o.c1||[]],go:o.go||[0,0],gs:o.gs||[6,6],shake:o.sh||[0,0],bomb:[0,0],dummy:[0,0],rev:[[],[]],
- ppk:o.ppk||{},turn:o.t||0,first:0,phase:'play',nag:o.nag||1,ev:[],pend:null,flip:null,played:null,took:[],res:null,score:[0,0]});
+ ppk:o.ppk||{},pk:o.pk||[0,0],tn:o.tn||[0,0],turn:o.t||0,first:0,phase:'play',nag:o.nag||1,ev:[],pend:null,flip:null,played:null,took:[],res:null,score:[0,0]});
 // 札番号：月(0〜11)×4＋並び。1月:0光 1短冊 2,3かす／2月:4たね 5短冊／3月:8光 9短冊／4月:12たね 13短冊／5月:16たね 17短冊／6月:20たね 21短冊
 // 7月:24たね 25短冊／8月:28光 29たね／9月:32たね 33短冊／10月:36たね 37短冊／11月:40光 41たね 42短冊 43雷(쌍피)／12月:44光 45,46かす 47かす(쌍피)
 
@@ -20,17 +20,23 @@ eq('2 3光（柳の光入り）=2点',pts([0,8,40]).sum,2);
 eq('3 5光=15点、4光（柳入り）=4点',[pts([0,8,28,40,44]).sum,pts([0,8,28,40]).sum],[15,4]);
 eq('4 고도리＋たね5枚=5+1点',pts([4,12,29,16,20]).sum,6);
 eq('5 홍단＋短冊5枚=3+1点',pts([1,5,9,13,42]).sum,4);
-eq('6 かす10枚分（쌍피2枚入り）=1点',pts([2,3,6,7,10,11,43,47]).sum,1);
+eq('6 かす10枚分（쌍피2枚入り）=1点',pts([2,3,6,7,10,11,43,46]).sum,1);
 eq('7 菊のさかずきは得な方：かす9枚分＋국진→쌍피で11枚分=2点',best([2,3,6,7,10,11,14,15,18,32]).sum,2);
 eq('8 청단・초단 各3点',[pts([21,33,37]).sum,pts([13,17,25]).sum],[3,3]);
 
 // ── 取り方 ──
 {const S=mk({h0:[8,50].filter(x=>x<48),fl:[0],dk:[46,10],c1:[2,3]});step(S,{c:8});
  eq('9 쪽：置いた札をめくって取り、かすを1枚もらう',[so(S.caps[0]),S.ev,S.floor,S.caps[1]],[[2,8,10],['쪽'],[0],[3]]);}
-{const S=mk({h0:[17],fl:[16],dk:[18]});step(S,{c:17});
+{const S=mk({h0:[17],fl:[16],dk:[18],tn:[3,3]});step(S,{c:17});
+ eq('10b 最後の番はポクにならず3枚とも取る',[so(S.caps[0]),S.floor,S.ev],[[16,17,18],[],[]]);}
+{const S=mk({h0:[17],fl:[16],dk:[46,18],tn:[3,3]});step(S,{c:17});
  eq('10 뻑：出して取った月をめくると3枚とも場に残る',[so(S.floor),S.caps[0],S.ppk,S.ev],[[16,17,18],[],{4:0},['뻑']]);
  S.turn=1;S.hands[1]=[19];S.deck=[46,44];S.caps[0]=[2,3];step(S,{c:19});
  eq('11 뻑먹기：相手のポクを取ると4枚とかす1枚',[so(S.caps[1]),S.caps[0],S.ppk],[[2,16,17,18,19],[3],{}]);}
+{const S=mk({h0:[17,1],fl:[16],dk:[46,18]});step(S,{c:17});
+ eq('12b 첫뻑：最初の番のポクで相手から7点',[S.ev,S.score],[['뻑','첫뻑'],[7,-7]]);}
+{const S=mk({h0:[17,1],fl:[16],dk:[46,18],pk:[2,0],tn:[5,5]});step(S,{c:17});
+ eq('12c 쓰리뻑：ポク3回でその場で7点の上がり',[S.phase,S.res.w,S.res.pay,S.score],['over',0,7,[7,-7]]);}
 {const S=mk({h0:[19],fl:[16,17,18,0],dk:[46,44],ppk:{4:0},c1:[2,3,6]});step(S,{c:19});
  eq('12 자뻑：自分のポクを取るとかす2枚',[so(S.caps[0]),S.caps[1],S.ev],[[2,3,16,17,18,19],[6],['자뻑']]);}
 {const S=mk({h0:[21],fl:[20,22,0],dk:[46,23],c1:[2]});step(S,{c:21,pick:20});
@@ -98,6 +104,7 @@ function play(lv,first,rnd,seed){
  while(S.phase!='over'){
   if(++k>200)throw new Error('終わらない');
   const p=S.turn,r=seed==null?Math.random:rng(seed*1009+k);
+  if(S.phase=='chong'){E.chong(S,true);continue}
   if(S.phase=='go')goStop(S,aiGo(S,lv[p],r));
   else if(S.phase=='pick2')pick2(S,aiPick(S,lv[p],r));
   else{const A=acts(S),a=aiAct(S,lv[p],r);if(!A.some(x=>JSON.stringify(x)==JSON.stringify(a)))throw new Error('できない手');step(S,a,null)}

@@ -18,6 +18,7 @@
 header{padding:18px 16px 4px;text-align:center}
 header h1{font-size:28px;letter-spacing:.12em}
 header p{margin:6px 0 0;color:var(--mut);font-size:13px}
+#rank{min-width:0;min-height:44px;padding:0 14px;border-radius:22px;background:#0008;color:var(--ink);box-shadow:none;font-size:14px}
 #gs{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px 20px;max-width:1100px;margin:0 auto;width:100%}
 .g{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;min-height:0;border-radius:18px;overflow:hidden;background:#ffffff10;color:var(--ink);border:2px solid #ffffff30;box-shadow:0 6px 18px #0006}
 .g:active{transform:translateY(2px)}
@@ -35,15 +36,32 @@ header p{margin:6px 0 0;color:var(--mut);font-size:13px}
 /* 横のスマホ（高さが低い）は見出しを詰める */
 @media(orientation:landscape) and (max-height:500px){header{padding-top:8px}header h1{font-size:20px}.g span.d{display:none}}
 footer{text-align:center;font-size:11px;color:var(--mut);opacity:.7;padding:0 16px 18px}
+/* 縦のスマホは1行1ゲーム（8つが1画面に収まる）。人数の札は行の右上 */
+@media(max-width:759px){#gs{grid-template-columns:1fr;gap:8px}.g{flex-direction:row;align-items:center;position:relative;border-radius:16px}
+ .th{position:static;flex:none;width:72px;margin:5px;border-radius:10px;overflow:hidden}.th img{position:static;display:block}
+ .th .live{top:6px;right:8px;font-size:11px;padding:2px 8px}.g div.tx{padding:8px 8px 8px 4px}
+ .g div.tx{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:8px}.g span.p{order:1}.g span.d{order:2;flex-basis:100%;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}}
+header{display:flex;align-items:center;gap:8px;text-align:left}header h1{flex:1;margin:0}
+#cfg{min-width:44px;width:44px;padding:0;border-radius:50%;background:#0008;color:var(--ink);box-shadow:none;font-size:20px}
+#last{display:flex;align-items:center;gap:10px;margin:6px 12px 0;padding:8px 10px;border:2px solid #ffd34d;border-radius:16px;background:#ffffff14}
+#last[hidden]{display:none}#last div{flex:1;font-size:13px;color:var(--mut)}#last b{display:block;font-size:16px;color:var(--ink)}#last button{min-width:0}
 </style>
 </head>
 <body>
 <div id="felt">
- <header><h1>みんなの卓</h1><p>遊ぶゲームを選んでください。どれも1人（CPUと）でも、みんなでも遊べます</p></header>
+ <header><h1>みんなの卓</h1><button id="rank" onclick="window.RANK&amp;&amp;RANK.show()">ランキング</button><button id="cfg" aria-label="名前・テーマ">⚙</button></header>
+ <div id="last" hidden><div><b></b>最近遊んだゲーム</div><button class="go">続ける</button></div>
  <main id="gs"></main>
+<dialog id="dcf"><h2>名前・テーマ</h2>
+ <label class="nmr">名前 <input id="nmi" maxlength="8" autocomplete="off" placeholder="あなた"></label>
+ <h3>テーマ（卓と札）</h3>
+ <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
+ <p>この端末の表示だけが変わります。同じ卓の相手には反映されません。</p>
+ <div class="btns"><button id="cfc">閉じる</button></div></dialog>
  <footer>札の絵：トランプ Adrian Kennard（CC0）／花札 Louie Mantia・すけじょ（CC BY-SA 4.0、Wikimedia Commons）／麻雀牌 FluffyStuff（CC0）</footer>
 </div>
 <script src="net.js"></script>
+<script src="rank.js"></script>
 <script>
 {
 // ゲームの一覧。ready:1 は公開済み（無いものはトップで「準備中」と出し押せない）。id は net.js の GAMES と、各ページの on/<id> と同じ
@@ -64,6 +82,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)
 // 今そのゲームのページを開いている人数（1人で遊んでいる人も含む）
 NET.counts(c=>{for(const g of G){const el=document.getElementById('n-'+g.id),n=c?c[g.id]:null;
  el.className='live'+(n?' on':'');el.lastChild.textContent=!g.ready?'準備中':n==null?'人数を出せません':n?`今 ${n}人`:'今 0人'}});
+// 最近遊んだゲーム（lobby.js が hub-last に残す）と、名前・テーマ（全ゲーム共通の ddz-nm・ddz-skin）
+const ls=(k,v)=>{try{return v==null?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){}};
+{const g=G.find(x=>x.url==ls('hub-last')),el=document.getElementById('last');if(g){el.hidden=false;el.querySelector('b').textContent=g.nm;el.querySelector('button').dataset.u=g.url}}
+const dcf=document.getElementById('dcf'),nmi=document.getElementById('nmi');
+const skSel=()=>{const k=ls('ddz-skin')||'';dcf.querySelectorAll('[data-sk]').forEach(b=>b.classList.toggle('sel',b.dataset.sk==k))};
+document.getElementById('cfg').onclick=()=>{nmi.value=ls('ddz-nm')||'';skSel();dcf.showModal()};
+document.getElementById('cfc').onclick=()=>dcf.close();
+dcf.addEventListener('close',()=>ls('ddz-nm',nmi.value.trim().slice(0,8)));
+dcf.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{const k=b.dataset.sk;ls('ddz-skin',k);document.body.classList.remove('sk-cute','sk-cool');if(k)document.body.classList.add('sk-'+k);skSel();
+ document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--bg').trim()});
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
