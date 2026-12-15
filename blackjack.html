@@ -343,7 +343,7 @@ function cpuBet(S,p,lv=lvOf(S,p)){
 }
 const cpuIns=(S,p,lv=lvOf(S,p))=>lv==3&&tcount(S)>=3;
 // 人の手番で、各段の CPU ならどうするか（人まね CPU の記録用。kind：'bet' 賭け額・'ins' インシュランス・'play' 手）
-const lvMoves=(S,p,kind)=>[0,1,2].map(l=>kind=='bet'?cpuBet(S,p,l):kind=='ins'?cpuIns(S,p,l):cpuAct(S,p,l));
+const lvMoves=(S,p,kind)=>[0,1,2,3].map(l=>kind=='bet'?cpuBet(S,p,l):kind=='ins'?cpuIns(S,p,l):cpuAct(S,p,l));
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['タロウ','ケン','リュウ','ハナ','ミキ'];
@@ -360,7 +360,7 @@ const LV=['初級','中級','上級','達人'];
 const lvName=v=>LV[v]??(typeof v=='string'&&v.startsWith('p:')?v.slice(2)+'（CPU）':LV[2]);
 // mimic.js が読めない・失敗しても対局は続ける（MIMIC を使うところは全部これを通す）
 const mm=(f,d)=>{try{return window.MIMIC?f(MIMIC):d}catch(e){return d}};
-// 席の段：人まねの席は、その人の手が各段と一致した割合で毎回段を選ぶ（m.3 が来るまで初級〜上級）
+// 席の段：人まねの席は、その人の手が各段と一致した割合で毎回段を選ぶ（初級〜達人）
 const pm=p=>{const v=S.lvs[p];return typeof v=='string'&&v.startsWith('p:')?v.slice(2):null};
 const lvU=p=>{const n=pm(p);return n?mm(M=>M.pick('blackjack',n),2):lvOf(S,p)};
 // 人まねの席の賭け額：その人の平均の賭け額（5回以上たまってから）
