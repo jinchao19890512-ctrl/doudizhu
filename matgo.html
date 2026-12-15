@@ -52,6 +52,7 @@
 .ex .cd{--w:34px;margin-left:-8px}.ex .cd:first-child{margin-left:0}
 .ex{display:flex;flex-wrap:wrap;padding-top:4px}
 .exr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 0;border-bottom:1px solid #0000000f}
+#lvb{max-width:6.6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} /* まねる CPU の長い名前で上の列が2行にならないように */
 .exr b{font-size:15px}.exr span{display:block;font-size:13px;color:#4a5a64}
 #mon .exr{grid-template-columns:4.5em auto minmax(0,1fr)}#mon .ex .cd{margin-left:2px}
 @media(max-width:420px){.exr{grid-template-columns:1fr}}
@@ -122,6 +123,7 @@
   <button data-lv="1"><b>中級</b><span>取った札の役の進み具合を見て、取りたい札を選び、相手に取られやすい札は置きません</span></button>
   <button data-lv="2"><b>上級</b><span>出た札を記憶し、見えない札の配りをいく通りも試して最後まで先読みし、ゴーかストップかも得になる方を選びます。相手の手札はのぞきません</span></button>
  </div>
+ <div class="lvs" id="lvp"></div>
  <p>変更は現在の対局から反映されます。</p>
  <div class="btns"><button id="dlc">閉じる</button></div>
 </dialog>
@@ -138,6 +140,7 @@
 </dialog>
 
 <script src="net.js"></script>
+<script src="mimic.js"></script>
 <script>
 {
 //LOGIC-START
@@ -364,6 +367,16 @@ const LV=['初級','中級','上級'];
 // 難易度は CPU の席ごと（S.lvs[席]）。この端末の選択を localStorage 'matgo-lvs' に残す
 const loadLvs=()=>{try{const v=JSON.parse(localStorage.getItem('matgo-lvs'));if(Array.isArray(v)&&v.length==2)return v}catch(e){}return[1,1]};
 const lvSeat=()=>1-ME; // マッコは CPU が1人（相手の席）
+// 'p:<名前>' はその人のまね：一致の割合で段を選ぶ（mimic.js）
+const lvOf=p=>{const v=S.lvs[p];return typeof v=='string'?MIMIC.pick('matgo',v.slice(2)):v};
+const lvNm=v=>typeof v=='string'?v.slice(2)+'（CPU）':LV[v]??v;
+let MIM=[];MIMIC.list('matgo',a=>{MIM=a;if($('#dl').open)lvDlg()});
+function lvDlg(){
+ const cur=S.lvs[lvSeat()],ps=MIM.map(x=>'p:'+x.nm);if(typeof cur=='string'&&!ps.includes(cur))ps.push(cur);
+ $('#lvp').innerHTML=ps.map(v=>`<button data-lv="${esc(v)}"><b>${esc(lvNm(v))}</b><span>${esc(v.slice(2))}の打ち方を見て、近い段（初級・中級・上級）を選んで打ちます</span></button>`).join('');
+ for(const x of document.querySelectorAll('[data-lv]'))x.classList.toggle('sel',x.dataset.lv==String(cur));
+ $('#lvw').textContent=`対象：${nm(lvSeat())}（CPU）`;
+}
 const loadScore=()=>{try{const v=JSON.parse(localStorage.getItem('matgo-score'));if(Array.isArray(v)&&v.length==2)return v}catch(e){}return[0,0]};
 const save=()=>{try{localStorage.setItem('matgo-score',JSON.stringify(S.score))}catch(e){}};
 function setSkin(k){
@@ -397,7 +410,7 @@ function badges(p){
 }
 const dl=p=>S.res&&S.res.w>=0?`<b class="dl ${S.res.w==p?'plus':'minus'}">${sgn(S.res.w==p?S.res.pay:-S.res.pay)}</b>`:'';
 function render(){
- $('#lvb').textContent='CPU：'+(LV[S.lvs[lvSeat()]]??S.lvs[lvSeat()]);
+ {const v=S.lvs[lvSeat()];$('#lvb').textContent='CPU：'+(typeof v=='string'?v.slice(2):lvNm(v))}
  $('#top h1').textContent=ON?'卓'+ON.t:'マッコ';$('#rst').hidden=!!ON;
  const o=1-ME,on=p=>S.turn==p&&S.phase!='over';
  $('#oi').className='opp'+(on(o)?' on':'');
@@ -475,7 +488,8 @@ function newRound(){
  if(S.res){S.score[S.res.w]+=S.res.pay;S.score[1-S.res.w]-=S.res.pay;S.hideRes=0}
 }
 function after(p){S.lastP=p;sel=null;S.hideRes=0;go()}
-function doAct(a){const p=S.turn;if(human(p)&&window.MIMIC&&MIMIC.record)try{MIMIC.record('matgo',{a,alts:levelActs(S)})}catch(e){}step(S,a,null);after(p)} // 2枚から選ぶときは pick2 で止まり、CPU は cpu() で選ぶ
+const rec=a=>{if(S.turn==ME)try{MIMIC.record('matgo',myName(),{human:a,lv:levelActs(S)})}catch(e){}}; // 人の1手を各段の手と比べて残す
+function doAct(a){const p=S.turn;rec(a);step(S,a,null);after(p)} // 2枚から選ぶときは pick2 で止まり、CPU は cpu() で選ぶ
 function go(){run=1;clearTimeout(timer);push();render();sched()}
 function sched(){
  clearTimeout(timer);
@@ -484,9 +498,9 @@ function sched(){
 }
 function cpu(){
  const p=S.turn;if(p<0||human(p)||S.phase=='over')return;
- if(S.phase=='go'){const g=aiGo(S,S.lvs[p]);goStop(S,g);return after(p)}
- if(S.phase=='pick2'){pick2(S,aiPick(S,S.lvs[p]));return after(p)}
- doAct(aiAct(S,S.lvs[p]));
+ if(S.phase=='go'){const g=aiGo(S,lvOf(p));goStop(S,g);return after(p)}
+ if(S.phase=='pick2'){pick2(S,aiPick(S,lvOf(p)));return after(p)}
+ doAct(aiAct(S,lvOf(p)));
 }
 function push(){if(!ON)return save();ON.push(S)}
 function recv(d,force){
@@ -499,7 +513,7 @@ function recv(d,force){
 }
 function tap(id){
  if(S.turn!=ME)return;
- if(S.phase=='pick2'){if(S.pend.g.includes(id)){pick2(S,id);after(ME)}return}
+ if(S.phase=='pick2'){if(S.pend.g.includes(id)){rec(id);pick2(S,id);after(ME)}return}
  if(S.phase!='play')return;
  if(S.hands[ME].includes(id)){
   if(sel==id&&!needPick(id))return doAct({c:id});
@@ -513,9 +527,9 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
  if(b.id=='rules')return $('#dr').showModal();
- if(b.id=='lvb'){for(const x of document.querySelectorAll('[data-lv]'))x.classList.toggle('sel',+x.dataset.lv==S.lvs[lvSeat()]);$('#lvw').textContent=`対象：${nm(lvSeat())}（CPU）`;return $('#dl').showModal()}
+ if(b.id=='lvb'){lvDlg();return $('#dl').showModal()}
  if(b.id=='dlc')return $('#dl').close();
- if(b.dataset.lv!=null){S.lvs[lvSeat()]=+b.dataset.lv;try{localStorage.setItem('matgo-lvs',JSON.stringify(S.lvs))}catch(e){}$('#dl').close();return go()}
+ if(b.dataset.lv!=null){const v=b.dataset.lv;S.lvs[lvSeat()]=v.startsWith('p:')?v:+v;try{localStorage.setItem('matgo-lvs',JSON.stringify(S.lvs))}catch(e){}$('#dl').close();return go()}
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='reset'){S.score=[0,0];$('#dr').close();return go()}
  if(b.id=='lob')return lobby();
@@ -527,7 +541,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rn'||b.id=='bn'){newRound();return go()}
  if(S.turn!=ME)return;
- if(b.id=='bgo'||b.id=='bstop'){goStop(S,b.id=='bgo');return after(ME)}
+ if(b.id=='bgo'||b.id=='bstop'){rec(b.id=='bgo');goStop(S,b.id=='bgo');return after(ME)}
  if(b.id=='bf')return doAct({flip:1});
  if(sel==null)return;
  if(b.id=='bb')return doAct({c:sel,bomb:1});
