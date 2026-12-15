@@ -34,7 +34,8 @@
 #mine{display:flex;align-items:center;gap:6px;flex:none}
 #mine .av{width:40px;height:40px;font-size:17px}
 #mine .who{padding-left:2px}
-#bs{flex:1;display:flex;justify-content:center;gap:10px}
+#bs{flex:1;min-width:0;display:flex;justify-content:center;gap:6px}
+#bs button{flex:1 1 0;min-width:0;max-width:110px;padding:0 6px} /* 375幅でも3つが入るように縮める */
 #hand{touch-action:none;padding-top:14px;position:relative}
 .row{display:flex;justify-content:center}
 .row+.row{margin-top:calc(var(--cw)*-.55)}
@@ -446,7 +447,7 @@ function render(){
   el.innerHTML=`<div class="av c${p}">${nm(p)[0]}<span class="cnt ${n&&n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span>${role(p)}<span class="sc">${S.score[p]}点</span>${dl(p)}</div>${bub(p)}`;
  }
  $('#mine').className=S.turn==ME&&S.phase!='over'?'on':'';
- $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span>${role(ME)}<span class="sc">${S.score[ME]}点</span>${dl(ME)}</div>${S.shown[ME]?bub(ME):''}`;
+ $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span>${role(ME)}<span class="sc">${S.score[ME]}点</span>${dl(ME)}</div>${S.shown[ME]&&!(S.turn==ME&&S.phase!='over')?bub(ME):''}`; // 自分の番はボタンを出すので吹き出しは描かない（375幅で「出す」が切れた）
  $('#info').innerHTML=`第${S.rnd}ゲーム／4${S.rev?'　<b class="rv">革命中（強さが逆）</b>':''}${S.last&&S.last.k.b?`　<b class="rv">${S.last.k.b.split(',').map(x=>SU[x]).join('')}しばり</b>`:''}`;
  drawField();
  const me=ME;
