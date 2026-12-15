@@ -87,8 +87,9 @@ const R0=()=>({oya:0,hands:[[],[]],field:[],deck:[],caps:[[],[]],koi:[0,0],base:
 }
 
 // ③ 1か月を最後まで（両者 CPU）。毎手、札が増えも減りもしないことを確かめる
-function round(lvs,oya){
- const R={oya};M.newRound(R);
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function round(lvs,oya,seed){ // seed があれば配りだけ決まった並びにする（同じ配りで比べるため）
+ const R={oya},mr=Math.random;if(seed)Math.random=rng(seed);M.newRound(R);Math.random=mr;
  for(let n=0;n<200&&R.phase!='over';n++){
   const p=R.turn,lv=lvs[p];
   if(R.phase=='play'){const m=M.aiMove(R,p,lv);if(!R.hands[p].includes(m.c))throw'手札にない札';M.playHand(R,p,m.c,m.t)}
@@ -103,12 +104,12 @@ function round(lvs,oya){
 }
 console.log(bad?`照合 NG ${bad}件`:'照合：役・点・進行 すべて合いました');
 const N=+process.argv[2]||300;
-function vs(a,b,n){ // 親を交互に、席も入れ替えて n 月。a 側の1か月あたりの平均点差と勝ち越し率
+function vs(a,b,n){ // n 組：同じ配りを席を入れ替えて2回打ち（親は組ごとに交互）、a 側の1か月あたりの平均点差。運の差が打ち消し合うので少ない月数で差が見える
  let d=0,d2=0,w=0,l=0;const t0=Date.now();
- for(let i=0;i<n;i++){const sw=i%2,r=round(sw?[b,a]:[a,b],(i>>1)%2),x=sw?r[1]:r[0];d+=x;d2+=x*x;if(x>0)w++;else if(x<0)l++}
- const m=d/n;return{n,avg:m.toFixed(2),se:Math.sqrt((d2/n-m*m)/n).toFixed(2),win:w,lose:l,ms:Math.round((Date.now()-t0)/n)};
+ for(let i=0;i<n;i++){const sd=i+1,o=i%2,x=(round([a,b],o,sd)[0]+round([b,a],o,sd)[1])/2;d+=x;d2+=x*x;if(x>0)w++;else if(x<0)l++}
+ const m=d/n;return{n,avg:m.toFixed(2),se:Math.sqrt((d2/n-m*m)/n).toFixed(2),win:w,lose:l,ms:Math.round((Date.now()-t0)/n/2)};
 }
 const LV=['初級','中級','上級','達人'];
-// 達人は1か月に十数秒かかるので、達人 対 上級 は N/3 か月（大きく測るときは別に並べて回す）
-for(const[a,b,n]of[[1,0,N*4],[2,1,N],[3,2,Math.ceil(N/3)]]){const r=vs(a,b,n);console.log(`${LV[a]} 対 ${LV[b]}：${r.n}か月で 1か月あたり ${r.avg>0?'+':''}${r.avg}点、95%の幅 ${(r.avg-1.96*r.se).toFixed(2)}〜${(+r.avg+1.96*r.se).toFixed(2)}（上がり ${r.win}回／負け ${r.lose}回、1か月 ${r.ms}ms）`)}
+// 達人は時間がかかるので組を減らす（大きく測るときは test/hanafuda-duel.js を並べて回す）
+for(const[a,b,n]of[[1,0,N*2],[2,1,Math.ceil(N/2)],[3,2,Math.ceil(N/6)]]){const r=vs(a,b,n);console.log(`${LV[a]} 対 ${LV[b]}：同じ配り${r.n}組（${2*r.n}か月）で 1か月あたり ${r.avg>0?'+':''}${r.avg}点、95%の幅 ${(r.avg-1.96*r.se).toFixed(2)}〜${(+r.avg+1.96*r.se).toFixed(2)}（勝ち越し ${r.win}組／負け越し ${r.lose}組、1か月 ${r.ms}ms）`)}
 process.exit(bad?1:0);
