@@ -63,6 +63,7 @@
  #table{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"opp mid" "mc mid" "ms mid";padding:4px 12px 0}
  #opp{grid-area:opp}#mid{grid-area:mid;padding-top:36px}#mc{grid-area:mc;align-self:end}#ms{grid-area:ms}
  #ms p{font-size:13px}
+ #table{gap:2px}.cap{gap:1px 8px}.opp .av{width:40px;height:40px;font-size:17px}
  #felt::before{top:4%;bottom:24%}
  #hand{padding-top:8px}
 }
@@ -440,7 +441,7 @@ function drawHand(){
  const R=document.documentElement.style;
  R.setProperty('--cw',cw+'px');
  R.setProperty('--fw',Math.round(land?Math.min(52,Math.max(30,H*.12)):Math.min(60,Math.max(34,innerWidth*.14),H*.07))+'px');
- R.setProperty('--kw',Math.round(land?Math.min(30,Math.max(18,H*.065)):Math.min(30,Math.max(20,innerWidth*.065),H*.034))+'px');
+ R.setProperty('--kw',Math.round(land?Math.min(26,Math.max(16,H*.05)):Math.min(30,Math.max(20,innerWidth*.065),H*.034))+'px');
  R.setProperty('--sw','40px');
  if(!h.length){el.innerHTML='';return}
  const rows=land||h.length<=6?1:2,per=Math.ceil(h.length/rows),step=Math.min(cw*1.04,per>1?(W-cw-8)/(per-1):cw);
