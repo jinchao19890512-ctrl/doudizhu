@@ -246,6 +246,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
 </dialog>
 
 <script src="mimic.js"></script>
+<script src="rank.js"></script>
 <script>
 {
 //LOGIC-START
@@ -577,6 +578,7 @@ function drawHand(){
 }
 function drawRes(){
  const el=$('#res'),R=S.res;
+ if(R)window.RANK&&RANK.done('ddz',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.d[ME]>0,p:R.d[ME],id:R.k}); // 人の成績（rank.js）。同じ局は id で1回
  if(!R||S.hideRes){el.hidden=true;return}
  el.hidden=false;
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;
