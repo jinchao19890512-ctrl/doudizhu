@@ -955,7 +955,7 @@ async function join(t){
  leave();
  const me={t,seats:Array(t<=2?4:3).fill(null),T:null};ON=me;S=null;
  let T=null;
- try{T=await NET.join('riichi',t,t<=2?4:3,myName(),{
+ try{T=await NET.join('riichi',t,t<=2?4:3,myName()=='あなた'?'ゲスト':myName(), // 名前が空のまま卓に着くと、相手の画面で「あなたの番です」と紛れるので{
   seats:s=>{if(ON!==me)return;me.seats=s;if(S){render();sched()}},
   state:(d,f)=>{if(ON===me)recv(d,f)},
   lost:()=>{if(ON!==me)return;leave();alert('席がほかの人に座られました');lobby()}})}catch(e){}
