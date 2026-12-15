@@ -327,22 +327,27 @@ function aiKoi(R,p,lv){
 // 上級・達人：見えない札を相手の手札と山に配り直した「ありうる局面」を何通りも作り、
 // 候補（達人の手は中級の評価の上位4手、上級・達人の拾いは2枚、こいこいは続けた場合）ごとに最後まで（両者中級の打ち方で）打ち切って、自分の点の平均が一番高い手を選ぶ（本当の手札と山の順は見ない）
 // 達人（lv3）はさらに、相手が合わせずに捨てた月の札を相手の手札に配らない（推し量り）
-let MCN=80;
+let MCN=80,MCT=250; // MCT＝1回の読みの時間の上限（ms）。少なくとも2通りは読む
 function mc(R,p,cands,apply,raw,lv){
  const o=1-p,hid=hidden(R,p),nh=R.hands[o].length,sum=cands.map(()=>0),N=(raw?2:1)*MCN;
  const no=lv>2&&R.no?R.no[o]:0,ok=hid.filter(x=>!(no>>mon(x)&1)),ng=hid.filter(x=>no>>mon(x)&1);
- for(let n=0;n<N;n++){
+ const t0=Date.now();let n=0;
+ for(;n<N&&(n<2||(Date.now()-t0)*(n+1)/n<MCT);n++){
   let u;
   if(no&&ok.length>=nh){const a=shuf(ok.slice());u=a.slice(0,nh).concat(shuf(a.slice(nh).concat(ng)))}else u=shuf(hid.slice());
   const oh=u.slice(0,nh),dk=u.slice(nh);
-  cands.forEach((m,i)=>{
+  const add=[];
+  for(const m of cands){
+   if(n>=2&&Date.now()-t0>MCT)break; // 時間切れ：読みかけの1通りは数えない
    const W={hands:[],field:R.field.slice(),deck:dk.slice(),caps:R.caps.map(x=>x.slice()),koi:R.koi.slice(),base:R.base.slice(),turn:R.turn,phase:R.phase,drawn:R.drawn,oya:R.oya,act:null,res:null};
    W.hands[p]=R.hands[p].slice();W.hands[o]=oh.slice();
-   apply(W,m);sum[i]+=rollout(W,p);
-  });
+   apply(W,m);add.push(rollout(W,p));
+  }
+  if(add.length<cands.length)break;
+  add.forEach((v,i)=>sum[i]+=v);
  }
- if(raw)return sum[0]/N;
- let b=0;sum.forEach((s,i)=>{if(s>sum[b]+.5*N)b=i}); // 中級の評価で先の手から、平均で0.5点以上勝るときだけ乗り換える（試し打ちのぶれで悪い手に替えない）
+ if(raw)return sum[0]/n;
+ let b=0;sum.forEach((s,i)=>{if(s>sum[b]+.5*n)b=i}); // 中級の評価で先の手から、平均で0.5点以上勝るときだけ乗り換える（試し打ちのぶれで悪い手に替えない）
  return cands[b];
 }
 function rollout(W,me){
@@ -358,7 +363,8 @@ function rollout(W,me){
 // 人の手番で、各段の CPU ならどう打つか（mimic.js に渡す手本用）。場面ごとに [初級,中級,上級,達人] の答え
 function cpuChoices(R,p){
  const f=R.phase=='play'?lv=>aiMove(R,p,lv):R.phase=='pick'?lv=>aiPick(R,p,lv):R.phase=='koi'?lv=>aiKoi(R,p,lv):null;
- return f?[0,1,2,3].map(f):null;
+ if(!f)return null;
+ const t=MCT;MCT=60;try{return[0,1,2,3].map(f)}finally{MCT=t} // 人まねの記録は人の1手ごとに走るので、読みを短くして画面を止めない
 }
 //LOGIC-END
 const $=s=>document.querySelector(s);
