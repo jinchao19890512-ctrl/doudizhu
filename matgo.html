@@ -41,11 +41,12 @@
 .mg{display:flex}
 .mg .cd{--w:var(--fw)}.mg .cd+.cd{margin-left:calc(var(--fw)*-.45)}.mg.op .cd+.cd{margin-left:6px} /* 取る札を選ぶ間は束を横に開く */ /* 同じ月の束：2枚目以降も半分以上見せる */
 #me{padding:0 6px 6px;display:flex;flex-direction:column;gap:4px}
-#act{display:flex;align-items:center;gap:8px;min-height:48px}
-#mine{display:flex;align-items:center;gap:4px;flex:none}
+#act{display:flex;align-items:center;gap:8px;min-height:48px;flex-wrap:wrap} /* ボタンが入りきらなければ次の行へ（細く縦長にしない） */
+#mine{display:flex;align-items:center;gap:4px;flex:0 1 auto;min-width:0}
+#mine .nm,#oi .nm{display:inline-block;max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 #mine .av{width:40px;height:40px;font-size:17px}
 #bs{flex:1;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-#bs button{min-width:0;padding:0 12px}
+#bs button{min-width:0;padding:0 12px;white-space:nowrap}
 #hand{padding-top:12px}
 .row{display:flex;justify-content:center}
 .row+.row{margin-top:calc(var(--cw)*-.3)}
@@ -149,7 +150,7 @@
 // 札：id＝月(0〜11)×4＋番号。種類は h＝光、t＝たね（열끗）、r＝短冊（띠）、k＝かす（피）。並びは絵のファイル名どおり
 const KD=['h','r','k1','k2','t','r','k1','k2','h','r','k1','k2','t','r','k1','k2','t','r','k1','k2','t','r','k1','k2','t','r','k1','k2','h','t','k1','k2','t','r','k1','k2','t','r','k1','k2','h','t','r','k1','h','k1','k2','k3'];
 const TY=KD.map(k=>k[0]),mo=c=>c>>2,ty=c=>TY[c];
-const HONG=[1,5,9],CHEONG=[21,33,37],CHO=[13,17,25],GODORI=[4,12,29],RAIN=40,GUK=32,SSANG=[43,47];
+const HONG=[1,5,9],CHEONG=[21,33,37],CHO=[13,17,25],GODORI=[4,12,29],RAIN=40,GUK=32,SSANG=[43,46];
 const PV=TY.map((k,c)=>k=='k'?(SSANG.includes(c)?2:1):0),piv=c=>PV[c]; // 쌍피（柳の雷・桐のかす1枚）は2枚分
 const YK=Array(48).fill(-1);[GODORI,HONG,CHEONG,CHO].forEach((s,j)=>s.forEach((c,i)=>YK[c]=j*3+i));const B3=[0,1,1,2,1,2,2,3]; // 役の札→役の番号（CPU が何度も数えるので表にする）
 const cntM=cs=>{const c=Array(12).fill(0);for(const x of cs)c[mo(x)]++;return c};
@@ -209,6 +210,7 @@ function step(S,a,ch){
  const f=S.deck.pop(),mf=mo(f);S.flip=f;
  if(st&&mf==st.m&&st.k!='x'){
   if(st.k=='put'){rm(S.floor,st.c);take.push(st.c,f);steal++;S.ev.push('쪽')}
+  else if(st.k=='one'&&!S.deck.length){take.push(...st.cs,f)} // 最後の番はポクにならず3枚とも取る（ko.wikipedia 고스톱）
   else if(st.k=='one'){S.floor.push(...st.cs,f);S.ppk[mf]=p;S.ev.push('뻑');
    if(S.pk){ // 첫뻑（最初の番）7点・연뻑（最初の2番続けて）14点を相手から。ポク3回（쓰리뻑）はその場で7点の上がり（ハンゲームのガイド）
     const k=++S.pk[p],t=S.tn[p];
@@ -471,7 +473,7 @@ function render(){
  if(S.phase=='over'){msg=S.res.w<0?`流れました（나가리）。次の局は${Math.min(S.nag*2,8)}倍`:S.res.w==ME?'あなたの勝利！':'あなたの敗北…'}
  else if(S.turn==ME){
   const sc=best(S.caps[ME]).sum;
-  sub=S.phase=='chong'?`総統（총통）：${mo(S.hands[ME].find(c=>cntM(S.hands[ME])[mo(c)]==4))+1}月の4枚がそろいました。上がる（10点）か、続けるかを選んでください`:S.phase=='go'?`${sc}点。ストップなら＋${settle(S,ME).pay}点で上がり（倍を含む）。ゴーなら＋1点で続けるが、相手が先に上がると2倍払い（고박）`:S.phase=='pick2'?'めくった札で取る札を、場の光っている札から選んでください':
+  sub=S.phase=='chong'?`総統（총통）：${mo(S.hands[ME].find(c=>cntM(S.hands[ME])[mo(c)]==4))+1}月の4枚がそろいました。上がる（10点）か、続けるかを選んでください`:S.phase=='go'?`${sc}点。ストップなら＋${settle(S,ME).pay}点で上がり（倍を含む）。ゴーなら${(g=>g<3?`＋${g}点`:`＋${g}点・×${2**(g-2)}`)(S.go[ME]+1)}で続けるが、相手が先に上がると2倍払い（고박）`:S.phase=='pick2'?'めくった札で取る札を、場の光っている札から選んでください':
    sel!=null?(needPick(sel)?'取る札を場の光っている札から選んでください':'もう一度タップか「出す」で出します'):(S.hands[ME].some(c=>S.floor.some(x=>mo(x)==mo(c)))?'あなたの番です。金の枠の札は場の札と合い、出せば取れます':'あなたの番です。場と合う札がありません。手札を1枚選んで場に置きます');
  }else if(S.turn>=0)sub=`${nm(S.turn)}が考えています…`;
  $('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;
