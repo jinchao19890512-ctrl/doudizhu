@@ -171,8 +171,8 @@ dialog table{border-collapse:collapse;font-size:13px;margin:4px 0}dialog td,dial
  <div id="lvr"></div>
  <p><b>初級</b>：テンパイに近づくことだけ考えて打ちます。役がなくても鳴き、危ない牌も気にしません。</p>
  <p><b>中級</b>：受け入れの多い牌を残し、役牌や喰いタンで鳴きます。リーチされても降りずに、自分の手を進めます。</p>
- <p><b>上級</b>：見えている牌を数えて受け入れと待ちの広さで選びます。リーチされて手が遠いときは通った牌を切り、テンパイしない鳴きはしません。</p>
- <p><b>達人</b>：上級の打ち方に加えて、リーチや3つ鳴いた相手には、通った牌・すじ・壁から危ない度合いを見積もり、自分の手の近さと打点で押すか降りるかを決めます。</p>
+ <p><b>上級</b>：見えている牌を数えて受け入れと待ちの広さで選びます。リーチされて手が遠い（2向聴以上）ときは、通った牌・すじ・壁から一番安全な牌を切って降ります。テンパイしない鳴きはしません。</p>
+ <p><b>達人</b>：上級の打ち方に加えて、リーチや3つ鳴いた相手には危ない度合いを見積もります。テンパイなら押し、1向聴は打点（ドラ・親）と危なさで押すか降りるかを決め、手が遠ければ形を残しながら降ります。</p>
  <p>どの段も、相手の手牌・山・裏ドラはのぞきません。</p>
  <p>変更は現在の局から反映されます。</p>
  <div class="btns"><button id="dlc">閉じる</button></div>
@@ -685,12 +685,12 @@ function aiDiscard(S,p){
  const risk=k=>th.reduce((s,q)=>s+dangerOf(S,p,q,k,V)*(S.riichi[q]?1:.5),0);
  for(const x of cand)x.r=risk(x.k);
  const best=cand[0];
- if(lv<=2){ // 上級：リーチに対し、手が遠ければ現物だけ切る。中級は降りない
-  if(lv==2&&best.sh>=2){const g=cand.find(x=>x.r==0);if(g)return g.id}
+ if(lv<=2){ // 上級：リーチに対し、2向聴以上なら降り、1向聴・テンパイは押す。中級は降りない
+  if(lv==2&&best.sh>=2)return cand.slice().sort((a,b)=>a.r-b.r||a.sh-b.sh||b.u-a.u)[0].id; // 上級：2向聴以上は筋・壁も見て一番安全な牌で降りる
   return best.id;
  }
  const dn=h.filter(x=>doraInd(S).some(d=>doraOf(kd(d),S.n==3)==kd(x))).length+h.filter(isRed).length+S.melds[p].flatMap(m=>m.ids).filter(isRed).length;
- const big=dn>=2||p==S.oya,lim=best.sh==0?(best.u>=4||big?13:7):best.sh==1?(big?5:2.5):1;
+ const big=dn>=2||p==S.oya,lim=best.sh==0?1e9:best.sh==1?(big?5:2.5):1;
  if(best.r<=lim)return best.id;
  const keep=cand.filter(x=>x.sh<=best.sh).sort((a,b)=>a.r-b.r||b.u-a.u)[0];
  if(keep.r<=lim)return keep.id;
