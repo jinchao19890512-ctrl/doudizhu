@@ -159,7 +159,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
  <label class="nmr">名前 <input id="nmi" maxlength="8" autocomplete="off" placeholder="あなた"></label>
  <h3>テーマ（卓と牌の裏）</h3>
  <div class="skr"><button data-sk=""><i></i>クラシック</button><button data-sk="cute"><i></i>ローズ</button><button data-sk="cool"><i></i>ノワール</button></div>
- <div class="btns" id="lbcr"><button id="lbc">閉じて対局に戻る</button></div>
+ <div class="btns" id="lbcr"><button class="go" id="lbc">続ける</button></div>
  <div class="btns"><button class="sub" id="home">← ほかのゲーム</button><button class="sub" id="solo">1人で対局（CPU戦）</button></div>
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（途中からなら手牌を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
@@ -772,7 +772,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rst'){if(confirm('この局をやめて、最初から配り直しますか？'))next();return}
  if(b.id=='lbc'){saveName();$('#dlb').close();render();return sched()}
  if(b.id=='home')return location.href='./';
- if(b.id=='solo'){saveName();$('#dlb').close();leave();deal();return go()}
+ if(b.id=='solo'){if((run||ON)&&S.phase!='over'&&!confirm(ON?'卓を離れて、1人で最初から配り直しますか？':'この局をやめて、最初から配り直しますか？'))return;saveName();$('#dlb').close();leave();deal();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rh'){seenHu++;if(!ON)save();render();return sched()}
  if(b.id=='rv'){hideRes=1;return render()}
@@ -833,7 +833,7 @@ function drawTables(v,err){
 }
 function lobby(){
  $('#nmi').value=myName()=='あなた'?'':myName();
- $('#lbcr').hidden=!(run||ON);
+ $('#lbcr').hidden=!(run||ON);$('#solo').textContent=run||ON?'最初から1人で対局':'1人で対局（CPU戦）';
  if(!$('#dlb').open)$('#dlb').showModal();
  drawTables(undefined);
  if(lobStop)lobStop();lobStop=NET.lobby('sichuan',(v,err)=>drawTables(v,err));
