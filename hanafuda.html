@@ -380,7 +380,7 @@ let S,timer,ME=0,ON=null,run=0; // ME＝自分の席、ON＝卓に座ってい�
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
 const human=p=>ON?!!ON.seats[p]:p==0;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); // 名前は他人が付けるので HTML として扱わない
-const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==0?myName():CPU[p]);
+const nm=p=>esc(ON?(ON.seats[p]?(p!=ME&&ON.seats[p].nm=='あなた'?'相手':ON.seats[p].nm):CPU[p]):p==0?myName():CPU[p]); // 名前が空の相手は既定の「あなた」で届くので「相手」と出す
 // CPU の手番・山をめくるのは、座っている人のうち一番若い席の端末
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
 const LV=['初級','中級','上級','達人'];
