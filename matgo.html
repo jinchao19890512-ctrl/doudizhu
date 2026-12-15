@@ -483,8 +483,8 @@ function drawRes(){
 
 function newRound(){
  const R=S&&S.res,first=R?(R.w>=0?R.w:S.first):Math.floor(Math.random()*2),nag=R&&R.w<0?S.nag*2:1;
- const score=S&&S.score||(ON?[0,0]:loadScore()),lvs=S&&S.lvs||loadLvs();
- S=deal(first,nag);S.score=score;S.lvs=lvs;S.v=S.v||0;S.lastP=-1;sel=null;
+ const score=S&&S.score||(ON?[0,0]:loadScore()),lvs=S&&S.lvs||loadLvs(),v=S&&S.v||0; // 版は引き継ぐ（0に戻すと卓の版照合で負けて前の局に戻される）
+ S=deal(first,nag);S.score=score;S.lvs=lvs;S.v=v;S.lastP=-1;sel=null;
  if(S.res){S.score[S.res.w]+=S.res.pay;S.score[1-S.res.w]-=S.res.pay;S.hideRes=0}
 }
 function after(p){S.lastP=p;sel=null;S.hideRes=0;go()}
@@ -534,7 +534,7 @@ document.addEventListener('click',e=>{
  if(b.id=='reset'){S.score=[0,0];$('#dr').close();return go()}
  if(b.id=='lob')return lobby();
  if(b.id=='rst'){if(confirm('この局をやめて、最初から配り直しますか？')){S.res=null;newRound();go()}return}
- if(b.id=='lbc'){saveName();$('#dlb').close();return render()}
+ if(b.id=='lbc'){saveName();$('#dlb').close();render();return sched()}
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){saveName();$('#dlb').close();leave();S=null;newRound();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
@@ -598,7 +598,7 @@ async function join(t){
  try{T=await NET.join('matgo',t,2,myName(),{
   seats:a=>{seats=a;if(ON&&S){render();sched()}},
   state:(d,f)=>{if(ON)recv(d,f);else pendD=[d,f]},
-  lost:()=>{ON=null;alert('席がほかの人に座られました');lobby()}})}catch(e){alert('つながりませんでした');return}
+  lost:()=>{ON=null;seats=[null,null];ME=0;clearTimeout(timer);alert('席がほかの人に座られました');lobby()}})}catch(e){alert('つながりませんでした');return}
  if(T.me==null){alert('満席です');return lobby()}
  $('#dlb').close();
  ON=T;ME=T.me;S=null;sel=null;
