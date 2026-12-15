@@ -603,12 +603,12 @@ function push(){
  if(!ON)return save();
  const v0=S.v||0;S.v=v0+1;
  const j=JSON.stringify({...S,sel:undefined,hideRes:undefined});
- ON.st.transaction(c=>(c?c.v:0)==v0?{v:S.v,j}:undefined,(e,ok,snap)=>{if(!ok&&ON)recv(snap&&snap.val(),1)},false);
+ ON.st.transaction(c=>(c?c.v:0)==v0?{v:v0+1,j}:undefined,(e,ok,snap)=>{if(!ok&&ON)recv(snap&&snap.val(),1)},false);
 }
 function recv(d,force){
  if(!d){if(drv()){deal();go()}return}
  if(S&&S.v!=null&&d.v<=S.v&&!force)return;
- const prev=S;S=JSON.parse(d.j);
+ const prev=S;S=JSON.parse(d.j);S.v=d.v;
  S.sel=prev&&prev.sel?prev.sel.filter(x=>S.hands[ME].includes(x)):[];
  if(S.phase=='dbl'&&S.land==ME&&(!prev||prev.phase!='dbl'))S.sel=S.bottom.slice();
  S.hideRes=prev&&prev.res&&S.res&&prev.res.k==S.res.k?prev.hideRes:0;
