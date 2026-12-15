@@ -41,10 +41,11 @@ console.log('役の判定：',ng?'NG あり':'OK','（'+ladder.length+' 手を�
 
 // 2) ポットの分け方（手で作った例）
 const F=Array(N).fill(false);
-eq(pots([100,100,100,0,0,0],F),[{amt:300,el:[0,1,2]}],'全員同じ額');
-eq(pots([50,200,200,0,0,0],F),[{amt:150,el:[0,1,2]},{amt:300,el:[1,2]}],'1人が50でオールイン');
-eq(pots([50,200,300,100,0,0],[false,false,false,true,false,false]),[{amt:200,el:[0,1,2]},{amt:350,el:[1,2]},{amt:100,el:[2]}],'降りた人の分も入る・上乗せは本人だけ');
-eq(pots([30,60,100,100,100,20],[false,false,false,false,true,true]),[{amt:170,el:[0,1,2,3]},{amt:120,el:[1,2,3]},{amt:120,el:[2,3]}],'オールインが2人');
+eq(pots([100,100,100,0,0,0],F),[{amt:300,el:[0,1,2],u:false}],'全員同じ額');
+eq(pots([50,200,200,0,0,0],F),[{amt:150,el:[0,1,2],u:false},{amt:300,el:[1,2],u:false}],'1人が50でオールイン');
+eq(pots([50,200,300,100,0,0],[false,false,false,true,false,false]),[{amt:200,el:[0,1,2],u:false},{amt:350,el:[1,2],u:false},{amt:100,el:[2],u:true}],'降りた人の分も入る・上乗せは本人だけ');
+eq(pots([30,60,100,100,100,20],[false,false,false,false,true,true]),[{amt:170,el:[0,1,2,3],u:false},{amt:120,el:[1,2,3],u:false},{amt:120,el:[2,3],u:false}],'オールインが2人');
+eq(pots([500,300,200,0,0,0],[false,true,false,true,true,true]),[{amt:600,el:[0,2],u:false},{amt:200,el:[0],u:false},{amt:200,el:[0],u:true}],'降りた人がオールインより上に積んだ分は取った分（戻る分に入れない）');
 // settle：役と配り先
 const mk=(hole,board,put,fold,dealer=0)=>{const S={hole:hole.map(H),board:H(board),put,fold:fold||Array(N).fill(false),chips:Array(N).fill(0),dealer};return S};
 const X='2C 3C';

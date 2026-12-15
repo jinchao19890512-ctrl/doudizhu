@@ -899,6 +899,7 @@ function tapTile(id){
  sel=null;const r=rmode;rmode=0;mimRec(kd(id)+(r?'r':''));discard(S,ME,id,!!r);go();
 }
 document.addEventListener('click',e=>{
+ if(!S&&!e.target.closest('dialog,#lob,#rules,#kpb'))return; // 卓に座って最初の状態が届くまで、盤のボタン・札は押せない
  const t=e.target.closest('#hand>.tl');if(t)return tapTile(+t.dataset.id);
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
@@ -973,7 +974,7 @@ async function join(t){
   seats:s=>{if(ON!==me)return;me.seats=s;if(S){render();sched()}},
   state:(d,f)=>{if(ON===me)recv(d,f)},
   lost:()=>{if(ON!==me)return;leave();alert('席がほかの人に座られました');lobby()}})}catch(e){}
- if(!T||T.me==null){ON=null;alert(T?'満席です':'つながりませんでした');return lobby()}
+ if(!T||T.me==null){ON=null;alert(T?'満席です':'接続できませんでした');return lobby()}
  me.T=T;ME=T.me;$('#dlb').close();
 }
 NET.here('riichi');
