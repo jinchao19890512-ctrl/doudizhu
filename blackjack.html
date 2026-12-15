@@ -376,9 +376,10 @@ const mimRec=(kind,human,f)=>mm(M=>M.record('blackjack',myName(),{human,lv:lvMov
 let MIM=[];mm(M=>M.list('blackjack',a=>{MIM=a;if($('#dl').open)drawLv()}));
 const ld=(k,d,ok)=>{try{const v=localStorage.getItem(k);return v!=null&&ok(+v)?+v:d}catch(e){return d}};
 const loadLv=()=>{try{const v=JSON.parse(localStorage.getItem('bj-lvs4'));if(Array.isArray(v)&&v.length==N)return v}catch(e){}return Array(N).fill(2)},loadNc=()=>ld('bj-nc',2,v=>v>=0&&v<=4);
-// 1人で遊ぶときの持ちチップ。ハンドの途中で閉じたら、そのハンドで出した分は戻す
+// 1人で遊ぶときは局面ごと保存する（途中で閉じても、賭けた分が戻らずそのハンドの続きから）。前の版の bj-chips（持ちチップだけ）も読む
 const loadChips=()=>{try{const v=JSON.parse(localStorage.getItem('bj-chips'));if(v&&v.c.length==N&&v.c.every(x=>x>=0))return v}catch(e){}return{c:null,r:null}};
-const save=()=>{try{localStorage.setItem('bj-chips',JSON.stringify({c:S.chips.map((x,i)=>x+(S.phase=='over'?0:S.put[i])),r:S.rb}))}catch(e){}};
+const soloGame=()=>{try{const v=JSON.parse(localStorage.getItem('bj-st'));if(v&&v.hands&&v.chips&&v.chips.length==N&&v.lvs&&v.phase){v.v=0;return v}}catch(e){}const c=loadChips();S=newGame(loadLv(),loadNc(),c.c,c.r);startHand(S,actArr());return S};
+const save=()=>{try{localStorage.setItem('bj-st',JSON.stringify(S))}catch(e){}};
 // このハンドに加わる席：座っている人と、空いた席の S.nc 人の CPU
 const actArr=()=>{const a=ALL.map(human);let k=S.nc;for(const p of[1,4,2,3,0])if(!a[p]&&k>0){a[p]=true;k--}return a}; // 左右に交互に座らせる
 
@@ -422,8 +423,8 @@ function render(){
  $('#top h1').textContent=ON?'卓'+ON.t:'ブラックジャック';$('#rst').hidden=!!ON;
  const land=innerWidth>innerHeight&&innerHeight<=560,P=POS[land?'l':'p'],R=S.res,ph=S.phase;
  document.documentElement.style.setProperty('--dw',Math.round(land?Math.min(44,innerHeight*.11):Math.min(54,innerWidth*.13,innerHeight*.065))+'px');
- const nh=S.hands[ME]?S.hands[ME].length:0; // 3手以上に分けたら札を小さくして1行に収める
- document.documentElement.style.setProperty('--mw',Math.round(Math.min(land?Math.min(52,innerHeight*.13):Math.min(64,innerWidth*.16,innerHeight*.075),nh>2?(innerWidth*(land?.5:1)-110)/(nh*2.1):99))+'px');
+ const MH=S.hands[ME]||[],cw=MH.reduce((a,h)=>a+1+.5*(h.c.length-1),0); // 札の幅の合計（重ねて半分ずつ見せる）。分けた手が全部1行に収まる大きさにする
+ document.documentElement.style.setProperty('--mw',Math.round(Math.min(land?Math.min(52,innerHeight*.13):Math.min(64,innerWidth*.16,innerHeight*.075),cw?(innerWidth*(land?.5:1)-120-12*MH.length)/cw:99))+'px');
  // ディーラー
  const dc=S.dl.length?S.dl.map((c,i)=>i==1&&!S.rev?'<i class="bk"></i>':card(c)).join(''):'';
  $('#dealer').innerHTML=`<span class="lb">ディーラー（残り ${S.shoe.length}枚）</span><div class="hd">${dc}</div>${S.dl.length?`<span class="tt">${S.rev?ttx(S.dl,0,1)+(tot(S.dl).t>21?' バースト':''):val(S.dl[0])==11?'A':val(S.dl[0])}</span>`:''}`;
@@ -497,6 +498,10 @@ function hint(){
  HINT={k:hkey(),a,t:ACT[a]+(a!={D:'d',X:'d',R:'r'}[c]&&why?why:'')+`　あなた ${ttx(h.c)} 対 ディーラー ${val(S.dl[0])==11?'A':val(S.dl[0])}`};
  render();
 }
+// 自分の操作 f を卓の状態にかける。卓では、ほかの人と同時に書いて負けたとき、届いた状態に同じ操作をやり直す（賭け・インシュランスが消えないように）
+let PEND=null;
+const myKey=S=>[S.hand,S.phase,S.tp,S.th,S.bet[ME],S.ins[ME],(S.hands[ME]||[]).map(x=>x.c.length).join('.')].join();
+function mine(f){if(ON)PEND={f,k:myKey(S)};if(f(S)!==false)return go();render();sched()}
 // 自分が状態を変えたら go()：保存（卓なら送る）→ 描く → 次の手番を予約
 function go(){run=1;clearTimeout(timer);if(ON)ON.T.push(S);else save();render();sched()}
 function sched(){
@@ -515,6 +520,7 @@ function recv(d,force){
  if(!d){if(drv()){S=newGame(loadLv(),loadNc());startHand(S,actArr());go()}return}
  if(S&&S.v!=null&&d.v<=S.v&&!force)return;
  S=JSON.parse(d.j);S.v=d.v;
+ if(force&&PEND){const p=PEND;PEND=null;if(S.act[ME]&&myKey(S)==p.k)return mine(p.f)} // 自分の操作がまだ入っていない（自分の欄が操作の前と同じ）ときだけやり直す。やり直しも負けたらまたやり直す
  render();sched();
 }
 // 難易度の画面：人の座っていない席ごとに 初級・中級・上級・達人 を選ぶ
@@ -539,16 +545,16 @@ document.addEventListener('click',e=>{
  if(b.id=='rst'){if(confirm('みんなのチップを 1,000 に戻して、最初から始めますか？')){S=newGame(S.lvs,S.nc);startHand(S,actArr());go()}return}
  if(b.id=='lbc'){saveName();closeLobby();return render()}
  if(b.id=='home')return location.href='./';
- if(b.id=='solo'){saveName();closeLobby();leave();const c=loadChips();S=newGame(loadLv(),loadNc(),c.c,c.r);startHand(S,actArr());return go()}
+ if(b.id=='solo'){saveName();closeLobby();leave();if(S.v)S=soloGame();return go()} // 卓から戻ったとき（S.v は卓の版）は1人用の局面を読み直す
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='bn')return next();
  if(b.dataset.b){BET=Math.min(MAXB,S.chips[ME],(BET||0)+ +b.dataset.b);BET-=BET%10;return render()}
  if(b.id=='bclr'){BET=0;return render()}
- if(b.id=='bdeal'){try{localStorage.setItem('bj-bet',BET)}catch(e){}if(S.phase=='bet'&&S.act[ME]&&!S.bet[ME])mimRec('bet',BET,{b:BET,nb:1});placeBet(S,ME,BET);return go()}
+ if(b.id=='bdeal'){try{localStorage.setItem('bj-bet',BET)}catch(e){}if(S.phase=='bet'&&S.act[ME]&&!S.bet[ME])mimRec('bet',BET,{b:BET,nb:1});const b=BET;return mine(S=>placeBet(S,ME,b))}
  if(b.id=='bh')return hint();
- if(b.id=='iy'){if(S.ins[ME]==null)mimRec('ins',true,{ins:1});insure(S,ME,true);return go()}
- if(b.id=='in'){if(S.ins[ME]==null)mimRec('ins',false,{});insure(S,ME,false);return go()}
- if(b.dataset.a){if(legal(S,ME))mimRec('play',b.dataset.a,{[b.dataset.a]:1});if(act(S,ME,b.dataset.a))go()}
+ if(b.id=='iy'){if(S.ins[ME]==null)mimRec('ins',true,{ins:1});return mine(S=>insure(S,ME,true))}
+ if(b.id=='in'){if(S.ins[ME]==null)mimRec('ins',false,{});return mine(S=>insure(S,ME,false))}
+ if(b.dataset.a){const a=b.dataset.a;if(legal(S,ME))mimRec('play',a,{[a]:1});return mine(S=>act(S,ME,a))}
 });
 addEventListener('resize',()=>render());
 
@@ -600,7 +606,7 @@ async function join(t){
 }
 NET.here('blackjack');
 window.claude?.hot?.snapshot?.(()=>S);
-const start=d=>{if(d&&d.hands){S=d;go()}else{const c=loadChips();S=newGame(loadLv(),loadNc(),c.c,c.r);startHand(S,actArr());render();lobby()}};
+const start=d=>{if(d&&d.hands){S=d;go()}else{S=soloGame();render();sched();lobby()}}; // 続きが CPU やディーラーの番でも止まらない
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
