@@ -594,8 +594,8 @@ function sched(){
  if(S.phase=='over')return;
  if(S.turn<0){if(drv())timer=setTimeout(()=>{deal(S.score);go()},1400);return}
  if(!human(S.turn)){if(drv())timer=setTimeout(cpu,S.phase=='play'?900:700);return}
- // 出せる札がなければ、少し見せてから自動でパス
- if(S.turn==ME&&S.phase=='play'&&S.last&&!gen(S.hands[ME],S.last.k).length){S.msg='出せる札がないのでパスします';render();timer=setTimeout(()=>{if(S.turn==ME&&S.phase=='play'){S.sel=[];playStep(ME,null)}},1200)}
+ // 出せる札がなければ、すぐ自動でパス（席に「パス」の吹き出しが出る）
+ if(S.turn==ME&&S.phase=='play'&&S.last&&!gen(S.hands[ME],S.last.k).length)timer=setTimeout(()=>{if(S.turn==ME&&S.phase=='play'){S.sel=[];playStep(ME,null)}},300);
 }
 function cpu(){const p=S.turn;if(p<0||human(p)||S.phase=='over')return;if(S.phase=='play')playStep(p,aiPlay(S,p));else bidStep(p,aiBid(S,p))}
 // 卓の状態を送る。版 v が手元と同じときだけ書く（同時に動いたら先の人が勝ち、負けた側は届いた状態に合わせる）
