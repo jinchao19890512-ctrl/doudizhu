@@ -40,11 +40,13 @@
 .sk-cool .tl.bk{background:repeating-linear-gradient(45deg,#d9ad4f22 0 2px,transparent 2px 7px),#121722;box-shadow:inset 0 0 0 2px #d9ad4f}
 .rv{display:flex;flex-wrap:wrap;align-content:flex-start;max-width:calc(var(--rw)*6 + 2px)}
 .rv .tl{--w:var(--rw)}
-.rv .tl.ls{filter:drop-shadow(0 0 3px #ffd34d)}
+.rv .tl.ls{filter:drop-shadow(0 0 3px #ffd34d);z-index:1}
+.rv .tl.ls::after{content:'';position:absolute;left:50%;top:-8px;transform:translateX(-50%);border:5px solid transparent;border-top:7px solid #ff8a1f;border-bottom:0}
 .ml{display:flex;flex-wrap:wrap;gap:3px;align-items:flex-end}
 .ml .tl{--w:var(--mw)}
 .mg{display:flex}
 .mg.hw{flex-wrap:wrap}
+.gap{display:inline-block;width:6px;flex:none}
 #cn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding-top:4px}
 #cn .rv{max-width:calc(var(--rw)*8 + 2px);justify-content:center}
 #me{padding:0 12px 6px;display:flex;flex-direction:column;gap:4px}
@@ -353,7 +355,7 @@ function doAct(S,p,a){
   const first=S.melds.every(m=>!m.length)&&!S.river[p].length,f=fanOf(cnt27(h),S.melds[p],{ts:1,gsh:S.kanDraw,hd:!S.wall.length,th:first&&p==S.dealer&&S.river.every(r=>!r.length),dh:first&&p!=S.dealer});
   for(const q of ACT(S))if(q!=p)pay(S,q,p,f.pts,'ts');
   if(S.nd0==null)S.nd0=p;
-  win(S,p,f,'ts',-1,S.drawn);S.ev={k:'ts',p};S.kanDraw=0;
+  win(S,p,f,'ts',-1,S.drawn);S.ev={k:'ts',p,t:S.drawn>>2};S.kanDraw=0;
   if(S.nwon>=3)return finish(S),true;
   nextDraw(S,p);return true;
  }
@@ -399,7 +401,7 @@ function resolve(S){
    win(S,q,f,cl.kk?'qg':'ron',cl.from,cl.id);
   }
   if(S.nd0==null)S.nd0=hs.length>1?cl.from:hs[0]; // 一炮多響なら放銃した人が次の親
-  S.ev={k:'ron',p:hs,from:cl.from};S.afterKan=0;
+  S.ev={k:'ron',p:hs,from:cl.from,t,kk:cl.kk};S.afterKan=0;
   if(S.nwon>=3)return finish(S);
   return nextDraw(S,hs[hs.length-1]);
  }
@@ -410,10 +412,10 @@ function resolve(S){
  const h=S.hands[k];
  if(cl.an[k]=='pon'){
   for(let n=0;n<2;n++)h.splice(h.findIndex(x=>x>>2==t),1);
-  S.melds[k].push({k:'pon',t,f:cl.from});S.turn=k;S.st='act';S.pon=1;S.drawn=null;S.ev={k:'pon',p:k,t};
+  S.melds[k].push({k:'pon',t,f:cl.from});S.turn=k;S.st='act';S.pon=1;S.drawn=null;S.ev={k:'pon',p:k,t,from:cl.from};
  }else{
   S.hands[k]=h.filter(x=>x>>2!=t);S.melds[k].push({k:'kan',t,f:cl.from});
-  pay(S,cl.from,k,2,'mk');S.kans.push({to:k,fr:[cl.from],a:2});S.ev={k:'kan',p:k,t};drawFor(S,k,1);
+  pay(S,cl.from,k,2,'mk');S.kans.push({to:k,fr:[cl.from],a:2});S.ev={k:'kan',p:k,t,from:cl.from};drawFor(S,k,1);
  }
 }
 // 局の終わり。山が尽きたら、まだアガっていない人どうしで花猪・大叫・退税
@@ -634,32 +636,34 @@ function meldH(m){
 }
 const queB=p=>S.que[p]>=0&&(S.phase!='que'||p==ME)?`<span class="qb q${S.que[p]}">欠 ${SUN[S.que[p]]}</span>`:S.phase=='swap'?`<span class="qb">${S.swp[p]?'交換済み':p==ME?'交換を選択中':'選択中'}</span>`:S.phase=='que'?`<span class="qb">${S.que[p]>=0?'決定済み':p==ME?'欠く色を選択中':'選択中'}</span>`:'';
 const wonB=p=>S.won[p]?`<span class="wn">${S.won[p].o}番目に${S.won[p].how=='ts'?'ツモ':'ロン'}</span>`:'';
+// 最後に捨てた牌に印（次の牌が捨てられるか、鳴かれて河から消えるまで）
+const rivH=p=>{const r=S.river[p],l=S.last&&S.last.p==p&&r[r.length-1]==S.last.id;return`<div class="rv">${r.map((x,i)=>tile(x,l&&i==r.length-1?'ls':'')).join('')}</div>`};
 function seatH(p){
  const n=S.hands[p].length,show=S.won[p]||S.phase=='over';
- const hand=show?S.hands[p].map(x=>tile(x,S.won[p]&&x==S.won[p].id?'nw':'')).join(''):'';
- const lastId=S.last&&S.last.p==p?S.last.id:-1;
+ const w=S.won[p]?S.won[p].id:-1,hand=show?S.hands[p].filter(x=>x!=w).map(x=>tile(x)).join('')+(w>=0?'<span class="gap"></span>'+tile(w,'nw'):''):'';
  return`<div class="hd ${S.turn==p&&S.phase=='play'?'on':''}"><div class="av c${p}">${nm(p)[0]}<span class="cnt">${n}</span></div><div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}${S.dealer==p?' 親':''}</span>${queB(p)}${wonB(p)}<span class="sc">${S.score[p]}点</span>${S.d[p]?`<b class="dl ${S.d[p]>0?'plus':'minus'}" style="font-size:15px">${sgn(S.d[p])}</b>`:''}</div></div>
  <div class="ml">${S.melds[p].map(meldH).join('')}${hand?`<span class="mg hw">${hand}</span>`:''}</div>
- <div class="rv">${S.river[p].map((x,i)=>tile(x,x==lastId&&i==S.river[p].length-1&&S.st=='claim'?'ls':'')).join('')}</div>`;
+ ${rivH(p)}`;
 }
 function evTxt(){
  const e=S.ev;if(!e)return'';
  if(e.k=='swap')return`3枚を${DIR[S.dir]}と交換しました`;
  if(e.k=='start')return`${nm(e.p)}（親）から始めます`;
  if(e.k=='dis')return`${nm(e.p)}：${tname(e.id>>2)}を捨てました`;
- if(e.k=='pon')return`${nm(e.p)}：ポン！`;
- if(e.k=='kan')return`${nm(e.p)}：カン！（明カン）`;
+ const fr=e.from!=null&&e.t!=null?`${nm(e.from)}の${tname(e.t)}を`:'';
+ if(e.k=='pon')return`${nm(e.p)}：${fr}ポン！`;
+ if(e.k=='kan')return`${nm(e.p)}：${fr}カン！（明カン）`;
  if(e.k=='ankan')return`${nm(e.p)}：暗カン！`;
  if(e.k=='kakan')return`${nm(e.p)}：加カン！`;
- if(e.k=='ts')return`${nm(e.p)}：ツモ！`;
- if(e.k=='ron')return`${e.p.map(nm).join('と')}：ロン！`;
+ if(e.k=='ts')return`${nm(e.p)}：${e.t!=null?tname(e.t)+'で':''}ツモ！`;
+ if(e.k=='ron')return`${e.p.map(nm).join('と')}：${fr?fr.slice(0,-1)+(e.kk?'（加カン）':'')+'で':''}ロン！`;
  return'';
 }
 function render(){
  {const v=[0,1,2,3].filter(p=>p!=ME&&!human(p)).map(p=>lvNm(S.lvs[p]));$('#lvb').textContent='CPU：'+(v.length&&v.every(x=>x==v[0])?v[0]:v.length?'席ごと':'なし')}
  $('#top h1').textContent=ON?'卓'+ON.t:'四川麻雀';$('#rst').hidden=!!ON;$('#reset').hidden=!!ON;
  for(const i of[1,2,3]){const p=(ME+i)%4,el=$('#o'+i);el.className='seat'+(S.turn==p&&S.phase=='play'?' on':'');el.innerHTML=seatH(p)}
- $('#cn').innerHTML=`<div class="chip">残り <b>${S.wall.length}</b> 枚</div><div class="rv">${S.river[ME].map(tile).join('')}</div>`;
+ $('#cn').innerHTML=`<div class="chip">残り <b>${S.wall.length}</b> 枚</div>${rivH(ME)}`;
  $('#mine').className=S.turn==ME&&S.phase=='play'?'on':'';
  $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}${S.dealer==ME?' 親':''}</span>${queB(ME)}${wonB(ME)}<span class="sc">${S.score[ME]}点${S.d[ME]?` <b class="${S.d[ME]>0?'plus':'minus'}">${sgn(S.d[ME])}</b>`:''}</span></div>`;
  $('#mm').innerHTML=`<div class="ml">${S.melds[ME].map(meldH).join('')}</div>`;
@@ -687,7 +691,7 @@ function drawAct(){
 function drawHand(){
  const el=$('#hand'),q=S.que[ME],land=innerWidth>innerHeight;
  let h=S.hands[ME].slice();
- const dr=S.turn==ME&&S.st=='act'&&S.drawn!=null&&h.includes(S.drawn)&&!S.won[ME]?S.drawn:null;
+ const dr=S.won[ME]?S.won[ME].id:S.turn==ME&&S.st=='act'&&S.drawn!=null&&h.includes(S.drawn)?S.drawn:null; // アガリ牌・ツモ牌は右に離す
  if(dr!=null)h.splice(h.indexOf(dr),1);
  h.sort((a,b)=>((su(a>>2)==q)-(su(b>>2)==q))||a-b); // 欠く色は右端に
  const n=h.length+(dr!=null?1.4:0),W=(el.clientWidth||innerWidth-24)-4;
@@ -695,7 +699,7 @@ function drawHand(){
  const R=document.documentElement.style;R.setProperty('--tw',tw+'px');
  R.setProperty('--rw',Math.round(land?Math.max(14,Math.min(24,innerHeight*.05)):Math.max(14,Math.min(22,innerWidth*.046)))+'px');
  R.setProperty('--mw',Math.round(land?Math.max(16,innerHeight*.055):Math.max(16,Math.min(26,innerWidth*.055)))+'px');
- const cls=x=>(sel.includes(x)?'up ':'')+(q>=0&&su(x>>2)==q?'qe ':'')+(S.phase=='que'&&S.got[ME].includes(x)?'nw ':'');
+ const cls=x=>(sel.includes(x)?'up ':'')+(q>=0&&su(x>>2)==q?'qe ':'')+(S.phase=='que'&&S.got[ME].includes(x)||S.won[ME]&&x==S.won[ME].id?'nw ':'');
  el.innerHTML=h.map(x=>tile(x,cls(x))).join('')+(dr!=null?'<span class="gap"></span>'+tile(dr,cls(dr)):'');
 }
 const WHY={zy:'呼叫転移（槓上砲でカンの点を渡す）',ron:'ロン',ts:'ツモ',qg:'搶槓',ak:'暗カン',jk:'加カン',mk:'明カン',hz:'花猪',dj:'大叫（テンパイ確認）',tz:'退税（カンの点を返す）'};
@@ -708,7 +712,7 @@ function drawRes(){
   const p=hu.p,mine=p==ME,ms=S.melds[p];
   el.innerHTML=`<h2 class="${mine?'win':'lose'}">${mine?'あなたのアガリ！':nm(p)+'のアガリ'}</h2>
   <p class="sub">${hu.how=='ts'?'ツモ':nm(hu.from)+'から'+(hu.how=='qg'?'搶槓':'ロン')}（${tname(hu.id>>2)}）</p>
-  <div class="yk">${ms.map(meldH).join(' ')} ${S.hands[p].map(x=>tile(x,x==hu.id?'nw':'')).join('')}</div>
+  <div class="yk">${ms.map(meldH).join(' ')} ${S.hands[p].filter(x=>x!=hu.id).map(x=>tile(x)).join('')}<span class="gap"></span>${tile(hu.id,'nw')}</div>
   <table>${hu.f.ys.map(([a,b])=>`<tr><td>${a}</td><td>${b}番</td></tr>`).join('')}
   <tr class="tot"><td>合計 ${hu.f.f}番${hu.f.f>FMAX?'（上限6番）':''}</td><td>${hu.f.pts}点${hu.how=='ts'?'（1人あたり）':''}</td></tr>
   ${hu.pay.map(([w,f,t,a])=>`<tr><td>${w=='zy'?'呼叫転移：':''}${nm(f)} → ${nm(t)}</td><td>${a}点</td></tr>`).join('')}</table>
@@ -717,11 +721,13 @@ function drawRes(){
  }
  if(S.phase!='over'||hideRes){el.hidden=true;return}
  el.hidden=false;const key=S.id+'end';if(el.dataset.k==key)return;el.dataset.k=key;
+ const kx=[];for(const[w,f,t,a]of S.log)if(['ak','jk','mk'].includes(w)){const g=kx.find(g=>g.w==w&&g.t==t&&g.a==a&&!g.fr.includes(f));g?g.fr.push(f):kx.push({w,t,a,fr:[f]})} // カンの点：誰から誰へ
  const ex=S.log.filter(x=>['hz','dj','tz'].includes(x[0]));
  const dr=!S.wall.length&&S.nwon<3;
  el.innerHTML=`<h2 class="${S.d[ME]>=0?'win':'lose'}">${dr?'流局':'終局'}</h2>
  <p class="sub">${dr?'山がなくなりました':'3人がアガりました'}</p>
  ${S.hus.length?`<table>${S.hus.map((h,i)=>`<tr><td>${i+1}．${nm(h.p)}：${h.how=='ts'?'ツモ':nm(h.from)+'から'+(h.how=='qg'?'搶槓':'ロン')}（${h.f.ys.map(y=>y[0]).join('・')}）</td><td>${h.f.f}番</td></tr>`).join('')}</table>`:''}
+ ${kx.length?`<table>${kx.map(g=>`<tr><td>${WHY[g.w]}：${g.fr.map(nm).join('・')} → ${nm(g.t)}</td><td>${g.a}点${g.fr.length>1?'ずつ':''}</td></tr>`).join('')}</table>`:''}
  ${ex.length?`<table>${ex.map(([w,f,t,a])=>`<tr><td>${WHY[w]}：${nm(f)} → ${nm(t)}</td><td>${a}点</td></tr>`).join('')}</table>`:''}
  ${dr?`<p class="sub">${[0,1,2,3].filter(p=>!S.won[p]).map(p=>nm(p)+(S.hz.includes(p)?'：花猪':S.tp[p]!=null?'：テンパイ':'：ノーテン')).join('　')}</p>`:''}
  <table>${[0,1,2,3].map(p=>`<tr><td>${nm(p)}${p==ME&&nm(p)!='あなた'?'（あなた）':''}</td><td class="${S.d[p]>0?'plus':''}" style="color:${S.d[p]>0?'#d9661f':S.d[p]<0?'#2554b8':''}">${sgn(S.d[p])}</td></tr>`).join('')}</table>
