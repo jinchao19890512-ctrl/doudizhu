@@ -169,6 +169,8 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
 .sk-cool .bk{border-radius:3px;background:repeating-linear-gradient(45deg,#d9ad4f22 0 2px,transparent 2px 7px),#121722;box-shadow:inset 0 0 0 2px #d9ad4f,inset 0 0 0 5px #121722,inset 0 0 0 6px #3fd2ff66,0 2px 4px #0008}
 .sk-cool .av .cnt{background:linear-gradient(#2b3346,#121722);box-shadow:inset 0 0 0 2px #d9ad4f,0 2px 4px #0006}
 .sk-cool button.go{background:linear-gradient(#f6dc8f,#c9a14a);color:#2a1d00}
+/* 縦の狭い画面：上のボタン列が1行に収まるよう詰める（375幅で実測） */
+@media (max-width:420px){#top{gap:3px;padding:6px 5px 0}#top h1{font-size:15px;margin:0}button.sm{padding:0 7px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -213,7 +215,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <h3>操作</h3>
  <p>札をタップするか、指でなぞって選びます。「ヒント」を押すたびに、出せる札を順に選びます（1枚は要らない札から。階段は長さ違いも出ます）。</p>
- <p style="opacity:.6;font-size:12px">版 13</p>
+ <p style="opacity:.6;font-size:12px">版 14</p>
  <div class="btns"><button class="sub" id="reset">点数を0に戻す</button><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
@@ -236,6 +238,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（対局の途中なら手札を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs" id="tbs"></div>
+ <p style="opacity:.6;font-size:12px">版 14</p>
 </dialog>
 
 <script>
@@ -400,6 +403,8 @@ function aiPlay(S,p){
   return s;
  };
  let best=null,bs=1e9;
+ // 味方の札の後：味方が残り3枚以下なら任せる。それ以外は J 以下の札でかぶせるかを先読みで決める（2・ジョーカー・爆弾で味方にかぶせない）
+ if(lv>2&&!S.sim&&tg&&S.last.p==mate)return S.hands[mate].length<=3?null:look(S,p,opts.filter(o=>{const k=cls(o);return k.m<=8&&k.t!='bomb'&&k.t!='rocket'}).map(o=>[ev(o),o]).sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1]).concat([null]));
  if(lv>2&&!S.sim)return look(S,p,opts.map(o=>[ev(o),o]).sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1]).concat(tg?[null]:[]));
  for(const o of opts){const s=ev(o);if(s<bs){bs=s;best=o}}
  if(!tg)return best;
@@ -440,7 +445,8 @@ function look(S,p,cands){
   return false;
  };
  const w=cands.map(()=>0);
- for(let n=0;n<12;n++){const hs=world();cands.forEach((cs,i)=>{if(run(cs,hs.map(x=>x.slice())))w[i]++})}
+ // 農民は味方の手札も分からないので多めに読む
+ for(let n=0;n<(me?12:24);n++){const hs=world();cands.forEach((cs,i)=>{if(run(cs,hs.map(x=>x.slice())))w[i]++})}
  let b=0;w.forEach((x,i)=>{if(x>w[b])b=i});  // 同じ勝ち数なら、よい順で先の手
  return cands[b];
 }
@@ -696,7 +702,7 @@ document.addEventListener('click',e=>{
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='reset'){S.score=[0,0,0];$('#dr').close();return go()}
  if(b.id=='lob')return lobby();
- if(b.id=='rst'){if(confirm('この対局をやめて、最初から配り直しますか？'))next();return}
+ if(b.id=='rst'){if(confirm('この対局をやめて、点数も0に戻して最初から配り直しますか？')){S.score=[0,0,0];next()};return}
  if(b.id=='lbc'){saveName();$('#dlb').close();return render()}
  if(b.id=='solo'){saveName();$('#dlb').close();leave();deal();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
@@ -801,7 +807,8 @@ async function join(t){
  let first=1;
  db.ref('seat/'+t).on('value',s=>{
   const v=s.val()||{};ON.seats=[0,1,2].map(i=>v[i]||null);
-  if(first){first=0;ON.st.on('value',x=>recv(x.val()))}else if(S){render();sched()}
+  // 自分しか座っていない卓は、前に遊んだ人の対局と点数が残っていても新しく始める
+  if(first){first=0;(ON.seats.filter(x=>x).length==1?ON.st.remove():Promise.resolve()).then(()=>ON&&ON.sr===sr&&ON.st.on('value',x=>recv(x.val())))}else if(S){render();sched()}
  });
 }
 window.claude?.hot?.snapshot?.(()=>S);

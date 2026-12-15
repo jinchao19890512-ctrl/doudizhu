@@ -2,7 +2,7 @@ const fs=require('fs');
 const L=fs.readFileSync(process.argv[2],'utf8').split('//LOGIC-START')[1].split('//LOGIC-END')[0];
 const M=new Function(L+';return{cls,beats,gen,aiPlay,aiBid}')();const {cls,beats}=M;
 function play(d,land,lvs){
- const S={hands:[d.slice(0,17),d.slice(17,34),d.slice(34,51)],bid:3,land,last:null,out:[]};
+ const S={hands:[d.slice(0,17),d.slice(17,34),d.slice(34,51)],bid:3,land,last:null,out:[],bottom:d.slice(51)}; // 底札は本体と同じく皆に見える
  S.hands[land]=S.hands[land].concat(d.slice(51));
  let turn=land,passes=0,steps=0;
  while(true){
