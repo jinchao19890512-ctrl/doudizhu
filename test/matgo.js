@@ -1,0 +1,99 @@
+// マッコ（matgo.html）の取り方と点の計算を、手で作った例と照合する。使い方：node test/matgo.js [段の強さの対局数]
+const fs=require('fs'),path=require('path');
+const src=fs.readFileSync(path.join(__dirname,'..','matgo.html'),'utf8');
+const L=src.split('//LOGIC-START')[1].split('//LOGIC-END')[0];
+const E=new Function(L+';return{pts,best,step,pick2,goStop,settle,deal,acts,aiAct,aiGo,aiPick,left,cntM}')();
+const {pts,best,step,pick2,goStop,settle,deal,acts,aiAct,aiGo,aiPick,cntM}=E;
+let n=0;
+const eq=(name,got,want)=>{const g=JSON.stringify(got),w=JSON.stringify(want);if(g!==w)throw new Error(`${name}\n  得た値 ${g}\n  正しい値 ${w}`);n++;console.log('OK',name)};
+const so=a=>a.slice().sort((x,y)=>x-y);
+// 局面を手で作る（山は最後がめくられる札）
+const mk=o=>({hands:[o.h0||[],o.h1||[]],floor:o.fl||[],deck:o.dk||[],caps:[o.c0||[],o.c1||[]],go:o.go||[0,0],gs:o.gs||[6,6],shake:o.sh||[0,0],bomb:[0,0],dummy:[0,0],rev:[[],[]],
+ ppk:o.ppk||{},turn:o.t||0,first:0,phase:'play',nag:o.nag||1,ev:[],pend:null,flip:null,played:null,took:[],res:null,score:[0,0]});
+// 札番号：月(0〜11)×4＋並び。1月:0光 1短冊 2,3かす／2月:4たね 5短冊／3月:8光 9短冊／4月:12たね 13短冊／5月:16たね 17短冊／6月:20たね 21短冊
+// 7月:24たね 25短冊／8月:28光 29たね／9月:32たね 33短冊／10月:36たね 37短冊／11月:40光 41たね 42短冊 43雷(쌍피)／12月:44光 45,46かす 47かす(쌍피)
+
+// ── 点の計算 ──
+eq('1 3光（柳なし）=3点',pts([0,8,28]).sum,3);
+eq('2 3光（柳の光入り）=2点',pts([0,8,40]).sum,2);
+eq('3 5光=15点、4光（柳入り）=4点',[pts([0,8,28,40,44]).sum,pts([0,8,28,40]).sum],[15,4]);
+eq('4 고도리＋たね5枚=5+1点',pts([4,12,29,16,20]).sum,6);
+eq('5 홍단＋短冊5枚=3+1点',pts([1,5,9,13,42]).sum,4);
+eq('6 かす10枚分（쌍피2枚入り）=1点',pts([2,3,6,7,10,11,43,47]).sum,1);
+eq('7 菊のさかずきは得な方：かす9枚分＋국진→쌍피で11枚分=2点',best([2,3,6,7,10,11,14,15,18,32]).sum,2);
+eq('8 청단・초단 各3点',[pts([21,33,37]).sum,pts([13,17,25]).sum],[3,3]);
+
+// ── 取り方 ──
+{const S=mk({h0:[8,50].filter(x=>x<48),fl:[0],dk:[10],c1:[2,3]});step(S,{c:8});
+ eq('9 쪽：置いた札をめくって取り、かすを1枚もらう',[so(S.caps[0]),S.ev,S.floor,S.caps[1]],[[2,8,10],['쪽'],[0],[3]]);}
+{const S=mk({h0:[17],fl:[16],dk:[18]});step(S,{c:17});
+ eq('10 뻑：出して取った月をめくると3枚とも場に残る',[so(S.floor),S.caps[0],S.ppk,S.ev],[[16,17,18],[],{4:0},['뻑']]);
+ S.turn=1;S.hands[1]=[19];S.deck=[44];S.caps[0]=[2,3];step(S,{c:19});
+ eq('11 뻑먹기：相手のポクを取ると4枚とかす1枚',[so(S.caps[1]),S.caps[0],S.ppk],[[2,16,17,18,19],[3],{}]);}
+{const S=mk({h0:[19],fl:[16,17,18,0],dk:[44],ppk:{4:0},c1:[2,3,6]});step(S,{c:19});
+ eq('12 자뻑：自分のポクを取るとかす2枚',[so(S.caps[0]),S.caps[1],S.ev],[[2,3,16,17,18,19],[6],['자뻑']]);}
+{const S=mk({h0:[21],fl:[20,22,0],dk:[23],c1:[2]});step(S,{c:21,pick:20});
+ eq('13 따닥：場の2枚と出した札・めくった札の4枚とかす1枚',[so(S.caps[0]),S.floor,S.ev],[[2,20,21,22,23],[0],['따닥']]);}
+{const S=mk({h0:[10],fl:[8,0],dk:[44,1],c1:[6]});step(S,{c:10});
+ eq('14 쓸：番の終わりに場が空でかす1枚',[so(S.caps[0]),S.floor,S.ev],[[0,1,6,8,10],[],['쓸']]);}
+{const S=mk({h0:[24,25,26,4],fl:[27,0],dk:[44],c1:[2]});
+ eq('15 폭탄ができる手がある',acts(S).some(a=>a.bomb&&a.c==24),true);
+ step(S,{c:24,bomb:1});
+ eq('16 폭탄：3枚出して4枚取り、かす1枚、×2の印とめくるだけ2回',[so(S.caps[0]),S.bomb[0],S.dummy[0],S.hands[0]],[[2,24,25,26,27],1,2,[4]]);
+ eq('17 爆弾のあとは「めくるだけ」が選べる',acts(S).some(a=>a.flip),true);}
+{const S=mk({h0:[3],fl:[1,2],dk:[44]});step(S,{c:3,pick:1});
+ eq('18 場に同じ月が2枚：選んだ方を取る',[so(S.caps[0]),S.floor.includes(2)],[[1,3],true]);}
+{const S=mk({h0:[44],fl:[4,6],dk:[5]});step(S,{c:44});
+ eq('19 めくった札で2枚から選ぶときは止まる',[S.phase,so(S.pend.g)],['pick2',[4,6]]);
+ pick2(S,4);eq('20 選んだたねを取る',[so(S.caps[0]),S.floor],[[4,5],[6,44]]);}
+{const S=mk({h0:[36,37],fl:[],dk:[]});
+ eq('21 흔들기：同じ月3枚・場に無しなら3枚どれでも振れる',acts({...S,hands:[[36,37,38],[]]}).filter(a=>a.shake).length,3);}
+
+// ── 上がりの点 ──
+{const S=mk({c0:[2,3,6,7,10,11,14,15,18,19,0,8,28],c1:[22,23]}); // かす10枚=1点＋3光=3点
+ const R=settle(S,0);eq('22 피박と광박：(1+3)×2×2=16',R.pay,16);}
+{const S=mk({c0:[0,8,28,4],c1:[2,3,6,7,10,11,14,40],go:[3,0]}); // 3光=3、ゴー3回
+ eq('23 ゴー3回：(3+3)×2=12',settle(S,0).pay,12);}
+{const S=mk({c0:[0,8,28],c1:[40,2,3,6,7,10,11],go:[0,1]});
+ eq('24 고박：相手がゴーしていたら×2（3×2=6）',settle(S,0).pay,6);}
+{const S=mk({c0:[0,8,28],c1:[40,2,3,6,7,10,11],sh:[0,1]});
+ eq('25 흔들기は相手がしても×2（3×2=6）',settle(S,0).pay,6);}
+{const S=mk({c0:[4,12,16,20,24,36,41],c1:[0,2,3,6,7,10,11]}); // たね7枚=3点、멍박
+ eq('26 멍박：たね7枚で×2（3×2=6）',settle(S,0).pay,6);}
+{const S=mk({c0:[0,8,28],c1:[40,2,3,6,7,10,11],nag:2});
+ eq('27 나가리の持ち越しで×2',settle(S,0).pay,6);}
+
+// ── ゴーとストップ・流れ ──
+{const S=mk({h0:[30,45,38],h1:[46],fl:[31,44],dk:[39,34,35],c0:[0,8,4,12,16,20,24,13,17],c1:[2]}); // 2光+たね5=1点+초단に1枚足りない
+ step(S,{c:30});eq('28 7点に届かなければそのまま相手の番',[S.phase,S.turn],['play',1]);
+ S.turn=0;S.caps[0].push(25);step(S,{c:45});
+ eq('29 7点以上になるとゴーかストップを選ぶ',[S.phase,best(S.caps[0]).sum],['go',7]);
+ goStop(S,true);eq('30 ゴー：回数と、その時の点を覚えて相手の番',[S.go[0],S.gs[0],S.turn],[1,7,1]);}
+{const S=mk({h0:[30],h1:[],fl:[0],dk:[41]});step(S,{c:30});
+ eq('31 だれも上がらず札がなくなると流れ（나가리）',[S.phase,S.res.w],['over',-1]);}
+
+// ── 配り：場に同じ月4枚は無く、配る枚数が合う ──
+for(let i=0;i<300;i++){const S=deal(i%2,1);if(cntM(S.floor).includes(4))throw new Error('場に4枚');if(S.hands[0].length+S.hands[1].length+S.floor.length+S.deck.length!=48)throw new Error('枚数')}
+eq('32 配り300回：場に同じ月4枚なし・48枚',1,1);
+console.log(`\n手で作った例 ${n} 件すべて一致`);
+
+// ── 最後まで打って壊れないか・段の強さ ──
+function play(lv,first){
+ const S=deal(first,1);S.score=[0,0];let k=0;
+ while(S.phase!='over'){
+  if(++k>200)throw new Error('終わらない');
+  const p=S.turn;
+  if(S.phase=='go')goStop(S,aiGo(S,lv[p]));
+  else if(S.phase=='pick2')pick2(S,aiPick(S,lv[p]));
+  else{const A=acts(S),a=aiAct(S,lv[p]);if(!A.some(x=>JSON.stringify(x)==JSON.stringify(a)))throw new Error('できない手');step(S,a,null)}
+  const all=[...S.hands[0],...S.hands[1],...S.floor,...S.deck,...S.caps[0],...S.caps[1],...(S.pend?[...S.pend.take,S.pend.f]:[])];
+  if(all.length!=48||new Set(all).size!=48)throw new Error('札の数が合わない '+all.length);
+ }
+ return S.score;
+}
+const N=+(process.argv[2]||0);
+if(N){
+ const vs=(a,b)=>{let s=0,w=0,d=0,t=Date.now();for(let i=0;i<N;i++){const f=i%2,sc=play(i%4<2?[a,b]:[b,a],f),me=i%4<2?0:1;s+=sc[me];if(sc[me]>0)w++;else if(!sc[me])d++}
+  console.log(`${['初級','中級','上級'][a]} 対 ${['初級','中級','上級'][b]}：${N}局、1局あたり ${(s/N).toFixed(2)} 点、勝ち ${w} 負け ${N-w-d} 流れ ${d}（${((Date.now()-t)/1000).toFixed(0)}秒）`)};
+ vs(1,0);vs(2,1);
+}
