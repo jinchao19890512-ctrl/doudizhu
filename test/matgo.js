@@ -2,9 +2,9 @@
 const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(path.join(__dirname,'..','matgo.html'),'utf8');
 const L=src.split('//LOGIC-START')[1].split('//LOGIC-END')[0];
-const E=new Function(L+';return{pts,best,step,pick2,goStop,settle,deal,acts,aiAct,aiGo,aiPick,left,cntM,HP3}')();
+const E=new Function(L+';return{pts,best,step,pick2,goStop,settle,deal,acts,aiAct,aiGo,aiPick,left,cntM,HP3,world}')();
 if(process.env.HP3)Object.assign(E.HP3,JSON.parse(process.env.HP3)); // 達人の設定を試すとき
-const {pts,best,step,pick2,goStop,settle,deal,acts,aiAct,aiGo,aiPick,cntM}=E;
+const {pts,best,step,pick2,goStop,settle,deal,acts,aiAct,aiGo,aiPick,cntM}=E,mo=c=>c>>2;
 let n=0;
 const eq=(name,got,want)=>{const g=JSON.stringify(got),w=JSON.stringify(want);if(g!==w)throw new Error(`${name}\n  得た値 ${g}\n  正しい値 ${w}`);n++;console.log('OK',name)};
 const so=a=>a.slice().sort((x,y)=>x-y);
@@ -37,6 +37,10 @@ eq('8 청단・초단 各3点',[pts([21,33,37]).sum,pts([13,17,25]).sum],[3,3]);
  eq('13 따닥：場の2枚と出した札・めくった札の4枚とかす1枚',[so(S.caps[0]),S.floor,S.ev],[[2,20,21,22,23],[0],['따닥']]);}
 {const S=mk({h0:[10],fl:[8,0],dk:[44,1],c1:[6]});step(S,{c:10});
  eq('14 쓸：番の終わりに場が空でかす1枚',[so(S.caps[0]),S.floor,S.ev],[[0,1,6,8,10],[],['쓸']]);}
+{const S=mk({h0:[19],fl:[16,17,18,0],dk:[44],c1:[2,3]});step(S,{c:19});
+ eq('14b 配った時点で場にあった同じ月3枚は、4枚目で取ってもポクではない（かすはもらえない）',[so(S.caps[0]),S.caps[1],S.ev],[[16,17,18,19],[2,3],[]]);}
+{const S=mk({h0:[10],fl:[8,0],dk:[1],c1:[6]});step(S,{c:10});
+ eq('14c 最後の番で場が空になっても一掃は付かない',[so(S.caps[0]),S.floor,S.ev],[[0,1,8,10],[],[]]);}
 {const S=mk({h0:[24,25,26,4],fl:[27,0],dk:[44],c1:[2]});
  eq('15 폭탄ができる手がある',acts(S).some(a=>a.bomb&&a.c==24),true);
  step(S,{c:24,bomb:1});
@@ -72,6 +76,11 @@ eq('8 청단・초단 各3点',[pts([21,33,37]).sum,pts([13,17,25]).sum],[3,3]);
  goStop(S,true);eq('30 ゴー：回数と、その時の点を覚えて相手の番',[S.go[0],S.gs[0],S.turn],[1,7,1]);}
 {const S=mk({h0:[30],h1:[],fl:[0],dk:[41]});step(S,{c:30});
  eq('31 だれも上がらず札がなくなると流れ（나가리）',[S.phase,S.res.w],['over',-1]);}
+
+// ── 達人の読み：相手が場で取らなかった月の札は、配り直しで相手の手に来にくい ──
+{const S=deal(0,1,()=>.5),U=[...S.hands[1],...S.deck],M=[...Array(12).keys()].sort((x,y)=>U.filter(c=>mo(c)==y).length-U.filter(c=>mo(c)==x).length)[0];S.nc=[0,1<<M];let a=0,b=0;
+ for(let i=0;i<2000;i++){a+=E.world(S,0,Math.random).hands[1].filter(c=>mo(c)==M).length;b+=E.world(S,0,Math.random,.4).hands[1].filter(c=>mo(c)==M).length}
+ eq('33 取らなかった月は相手の手に来にくい（重み0.4で2割以上減る）',b<a*.8,true);}
 
 // ── 配り：場に同じ月4枚は無く、配る枚数が合う ──
 for(let i=0;i<300;i++){const S=deal(i%2,1);if(cntM(S.floor).includes(4))throw new Error('場に4枚');if(S.hands[0].length+S.hands[1].length+S.floor.length+S.deck.length!=48)throw new Error('枚数')}
