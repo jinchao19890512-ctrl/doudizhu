@@ -60,16 +60,24 @@ function done(game,nm,{on,win,p,id},S){
 function stale(){try{const o=ld(OP,{});let c=0;for(const g in o)if(!(Date.now()-o[g].t<OLD)){lose(o,g);c=1}if(c)sv(OP,o)}catch(e){}}
 // たまった分を送る。送れた分だけ手元から引く（オフラインなら次に回す）
 let busy=0,again=0;
+const LOCKS=typeof navigator!='undefined'&&navigator.locks;
 async function flush(){
  if(busy){again=1;return} // 送っている間に増えた分は、終わってから送る
- // 同じ端末で送るのは1タブだけ（2タブが同時に読んでから書くと片方の分が消える）。15秒たった鍵は持ち主が閉じたとみなす
- const lk=ld(LK,null);if(lk&&lk.me!=ME&&Date.now()-lk.t<15000){setTimeout(flush,3000);return}
- busy=1;again=0;sv(LK,{me:ME,t:Date.now()});let more=0;
+ // 同じ端末で送るのは1タブだけ（2タブが同時に読んでから書くと片方の分が消える）。
+ // Web Locks があればそれで（ブラウザが端末の全タブで1つだけ渡す）、無ければ localStorage の鍵（15秒たった鍵は持ち主が閉じたとみなす）
+ busy=1;again=0;let more=0,wait=0;
  try{
-  const q=ld(Q,{}),ks=Object.keys(q);if(!ks.length)return;
+  if(LOCKS)await LOCKS.request('rank-flush',{ifAvailable:true},async l=>{if(l)more=await send();else wait=1});
+  else{const lk=ld(LK,null);if(lk&&lk.me!=ME&&Date.now()-lk.t<15000)wait=1;else{sv(LK,{me:ME,t:Date.now()});more=await send()}}
+ }catch(e){more=0}finally{busy=0;if(!LOCKS&&(ld(LK,{})||{}).me==ME)sv(LK,null);if(wait||more||again)setTimeout(flush,wait?3000:more?1000:0)}
+}
+// たまった分を送る本体。まだ残りがあれば true
+async function send(){
+ let more=false;
+  const q=ld(Q,{}),ks=Object.keys(q);if(!ks.length)return more;
   const{D,uid}=await db();
   for(const k of ks){
-   sv(LK,{me:ME,t:Date.now()});
+   if(!LOCKS)sv(LK,{me:ME,t:Date.now()});
    const nk=k.split('/')[2],nm=q[k].nm;
    const ro=D.ref('ru/'+nk),o=(await ro.once('value')).val();
    if(o!=null&&o!=uid){ // ほかの端末の名前：数えられないので捨て、画面で知らせられるよう残す
@@ -81,12 +89,12 @@ async function flush(){
    // 送る分は送る直前に手元を読み直して引き（待つ間に同じ端末のほかのタブが送った分は残っていない）、失敗したら戻す
    const q3=ld(Q,{}),d=q3[k];if(!d||d.n<=0)continue;
    const m=Math.min(d.n,50),x={n:m,w:Math.min(d.w,m),p:m==d.n?d.p:Math.round(d.p*m/d.n)};
-   if(m<d.n){d.n-=m;d.w-=x.w;d.p-=x.p;more=1}else delete q3[k];sv(Q,q3);
+   if(m<d.n){d.n-=m;d.w-=x.w;d.p-=x.p;more=true}else delete q3[k];sv(Q,q3);
    const sub=()=>{const q4=ld(Q,{}),e=q4[k]||{nm,n:0,w:0,p:0};e.n+=x.n;e.w+=x.w;e.p+=x.p;q4[k]=e;sv(Q,q4)};
    try{const rr=D.ref('rk/'+k),c=(await rr.once('value')).val()||{};await rr.set({nm,n:(c.n||0)+x.n,w:(c.w||0)+x.w,p:(c.p||0)+x.p})}
-   catch(e){sub();more=0;throw e}
+   catch(e){sub();throw e}
   }
- }catch(e){}finally{busy=0;if((ld(LK,{}).me)==ME)sv(LK,null);if(more||again)setTimeout(flush,more?1000:0)}
+ return more;
 }
 function list(game,m,cb){
  let off=()=>{},stop=0;
