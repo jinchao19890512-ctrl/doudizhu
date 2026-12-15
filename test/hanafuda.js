@@ -1,5 +1,5 @@
 // 花札こいこいの確かめ：node test/hanafuda.js [対局数]
-// ① 役と点を手で作った例と照合 ② 進行の決まり（取り方・こいこい・倍）③ 段の強さ（かんたん<ふつう<むずかしい）
+// ① 役と点を手で作った例と照合 ② 進行の決まり（取り方・こいこい・倍）③ 段の強さ（初級<中級<上級）
 const fs=require('fs'),path=require('path');
 const L=fs.readFileSync(path.join(__dirname,'..','hanafuda.html'),'utf8').split('//LOGIC-START')[1].split('//LOGIC-END')[0];
 const M=new Function(L+';return{yaku,total,prog,newRound,playHand,draw,finishDraw,koi,win,matches,aiMove,aiPick,aiKoi,cfile,cname,instant,setMC:n=>MCN=n,typ,mon}')();
@@ -63,7 +63,7 @@ const R0=()=>({oya:0,hands:[[],[]],field:[],deck:[],caps:[[],[]],koi:[0,0],base:
  const E=R0();E.caps[0]=[0,8];E.base[0]=5;E.caps[0].push(44);E.hands[0]=[13];E.hands[1]=[14];
  E.caps[0]=[0,8,44];M.finishDraw(Object.assign(E,{drawn:16,field:[]}),0,-1);eq(E.phase,'play','点が増えなければこいこいを聞かない');
 }
-{ // 手札がなくなってもだれも上がらなければ流れ
+{ // 手札がなくなっても誰も上がらなければ流れ
  const R=R0();R.hands=[[47],[]];R.field=[];R.deck=[46];R.turn=0;
  M.playHand(R,0,47,-1);M.draw(R,0);eq([R.phase,R.res&&R.res.w],['over',-1],'手札がなくなり役もなければ流れ');
 }

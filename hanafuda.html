@@ -169,7 +169,7 @@ function tally(A){
 }
 const SETS=[['猪鹿蝶',[24,36,20]],['赤短',[1,5,9]],['青短',[21,33,37]],['花見で一杯',[8,32]],['月見で一杯',[28,32]]];
 const CNTS=[['たね','t',5,9],['たん','r',5,10],['かす','k',10,25]]; // 名前・種類・要る枚数・全部の枚数
-// 役（任天堂の遊び方の点）。[名前,点] の並び
+// 役（任天堂のルールの点）。[名前,点] の並び
 function yaku(A){
  const o=A.has?A:tally(A),h=o.has,y=[],all=s=>s.every(x=>h[x]);
  if(o.h==5)y.push(['五光',10]);else if(o.h==4)y.push(h[RAIN]?['雨四光',7]:['四光',8]);else if(o.h==3&&!h[RAIN])y.push(['三光',5]);
@@ -280,7 +280,7 @@ function trial(R,c,t){
  return{got,field:R.field.filter(x=>!got.includes(x))};
 }
 const FV={h:4,t:3,r:2,k:1};
-// ふつうの評価：取った後の役の近さ（自分−相手）から、場に残した札を相手に取られる損を引く
+// 中級の評価：取った後の役の近さ（自分−相手）から、場に残した札を相手に取られる損を引く
 function score1(R,p,c,t,hid){
  const o=1-p,{got,field}=trial(R,c,t),A=R.caps[p].concat(got);
  return ev(A,R.caps[o])-risk(field,A,R.caps[o],hid,R.hands[o].length);
@@ -314,12 +314,12 @@ function aiKoi(R,p,lv){
  const n=R.hands[p].length,pts=total(R.caps[p]);
  if(lv==0)return n>=3;
  if(lv==1)return!(pts>=7||R.koi[1-p]||threat(R,p)||n<4);
- // むずかしい：止めたときの点と、続けたときの平均の点を比べる
+ // 上級：止めたときの点と、続けたときの平均の点を比べる
  const stop=pts*(pts>=7?2:1)*(R.koi[1-p]?2:1);
  const go=mc(R,p,[1],(W)=>koi(W,p,true),1);
  return go>stop;
 }
-// むずかしい：見えない札を相手の手札と山に配り直した「ありうる局面」を何通りも作り、
+// 上級：見えない札を相手の手札と山に配り直した「ありうる局面」を何通りも作り、
 // 候補の手（中級の評価の上位4手）ごとに最後まで（両者中級の打ち方で）打ち切って、自分の点の平均が一番高い手を選ぶ（本当の手札と山の順は見ない）
 let MCN=80;
 function mc(R,p,cands,apply,raw){
@@ -546,7 +546,7 @@ document.addEventListener('click',e=>{
 });
 addEventListener('resize',()=>{if(S)render()});
 
-// 遊び方：役と札の一覧
+// ルール：役と札の一覧
 const EX=[
  ['五光','10点','光の札5枚',[0,8,28,40,44]],
  ['四光','8点','柳（雨）以外の光4枚',[0,8,28,44]],
