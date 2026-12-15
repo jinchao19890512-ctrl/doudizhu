@@ -60,7 +60,7 @@
 #res .yk{display:flex;flex-wrap:wrap;justify-content:center;margin:2px 0 6px}
 #res .yk .tl{--w:20px}
 #res td.n{white-space:nowrap}
-/* 遊び方の例 */
+/* ルールの例 */
 .exr{padding:7px 0;border-bottom:1px solid #0000000f}
 .exr b{font-size:15px}.exr span{font-size:13px;color:#4a5a64;margin-left:6px}
 .ex{display:flex;flex-wrap:wrap;gap:4px;padding-top:4px}.ex .tl{--w:22px}.ex .g{display:flex}
@@ -451,7 +451,7 @@ function hval(S,p,c,ms,v){
  }
  return best;
 }
-// 危ない牌の読み（むずかしい）。欠く色の牌はその人には絶対に当たらない
+// 危ない牌の読み（達人）。欠く色の牌はその人には絶対に当たらない
 function danger(S,p,t,v){
  let pen=0;
  for(const o of ACT(S)){
@@ -569,7 +569,7 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==0?myName():CPU[p]);
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
 const save=()=>{try{localStorage.setItem('sc-score',JSON.stringify(S.score))}catch(e){}};
-// 席ごとの段：0〜3 か 'p:<名前>'（人のまね）。前の版の sc-lv（全員同じ、かんたん・ふつう・むずかしい）は 初級・上級・達人 として引き継ぐ
+// 席ごとの段：0〜3 か 'p:<名前>'（人のまね）。前の版の sc-lv（全員同じ、旧3段）は 初級・上級・達人 として引き継ぐ
 const okLv=v=>[0,1,2,3].includes(v)||typeof v=='string'&&v.startsWith('p:');
 const loadLvs=()=>{try{const a=JSON.parse(localStorage.getItem('sc-lvs'));if(Array.isArray(a)&&a.length==4&&a.every(okLv))return a;const v=localStorage.getItem('sc-lv');if(v!=null&&+v>=0&&+v<=2){const l=[0,2,3][+v];return[l,l,l,l]}}catch(e){}return[1,1,1,1]};
 const lvNm=v=>typeof v=='string'?v.slice(2)+'（CPU）':LV[v??1];
@@ -762,10 +762,10 @@ document.addEventListener('change',e=>{
 });
 addEventListener('resize',()=>{if(S)render()});
 
-// 遊び方：役の一覧（牌の絵つき）
+// ルール：役の一覧（牌の絵つき）
 const H=s=>s.split(' ').map(g=>{const su0=TF.indexOf({m:'Man',p:'Pin',s:'Sou'}[g.slice(-1)]);return`<span class="g">${[...g.slice(0,-1)].map(d=>tt(su0*9+ +d-1)).join('')}</span>`}).join('');
 const EX=[
- ['平和（素和）','0番・1点','役なしのふつうのアガリ','123m 456m 234p 678p 55m'],
+ ['平和（素和）','0番・1点','役なしの通常のアガリ','123m 456m 234p 678p 55m'],
  ['対々和','1番','4組がすべて同じ3枚','111m 555m 777p 999p 22p'],
  ['清一色','2番','1色だけでできたアガリ','123m 345m 567m 789m 99m'],
  ['七対子','2番','7つの対子','11m 33m 55m 22p 44p 66p 88p'],
