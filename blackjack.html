@@ -498,10 +498,8 @@ function hint(){
  HINT={k:hkey(),a,t:ACT[a]+(a!={D:'d',X:'d',R:'r'}[c]&&why?why:'')+`　あなた ${ttx(h.c)} 対 ディーラー ${val(S.dl[0])==11?'A':val(S.dl[0])}`};
  render();
 }
-// 自分の操作 f を卓の状態にかける。卓では、ほかの人と同時に書いて負けたとき、届いた状態に同じ操作をやり直す（賭け・インシュランスが消えないように）
-let PEND=null;
-const myKey=S=>[S.hand,S.phase,S.tp,S.th,S.bet[ME],S.ins[ME],(S.hands[ME]||[]).map(x=>x.c.length).join('.')].join();
-function mine(f){if(ON)PEND={f,k:myKey(S)};if(f(S)!==false)return go();render();sched()}
+// 自分の操作 f を状態にかける。卓で同時に書いて負けたときは送り直さない（net.js が押した人に「もう一度」と知らせる。新しい局面ではその操作が出せないことがある）
+function mine(f){if(f(S)!==false)return go();render();sched()}
 // 自分が状態を変えたら go()：保存（卓なら送る）→ 描く → 次の手番を予約
 function go(){run=1;clearTimeout(timer);if(ON)ON.T.push(S);else save();render();sched()}
 function sched(){
@@ -520,7 +518,6 @@ function recv(d,force){
  if(!d){if(drv()){S=newGame(loadLv(),loadNc());startHand(S,actArr());go()}return}
  if(S&&S.v!=null&&d.v<=S.v&&!force)return;
  S=JSON.parse(d.j);S.v=d.v;
- if(force&&PEND){const p=PEND;PEND=null;if(S.act[ME]&&myKey(S)==p.k)return mine(p.f)} // 自分の操作がまだ入っていない（自分の欄が操作の前と同じ）ときだけやり直す。やり直しも負けたらまたやり直す
  render();sched();
 }
 // 難易度の画面：人の座っていない席ごとに 初級・中級・上級・達人 を選ぶ
