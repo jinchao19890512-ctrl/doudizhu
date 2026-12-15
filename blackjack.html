@@ -77,7 +77,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
 .lgd{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px}.lgd b{display:inline-block;padding:0 5px;border-radius:4px}
 .ncs{display:flex;gap:6px}.ncs button{flex:1;min-width:0;padding:0;background:#eef3f8;color:#14212c;box-shadow:none;border:2px solid transparent;border-radius:12px}
 .ncs button.sel{border-color:#1f5f9a;background:#fff}
-.lvrow{display:grid;grid-template-columns:4.5em 1fr;align-items:center;gap:8px;margin:4px 0;font-weight:700}.lvrow .ncs button{min-height:38px;font-size:14px}
+.lvrow{display:grid;grid-template-columns:4.5em 1fr;align-items:center;gap:8px;margin:4px 0;font-weight:700}.lvrow .ncs{flex-wrap:wrap}.lvrow .ncs button{min-height:38px;font-size:14px;flex:1 0 20%}
 @media (max-width:420px){#top{gap:3px;padding:6px 5px 0}#top h1{font-size:15px;margin:0}button.sm{padding:0 7px;font-size:12px}}
 /* 横画面：自分の欄を1列に */
 @media (orientation:landscape) and (max-height:560px){
@@ -148,9 +148,10 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
 </dialog>
 <dialog id="dl">
  <h2>CPU</h2>
- <p><b>初級</b>：ディーラーと同じ打ち方。16 以下なら引き、17 以上で止まります。ダブルやスプリットはしません。</p>
- <p><b>中級</b>：基本戦略の表どおりに打ちます。賭け額はいつも同じです。</p>
- <p><b>上級</b>：基本戦略に加えて、出た札を数えて（ハイロー法）残りの札の良し悪しを読みます。良いときは大きく賭け、表と違う手も打ちます。</p>
+ <p><b>初級</b>：ルールを知っている初心者。12〜16 では勘で引いたり止めたりします。ダブルやスプリットはまれです。</p>
+ <p><b>中級</b>：ハードの手は基本戦略の表どおり。ソフトの手のダブル、A と 8 以外のスプリット、サレンダーはしません。</p>
+ <p><b>上級</b>：基本戦略の表どおりに打ちます。賭け額はいつも同じです。</p>
+ <p><b>達人</b>：基本戦略に加えて、出た札を数えて（ハイロー法）残りの札の良し悪しを読みます。良いときは大きく賭け、表と違う手やサレンダーも使い分けます。</p>
  <h3>席ごとの強さ</h3>
  <div id="lvr"></div>
  <h3>一緒に遊ぶCPUの人数</h3>
@@ -171,6 +172,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
 </dialog>
 
 <script src="net.js"></script>
+<script src="mimic.js"></script>
 <script>
 {
 //LOGIC-START
@@ -185,7 +187,7 @@ const isBJ=cs=>cs.length==2&&tot(cs).t==21;
 const natural=(S,p,h)=>S.hands[p].length==1&&isBJ(h.c); // スプリット後の 21 はブラックジャックではない
 const hilo=c=>{const v=val(c);return v<=6?1:v>=10?-1:0};
 const tcount=S=>S.rc/Math.max(.5,S.shoe.length/52); // トゥルーカウント＝ランニングカウント÷残りデッキ数
-// lvs[席]＝その席の CPU の段（0 初級・1 中級・2 上級。のちに 'p:<名前>' の人まねも入る）
+// lvs[席]＝その席の CPU の段（0 初級・1 中級・2 上級・3 達人。のちに 'p:<名前>' の人まねも入る）
 function newGame(lvs,nc,chips,rb){return{v:0,lvs:Array.isArray(lvs)?lvs.slice():Array(N).fill(lvs),nc,chips:chips||Array(N).fill(BUY),rb:rb||Array(N).fill(0),shoe:[],rc:0,hand:0}}
 function draw(S,up=true){const c=S.shoe.pop();if(up)S.rc+=hilo(c);return c}
 function pay(S,p,x){S.chips[p]-=x;S.put[p]+=x}
@@ -284,6 +286,7 @@ function settle(S){
 }
 
 // ── 基本戦略（6デッキ・ソフト17で止まる・スプリット後のダブルあり・サレンダーあり） ──
+// 出典：https://wizardofodds.com/games/blackjack/strategy/4-decks/（4〜8デッキ・S17・サレンダーあり。2026-12-15 に全行一致を確認）
 // 列はディーラーの表の札 2,3,4,5,6,7,8,9,10,A。H ヒット、S スタンド、D ダブル（できなければH）、X ダブル（できなければS）、P スプリット、R サレンダー（できなければH）
 const HARD={9:'HDDDDHHHHH',10:'DDDDDDDDHH',11:'DDDDDDDDDH',12:'HHSSSHHHHH',13:'SSSSSHHHHH',14:'SSSSSHHHHH',15:'SSSSSHHHRH',16:'SSSSSHHRRR'};
 const SOFT={12:'HHHHHHHHHH',13:'HHHDDHHHHH',14:'HHHDDHHHHH',15:'HHDDDHHHHH',16:'HHDDDHHHHH',17:'HDDDDHHHHH',18:'SXXXXSSHHH'};
@@ -300,24 +303,45 @@ function basic(cs,up,L){
  const c=chart(cs,up,L);
  return{H:'h',S:'s',P:'p',D:L.dbl?'d':'h',X:L.dbl?'d':'s',R:L.sur?'r':'h'}[c];
 }
-// 上級の「表と違う手」：ハード合計 t・表の札 u で、トゥルーカウントが k 以上なら a（ハイロー法の Illustrious 18 から）
-const DEV=[[16,10,0,'s'],[15,10,4,'s'],[12,3,2,'s'],[12,2,3,'s'],[11,11,1,'d'],[10,10,4,'d'],[10,11,4,'d'],[9,2,1,'d'],[9,7,3,'d'],[16,9,5,'s']];
-const lvOf=(S,p)=>typeof S.lvs[p]=='number'?S.lvs[p]:1; // shortcut: 'p:<名前>' はまだ中級。mimic.js の手本が来たら MIMIC.pick にする
+// 達人の「表と違う手」（ハイロー法、6デッキ S17 の Illustrious 18 と Fab 4）
+// DEV：ハード合計 t・表の札 u で、トゥルーカウントが k 以上なら x、未満なら y
+const DEV=[[16,10,0,'s','h'],[15,10,4,'s','h'],[12,3,2,'s','h'],[12,2,3,'s','h'],[11,11,1,'d','h'],[10,10,4,'d','h'],[10,11,4,'d','h'],[9,2,1,'d','h'],[9,7,3,'d','h'],
+ [16,9,5,'s','h'],[13,2,-1,'s','h'],[12,4,0,'s','h'],[12,5,-2,'s','h'],[12,6,-1,'s','h'],[13,3,-2,'s','h']];
+const SUR=[[14,10,3],[15,10,0],[15,9,2],[15,11,1]]; // サレンダー：k 以上なら降りる（未満なら DEV と表に従う）
+const lvOf=(S,p)=>typeof S.lvs[p]=='number'?S.lvs[p]:2; // 'p:<名前>'（人まね）は画面側の lvU で段を選ぶ。ここ（node の確かめ）では上級
+const rnd=x=>Math.random()<x;
 function cpuAct(S,p,lv=lvOf(S,p)){
- const h=S.hands[p][S.th],L=legal(S,p),T=tot(h.c);
- if(lv==0)return T.t<17?'h':'s';
- let a=basic(h.c,S.dl[0],L);
- if(lv==2&&!T.soft&&a!='p'&&a!='r'){
-  const tc=tcount(S),u=val(S.dl[0]);
-  for(const[t,v,k,x]of DEV)if(T.t==t&&u==v&&tc>=k){a=x=='d'&&!L.dbl?'h':x;break}
+ const h=S.hands[p][S.th],L=legal(S,p),T=tot(h.c),u=val(S.dl[0]),pr=L.split?val(h.c[0]):0;
+ // 初級：ルールを知っている初心者。12〜16 は勘（小さいほど引きやすい）、ダブル・スプリットはまれ、サレンダーはしない
+ if(lv==0){
+  if((pr==11||pr==8)&&rnd(.3))return'p';
+  if(L.dbl&&!T.soft&&T.t==11&&rnd(.3))return'd';
+  if(T.soft)return T.t<18?'h':'s';
+  return T.t<12?'h':T.t>16?'s':rnd((17-T.t)/6)?'h':'s';
  }
- return a;
+ // 中級：ハードの引く・止めるとハード 9〜11 のダブルは表どおり。ソフトは 17 以下なら引くだけ、スプリットは A・8 だけ、サレンダーはしない
+ if(lv==1){
+  if(pr==11||pr==8)return'p';
+  if(T.soft)return T.t<18?'h':'s';
+  const c=chart(h.c,S.dl[0],{});
+  return c=='D'?(L.dbl?'d':'h'):c=='R'?'h':c=='S'?'s':'h';
+ }
+ const a=basic(h.c,S.dl[0],L);
+ if(lv<3||T.soft)return a;
+ // 達人：トゥルーカウントで表から外れる（見えた札だけで数える。伏せ札と靴の順は見ない）
+ const tc=tcount(S);
+ if(L.sur)for(const[t,v,k]of SUR)if(T.t==t&&u==v&&tc>=k)return'r';
+ if(pr==10&&(u==5&&tc>=5||u==6&&tc>=4))return'p';
+ if(a=='p'||a=='r'&&!SUR.some(([t,v])=>T.t==t&&u==v))return a;
+ for(const[t,v,k,x,y]of DEV)if(T.t==t&&u==v){const b=tc>=k?x:y;return b=='d'&&!L.dbl?'h':b}
+ return a=='r'?'h':a;
 }
+// 賭け額：達人だけカウントで 10〜500（1：50）。ほかは 50
 function cpuBet(S,p,lv=lvOf(S,p)){
- if(lv<2)return 50;
- const tc=tcount(S);return tc<1?20:tc<2?50:tc<3?100:tc<4?200:300;
+ if(lv<3)return 50;
+ const tc=tcount(S);return tc<1?10:tc<2?50:tc<3?100:tc<4?200:tc<5?300:500;
 }
-const cpuIns=(S,p,lv=lvOf(S,p))=>lv==2&&tcount(S)>=3;
+const cpuIns=(S,p,lv=lvOf(S,p))=>lv==3&&tcount(S)>=3;
 // 人の手番で、各段の CPU ならどうするか（人まね CPU の記録用。kind：'bet' 賭け額・'ins' インシュランス・'play' 手）
 const lvMoves=(S,p,kind)=>[0,1,2].map(l=>kind=='bet'?cpuBet(S,p,l):kind=='ins'?cpuIns(S,p,l):cpuAct(S,p,l));
 //LOGIC-END
@@ -332,9 +356,20 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); // 名�
 const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==ME?myName():CPU[p]);
 // ディーラーと CPU を動かすのは、座っている人のうち一番若い席の端末
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
-const LV=['初級','中級','上級'];
+const LV=['初級','中級','上級','達人'];
+const lvName=v=>LV[v]??(typeof v=='string'&&v.startsWith('p:')?v.slice(2)+'（CPU）':LV[2]);
+// mimic.js が読めない・失敗しても対局は続ける（MIMIC を使うところは全部これを通す）
+const mm=(f,d)=>{try{return window.MIMIC?f(MIMIC):d}catch(e){return d}};
+// 席の段：人まねの席は、その人の手が各段と一致した割合で毎回段を選ぶ（m.3 が来るまで初級〜上級）
+const pm=p=>{const v=S.lvs[p];return typeof v=='string'&&v.startsWith('p:')?v.slice(2):null};
+const lvU=p=>{const n=pm(p);return n?mm(M=>M.pick('blackjack',n),2):lvOf(S,p)};
+// 人まねの席の賭け額：その人の平均の賭け額（5回以上たまってから）
+const betU=p=>{const n=pm(p),f=n&&mm(M=>M.prof('blackjack',n),null)?.f||{};return f.nb>=5?Math.max(MINB,Math.min(MAXB,Math.round(f.b/f.nb/10)*10)):cpuBet(S,p,lvU(p))};
+// 人が打つ直前に、各段の CPU ならどうしたかと並べて数える
+const mimRec=(kind,human,f)=>mm(M=>M.record('blackjack',myName(),{human,lv:lvMoves(S,ME,kind),f}));
+let MIM=[];mm(M=>M.list('blackjack',a=>{MIM=a;if($('#dl').open)drawLv()}));
 const ld=(k,d,ok)=>{try{const v=localStorage.getItem(k);return v!=null&&ok(+v)?+v:d}catch(e){return d}};
-const loadLv=()=>{try{const v=JSON.parse(localStorage.getItem('bj-lvs'));if(Array.isArray(v)&&v.length==N)return v}catch(e){}return Array(N).fill(1)},loadNc=()=>ld('bj-nc',2,v=>v>=0&&v<=4);
+const loadLv=()=>{try{const v=JSON.parse(localStorage.getItem('bj-lvs4'));if(Array.isArray(v)&&v.length==N)return v}catch(e){}return Array(N).fill(2)},loadNc=()=>ld('bj-nc',2,v=>v>=0&&v<=4);
 // 1人で遊ぶときの持ちチップ。ハンドの途中で閉じたら、そのハンドで出した分は戻す
 const loadChips=()=>{try{const v=JSON.parse(localStorage.getItem('bj-chips'));if(v&&v.c.length==N&&v.c.every(x=>x>=0))return v}catch(e){}return{c:null,r:null}};
 const save=()=>{try{localStorage.setItem('bj-chips',JSON.stringify({c:S.chips.map((x,i)=>x+(S.phase=='over'?0:S.put[i])),r:S.rb}))}catch(e){}};
@@ -460,9 +495,9 @@ function sched(){
  clearTimeout(timer);
  if(!S||!drv())return;
  const cpu=p=>S.act[p]&&!human(p),ph=S.phase;
- if(ph=='bet'){if(ALL.some(p=>cpu(p)&&!S.bet[p]))timer=setTimeout(()=>{for(const p of ALL)if(S.phase=='bet'&&cpu(p)&&!S.bet[p])placeBet(S,p,cpuBet(S,p));go()},400);return}
- if(ph=='ins'){if(ALL.some(p=>cpu(p)&&S.ins[p]==null))timer=setTimeout(()=>{for(const p of ALL)if(S.phase=='ins'&&cpu(p)&&S.ins[p]==null)insure(S,p,cpuIns(S,p));go()},700);return}
- if(ph=='play'&&cpu(S.tp))timer=setTimeout(()=>{const p=S.tp;if(S.phase=='play'&&cpu(p)){act(S,p,cpuAct(S,p));go()}},800);
+ if(ph=='bet'){if(ALL.some(p=>cpu(p)&&!S.bet[p]))timer=setTimeout(()=>{for(const p of ALL)if(S.phase=='bet'&&cpu(p)&&!S.bet[p])placeBet(S,p,betU(p));go()},400);return}
+ if(ph=='ins'){if(ALL.some(p=>cpu(p)&&S.ins[p]==null))timer=setTimeout(()=>{for(const p of ALL)if(S.phase=='ins'&&cpu(p)&&S.ins[p]==null)insure(S,p,cpuIns(S,p,lvU(p)));go()},700);return}
+ if(ph=='play'&&cpu(S.tp))timer=setTimeout(()=>{const p=S.tp;if(S.phase=='play'&&cpu(p)){act(S,p,cpuAct(S,p,lvU(p)));go()}},800);
  if(ph=='dealer')timer=setTimeout(()=>{dealerStep(S);go()},800);
  if(ph=='over'&&ON)timer=setTimeout(next,8000);
 }
@@ -474,9 +509,9 @@ function recv(d,force){
  S=JSON.parse(d.j);S.v=d.v;
  render();sched();
 }
-// 難易度の画面：人の座っていない席ごとに 初級・中級・上級 を選ぶ
+// 難易度の画面：人の座っていない席ごとに 初級・中級・上級・達人 を選ぶ
 function drawLv(){
- const row=(lb,cur,q)=>`<div class="lvrow"><span>${lb}</span><div class="ncs">${LV.map((t,v)=>`<button data-lv="${v}" ${q!=null?`data-p="${q}"`:''} class="${cur===v?'sel':''}">${t}</button>`).join('')}</div></div>`;
+ const row=(lb,cur,q)=>`<div class="lvrow"><span>${lb}</span><div class="ncs">${(q==null?[0,1,2,3]:(v=>v.includes(cur)?v:v.concat(cur))([0,1,2,3].concat(MIM.map(x=>'p:'+x.nm)))).map(v=>`<button data-lv="${esc(v)}" ${q!=null?`data-p="${q}"`:''} class="${cur===v?'sel':''}">${esc(lvName(v))}</button>`).join('')}</div></div>`;
  $('#lvr').innerHTML=row('全員',S.lvs.every(x=>x===S.lvs[0])?S.lvs[0]:-1)+ALL.filter(p=>!human(p)).map(p=>row(nm(p),S.lvs[p],p)).join('');
  $('#ncs').innerHTML=[0,1,2,3,4].map(n=>`<button data-nc="${n}" class="${n==S.nc?'sel':''}">${n}人</button>`).join('');
 }
@@ -489,7 +524,7 @@ document.addEventListener('click',e=>{
   return $('#dl').showModal();
  }
  if(b.id=='dlc')return $('#dl').close();
- if(b.dataset.lv!=null){const v=+b.dataset.lv,q=b.dataset.p;for(const p of ALL)if(q==null||+q==p)S.lvs[p]=v;try{localStorage.setItem('bj-lvs',JSON.stringify(S.lvs))}catch(e){}drawLv();return go()}
+ if(b.dataset.lv!=null){const v=/^\d$/.test(b.dataset.lv)?+b.dataset.lv:b.dataset.lv,q=b.dataset.p;for(const p of ALL)if(q==null||+q==p)S.lvs[p]=v;try{localStorage.setItem('bj-lvs4',JSON.stringify(S.lvs))}catch(e){}drawLv();return go()}
  if(b.dataset.nc!=null){S.nc=+b.dataset.nc;try{localStorage.setItem('bj-nc',S.nc)}catch(e){}drawLv();return go()}
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='lob')return lobby();
@@ -501,11 +536,11 @@ document.addEventListener('click',e=>{
  if(b.id=='bn')return next();
  if(b.dataset.b){BET=Math.min(MAXB,S.chips[ME],(BET||0)+ +b.dataset.b);BET-=BET%10;return render()}
  if(b.id=='bclr'){BET=0;return render()}
- if(b.id=='bdeal'){try{localStorage.setItem('bj-bet',BET)}catch(e){}placeBet(S,ME,BET);return go()}
+ if(b.id=='bdeal'){try{localStorage.setItem('bj-bet',BET)}catch(e){}if(S.phase=='bet'&&S.act[ME]&&!S.bet[ME])mimRec('bet',BET,{b:BET,nb:1});placeBet(S,ME,BET);return go()}
  if(b.id=='bh')return hint();
- if(b.id=='iy'){insure(S,ME,true);return go()}
- if(b.id=='in'){insure(S,ME,false);return go()}
- if(b.dataset.a){if(act(S,ME,b.dataset.a))go()}
+ if(b.id=='iy'){if(S.ins[ME]==null)mimRec('ins',true,{ins:1});insure(S,ME,true);return go()}
+ if(b.id=='in'){if(S.ins[ME]==null)mimRec('ins',false,{});insure(S,ME,false);return go()}
+ if(b.dataset.a){if(legal(S,ME))mimRec('play',b.dataset.a,{[b.dataset.a]:1});if(act(S,ME,b.dataset.a))go()}
 });
 addEventListener('resize',()=>render());
 
