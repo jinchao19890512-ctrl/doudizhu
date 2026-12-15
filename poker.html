@@ -87,7 +87,7 @@
 }
 .who2{display:flex;flex-direction:column;align-items:center}
 /* 難易度：CPU の席ごとに選ぶ */
-.lvr{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #0000000f}
+.lvr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #0000000f}
 .lvr span{flex:1;font-weight:700}
 .lvr button.sm:not(.sel){background:#e8eff6;color:#1f5f9a}
 .lvd div{display:flex;flex-direction:column;padding:6px 2px;font-size:14px}.lvd span{font-size:13px;color:#4a5a64}
@@ -145,6 +145,7 @@
   <div><b>初級</b><span>手が弱くてもよくついてきて、めったに上げません</span></div>
   <div><b>中級</b><span>配られた2枚の強さと場の役を見て、決まった型どおりに打ちます</span></div>
   <div><b>上級</b><span>勝つ見込みを何百通りも試して計算し、ポットの額と比べて打ちます。相手の賭け方から手の強さを読みます（相手の手札はのぞきません）</span></div>
+  <div><b>〇〇（CPU）</b><span>その人の打ち方をまねます。上げる額もその人の癖に寄せます（その人が200手以上打つと選べます）</span></div>
  </div>
  <p>変更はすぐに反映されます。</p>
  <div class="btns"><button id="dlc">閉じる</button></div>
@@ -162,6 +163,7 @@
 </dialog>
 
 <script src="net.js"></script>
+<script src="mimic.js"></script>
 <script>
 {
 //LOGIC-START
@@ -408,8 +410,22 @@ const loadLv=()=>{try{const v=JSON.parse(localStorage.getItem('poker-lvs'));if(A
 const lvName=v=>LV[v]??(typeof v=='string'&&v.startsWith('p:')?v.slice(2)+'（CPU）':LV[1]);
 // 人が1手打つとき、各段の CPU ならどう打ったか（人の打ち方を覚える mimic.js に渡す）
 const altActs=(S,p)=>[0,1,2].map(l=>aiAct({...S,lvs:ALL.map(()=>l)},p));
+// 手の比べ方：降りる・つく・上げる・オールインの4つ（上げる額はぴったりそろわないので比べない）
+const actKey=(S,p,d)=>d.a=='r'&&d.to>=legal(S,p).max?'a':d.a;
+// 人が1手打つたびに数える。癖 bp＝上げた額（いまの額からの上乗せ）÷ポットの %、上げた回数で割ると平均
+function mimRec(a,to){
+ const k=actKey(S,ME,{a,to}),pot=potTot();
+ MIMIC.record('poker',myName(),{human:k,lv:altActs(S,ME).map(d=>actKey(S,ME,d)),f:{[k]:1,bp:a=='r'&&k!='a'&&pot?Math.round((to-S.cur)*100/pot):0}});
+}
+// 人まね CPU：一致の割合で段を選び、上げる額はその人の平均の上げ幅に寄せる
+function mimAct(S,p,name){
+ const l=MIMIC.pick('poker',name),d=aiAct({...S,lvs:ALL.map(()=>l)},p),f=(MIMIC.prof('poker',name)||{}).f||{},L=legal(S,p);
+ if(d.a=='r'&&d.to<L.max&&f.r>=5)d.to=Math.max(L.min,Math.min(L.max,Math.round((S.cur+f.bp/f.r/100*potTot())/10)*10));
+ return d;
+}
+let MIM=[];MIMIC.list('poker',a=>{MIM=a;if($('#dl').open)drawLv()});
 function drawLv(){
- $('#lvsel').innerHTML=ALL.filter(p=>!human(p)).map(p=>`<div class="lvr"><span>${nm(p)}</span>${[0,1,2].map(l=>`<button class="sm${S.lvs[p]===l?' sel':''}" data-lp="${p}" data-lv="${l}">${LV[l]}</button>`).join('')}</div>`).join('')+
+ $('#lvsel').innerHTML=ALL.filter(p=>!human(p)).map(p=>`<div class="lvr"><span>${nm(p)}</span>${(v=>v.includes(S.lvs[p])?v:v.concat(S.lvs[p]))([0,1,2].concat(MIM.map(x=>'p:'+x.nm))).map(l=>`<button class="sm${S.lvs[p]===l?' sel':''}" data-lp="${p}" data-lv="${esc(l)}">${esc(lvName(l))}</button>`).join('')}</div>`).join('')+
   `<div class="lvr"><span>全員</span>${[0,1,2].map(l=>`<button class="sm" data-lp="a" data-lv="${l}">${LV[l]}</button>`).join('')}</div>`;
 }
 // 1人で遊ぶときの持ちチップ。ハンドの途中で閉じたら、そのハンドで出した分は戻す
@@ -525,7 +541,7 @@ function sched(){
  if(S.turn==-2){if(drv())timer=setTimeout(()=>{if(S.turn==-2&&S.phase!='over'){nextStreet(S);go()}},1000);return}
  if(!human(S.turn)&&drv()){const fast=!ALL.some(q=>human(q)&&!S.fold[q]&&S.chips[q]>0);timer=setTimeout(cpu,fast?500:900)}
 }
-function cpu(){const p=S.turn;if(p<0||human(p)||S.phase!='bet')return;const d=aiAct(S,p);act(S,p,d.a,d.to);go()}
+function cpu(){const p=S.turn;if(p<0||human(p)||S.phase!='bet')return;const v=S.lvs[p],d=typeof v=='string'?mimAct(S,p,v.slice(2)):aiAct(S,p);act(S,p,d.a,d.to);go()}
 function next(){if(S.phase!='over')return;startHand(S);S.hideRes=0;go()}
 // 卓の状態が届いた（版が古いものは捨てる。force は自分の書き込みが負けたとき）
 function recv(d,force){
@@ -548,7 +564,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rules')return $('#dr').showModal();
  if(b.id=='lvb'){drawLv();return $('#dl').showModal()}
  if(b.id=='dlc')return $('#dl').close();
- if(b.dataset.lp!=null){const l=+b.dataset.lv;if(b.dataset.lp=='a')S.lvs=S.lvs.map((x,p)=>human(p)?x:l);else S.lvs[+b.dataset.lp]=l;try{localStorage.setItem('poker-lvs',JSON.stringify(S.lvs))}catch(e){}drawLv();return go()}
+ if(b.dataset.lp!=null){const l=/^\d$/.test(b.dataset.lv)?+b.dataset.lv:b.dataset.lv;if(b.dataset.lp=='a')S.lvs=S.lvs.map((x,p)=>human(p)?x:l);else S.lvs[+b.dataset.lp]=l;try{localStorage.setItem('poker-lvs',JSON.stringify(S.lvs))}catch(e){}drawLv();return go()}
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='lob')return lobby();
  if(b.id=='rst'){if(confirm('みんなのチップを 2,000 に戻して、最初から始めますか？')){S=newGame(S.lvs);startHand(S);go()}return}
@@ -560,7 +576,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rn'||b.id=='bn')return next();
  if(!S||S.turn!=ME||S.phase!='bet')return;
  if(b.dataset.q)return quick(b.dataset.q);
- if(/^b[fcr]$/.test(b.id)&&window.MIMIC){const alts=altActs(S,ME);window.MIMIC.record?.('poker',{p:ME,a:b.id[1],to:RZ,alts,S})} // 形は mimic.js ができたら合わせる
+ if(/^b[fcr]$/.test(b.id))mimRec(b.id[1],RZ);
  if(b.id=='bf'){act(S,ME,'f');return go()}
  if(b.id=='bc'){act(S,ME,'c');return go()}
  if(b.id=='br'){act(S,ME,'r',RZ);return go()}
