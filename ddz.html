@@ -611,7 +611,7 @@ function drawHand(){
 }
 function drawRes(){
  const el=$('#res'),R=S.res;
- if(R)window.RANK&&RANK.done('ddz',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.d[ME]>0,p:R.d[ME],id:R.k}); // 人の成績（rank.js）。同じ局は id で1回
+ if(R)window.RANK&&RANK.done('ddz',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.d[ME]>0,p:R.d[ME],id:R.k},S);else window.RANK&&RANK.live('ddz',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。同じ局は id で1回
  if(!R||S.hideRes){el.hidden=true;return}
  el.hidden=false;
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;
@@ -854,7 +854,8 @@ let run=0;
 fb().then(db=>{const r=db.ref('on/ddz/'+firebase.auth().currentUser.uid);db.ref('.info/connected').on('value',x=>{if(x.val()){r.onDisconnect().remove();r.set(Date.now())}})}).catch(()=>{});
 $('#dlb').addEventListener('cancel',e=>{if(run||ON){saveName();setTimeout(render)}else e.preventDefault()});
 function leave(){
- if(ON){ON.cr.off();ON.sr.onDisconnect().cancel();ON.sr.remove();ON.db.ref('seat/'+ON.t).off();ON.st.off();ON=null}
+ // 席の uid が自分のときだけ消す（つながり直す間に座った人の席を消さない）。.info/connected は自分の見張りだけ外す
+ if(ON){const u=ON.uid;ON.cr.off('value',ON.oc);ON.sr.onDisconnect().cancel();ON.sr.transaction(c=>!c||c.uid==u?null:undefined);ON.db.ref('seat/'+ON.t).off();ON.st.off();ON=null}
  clearTimeout(timer);ME=0;
 }
 async function join(t){
@@ -868,9 +869,9 @@ async function join(t){
  if(me<0){alert('満席です');return lobby()}
  $('#dlb').close();
  const sr=db.ref(`seat/${t}/${me}`),cr=db.ref('.info/connected');
- ON={t,db,sr,cr,st:db.ref('st/'+t),seats:[null,null,null]};ME=me;S=null;clearTimeout(timer);zkey.fill('');
+ ON={t,db,sr,cr,uid,st:db.ref('st/'+t),seats:[null,null,null]};ME=me;S=null;clearTimeout(timer);zkey.fill('');
  // アプリを閉じたら席は CPU に戻る。iPhone がスリープから戻ってつながり直したら、席を取り直す
- cr.on('value',async x=>{
+ cr.on('value',ON.oc=async x=>{
   if(!x.val()||!ON||ON.sr!==sr)return;
   const r=await sr.transaction(c=>c&&c.uid!=uid?undefined:{uid,nm:name});
   if(!ON||ON.sr!==sr)return;
