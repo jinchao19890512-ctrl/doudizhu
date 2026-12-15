@@ -592,9 +592,10 @@ const human=p=>ON?!!ON.seats[p]:p==0;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==0?myName():CPU[p]);
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
-const save=()=>{try{localStorage.setItem('sc-score',JSON.stringify(S.score));localStorage.setItem('sc-st',JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem('sc-score',JSON.stringify(S.score));localStorage.setItem('sc-st',JSON.stringify(S));localStorage.setItem('sc-sh',seenHu)}catch(e){}};
 // 1人対局の続き：保存した局面（壊れていれば捨てる）
-const loadSt=()=>{try{const v=JSON.parse(localStorage.getItem('sc-st'));if(v&&Array.isArray(v.hands)&&v.hands.length==4&&Array.isArray(v.lvs)&&v.lvs.length==4)return v}catch(e){}return null};
+const A4=a=>Array.isArray(a)&&a.length==4;
+const loadSt=()=>{try{const v=JSON.parse(localStorage.getItem('sc-st'));if(v&&['hands','lvs','melds','river','que','swp','got','won','score','d'].every(k=>A4(v[k]))&&['wall','hus','log','kans'].every(k=>Array.isArray(v[k]))&&['swap','que','play','over'].includes(v.phase))return v}catch(e){}return null};
 // 席ごとの段：0〜3 か 'p:<名前>'（人のまね）。前の版の sc-lv（全員同じ、旧3段）は 初級・上級・達人 として引き継ぐ
 const okLv=v=>[0,1,2,3].includes(v)||typeof v=='string'&&v.startsWith('p:');
 const loadLvs=()=>{try{const a=JSON.parse(localStorage.getItem('sc-lvs'));if(Array.isArray(a)&&a.length==4&&a.every(okLv))return a;const v=localStorage.getItem('sc-lv');if(v!=null&&+v>=0&&+v<=2){const l=[0,2,3][+v];return[l,l,l,l]}}catch(e){}return[1,1,1,1]};
@@ -767,7 +768,7 @@ document.addEventListener('click',e=>{
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){saveName();$('#dlb').close();leave();deal();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
- if(b.id=='rh'){seenHu++;render();return sched()}
+ if(b.id=='rh'){seenHu++;if(!ON)save();render();return sched()}
  if(b.id=='rv'){hideRes=1;return render()}
  if(b.id=='rn'||b.id=='bn')return next();
  if(b.id=='bauto'){sel=aiSwap({...S,lvs:[3,3,3,3]},ME);return render()}
@@ -851,7 +852,8 @@ async function join(t){
  if(me.pend)recv(...me.pend);
 }
 NET.here('sichuan');
-S=loadSt();if(S){S.v=0;seenHu=S.hus.length;run=1}else deal();render();lobby();
+S=loadSt();if(S){S.v=0;const h0=localStorage.getItem('sc-sh'),h=h0==null?-1:+h0;seenHu=h>=0&&h<=S.hus.length?h:S.hus.length;run=1;try{render()}catch(e){localStorage.removeItem('sc-st');S=null;seenHu=0;run=0}}
+if(!S)deal();render();lobby();
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
