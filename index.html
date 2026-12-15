@@ -18,18 +18,21 @@
 header{padding:18px 16px 4px;text-align:center}
 header h1{font-size:28px;letter-spacing:.12em}
 header p{margin:6px 0 0;color:var(--mut);font-size:13px}
-#gs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px;padding:12px 16px 24px;max-width:1100px;margin:0 auto;width:100%}
+#gs{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px 20px;max-width:1100px;margin:0 auto;width:100%}
 .g{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;min-height:0;border-radius:18px;overflow:hidden;background:#ffffff10;color:var(--ink);border:2px solid #ffffff30;box-shadow:0 6px 18px #0006}
 .g:active{transform:translateY(2px)}
 .th{aspect-ratio:4/3;position:relative;background:radial-gradient(120% 85% at 50% 42%,#2a74b4 0,#123e6a 72%,#0a2140 100%)}
 .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.th .live{position:absolute;right:10px;top:10px;background:#000b;border-radius:14px;padding:3px 11px;font-size:13px;font-weight:800;white-space:nowrap}
+.th .live{position:absolute;right:6px;top:6px;background:#000b;border-radius:14px;padding:3px 11px;font-size:13px;font-weight:800;white-space:nowrap}
 .live i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#8a96a3;margin-right:6px;vertical-align:1px}
 .live.on i{background:#4dff88;box-shadow:0 0 8px #4dff88}
-.g div.tx{padding:10px 14px 14px;display:flex;flex-direction:column;gap:3px}
-.g b{font-size:21px;letter-spacing:.06em}
+.g div.tx{padding:8px 11px 11px;display:flex;flex-direction:column;gap:3px}
+.g b{font-size:clamp(16px,4.6vw,21px);letter-spacing:.06em}
 .g span.d{font-size:13px;font-weight:500;color:var(--mut)}
 .g span.p{font-size:12px;font-weight:700;color:#ffe27a}
+@media(min-width:760px) and (orientation:landscape){#gs{grid-template-columns:repeat(4,1fr)}}
+/* 横のスマホ（高さが低い）は見出しを詰める */
+@media(orientation:landscape) and (max-height:500px){header{padding-top:8px}header h1{font-size:20px}.g span.d{display:none}}
 footer{text-align:center;font-size:11px;color:var(--mut);opacity:.7;padding:0 16px 18px}
 </style>
 </head>
@@ -37,7 +40,7 @@ footer{text-align:center;font-size:11px;color:var(--mut);opacity:.7;padding:0 16
 <div id="felt">
  <header><h1>みんなの卓</h1><p>遊ぶゲームを選んでください。どれも1人（CPUと）でも、みんなでも遊べます</p></header>
  <main id="gs"></main>
- <footer>札の絵：トランプ Adrian Kennard（CC0）／花札 Louie Mantia・すけじょ（CC BY-SA 4.0、Wikimedia Commons）</footer>
+ <footer>札の絵：トランプ Adrian Kennard（CC0）／花札 Louie Mantia・すけじょ（CC BY-SA 4.0、Wikimedia Commons）／麻雀牌 FluffyStuff（CC0）</footer>
 </div>
 <script src="net.js"></script>
 <script>
@@ -47,7 +50,10 @@ const G=[
  {id:'ddz',url:'ddz.html',nm:'闘地主',d:'地主1人と農民2人に分かれて、先に手札を出し切った側が勝ち',p:'3人'},
  {id:'daifugo',url:'daifugo.html',nm:'大富豪',d:'強い札を出し合い、早く上がった人から大富豪に。革命で強さが逆転',p:'4人'},
  {id:'poker',url:'poker.html',nm:'テキサスポーカー',d:'手札2枚と場の5枚で役を作り、チップを賭けて読み合う',p:'2〜6人'},
- {id:'hanafuda',url:'hanafuda.html',nm:'花札（こいこい）',d:'同じ月の札を取って役を作る。「こいこい」で続けるか勝負するか',p:'2人'}];
+ {id:'hanafuda',url:'hanafuda.html',nm:'花札（こいこい）',d:'同じ月の札を取って役を作る。「こいこい」で続けるか勝負するか',p:'2人'},
+ {id:'matgo',url:'matgo.html',nm:'韓国花札（マッコ）',d:'韓国の2人用ゴーストップ。点を取ったら「ゴー」で続けるか「ストップ」で上がるか',p:'2人'},
+ {id:'riichi',url:'riichi.html',nm:'日本麻雀',d:'リーチ・ドラありの4人打ち。役を作ってアガリを目指す',p:'4人'},
+ {id:'sichuan',url:'sichuan.html',nm:'四川麻雀',d:'萬・筒・索の3種だけ。1種を捨てて、だれかがアガっても最後まで続く血戦',p:'4人'}];
 try{const k=localStorage.getItem('ddz-skin');if(k=='cute'||k=='cool')document.body.classList.add('sk-'+k)}catch(e){}
 document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--bg').trim();
 document.getElementById('gs').innerHTML=G.map(g=>`<button class="g" data-u="${g.url}"><div class="th"><img src="thumbs/${g.id}.svg" alt="" onerror="this.remove()"><span class="live" id="n-${g.id}"><i></i>…</span></div>
