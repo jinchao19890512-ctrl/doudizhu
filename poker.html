@@ -16,6 +16,8 @@
 #felt::before{left:6%;right:6%;top:12%;bottom:26%}
 #top .chip{margin-left:auto}
 #table{flex:1;position:relative;min-height:0;margin:0 4px}
+/* 幅の狭い iPhone：上の列がボタンで埋まるので、ブラインドは列の下（卓の右上の空き）に重ねる */
+@media(max-width:420px) and (orientation:portrait){#top .chip{position:absolute;right:10px;top:100%;margin-top:4px}#table{margin-top:32px}}
 /* 席：卓の楕円のまわりに置く（位置は JS が % で入れる） */
 .st{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;width:96px;z-index:2;text-align:center}
 .st .av{width:44px;height:44px;font-size:18px}
@@ -582,7 +584,8 @@ function render(){
  }
  $('#seats').innerHTML=h;
  const inPot=potTot()-S.bet.reduce((a,b)=>a+b,0);
- $('#pot').innerHTML=!over&&inPot?chips(inPot).replace('class="am">','class="am">ポット '):'';
+ const tot=potTot(); // 定番の卓のように、前に出ている賭けも足した合計を出す（「ポット」ボタンの基準）
+ $('#pot').innerHTML=over||!tot?'':(inPot?chips(inPot).replace('class="am">','class="am">ポット '):'')+(tot>inPot?`<span class="am">合計 ${fmt(tot)}</span>`:'');
  $('#board').innerHTML=[0,1,2,3,4].map(i=>S.board[i]!=null?card(S.board[i],b5&&!b5.includes(S.board[i])?'dim':''):'<div class="ph"></div>').join('');
  const SN=['配った直後','フロップ','ターン','リバー'];
  let msg='',sub='';
@@ -614,7 +617,7 @@ function drawCtl(){
   `<div id="bs"><button id="bf" ${L.toCall?'':'disabled'}>フォールド</button><button id="bc" class="bl">${L.toCall?(L.toCall>=S.chips[ME]?'オールイン ':'コール ')+fmt(L.toCall):'チェック'}</button>${L.canRaise?`<button class="go" id="br"></button>`:''}</div>`;
  rzLabel();
 }
-const rzLabel=()=>{const b=$('#br');if(b)b.textContent=(RZ>=S.bet[ME]+S.chips[ME]?'オールイン ':S.cur?'レイズ ':'ベット ')+fmt(RZ)};
+const rzLabel=()=>{const b=$('#br');if(b)b.textContent=RZ>=S.bet[ME]+S.chips[ME]?'オールイン '+fmt(RZ):S.cur?fmt(RZ)+' までレイズ':'ベット '+fmt(RZ)};
 function drawRes(){
  const el=$('#res'),R=S.res;
  if(!R||!R.sd||S.hideRes){el.hidden=true;return}
