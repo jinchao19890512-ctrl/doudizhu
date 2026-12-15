@@ -93,10 +93,10 @@ function round(lvs,oya){
 console.log(bad?`照合 NG ${bad}件`:'照合：役・点・進行 すべて合いました');
 const N=+process.argv[2]||300;
 function vs(a,b,n){ // 親を交互に、席も入れ替えて n 月。a 側の1か月あたりの平均点差と勝ち越し率
- let d=0,w=0,l=0;const t0=Date.now();
- for(let i=0;i<n;i++){const sw=i%2,r=round(sw?[b,a]:[a,b],(i>>1)%2),x=sw?r[1]:r[0];d+=x;if(x>0)w++;else if(x<0)l++}
- return{n,avg:(d/n).toFixed(2),win:w,lose:l,ms:Math.round((Date.now()-t0)/n)};
+ let d=0,d2=0,w=0,l=0;const t0=Date.now();
+ for(let i=0;i<n;i++){const sw=i%2,r=round(sw?[b,a]:[a,b],(i>>1)%2),x=sw?r[1]:r[0];d+=x;d2+=x*x;if(x>0)w++;else if(x<0)l++}
+ const m=d/n;return{n,avg:m.toFixed(2),se:Math.sqrt((d2/n-m*m)/n).toFixed(2),win:w,lose:l,ms:Math.round((Date.now()-t0)/n)};
 }
 const LV=['初級','中級','上級'];
-for(const[a,b,n]of[[1,0,N*4],[2,1,N],[2,0,N]]){const r=vs(a,b,n);console.log(`${LV[a]} 対 ${LV[b]}：${r.n}か月で 1か月あたり ${r.avg>0?'+':''}${r.avg}点（上がり ${r.win}回／負け ${r.lose}回、1か月 ${r.ms}ms）`)}
+for(const[a,b,n]of[[1,0,N*4],[2,1,N],[2,0,N]]){const r=vs(a,b,n);console.log(`${LV[a]} 対 ${LV[b]}：${r.n}か月で 1か月あたり ${r.avg>0?'+':''}${r.avg}±${r.se}点（上がり ${r.win}回／負け ${r.lose}回、1か月 ${r.ms}ms）`)}
 process.exit(bad?1:0);
