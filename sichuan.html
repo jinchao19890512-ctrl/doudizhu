@@ -47,13 +47,13 @@
 .mg.hw{flex-wrap:wrap}
 #cn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding-top:4px}
 #cn .rv{max-width:calc(var(--rw)*8 + 2px);justify-content:center}
-#me{padding:0 6px 6px;display:flex;flex-direction:column;gap:4px}
+#me{padding:0 12px 6px;display:flex;flex-direction:column;gap:4px}
 #act{display:flex;align-items:center;gap:8px;min-height:48px}
-#mine{display:flex;align-items:center;gap:6px;flex:none}
+#mine{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0}
 #mine .av{width:40px;height:40px;font-size:17px}
 #mine .who{padding-left:2px}
 #bs{flex:1;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
-#bs button{min-width:64px;padding:0 12px}
+#bs button{min-width:0;padding:0 12px}
 #mm{display:flex;justify-content:center}
 #mm:empty{display:none}
 #hand{display:flex;justify-content:center;align-items:flex-end;padding-top:10px;touch-action:manipulation}
@@ -655,7 +655,7 @@ function msgTxt(){
 function drawAct(){
  const a=$('#bs');let h='';
  if(S.phase=='over')h=hideRes?'<button class="go" id="bn">次の局</button>':'';
- else if(S.phase=='swap'&&!S.swp[ME])h=`<button class="bl" id="bauto">おまかせ</button><button class="go" id="bsw" ${okSwap(S,ME,sel)?'':'disabled'}>この3枚を渡す</button>`;
+ else if(S.phase=='swap'&&!S.swp[ME])h=`<button class="bl" id="bauto">おまかせ</button><button class="go" id="bsw" ${okSwap(S,ME,sel)?'':'disabled'}>3枚を渡す</button>`;
  else if(S.phase=='que'&&S.que[ME]<0){const r=queVal(cnt27(S.hands[ME]),cnt27(S.hands[ME])).q;h=`<div class="qs">${[0,1,2].map(s=>`<button data-q="${s}" class="${s==r?'go rec':''}">${SUN[s]}</button>`).join('')}</div>`}
  else if(S.st=='claim'&&S.cl.op[ME]&&S.cl.an[ME]==null){const o=S.cl.op[ME];h=(o.includes('hu')?'<button class="go" data-c="hu">ロン</button>':'')+(o.includes('kan')?'<button data-c="kan">カン</button>':'')+(o.includes('pon')?'<button data-c="pon">ポン</button>':'')+'<button data-c="pass">見送る</button>'}
  else if(S.phase=='play'&&S.st=='act'&&S.turn==ME){const o=actOpts(S,ME);h=(o.hu?'<button class="go" id="bts">ツモ</button>':'')+o.kan.map((k,i)=>`<button data-k="${i}">${k.k=='ankan'?'暗カン':'加カン'} ${tname(k.t)}</button>`).join('')+`<button class="bl" id="bdis" ${sel.length==1?'':'disabled'}>捨てる</button>`}
@@ -667,7 +667,7 @@ function drawHand(){
  const dr=S.turn==ME&&S.st=='act'&&S.drawn!=null&&h.includes(S.drawn)&&!S.won[ME]?S.drawn:null;
  if(dr!=null)h.splice(h.indexOf(dr),1);
  h.sort((a,b)=>((su(a>>2)==q)-(su(b>>2)==q))||a-b); // 欠く色は右端に
- const n=h.length+(dr!=null?1.4:0),W=(el.clientWidth||innerWidth)-12;
+ const n=h.length+(dr!=null?1.4:0),W=(el.clientWidth||innerWidth-24)-4;
  const tw=Math.floor(Math.max(20,Math.min(land?Math.min(56,innerHeight*.15):56,W/Math.max(n,10))));
  const R=document.documentElement.style;R.setProperty('--tw',tw+'px');
  R.setProperty('--rw',Math.round(land?Math.max(14,Math.min(24,innerHeight*.05)):Math.max(14,Math.min(22,innerWidth*.046)))+'px');
