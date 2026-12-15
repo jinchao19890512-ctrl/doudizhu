@@ -968,7 +968,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rst'){if(confirm('この対局をやめて、最初から始めますか？'))newSolo();return}
  if(b.id=='lbc'){saveName();$('#dlb').close();return render()}
  if(b.id=='home')return location.href='./';
- if(b.id=='solo'){saveName();$('#dlb').close();leave();return newSolo()}
+ if(b.id=='solo'){if(!$('#lbcr').hidden&&!confirm('いまの対局をやめて、最初から1人で対局しますか？'))return;saveName();$('#dlb').close();leave();return newSolo()} // 対局中は確かめてから配り直す（全ゲーム共通の決まり）
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){hideRes=1;return render()}
  if(b.id=='rsh'){hideRes=0;return render()}
