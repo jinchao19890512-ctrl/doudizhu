@@ -30,11 +30,22 @@
 #fl{font-size:13px;font-weight:700;color:var(--mut);min-height:18px}
 #ms{grid-area:ms}
 #me{padding:0 6px 6px;display:flex;flex-direction:column;gap:4px}
-#act{display:flex;align-items:center;gap:8px;min-height:52px}
+#act{display:flex;align-items:center;gap:8px;min-height:44px}
 #mine{display:flex;align-items:center;gap:6px;flex:none}
 #mine .av{width:40px;height:40px;font-size:17px}
 #mine .who{padding-left:2px}
-#bs{flex:1;display:flex;justify-content:center;gap:10px}
+#bs{min-width:0;min-height:46px;display:flex;justify-content:center;align-items:center;gap:8px;padding-top:2px} /* 定番アプリと同じく、ボタンは手札の下の段 */
+#bs button{flex:1 1 0;min-width:0;max-width:120px;padding:0 6px}
+/* 相手の手札の裏：左右の相手は画面の端に寄せる */
+.fan{display:flex;--sw:17px;min-height:24px}.fan .bk{margin-left:-12px;border-radius:3px}.fan .bk:first-child{margin-left:0}
+#o3 .fan{align-self:flex-start}#o1 .fan{align-self:flex-end}
+/* 革命中は卓のふちを赤く光らせ、出た瞬間に短く「革命！」 */
+.revon #felt{box-shadow:inset 0 0 0 3px #ff5a4a,inset 0 0 90px #ff2a1acc}
+.revon #info{background:#b3261e;color:#fff}.revon #info .rv{color:#fff}
+#fx{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
+#fx b{font-size:40px;font-weight:900;color:#fff;background:linear-gradient(#ff6b4a,#c8321a);padding:6px 28px;border-radius:18px;box-shadow:0 0 0 4px #ffd34d,0 12px 30px #000a;animation:in .25s ease-out,fxo .3s ease-in .95s forwards}
+@keyframes fxo{to{opacity:0;transform:scale(1.15)}}
+#fx[hidden]{display:none}
 #hand{touch-action:none;padding-top:14px;position:relative}
 .row{display:flex;justify-content:center}
 .row+.row{margin-top:calc(var(--cw)*-.55)}
@@ -61,8 +72,14 @@
  #table{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"o3 o2 o1" "o3 fz o1" "ms ms ms";padding:4px 16px 0;gap:2px}
  #o2{flex-direction:row;gap:4px}
  #o2 .who{align-items:flex-start;text-align:left;padding-left:16px}
- #o1,#o3{align-self:center}
+ #o1,#o3{align-self:start}
  #o1{padding-top:56px}
+ #o3{padding-top:34px} /* 左上の回・革命の表示の下から */
+ /* 横画面は高さが足りないので、ボタンは手札の右に縦に並べる */
+ #me{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"act bs" "hand bs";column-gap:8px}
+ #act{grid-area:act}#hand{grid-area:hand}
+ #bs{grid-area:bs;flex-direction:column;justify-content:flex-end;padding:0 0 4px}
+ #bs button{flex:none;width:96px}
  .bz{min-height:26px}
  #ms p{font-size:13px}
  #felt::before{top:4%;bottom:24%}
@@ -81,40 +98,46 @@
   <div id="ms"></div>
  </main>
  <section id="me">
-  <div id="act"><div id="mine"></div><div id="bs"></div></div>
+  <div id="act"><div id="mine"></div></div>
   <div id="hand"></div>
+  <div id="bs"></div>
  </section>
  <div id="res" hidden></div>
+ <div id="fx" hidden></div>
 </div>
 
 <dialog id="dr">
  <h2>ルール</h2>
- <p>4人で遊びます。ジョーカー1枚を入れた53枚を配り、手札を早くなくした順に<b>大富豪・富豪・貧民・大貧民</b>になります。</p>
+ <p>4人で遊びます。ジョーカー2枚を入れた54枚から、ジョーカー以外の2枚を伏せて抜き（ブラインド。だれにも見えません）、1人13枚ずつ配ります。手札を早くなくした順に<b>大富豪・富豪・貧民・大貧民</b>になります。</p>
  <h3>札の強さ</h3>
  <p>左ほど弱く、右ほど強い。ジョーカーが最も強い札です。マークは関係ありません（階段だけは同じマークでそろえます）。</p>
  <div class="ex" id="exs"></div>
  <h3>出し方</h3>
- <p>最初の人（1回目は♦3を持つ人、2回目からは大貧民）が好きな形で出します。次の人からは、場と<b>同じ形・同じ枚数</b>で、より強い札を出すか「パス」します。パスしても、ほかの人が出せばまた順番が回ってきます。</p>
+ <p>最初の人（セットの1ゲーム目は♦3を持つ人。♦3が抜かれていたら次に弱い札を持つ人。2ゲーム目からは大貧民）が好きな形で出します。次の人からは、場と<b>同じ形・同じ枚数</b>で、より強い札を出すか「パス」します。<b>一度パスすると、その場が流れるまで出せません。</b></p>
  <p>自分以外の全員が続けてパスしたら<b>場が流れ</b>、最後に出した人が好きな形で出し直します（その人がもう上がっていたら、次の人から）。</p>
  <div id="exl"></div>
  <h3>ジョーカー</h3>
- <p>1枚で出すと、どの1枚にも勝ちます。ほかの札と組むと、どの数字・マークの代わりにもなります（例：7・7・ジョーカー＝7が3枚）。</p>
+ <p>1枚で出すと、どの1枚にも勝ちます（ジョーカーにジョーカーは重ねられません）。ほかの札と組むと、どの数字・マークの代わりにもなります（例：7・7・ジョーカー＝7が3枚）。階段では2の上（革命中は3の上）にも置けます。</p>
+ <p><b>ジョーカー2枚の組</b>は最も強い2枚組です。<b>誰も返せない手</b>（ジョーカー2枚の組・同じ数字4枚＋ジョーカー2枚の6枚・ジョーカーを2の上に置いた階段）を出すと、そこで場が流れ、出した人からもう一度出せます。</p>
  <h3>特別なきまり</h3>
- <p><b>8切り</b>：8を含む札を出すと、そこで場が流れ、出した人からもう一度出せます。</p>
- <p><b>革命</b>：同じ数字4枚（ジョーカー入りでもよい）か、5枚以上の階段を出すと、強さが逆になります（3が最も強く、2が最も弱い。ジョーカー1枚はそのまま最も強い）。もう一度起きると元に戻ります（革命返し）。次の回には持ち越しません。</p>
- <p><b>スペ3返し</b>：ジョーカーが1枚で出されたら、スペードの3を1枚出して勝てます。そこで場が流れます。</p>
- <p><b>都落ち</b>：2回目から、前の回の大富豪が1番に上がれなかったら、その場で大貧民になり、残りの札を持ったまま抜けます。</p>
- <h3>札の交換（2回目から）</h3>
- <p>配ったあと、大貧民は最も強い2枚を大富豪に、貧民は最も強い1枚を富豪に渡します。大富豪は好きな2枚を大貧民に、富豪は好きな1枚を貧民に返します。あなたが返す番なら、札を選んで「返す」を押します。もらった札は緑の枠で示します。</p>
- <h3>点数</h3>
- <p>毎回、大富豪3点・富豪2点・貧民1点・大貧民0点を足していきます。</p>
+ <p><b>8切り</b>：8だけの札（8の1枚・8の組。ジョーカーで8の代わりも可）を出すと、そこで場が流れ、出した人からもう一度出せます。8を含む階段では流れません。</p>
+ <p><b>革命</b>：同じ数字4枚（ジョーカー入りでもよい）を出すと、強さが逆になります（3が最も強く、2が最も弱い。ジョーカー1枚はそのまま最も強い）。もう一度起きると元に戻ります（革命返し）。次のゲームには持ち越しません。</p>
+ <p><b>スペ3返し</b>：ジョーカーが1枚だけで出されたら（組や階段の中のジョーカーには使えません）、スペードの3を1枚出して勝てます。そこで場が流れます。</p>
+ <p><b>しばり</b>：場と同じマークの札が2回続くと、その場が流れるまで同じマークの札しか出せません（足りないマークはジョーカーで補えます）。ジョーカーを含む出し方では始まりません。</p>
+ <p><b>反則上がり</b>：最後の手に 2（革命中は3）・ジョーカー・8切りになる8・♠3の1枚 を含むと、上がっても最下位になります（2人いれば2人目は下から2番目）。</p>
+ <p><b>都落ち</b>：2ゲーム目から、前のゲームの大富豪が1番に上がれなかったら、その場で大貧民になり、残りの札を持ったまま抜けます。</p>
+ <h3>札の交換（2ゲーム目から）</h3>
+ <p>配ったあと、大貧民は最も強い2枚を大富豪に、貧民は最も強い1枚を富豪に渡します。大富豪は好きな2枚を大貧民に、富豪は好きな1枚を貧民に返します。<b>交換は同時</b>なので、大富豪・富豪は<b>もらう札を見る前に</b>返す札を選びます。あなたが返す番なら、札を選んで「返す」を押します。もらった札は緑の枠で示します。</p>
+ <h3>点数とセット</h3>
+ <p>1ゲームごとに大富豪6点・富豪4点・貧民2点・大貧民0点。<b>4ゲームで1セット</b>で、4ゲーム目の大富豪には2点を足します。セットの順位は合計の高い順（同点なら4ゲーム目の順位が上の人）。新しいセットは0点から、交換なしで始め、ブラインドも選び直します（同じセットの中は同じブラインド）。反則上がり・都落ちの人は決まった順位の点です。</p>
  <h3>テーマ（卓と札）</h3>
  <p>この端末の表示だけが変わります。同じ卓の相手には反映されません。</p>
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <h3>操作</h3>
  <p>札をタップするか、指でなぞって選びます。「ヒント」を押すたびに、出せる札を順に選びます。出せる札がないときは自動でパスします。</p>
- <p style="opacity:.6;font-size:12px">版 1</p>
- <div class="btns"><button class="sub" id="reset">点数を0に戻す</button><button id="dc">閉じる</button></div>
+ <p>ルールは日本大富豪連盟の五大公式ルール（革命・8切り・都落ち・しばり・スペ3返し）と反則上がりに合わせています。</p>
+ <p style="opacity:.6;font-size:12px">版 3</p>
+ <div class="btns"><button class="sub" id="reset">セットを最初から</button><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
  <h2>難易度</h2>
@@ -136,6 +159,7 @@
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <div class="btns" id="lbcr"><button id="lbc">閉じて対局に戻る</button></div>
  <div class="btns"><button class="sub" id="home">← ほかのゲーム</button><button class="sub" id="solo">1人で対局（CPU戦）</button></div>
+ <div class="btns"><button class="sub" id="rank" onclick="window.RANK&amp;&amp;RANK.show('daifugo')">成績・ランキング</button></div>
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（途中からなら手札を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs tbs" id="tbs"></div>
@@ -147,152 +171,175 @@
 <script>
 {
 //LOGIC-START
-// 札の番号：0〜51 は 数字×4＋マーク（数字 0＝3 … 12＝2、マーク 0♠ 1♥ 2♣ 3♦）、52＝ジョーカー
+// 札の番号：0〜51 は 数字×4＋マーク（数字 0＝3 … 12＝2、マーク 0♠ 1♥ 2♣ 3♦）、52・53＝ジョーカー（2枚。日本大富豪連盟の公式ルール）
 const RN=['3','4','5','6','7','8','9','10','J','Q','K','A','2','ジョーカー'];
 const SU=['♠','♥','♣','♦'];
-const JK=52,ALL=[...Array(53).keys()],PTS=[3,2,1,0],TT=['大富豪','富豪','貧民','大貧民'];
+const JK=52,ALL=[...Array(54).keys()],isJ=x=>x>=JK,PTS=[6,4,2,0],TT=['大富豪','富豪','貧民','大貧民'];
 const rk=id=>id>>2,su=id=>id&3;
 const sortH=h=>h.sort((a,b)=>a-b); // 番号順＝弱い順（ジョーカーは右端）
-const cname=id=>id==JK?'ジョーカー':SU[su(id)]+RN[rk(id)];
+const cname=id=>isJ(id)?'ジョーカー':SU[su(id)]+RN[rk(id)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const isRev=k=>k.t=='grp'&&k.n>=4||k.t=='seq'&&k.n>=5;
-const str=(k,rev)=>k.j?13:rev?12-k.m:k.m; // 強さ 0〜13
-// 札の組の読み方をすべて返す。t：one（1枚）・grp（同じ数字）・seq（階段）、n 枚数、m 数字（階段は下の端）、s マーク、e 8を含む、j ジョーカー1枚
+const isRev=k=>k.t=='grp'&&k.n>=4; // 革命は同じ数字4枚以上だけ（階段革命は無い。日本大富豪連盟の公式ルール）
+const str=(k,rev)=>k.j||k.jj?13:rev?12-k.m:k.m; // 強さ 0〜13
+// 札の組の読み方をすべて返す。t：one（1枚）・grp（同じ数字）・seq（階段）、n 枚数、m 数字（階段は下の端）、s マーク、e 8を含む、j ジョーカー1枚、jj ジョーカー2枚の組
+// ジョーカーは足りない数字の代わり。階段では 2 の上（革命中は 3 の上）にも置ける（公式ルールブック34・38条の2）
 function kinds(cs){
  const n=cs.length;if(!n)return[];
- if(n==1)return[{t:'one',n,m:rk(cs[0]),s:su(cs[0]),e:rk(cs[0])==5&&cs[0]!=JK,j:cs[0]==JK}];
+ if(n==1)return[{t:'one',n,m:rk(cs[0]),s:su(cs[0]),e:rk(cs[0])==5&&!isJ(cs[0]),j:isJ(cs[0])}];
  // 先に1回なめて、数字もマークもそろっていなければすぐ外す（CPU の読みで何百万回も呼ばれるため）
- let jk=false,e=false,sr=true,ss=true,x0=-1;
- for(const x of cs){if(x==JK){if(jk)return[];jk=true;continue}if(rk(x)==5)e=true;if(x0<0)x0=x;else{if(rk(x)!=rk(x0))sr=false;if(su(x)!=su(x0))ss=false}}
- if(!sr&&!ss||x0<0)return[];
- const nat=jk?cs.filter(x=>x!=JK):cs,out=[];
+ let jk=0,e=false,sr=true,ss=true,x0=-1;
+ for(const x of cs){if(isJ(x)){jk++;continue}if(rk(x)==5)e=true;if(x0<0)x0=x;else{if(rk(x)!=rk(x0))sr=false;if(su(x)!=su(x0))ss=false}}
+ if(x0<0)return n==2?[{t:'grp',n,m:13,e:false,jj:1}]:[]; // ジョーカー2枚の組は最も強い組（20条）
+ if(!sr&&!ss)return[];
+ const nat=jk?cs.filter(x=>!isJ(x)):cs,out=[];
  if(sr&&new Set(cs).size==n)out.push({t:'grp',n,m:rk(x0),e});
  if(n>=3&&ss){
   const rs=nat.map(rk).sort((a,b)=>a-b);
   if(new Set(rs).size==rs.length){
-   const lo=rs[0],hi=rs[rs.length-1],free=(jk?1:0)-(hi-lo+1-rs.length); // 余ったジョーカーは下か上の端に付ける
-   for(let a=0;a<=free;a++){const L=lo-a,H=hi+free-a;if(L>=0&&H<=12)out.push({t:'seq',n,m:L,s:su(nat[0]),e})}
+   const lo=rs[0],hi=rs[rs.length-1],free=jk-(hi-lo+1-rs.length); // 余ったジョーカーは下か上の端に付ける
+   for(let a=0;a<=free;a++){const L=lo-a,H=hi+free-a;if(L>=-1&&H<=13&&(L>=0||H<=12))out.push({t:'seq',n,m:L,s:su(nat[0]),e:false})} // 8を含む階段では8切りにならない（公式ルール）
   }
  }
  return out;
 }
 function beats(a,b,rev){
  if(a.t!=b.t||a.n!=b.n)return false;
+ if(b.jj)return false;if(a.jj)return true; // ジョーカー2枚の組に勝てる組は無い
  if(b.j)return a.m==0&&a.s==0&&!a.j; // ジョーカー1枚に勝てるのはスペードの3だけ
  if(a.j)return true;
  return rev?a.m<b.m:a.m>b.m;
 }
 // 場 tg に出せる読み方のうち、最も強いもの（出せなければ null）
 function pick(cs,tg,rev){
- let b=null;for(const k of kinds(cs))if((!tg||beats(k,tg,rev))&&(!b||str(k,rev)>str(b,rev)))b=k;
+ if(tg&&tg.b&&!tg.j&&!cs.every(x=>isJ(x)||tg.b.includes(''+su(x))))return null;
+ let b=null;for(const k of kinds(cs))if(k.t=='seq'&&(rev?k.m+k.n>13:k.m<0))continue;else if((!tg||beats(k,tg,rev))&&(!b||str(k,rev)>str(b,rev)))b=k;
  return b;
 }
 // 出せる組み合わせをすべて作る
 function gen(h,tg,rev){
- const jk=h.includes(JK),by=Array.from({length:13},()=>[]),out=[],seen=new Set();
- for(const x of h)if(x!=JK)by[rk(x)].push(x);
+ const J=h.filter(isJ),jc=J.length,by=Array.from({length:13},()=>[]),out=[],seen=new Set();
+ for(const x of h)if(!isJ(x))by[rk(x)].push(x);
  const add=cs=>{const k=cs.slice().sort((a,b)=>a-b).join();if(!seen.has(k)){seen.add(k);out.push(cs)}};
  const want=t=>!tg||tg.t==t;
- if(want('one')){for(let r=0;r<13;r++)(r?by[r].slice(0,1):by[r]).forEach(x=>add([x]));if(jk)add([JK])}
+ if(want('one')){for(let r=0;r<13;r++)(r?by[r].slice(0,1):by[r]).forEach(x=>add([x]));if(jc)add([J[0]])}
  if(want('grp'))for(let r=0;r<13;r++){
   const c=by[r].length;
   for(let n=2;n<=c;n++)add(by[r].slice(0,n));
-  if(jk&&c)for(let n=2;n<=c+1;n++)add(by[r].slice(0,n-1).concat(JK));
+  if(c)for(let j=1;j<=jc;j++)for(let n=1;n<=c;n++)add(by[r].slice(0,n).concat(J.slice(0,j)));
  }
- if(want('seq'))for(let s=0;s<4;s++)for(let lo=0;lo<=10;lo++){
+ if(want('grp')&&jc==2)add(J.slice());
+ if(want('seq'))for(let s=0;s<4;s++)for(let lo=-1;lo<=11;lo++){
   const cs=[];let used=0;
-  for(let r=lo;r<=12;r++){
+  for(let r=lo;r<=13;r++){
    const y=r*4+s;
-   if(h.includes(y))cs.push(y);else if(jk&&!used){used=1;cs.push(JK)}else break;
+   if(r>=0&&r<=12&&h.includes(y))cs.push(y);else if(used<jc)cs.push(J[used++]);else break;
    if(cs.length>=3)add(cs.slice());
   }
  }
  return out.filter(cs=>(!tg||tg.n==cs.length)&&pick(cs,tg,rev));
 }
 // ── 進行（画面とシミュレーションで同じものを使う） ──
-const actv=S=>[0,1,2,3].filter(q=>!S.fin.includes(q)&&q!=S.ochi);
-const nextA=(S,p)=>{for(let i=1;i<=4;i++){const q=(p+i)%4;if(!S.fin.includes(q)&&q!=S.ochi)return q}return-1};
+const gone=(S,q)=>S.fin.includes(q)||q==S.ochi||!!S.bad&&S.bad.includes(q); // 上がった・都落ち・反則上がり
+const actv=S=>[0,1,2,3].filter(q=>!gone(S,q));
+const nextA=(S,p)=>{for(let i=1;i<=4;i++){const q=(p+i)%4;if(!gone(S,q))return q}return-1};
+// 反則上がり：最後の手に 2（革命中は3）・ジョーカー・8切りになる8・♠3の1枚 を含む（日本大富豪連盟 公式ルールブック 47・60・61条）
+const foul=(cs,rev)=>cs.some(isJ)||cs.some(x=>rk(x)==(rev?0:12))||cs.every(x=>rk(x)==5)||!rev&&cs.length==1&&cs[0]==0;
+const sig=cs=>cs.some(isJ)?null:[...new Set(cs.map(su))].sort().join(); // しばりの比べ方：出した札のマークの組（ジョーカー入りは縛りを始めない）
 // p が cs を出す（null はパス）。起きたことを返す
 function step(S,p,cs){
- const E={};
+ const E={};S.pd=S.pd||[];
+ // パスした人（S.pd）は場が流れるまで飛ばす（公式ルールブック16条）。最後に出した人まで戻ったら流れる
+ const adv=from=>{const A=actv(S),lp=S.last.p;for(let i=1;i<=4;i++){const q=(from+i)%4;if(!A.includes(q))continue;if(q==lp)return-1;if(!S.pd.includes(q))return q}return-1};
+ const flow=lp=>{E.flow=1;S.last=null;S.pd=[];S.sg=null;if(S.fld)S.fld.dead=1;const A=actv(S);S.turn=A.includes(lp)?lp:nextA(S,lp)};
  if(!cs){
-  E.pass=1;S.passes++;
+  E.pass=1;S.pd.push(p);
   (S.pz||(S.pz=[])).push({q:p,k:S.last.k,r:S.rev}); // パスの記録（達人の読みに使う）
-  const A=actv(S),lp=S.last.p,need=A.includes(lp)?A.length-1:A.length;
-  if(S.passes>=need){E.flow=1;S.last=null;S.passes=0;if(S.fld)S.fld.dead=1;S.turn=A.includes(lp)?lp:nextA(S,lp)}
-  else S.turn=nextA(S,p);
+  const t=adv(p);if(t<0)flow(S.last.p);else S.turn=t;
   return E;
  }
- const tg=S.last&&S.last.k,k=pick(cs,tg,S.rev);
+ const tg=S.last&&S.last.k,k=pick(cs,tg,S.rev),r0=S.rev,sg=sig(cs);
+ if(tg&&tg.b)k.b=tg.b;else if(tg&&sg&&sg==S.sg){k.b=sg;E.lock=sg} // 同じマークが2回続いたら、場が流れるまでそのマークだけ（スートしばり）
+ S.sg=sg;
  S.hands[p]=S.hands[p].filter(x=>!cs.includes(x));S.out.push(...cs);
- S.last={p,k,cs};S.fld={p,cs:cs.slice()};S.passes=0;E.k=k;
+ S.last={p,k,cs};S.fld={p,cs:cs.slice()};E.k=k;
  if(isRev(k)){S.rev^=1;E.rev=S.rev?1:2}
- const cut=k.e?'8':tg&&tg.j?'s3':'';
+ const cut=k.e?'8':tg&&tg.j?'s3':top(k)?'top':'';
  if(!S.hands[p].length){
-  S.fin.push(p);E.fin=1;
-  // 都落ち：前の回の大富豪より先に誰かが上がったら、大富豪はその場で最下位
-  if(S.fin.length==1&&S.rich>=0&&S.rich!=p&&S.ochi<0){S.ochi=S.rich;E.ochi=S.rich}
+  if(foul(cs,r0)){(S.bad||(S.bad=[])).push(p);E.foul=1} // 反則上がりは下から順に決まる
+  else{
+   S.fin.push(p);E.fin=1;
+   // 都落ち：前の回の大富豪より先に誰かが上がったら、大富豪はその場で最下位（反則上がりの人数だけ繰り上がる）
+   if(S.fin.length==1&&S.rich>=0&&S.rich!=p&&S.ochi<0&&!gone(S,S.rich)){S.ochi=S.rich;E.ochi=S.rich}
+  }
  }
  const A=actv(S);
- if(A.length<=1){S.fin.push(...A);if(S.ochi>=0)S.fin.push(S.ochi);S.phase='over';S.turn=-1;E.over=1;return E}
- if(cut){E.cut=cut;S.last=null;S.passes=0;S.fld.dead=1;S.turn=A.includes(p)?p:nextA(S,p);return E}
- S.turn=nextA(S,p);
+ if(A.length<=1){S.fin.push(...A);if(S.ochi>=0)S.fin.push(S.ochi);if(S.bad)S.fin.push(...S.bad.slice().reverse());S.phase='over';S.turn=-1;E.over=1;return E}
+ if(cut){E.cut=cut;S.last=null;S.pd=[];S.sg=null;S.fld.dead=1;S.turn=A.includes(p)?p:nextA(S,p);return E}
+ const t=adv(p);if(t<0)flow(p);else S.turn=t;
  return E;
 }
 // 配る。2回目から（title＝前の回の席ごとの順位）は、貧しい側が最も強い札を渡す
-function newRound(title){
- const d=shuffle(ALL.slice()),o=Math.floor(Math.random()*4),hands=[[],[],[],[]];
+function newRound(title,bl){
+ bl=bl||shuffle(ALL.filter(x=>!isJ(x))).slice(0,2); // ブラインド：ジョーカー以外の2枚を伏せて抜き、1人13枚にする（公式ルールブック80条）
+ const f0=[3,2,1,0,7].find(x=>!bl.includes(x)); // ♦3 から始める。♦3 が抜かれていたら次に弱い札
+ const d=shuffle(ALL.filter(x=>!bl.includes(x))),o=Math.floor(Math.random()*4),hands=[[],[],[],[]];
  d.forEach((x,i)=>hands[(i+o)%4].push(x));hands.forEach(sortH);
- const R={hands,title:title||null,rich:title?title.indexOf(0):-1,out:[],rev:0,last:null,fld:null,passes:0,pz:[],fin:[],ochi:-1,phase:'play',turn:hands.findIndex(h=>h.includes(3)),q:[],gv:[]};
+ const R={hands,bl,f0,title:title||null,rich:title?title.indexOf(0):-1,out:[],rev:0,last:null,fld:null,pd:[],sg:null,bad:[],pz:[],fin:[],ochi:-1,phase:'play',turn:hands.findIndex(h=>h.includes(f0)),q:[],gv:[]};
  if(title){
-  for(const[a,b,k]of[[3,0,2],[2,1,1]]){const f=title.indexOf(a);move(R,f,title.indexOf(b),R.hands[f].slice(-k))}
+  // 交換は同時（公式ルールブック66条）：貧しい側の最も強い札はまだ渡さず、富む側は受け取る前に返す札を選ぶ
+  R.pend=[[3,0,2],[2,1,1]].map(([a,b,k])=>{const f=title.indexOf(a);return{f,t:title.indexOf(b),cs:R.hands[f].slice(-k)}});
   R.phase='xchg';R.turn=title.indexOf(0);R.q=[title.indexOf(1)];
  }
  return R;
 }
 function move(R,f,t,cs){R.hands[f]=R.hands[f].filter(x=>!cs.includes(x));R.hands[t]=sortH(R.hands[t].concat(cs));R.gv.push({f,t,cs:cs.slice()})}
 const nBack=(R,p)=>R.title[p]==0?2:1;
-// 富む側 p が札を返す。全員返したら大貧民から始める
+// 富む側 p が返す札を決める。全員決めたら一度に入れ替えて、大貧民から始める
 function giveBack(R,p,cs){
- move(R,p,R.title.indexOf(3-R.title[p]),cs);
- if(R.q.length)R.turn=R.q.shift();else{R.phase='play';R.turn=R.title.indexOf(3)}
+ R.pend.push({f:p,t:R.title.indexOf(3-R.title[p]),cs:cs.slice()});
+ if(R.q.length){R.turn=R.q.shift();return}
+ for(const g of R.pend)R.hands[g.f]=R.hands[g.f].filter(x=>!g.cs.includes(x));
+ for(const g of R.pend)move(R,g.f,g.t,g.cs); // 先に全員の手から抜くので、返した札がもらった札に混ざらない
+ R.pend=null;R.phase='play';R.turn=R.title.indexOf(3);
 }
 
 // ── CPU の頭脳 ──
 // 手札を「出し切るのに何手かかるか＋弱い手の重さ」に分けて量る（小さいほど良い）
 const memo=new Map();
+// ジョーカー2枚の組・6枚の組・ジョーカーを2の上（革命中は3の上）に置いた階段は、誰も返せないので場が流れる（17条）
+const top=k=>!!k.jj||k.t=='grp'&&k.n>=6||k.t=='seq'&&(k.m<0||k.m+k.n>13);
 const wk=(k,rev)=>k.j?0:k.m==5?1:(rev?k.m:12-k.m)*(k.t=='one'?.8:.45);
 function dfs(h,rev){
  if(!h.length)return 0;
  const key=h.join()+'|'+rev,hit=memo.get(key);if(hit!=null)return hit;
- const x=h[0],jk=h[h.length-1]==JK;let best=1e9;
+ const x=h[0],n=h.length,jc=(h[n-1]>=JK)+(n>1&&h[n-2]>=JK),J=h.slice(n-jc);let best=1e9;
  const tr=(cs,k)=>{const c=10+wk(k,rev)+dfs(h.filter(y=>!cs.includes(y)),rev);if(c<best)best=c};
- if(x==JK)best=10;
+ if(isJ(x))best=10;
  else{
-  const r=rk(x),same=h.filter(y=>y!=JK&&rk(y)==r);
+  const r=rk(x),same=h.filter(y=>!isJ(y)&&rk(y)==r);
   tr([x],{t:'one',m:r});
   if(same.length>1)tr(same,{t:'grp',m:r});
-  if(jk)tr(same.concat(JK),{t:'grp',m:r});
+  for(let j=1;j<=jc;j++)tr(same.concat(J.slice(0,j)),{t:'grp',m:r});
   let cs=[x],used=0;
-  for(let q=r+1;q<=12;q++){const y=q*4+su(x);if(h.includes(y))cs=cs.concat(y);else if(jk&&!used){used=1;cs=cs.concat(JK)}else break;if(cs.length>=3)tr(cs,{t:'seq',m:r})}
+  for(let q=r+1;q<=12;q++){const y=q*4+su(x);if(h.includes(y))cs=cs.concat(y);else if(used<jc)cs=cs.concat(J[used++]);else break;if(cs.length>=3)tr(cs,{t:'seq',m:r})}
  }
  if(memo.size>300000)memo.clear();
  memo.set(key,best);return best;
 }
 // 手札の重さ：手数が少なく、弱い1枚が少なく、ジョーカー・最も強い数字・8を持っているほど良い
-function val(h,rev){let c=dfs(h,rev);for(const x of h)c-=x==JK?6:rk(x)==(rev?0:12)?3:rk(x)==5?2:0;return c}
+function val(h,rev){let c=dfs(h,rev);for(const x of h)c-=isJ(x)?6:rk(x)==(rev?0:12)?3:rk(x)==5?2:0;return c}
 function aiPlay(S,p){
  // 段：初級＝出せれば弱い札を必ず出す、中級＝手札の組み立てを考える（出た札は記憶しない）、上級＝出た札を記憶し、相手の手札を予想して最後まで読む、
  // 達人＝上級に加え、パスと札の交換から相手の手札を推し量り、候補と局面を増やして読む（どの段も相手の手札は見ない）
  const h=S.hands[p],tg=S.last?S.last.k:null,lv=lvOf(S,p),rev=S.rev;
  const opts=gen(h,tg,rev);if(!opts.length)return null;
- const fin=opts.find(o=>o.length==h.length);if(fin)return fin;
- if(lv<1){const key=o=>(o.includes(JK)?50:0)+str(pick(o,tg,rev),rev)-o.length*.01;return opts.reduce((a,b)=>key(b)<key(a)?b:a)}
+ const fin=opts.find(o=>o.length==h.length&&!foul(o,rev));if(fin)return fin;
+ if(lv<1){const key=o=>(o.some(isJ)?50:0)+str(pick(o,tg,rev),rev)-o.length*.01;return opts.reduce((a,b)=>key(b)<key(a)?b:a)}
  const emin=Math.min(...actv(S).filter(q=>q!=p).map(q=>S.hands[q].length));
  const ev=o=>{
   const k=pick(o,tg,rev),nr=rev^(isRev(k)?1:0),rest=h.filter(x=>!o.includes(x));
   let s=val(rest,nr);
-  const cut=k.e||tg&&tg.j,one=kinds(rest).length>0;
+  const cut=k.e||tg&&tg.j||top(k),one=kinds(rest).length>0&&!foul(rest,nr);
   // 達人の読みの中の自分の手番（S.xr＝p+1）：配り直した局面の手札で、誰も返せない手はもう一度出せる手と同じに見る（相手は中級のまま）
   const X=S.xr==p+1,ctl=cut||X&&actv(S).every(q=>q==p||!gen(S.hands[q],k,nr).length);
   if(one)s-=ctl?1000:100;                   // 次で上がれる
@@ -308,7 +355,7 @@ function aiPlay(S,p){
  let best=null,bs=1e9;
  for(const o of opts){const s=ev(o);if(s<bs){bs=s;best=o}}
  if(!tg)return best;
- return bs<=val(h,rev)+(emin<=3?(S.xr==p+1&&S.rich==p&&!S.fin.length?1e9:25):3)?best:null; // 都落ちがかかる大富豪は、相手が残り少なければパスしない
+ return bs<=val(h,rev)+(emin<=3?(S.xr==p+1&&S.rich==p&&!S.fin.length&&S.ochi<0?1e9:25):3)?best:null; // 都落ちがかかる大富豪は、相手が残り少なければパスしない
 }
 // 上級・達人：まだ見ていない札を相手に配り直した「ありうる局面」を何通りか作り、
 // 候補の手ごとに最後まで打ち切って、自分の順位の点が最も高い手を選ぶ（本当の手札は見ない）
@@ -321,7 +368,7 @@ function look(S,p,cands,ex){
   else if(g.t==p&&S.title&&S.title[g.f]>S.title[p])cap[g.f]=Math.min(cap[g.f],...g.cs); // 貧しい側は最も強い札を渡す
  }
  const unseen=ALL.filter(x=>!h.includes(x)&&!S.out.includes(x)&&!fix.some(f=>f.includes(x)));
- const pz=ex?(S.pz||[]).filter(z=>z.q!=p&&!S.fin.includes(z.q)):[],ord=[0,1,2,3].sort((a,b)=>cap[a]-cap[b]);
+ const pz=ex?(S.pz||[]).filter(z=>z.q!=p&&!gone(S,z.q)):[],ord=[0,1,2,3].sort((a,b)=>cap[a]-cap[b]);
  const deal1=()=>{
   const u=shuffle(unseen.slice()),hs=S.hands.map((x,q)=>q==p?h.slice():fix[q].slice());
   for(const q of ord)if(q!=p)for(let need=S.hands[q].length-hs[q].length;need>0;need--){let i=u.findIndex(x=>x<cap[q]);if(i<0)i=0;hs[q].push(u.splice(i,1)[0])}
@@ -333,10 +380,10 @@ function look(S,p,cands,ex){
   return b;
  };
  const run=(cs,hands,dl)=>{ // dl：この時刻を過ぎたら打ち切りをやめて -1（その局面は数えない）
-  const T={...S,hands,out:S.out.slice(),fin:S.fin.slice(),fld:null,pz:[],lvs:null,lv:1,sim:1,xr:ex?p+1:0};
+  const T={...S,hands,out:S.out.slice(),fin:S.fin.slice(),pd:(S.pd||[]).slice(),bad:(S.bad||[]).slice(),fld:null,pz:[],lvs:null,lv:1,sim:1,xr:ex?p+1:0};
   step(T,p,cs);
-  for(let n=0;n<400&&T.phase!='over'&&!T.fin.includes(p)&&T.ochi!=p;n++){if(dl&&Date.now()>dl)return-1;const q=T.turn;step(T,q,aiPlay(T,q))}
-  return T.ochi==p?0:T.fin.includes(p)?PTS[T.fin.indexOf(p)]:PTS[actv(T).length>1?2:3];
+  for(let n=0;n<400&&T.phase!='over'&&!gone(T,p);n++){if(dl&&Date.now()>dl)return-1;const q=T.turn;step(T,q,aiPlay(T,q))}
+  return T.bad.includes(p)?PTS[3-T.bad.indexOf(p)]:T.ochi==p?PTS[3-T.bad.length]:T.fin.includes(p)?PTS[T.fin.indexOf(p)]:PTS[actv(T).length>1?2:3];
  };
  const w=cands.map(()=>0);
  const t0=Date.now(),lim=ex?700:350; // 時間の上限：手札が多い序盤でも待たせない（最低1局面は読む）
@@ -353,7 +400,7 @@ function look(S,p,cands,ex){
 // 返す札：残した手札が最も良くなる組み合わせ
 function aiBack(S,p){
  const h=S.hands[p],k=nBack(S,p);let best=null,bs=1e9;
- const tryc=cs=>{const s=val(h.filter(x=>!cs.includes(x)),0)+cs.reduce((a,x)=>a+(x==JK?13:rk(x)),0)*.5;if(s<bs){bs=s;best=cs}};
+ const tryc=cs=>{const s=val(h.filter(x=>!cs.includes(x)),0)+cs.reduce((a,x)=>a+(isJ(x)?13:rk(x)),0)*.5;if(s<bs){bs=s;best=cs}};
  for(let i=0;i<h.length;i++)if(k==1)tryc([h[i]]);else for(let j=i+1;j<h.length;j++)tryc([h[i],h[j]]);
  return best;
 }
@@ -371,12 +418,15 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); // 名�
 const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==0?myName():CPU[p]);
 // CPU の手番・配り直しを進めるのは、座っている人のうち一番若い席の端末
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
-const save=()=>{try{localStorage.setItem('dfg-score',JSON.stringify(S.score))}catch(e){}};
+// 1人対局は局面ごと残す（開き直したら続きから。回の番号・前回の順位も）
+const save=()=>{try{localStorage.setItem('dfg-score',JSON.stringify(S.score));localStorage.setItem('dfg-st',JSON.stringify({...S,sel:[]}))}catch(e){}};
 const LV=['初級','中級','上級','達人'];
 const lvRaw=p=>S.lvs?S.lvs[p]:S.lv??1,lvName=v=>typeof v=='string'?v.slice(2)+'のまね':LV[v]||LV[1];
 // 席ごとの段を端末に残す（前の 'dfg-lv' があれば全席それに）
 const loadLvs=()=>{try{const a=JSON.parse(localStorage.getItem('dfg-lvs'));if(Array.isArray(a)&&a.length==4)return a;const v=localStorage.getItem('dfg-lv');if(v!=null&&+v>=0&&+v<=3)return[+v,+v,+v,+v]}catch(e){}return[1,1,1,1]};
-const loadScore=()=>{try{const v=JSON.parse(localStorage.getItem('dfg-score'));if(Array.isArray(v)&&v.length==4)return v}catch(e){}return[0,0,0,0]};
+const okScore=v=>Array.isArray(v)&&v.length==4&&v.every(x=>x!==null&&x!==''&&Number.isFinite(+x)); // 壊れた保存（文字など）は使わない
+const loadScore=()=>{try{const v=JSON.parse(localStorage.getItem('dfg-score'));if(okScore(v))return v.map(Number)}catch(e){}return[0,0,0,0]};
+const loadSt=()=>{try{const d=JSON.parse(localStorage.getItem('dfg-st'));if(d&&Array.isArray(d.hands)&&d.hands.length==4&&d.phase&&okScore(d.score)){d.score=d.score.map(Number);d.sel=[];d.rnd=Math.min(+d.rnd||1,4);return d}}catch(e){}return null};
 
 // 札の絵は Adrian Kennard さんの SVG トランプ（CC0、www.me.uk/cards）
 const CR=['3','4','5','6','7','8','9','T','J','Q','K','A','2'],CS='SHCD';
@@ -391,37 +441,42 @@ function setSkin(k){
 }
 try{setSkin(localStorage.getItem('ddz-skin')||'')}catch(e){setSkin('')}
 function card(id,x=''){
- const f=id==JK?'1J':CR[rk(id)]+CS[su(id)];
+ const f=id==JK?'1J':id>JK?'2J':CR[rk(id)]+CS[su(id)];
  return`<div class="cd ${x}" data-id="${id}"><img src="${CD}/${f}.svg" alt="${cname(id)}" draggable="false"></div>`;
 }
 const sgn=v=>(v>0?'＋':v<0?'−':'±')+Math.abs(v);
-const place=p=>S.ochi==p?3:S.fin.indexOf(p);
+const place=p=>S.phase=='over'?S.fin.indexOf(p):S.ochi==p?3:S.fin.indexOf(p);
 function role(p){
- const i=S.phase=='over'||S.fin.includes(p)||S.ochi==p?place(p):-1;
- if(i>=0)return`<span class="role ld">${S.ochi==p?'都落ち・':''}${TT[i]}</span>`;
+ const i=S.phase=='over'||S.fin.includes(p)||S.ochi==p?place(p):-1,bad=S.bad&&S.bad.includes(p);
+ if(i>=0)return`<span class="role ld">${S.ochi==p?'都落ち・':bad?'反則上がり・':''}${TT[i]}</span>`;
+ if(bad)return'<span class="role ld">反則上がり</span>';
  return S.title?`<span class="role">前回 ${TT[S.title[p]]}</span>`:'';
 }
 const dl=p=>S.res?`<b class="dl ${S.res.d[p]>0?'plus':'minus'}">${sgn(S.res.d[p])}</b>`:'';
 const bub=p=>{const z=S.shown[p];return`<div class="bz">${z?`<span class="bub ${z.y?'y':''}">${z.txt}</span>`:''}</div>`};
 // 従う番に、何を出せばよいかを文で示す
-const need=(k,cs)=>k.j?'ジョーカーにはスペードの3だけが勝てます。出すか、パスします':`${kname(k,cs)}より強い${k.t=='one'?'1枚':k.t=='grp'?`同じ数字${k.n}枚`:`同じマークの${k.n}枚の階段`}を出すか、パスします`;
-const kname=(k,cs)=>k.t=='one'?cname(cs[0]):k.t=='grp'?`${RN[k.m]}が${k.n}枚`:`${SU[k.s]}の階段（${k.n}枚）`;
+const need=(k,cs)=>(k.b&&!k.j?`${k.b.split(',').map(x=>SU[x]).join('')}しばり中。`:'')+(k.j?'ジョーカーに勝てるのは♠3だけ。出すか、パス':k.t=='one'?`${cname(cs[0])}より強い1枚を出すか、パス`:k.t=='grp'?`${RN[k.m]}の${k.n}枚組より強い${k.n}枚組を出すか、パス`:`より強い${k.n}枚の階段（同じマーク）を出すか、パス`);
+const kname=(k,cs)=>k.jj?'ジョーカー2枚':k.t=='one'?cname(cs[0]):k.t=='grp'?`${RN[k.m]}が${k.n}枚`:`${SU[k.s]}の階段（${k.n}枚）`;
+let revSeen=null;
+const fx=t=>{const e=$('#fx');e.innerHTML=`<b>${t}</b>`;e.hidden=false;clearTimeout(fx.t);fx.t=setTimeout(()=>e.hidden=true,1300)};
 function render(){
  {const cs=[0,1,2,3].filter(p=>!human(p)),ls=[...new Set(cs.map(p=>lvName(lvRaw(p))))];$('#lvb').textContent='CPU：'+(ls.length==1?ls[0]:ls.length?'混合':lvName(lvRaw((ME+1)%4)))}
- $('#top h1').textContent=ON?'卓'+ON.t:'大富豪';$('#rst').hidden=!!ON; // 卓では全員の対局なので出さない
+ $('#top h1').textContent=ON?'卓'+ON.t:'大富豪';$('#rst').hidden=!!ON;$('#reset').hidden=!!ON; // 卓では全員の対局なので出さない
  for(const i of[1,2,3]){
   const p=(ME+i)%4,n=S.hands[p].length,el=$('#o'+i);
   el.className='opp'+(S.turn==p&&S.phase!='over'?' on':'');
-  el.innerHTML=`<div class="av c${p}">${nm(p)[0]}<span class="cnt ${n&&n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span>${role(p)}<span class="sc">${S.score[p]}点</span>${dl(p)}</div>${bub(p)}`;
+  el.innerHTML=`<div class="fan">${'<div class="bk"></div>'.repeat(n)}</div><div class="av c${p}">${nm(p)[0]}<span class="cnt ${n&&n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span>${role(p)}<span class="sc">${S.score[p]}点</span>${dl(p)}</div>${bub(p)}`;
  }
  $('#mine').className=S.turn==ME&&S.phase!='over'?'on':'';
+ document.body.classList.toggle('revon',!!S.rev&&S.phase!='over');
+ {if(revSeen&&revSeen.r==S.rnd&&revSeen.v!=S.rev&&S.out.length)fx(S.rev?'革命！':'革命返し！');revSeen={r:S.rnd,v:S.rev}} // 卓の相手の手でも出るように、描くときに変わったかで見る
  $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span>${role(ME)}<span class="sc">${S.score[ME]}点</span>${dl(ME)}</div>${S.shown[ME]?bub(ME):''}`;
- $('#info').innerHTML=`第${S.rnd}回${S.rev?'　<b class="rv">革命中（強さが逆）</b>':''}`;
+ $('#info').innerHTML=`第${S.rnd}ゲーム／4${S.rev?'　<b class="rv">革命中（強さが逆）</b>':''}${S.last&&S.last.k.b?`　<b class="rv">${S.last.k.b.split(',').map(x=>SU[x]).join('')}しばり</b>`:''}`;
  drawField();
  const me=ME;
  let turnTxt='';
- if(S.phase=='xchg')turnTxt=S.turn==me?`${nm(S.gv.find(g=>g.t==me).f)}に返す札を${nBack(S,me)}枚選んでください`:`${nm(S.turn)}が返す札を選んでいます…`;
- else if(S.phase=='play')turnTxt=S.fin.includes(me)||S.ochi==me?`あなたは${TT[place(me)]}です。ほかの人を待っています`:S.turn==me?(S.last?'あなたの番です。'+need(S.last.k,S.last.cs):'あなたの番です。好きな形で出せます'):`${nm(S.turn)}が考えています…`;
+ if(S.phase=='xchg')turnTxt=S.turn==me?`${nm(S.title.indexOf(3-S.title[me]))}に返す札を${nBack(S,me)}枚選んでください（受け取る前に決めます）`:`${nm(S.turn)}が返す札を選んでいます…`;
+ else if(S.phase=='play')turnTxt=S.bad&&S.bad.includes(me)?'あなたは反則上がりです。ほかの人を待っています':S.fin.includes(me)||S.ochi==me?`あなたは${TT[place(me)]}です。ほかの人を待っています`:S.turn==me?(S.last?'あなたの番です。'+need(S.last.k,S.last.cs):'あなたの番です。好きな形で出せます'):`${nm(S.turn)}が考えています…`;
  // 交換でやりとりした札（自分の分だけ）
  const gx=S.out.length?'':S.gv.filter(g=>g.f==me||g.t==me).map(g=>g.f==me?`${nm(g.t)}に ${g.cs.map(cname).join('・')} を渡しました`:`${nm(g.f)}から ${g.cs.map(cname).join('・')} をもらいました`).join('。');
  const msg=S.phase=='over'&&S.res?`あなたは${TT[place(me)]}${place(me)<=1?'！':'です'}`:S.msg||gx;
@@ -440,7 +495,7 @@ function drawField(){
 }
 function drawAct(){
  const a=$('#bs');
- if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="bn">次の対局</button>`:'';return}
+ if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="bn">${S.res&&S.res.set?'次のセット':'次のゲーム'}</button>`:'';return}
  if(S.turn!=ME){a.innerHTML='';return}
  if(S.phase=='xchg'){const k=nBack(S,ME);a.innerHTML=`<button class="go" id="bx" ${S.sel.length==k?'':'disabled'}>${k}枚を返す</button>`;return}
  const can=!S.last||gen(S.hands[ME],S.last.k,S.rev).length;
@@ -448,14 +503,14 @@ function drawAct(){
 }
 function drawHand(){
  const el=$('#hand'),h=S.hands[ME],W=el.clientWidth||320,land=innerWidth>innerHeight;
- // 横画面は手札を大きく1列、縦画面は幅に合わせて2段まで
+ // 手札は1列（定番アプリと同じ）。縦画面で重ねすぎる（18px 未満）ときだけ2段
  const cw=Math.round(land?Math.min(92,Math.max(48,innerHeight*.19)):Math.min(86,Math.max(44,innerWidth*.19),innerHeight*.115));
  const rs=document.documentElement.style;
  rs.setProperty('--cw',cw+'px');
  rs.setProperty('--fw',Math.round(land?Math.min(64,Math.max(36,innerHeight*.12)):Math.min(66,Math.max(40,innerWidth*.15),innerHeight*.085))+'px');
  const n=h.length;if(!n){el.innerHTML='';return}
  const got=S.out.length?[]:S.gv.filter(g=>g.t==ME).flatMap(g=>g.cs);
- const maxPer=Math.max(1,Math.floor((W-cw-8)/30)+1),rows=Math.ceil(n/maxPer),per=Math.ceil(n/rows);
+ const maxPer=Math.max(1,Math.floor((W-cw-8)/(land?30:18))+1),rows=Math.ceil(n/maxPer),per=Math.ceil(n/rows);
  const step=Math.min(cw*.62,per>1?(W-cw-8)/(per-1):cw);
  let html='';
  for(let i=0;i<rows;i++)html+=`<div class="row">${h.slice(i*per,(i+1)*per).map((id,j)=>card(id,(S.sel.includes(id)?'up ':'')+(got.includes(id)?'nw':'')).replace('class="cd',`style="margin-left:${j?step-cw:0}px" class="cd`)).join('')}</div>`;
@@ -476,16 +531,19 @@ function drawRes(){
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;
  const i=place(ME),win=i<=1;
  el.innerHTML=`<h2 class="${win?'win':'lose'}">${TT[i]}${win?'！':'…'}</h2>
- <p class="sub">第${S.rnd}回の結果${S.ochi>=0?`（${nm(S.ochi)}は都落ち）`:''}</p>
+ <p class="sub">第${S.rnd}ゲームの結果${S.ochi>=0?`（${nm(S.ochi)}は都落ち）`:''}</p>
  <table>${S.fin.map((q,j)=>`<tr><td>${j+1}. ${TT[j]}　${nm(q)}</td><td>${sgn(R.d[q])}点</td></tr>`).join('')}
- <tr class="tot"><td>あなたの合計</td><td style="color:${win?'#d9661f':'#2554b8'}">${S.score[ME]}点</td></tr></table>
- <div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">次の対局</button></div>`;
+ ${R.set?'':`<tr class="tot"><td>あなたのセットの合計（${S.rnd}／4ゲーム）</td><td style="color:${win?'#d9661f':'#2554b8'}">${S.score[ME]}点</td></tr>`}</table>
+ ${R.set?`<p class="sub">セットの結果（4ゲームの合計）</p><table>${R.set.map((q,j)=>`<tr${q==ME?' class="tot"':''}><td>${j+1}位　${nm(q)}</td><td>${S.score[q]}点</td></tr>`).join('')}</table>`:''}
+ <div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">${R.set?'次のセット':'次のゲーム'}</button></div>`;
 }
 
-function deal(keep,title,rnd){
- const R=newRound(title);
+// rnd：セットの中で何ゲーム目か。4ゲームで1セット（公式ルールブック77条9）。新しいセットは点を0にし、交換・都落ちなしで、ブラインドを選び直す（13・80条）
+function deal(keep,title,rnd,bl){
+ if(rnd>=4){keep=[0,0,0,0];title=null;rnd=0;bl=null}
+ const R=newRound(title,bl);
  S={v:S&&S.v||0,score:keep||(ON?[0,0,0,0]:loadScore()),lvs:ON&&S&&S.lvs||loadLvs(),rnd:(rnd||0)+1,...R,shown:[null,null,null,null],sel:[],res:null,msg:''};
- S.msg=title?'札の交換：大貧民は大富豪に2枚、貧民は富豪に1枚、最も強い札を渡しました':`${nm(S.turn)}（♦3を持つ人）から始めます`;
+ S.msg=title?'札の交換：大貧民は大富豪に最も強い2枚、貧民は富豪に最も強い1枚を渡します。大富豪・富豪は受け取る前に返す札を選び、同時に入れ替えます':`${nm(S.turn)}（${cname(S.f0)}を持つ人）から始めます`;
  hintI=-1;fkey=null;
 }
 function backStep(p,cs){
@@ -495,13 +553,15 @@ function backStep(p,cs){
 }
 function playStep(p,cs,auto){
  const E=step(S,p,cs);
- if(E.pass){S.shown[p]={txt:auto?'パス（出せる札なし）':'パス'};S.msg=`${nm(p)}：パス${auto?'（出せる札がありません）':''}`;if(E.flow){S.shown=[null,null,null,null];S.msg=`場が流れました。${nm(S.turn)}から出します`}}
+ if(E.pass){S.shown[p]={txt:auto?'パス（出せる札なし）':'パス'};S.msg=`${nm(p)}：パス${auto?'（出せる札がありません）':''}。この場はもう出せません`;if(E.flow){S.shown=[null,null,null,null];S.msg=`場が流れました。${nm(S.turn)}から出します`}}
  else{
   const k=E.k,t=[];
   S.shown=S.shown.map((z,q)=>q==p?{txt:kname(k,cs),y:1}:z&&z.txt=='パス'?z:null);
   if(E.rev)t.push(E.rev==1?'革命！ 強さが逆になります':'革命返し！ 強さが元に戻ります');
-  if(E.cut)t.push(E.cut=='8'?'8切り！':'スペ3返し！');
+  if(E.lock)t.push(`${E.lock.split(',').map(x=>SU[x]).join('')}しばり！ 場が流れるまで同じマークだけ`);
+  if(E.cut)t.push(E.cut=='8'?'8切り！':E.cut=='s3'?'スペ3返し！':'返せる札が無いので場が流れます');
   if(E.fin)t.push(`${nm(p)}が上がり！`);
+  if(E.foul)t.push(`${nm(p)}は反則上がり（最後に 2・ジョーカー・8切り・♠3 を出した）`);
   if(E.ochi!=null)t.push(`${nm(E.ochi)}は都落ち…`);
   if(E.cut&&!E.over){S.shown=[null,null,null,null];S.shown[p]={txt:kname(k,cs),y:1};t.push(`${nm(S.turn)}から出し直します`)}
   S.msg=`${nm(p)}：${kname(k,cs)}${t.length?'。'+t.join(' '):''}`;
@@ -512,8 +572,9 @@ function playStep(p,cs,auto){
 }
 function end(){
  const d=[0,0,0,0],nt=[0,0,0,0];
- S.fin.forEach((q,i)=>{d[q]=PTS[i];nt[q]=i;S.score[q]+=PTS[i]});
- S.nt=nt;S.turn=-1;S.hideRes=0;S.res={k:Date.now(),d};
+ const last=S.rnd>=4; // セットの最後のゲームは大富豪に2点を足す（公式ルールブック79条の2）
+ S.fin.forEach((q,i)=>{d[q]=PTS[i]+(last&&!i?2:0);nt[q]=i;S.score[q]+=d[q]});
+ S.nt=nt;S.turn=-1;S.hideRes=0;S.res={k:Date.now(),d,set:last?[0,1,2,3].sort((a,b)=>S.score[b]-S.score[a]||nt[a]-nt[b]):null}; // セットの順位：合計の高い順、同点は最後のゲームの順位
  go();
 }
 // 自分が状態を変えたら go()：保存（卓なら送る）→ 描く → 次の手番を予約
@@ -536,25 +597,27 @@ function recv(d,force){
  S.hideRes=prev&&prev.res&&S.res&&prev.res.k==S.res.k?prev.hideRes:0;
  hintI=-1;fkey=null;render();sched();
 }
-function next(){deal(S.score,S.nt,S.rnd);go()}
+function next(){deal(S.score,S.nt,S.rnd,S.bl);go()}
 
 // 人が1手打つ前に、各段の CPU ならどう打つかと並べて記録する（まね CPU 用）
 function rec(cs){
  try{const who=((ON?(ON.seats[ME]||{}).nm:myName())||'').trim();if(!who||who=='あなた')return; // mimic.js の record と同じ条件で、各段を計算する前に止める
   if(S.phase=='play'&&S.last?gen(S.hands[ME],S.last.k,S.rev).length:1){const k=cs&&pick(cs,S.last&&S.last.k,S.rev);
-  MIMIC.record('daifugo',who,{human:cs,lv:cpuAll(S,ME),f:{pass:cs?0:1,jk:cs&&cs.includes(JK)?1:0,rev:k&&isRev(k)?1:0}})}}catch(e){} // 4段（初級〜達人）を記録する（Firebase の prof.m は 0〜3、mimic.js c70232b）
+  MIMIC.record('daifugo',who,{human:cs,lv:cpuAll(S,ME),f:{pass:cs?0:1,jk:cs&&cs.some(isJ)?1:0,rev:k&&isRev(k)?1:0}})}}catch(e){} // 4段（初級〜達人）を記録する（Firebase の prof.m は 0〜3、mimic.js c70232b）
 }
+let fw=''; // 反則上がりの確かめ（同じ札でもう一度押せば出す）
 function tryPlay(){
  const tg=S.last?S.last.k:null;
  if(!S.sel.length){S.msg='出す札を選んでください';return render()}
  if(!kinds(S.sel).length){S.msg='その組み合わせは出せません';return render()}
  if(!pick(S.sel,tg,S.rev)){S.msg=`場（${kname(tg,S.last.cs)}）より強い、同じ形・同じ枚数を出してください`;return render()}
- const cs=S.sel;S.sel=[];rec(cs);playStep(ME,cs);
+ if(S.sel.length==S.hands[ME].length&&foul(S.sel,S.rev)&&fw!=S.sel.join()){fw=S.sel.join();S.msg='この札で上がると反則上がり（最下位）になります。それでも出すなら、もう一度「出す」';return render()}
+ const cs=S.sel;S.sel=[];fw='';rec(cs);playStep(ME,cs);
 }
 function hint(){
  const tg=S.last?S.last.k:null,h=S.hands[ME],opts=gen(h,tg,S.rev);
  if(!opts.length){S.msg='出せる札がありません';return render()}
- const sc=o=>{const k=pick(o,tg,S.rev);return val(h.filter(x=>!o.includes(x)),S.rev^(isRev(k)?1:0))+str(k,S.rev)*.9+(o.includes(JK)?20:0)};
+ const sc=o=>{const k=pick(o,tg,S.rev);return val(h.filter(x=>!o.includes(x)),S.rev^(isRev(k)?1:0))+str(k,S.rev)*.9+(o.some(isJ)?20:0)};
  const ss=new Map(opts.map(o=>[o,sc(o)]));opts.sort((a,b)=>ss.get(a)-ss.get(b));
  hintI=(hintI+1)%opts.length;S.sel=opts[hintI].slice();
  S.msg=`ヒント ${hintI+1}／${opts.length}：${kname(pick(S.sel,tg,S.rev),S.sel)}`;render();
@@ -568,12 +631,12 @@ document.addEventListener('click',e=>{
  if(b.id=='dlc')return $('#dl').close();
  if(b.dataset.lv!=null){if(!S.lvs)S.lvs=[0,1,2,3].map(p=>lvOf(S,p));S.lvs[+b.dataset.p]=/^[0-3]$/.test(b.dataset.lv)?+b.dataset.lv:b.dataset.lv;try{localStorage.setItem('dfg-lvs',JSON.stringify(S.lvs))}catch(e){}drawLv();return go()}
  if(b.id=='dc')return $('#dr').close();
- if(b.id=='reset'){S.score=[0,0,0,0];$('#dr').close();return go()}
+ if(b.id=='reset'){if(ON||!confirm('点数を0にして、セットを最初からやり直しますか？'))return;deal([0,0,0,0],null,0);$('#dr').close();return go()} // オンラインでは全員の点が消えるので押せない
  if(b.id=='lob')return lobby();
- if(b.id=='rst'){if(confirm('この回をやめて、配り直しますか？'))deal(S.score,S.title,S.rnd-1),go();return}
+ if(b.id=='rst'){if(confirm('この回をやめて、配り直しますか？'))deal(S.score,S.title,S.rnd-1,S.bl),go();return}
  if(b.id=='lbc'){saveName();$('#dlb').close();return render()}
  if(b.id=='home')return location.href='./';
- if(b.id=='solo'){saveName();$('#dlb').close();leave();deal();return go()}
+ if(b.id=='solo'){saveName();$('#dlb').close();const fr=!!ON;leave();const d=!fr&&S&&S.phase?null:loadSt();if(d)S=d;else if(fr||!S)deal();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rn'||b.id=='bn')return next();
@@ -602,10 +665,10 @@ addEventListener('resize',()=>{if(S){fkey=null;render()}});
 
 const EX=[
  ['1枚','どの札でも1枚',[40]],
- ['同じ数字','同じ数字を2〜4枚',[21,22,23]],
+ ['同じ数字','同じ数字を2枚以上（ジョーカーを足して5・6枚にもできます）',[21,22,23]],
  ['階段','同じマークで3枚以上の連続。2も入れられます（Q・K・A・2 など）。2と3はつながりません',[17,21,25,29]],
  ['ジョーカー入り','ジョーカーが抜けた札の代わり（♥5・♥6・♥7）',[9,52,17]],
- ['革命','同じ数字4枚か、5枚以上の階段',[24,25,26,27]]];
+ ['革命','同じ数字4枚以上（ジョーカー入りも可）。階段では起きません',[24,25,26,27]]];
 $('#exl').innerHTML=EX.map(([t,d,cs])=>`<div class="exr"><div><b>${t}</b><span>${d}</span></div><div class="ex">${cs.map(x=>card(x)).join('')}</div></div>`).join('');
 $('#exs').innerHTML=[...Array(13).keys()].map(r=>card(r*4+(r%4))).join('')+card(JK);
 // ── ロビーと卓（通信は net.js） ──
@@ -651,10 +714,11 @@ async function join(t){
  if(o.pd)recv(...o.pd);
 }
 window.claude?.hot?.snapshot?.(()=>S);
-const start=d=>{if(d&&d.hands&&d.hands.length==4){S=d;S.sel=S.sel||[];if(S.phase=='over')deal(S.score,S.nt,S.rnd);go()}else{deal();render();lobby()}};
+const start=d=>{if(d&&d.hands&&d.hands.length==4){S=d;S.sel=S.sel||[];if(S.phase=='over')deal(S.score,S.nt,S.rnd,S.bl);go()}else{S=loadSt();if(!S)deal();render();lobby()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
+<script src="lobby.js"></script>
 </body>
 </html>

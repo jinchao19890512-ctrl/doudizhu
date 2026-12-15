@@ -2,7 +2,7 @@
 // ① 役と点を手で作った例と照合 ② 進行の決まり（取り方・こいこい・倍）③ 段の強さ（初級<中級<上級<達人）
 const fs=require('fs'),path=require('path');
 const L=fs.readFileSync(path.join(__dirname,'..','hanafuda.html'),'utf8').split('//LOGIC-START')[1].split('//LOGIC-END')[0];
-const M=new Function(L+';return{yaku,total,prog,newRound,playHand,draw,finishDraw,koi,win,matches,aiMove,aiPick,aiKoi,cfile,cname,instant,setMC:n=>MCN=n,typ,mon}')();
+const M=new Function(L+';return{yaku,total,prog,newRound,playHand,draw,finishDraw,koi,win,matches,aiMove,aiPick,aiKoi,cfile,cname,instant,dealt,setMC:n=>MCN=n,typ,mon}')();
 let bad=0;const eq=(a,b,msg)=>{const A=JSON.stringify(a),B=JSON.stringify(b);if(A!=B){bad++;console.log('NG',msg,'\n  got ',A,'\n  want',B)}};
 // 札の番号：月(1〜12)と月の中の順。たとえば id(3,0)＝桜に幕
 const id=(m,i)=>(m-1)*4+i;
@@ -15,11 +15,12 @@ eq(M.yaku([0,8,28,40]),[['雨四光',7]],'雨四光');
 eq(M.yaku([0,8,44]),[['三光',5]],'三光');
 eq(M.yaku([0,8,40]),[],'雨入りの光3枚は役なし');
 eq(M.yaku([24,36,20]),[['猪鹿蝶',5]],'猪鹿蝶');
-eq(M.yaku([24,36,20,4,12]),[['猪鹿蝶',7],['たね',1]],'猪鹿蝶＋たね2枚（たね5枚で1点も重ねる）');
+eq(M.yaku([24,36,20,4,12]),[['猪鹿蝶',7]],'猪鹿蝶＋たね2枚（任天堂：猪鹿蝶があればタネは無効）');
 eq(M.yaku([1,5,9]),[['赤短',5]],'赤短');
 eq(M.yaku([1,5,9,13]),[['赤短',6]],'赤短＋たん1枚');
 eq(M.yaku([21,33,37]),[['青短',5]],'青短');
-eq(M.yaku([1,5,9,21,33,37]),[['赤短・青短',10],['たん',2]],'赤短・青短の重複＋たん6枚');
+eq(M.yaku([1,5,9,21,33,37]),[['赤短・青短',10]],'赤短・青短の重複（任天堂：タンは無効）');
+eq(M.yaku([1,5,9,13,17]),[['赤短',7]],'赤短＋たん2枚（タン5枚の1点は付かない）');
 eq(M.yaku([8,32]),[['花見で一杯',5]],'花見で一杯');
 eq(M.yaku([28,32]),[['月見で一杯',5]],'月見で一杯');
 eq(M.yaku([8,28,32]),[['花見で一杯',5],['月見で一杯',5]],'花見と月見');
@@ -72,7 +73,14 @@ const R0=()=>({oya:0,hands:[[],[]],field:[],deck:[],caps:[[],[]],koi:[0,0],base:
   const all=[...R.hands[0],...R.hands[1],...R.field,...R.deck].sort((a,b)=>a-b);
   if(all.join()!=[...Array(48).keys()].join()||R.hands[0].length!=8||R.field.length!=8||R.deck.length!=24){bad++;console.log('NG 配り');break}
   const c=Array(12).fill(0);R.field.forEach(x=>c[x>>2]++);if(c.includes(4)){bad++;console.log('NG 場に4枚');break}
-  if(R.phase=='over'&&!(R.res.inst&&R.res.tot==6)){bad++;console.log('NG 手四');break}}
+  if(M.instant(R.field)){bad++;console.log('NG 場に手四・くっつき');break}
+  if(R.phase=='over'&&!(R.res.inst&&R.res.tot==6||R.res.w<0)){bad++;console.log('NG 手四');break}}
+}
+{ // 配った手の手四・くっつき：片方だけなら6点、2人ともなら流れ
+ const T=h=>{const R={hands:h,phase:'play'};M.dealt(R);return R.res&&[R.res.w,R.res.tot]};
+ eq(T([[0,1,2,3,4,8,12,16],[5,9,13,17,20,24,28,32]]),[0,6],'席0だけ手四で6点');
+ eq(T([[5,9,13,17,20,24,28,32],[0,1,4,5,8,9,12,13]]),[1,6],'席1だけくっつきで6点');
+ eq(T([[0,1,2,3,4,8,12,16],[5,6,9,10,13,14,17,18]]),[-1,undefined],'2人とも手四・くっつきなら流れ');
 }
 
 // ③ 1か月を最後まで（両者 CPU）。毎手、札が増えも減りもしないことを確かめる
