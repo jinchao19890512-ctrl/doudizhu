@@ -50,7 +50,7 @@
 .bt{display:flex;align-items:flex-end;gap:3px}
 .cd.nw{animation:dl .35s ease-out}.cd.fl.nw{animation:fl .4s ease-out}
 @keyframes dl{from{transform:translate(30px,-90px) scale(.7);opacity:0}}@keyframes fl{from{transform:rotateY(90deg)}}
-#ms{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(250px,50%);z-index:1}
+#ms{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(250px,50%);z-index:1;flex-direction:column}
 /* 自分：名前・チップ・手（スプリットなら2つ）・操作 */
 #me{padding:0 8px calc(6px + env(safe-area-inset-bottom,0));display:flex;flex-direction:column;gap:6px;position:relative;z-index:3}
 #mrow{display:flex;align-items:flex-end;justify-content:center;gap:8px;min-height:calc(var(--mw,60px)*1.42 + 22px)}
@@ -115,21 +115,21 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
  <p>2〜10 は数字どおり。J・Q・K は 10。A は 1 か 11 の都合のよいほう（「7／17」のような表示は A を 1 と数えた点／11 と数えた点）。最初の2枚で A と 10点の札なら「ブラックジャック」で一番強い手です。</p>
  <h3>流れ</h3>
  <ol>
-  <li>チップをタップして賭ける額を決め、「配る」を押します（10〜500）。</li>
+  <li>チップをタップして賭ける額を決め（「2倍」で倍、「クリア」で0から。前のハンドの額が残ります）、「配る」を押します（10〜500）。</li>
   <li>全員に2枚ずつ表で、ディーラーには1枚表・1枚伏せて配ります。</li>
   <li>ディーラーの表の札が A なら「インシュランス」に入るか選べます。</li>
   <li>ディーラーの表の札が A か 10点なら、伏せた札を確かめます。ブラックジャックならその場で精算です。</li>
-  <li>左の席から順に、自分の手を進めます（下の「できること」）。</li>
+  <li>席の順に1人ずつ、手を進めます。自分の番では、その時できる操作だけがボタンに出ます（下の「できること」）。</li>
   <li>最後にディーラーが伏せた札を開き、16 以下なら引き、17 以上で止まります（A を 11 と数えた 17 でも止まります）。</li>
   <li>ディーラーと比べて精算します。</li>
  </ol>
  <h3>できること</h3>
  <ul>
-  <li><b>ヒット</b>：もう1枚引きます。</li>
+  <li><b>ヒット</b>：もう1枚引きます。21 になったら自動で止まります。</li>
   <li><b>スタンド</b>：引くのをやめます。</li>
   <li><b>ダブル</b>：最初の2枚のときだけ。賭けを2倍にして、1枚だけ引いて終わります。</li>
   <li><b>スプリット</b>：最初の2枚が同じ点数のとき、同じ額をもう一度賭けて2つの手に分けます。分けた手がまた同じ点数なら、4つの手まで分け直せます。A を分けたら1枚ずつ配って終わり（A は分け直せません）。分けたあとの A と 10点は 21 で、ブラックジャックではありません。分けたあともダブルできます。</li>
-  <li><b>サレンダー</b>：最初の2枚のときだけ。賭けの半分を返してもらって降ります。</li>
+  <li><b>サレンダー</b>：最初の2枚のときだけ（分けた後はできません）。賭けの半分を返してもらって降ります。</li>
   <li><b>インシュランス</b>：ディーラーの表が A のとき、賭けの半分を出して、ディーラーのブラックジャックに備えます。当たれば 2：1 で払われます（出した額と合わせて3倍が戻ります）。外れたら出した額はなくなります。</li>
   <li><b>イーブンマネー</b>：自分がブラックジャックでディーラーの表が A のとき、その場で 1：1 の勝ちを確定できます（中身は、ブラックジャックでインシュランスに入るのと同じ）。</li>
  </ul>
@@ -148,7 +148,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
  <h3>テーマ（卓と札）</h3>
  <p>この端末の表示だけが変わります。同じ卓の相手には反映されません。</p>
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
- <p style="opacity:.6;font-size:12px">版 3</p>
+ <p style="opacity:.6;font-size:12px">版 4</p>
  <div class="btns"><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
@@ -462,6 +462,7 @@ function render(){
   msg=S.tp==ME?'あなたの番です':`${nm(S.tp)}が考えています…`;
   if(S.tp==ME&&HINT&&HINT.k==hkey())sub='ヒント：'+HINT.t;
   else if(S.ins[ME])sub='インシュランスは外れました（ディーラーはブラックジャックではありません）';
+  else if(S.tp==ME)sub='ヒット＝もう1枚引く<br>スタンド＝ここで止める';
  }else if(ph=='dealer')msg='ディーラーの番です';
  else{
   const n=me?R.net[ME]:0;
