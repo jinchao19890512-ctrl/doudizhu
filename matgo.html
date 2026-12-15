@@ -483,11 +483,11 @@ function render(){
  if(S.phase=='over'){msg=S.res.w<0?`流れました（나가리）。次の局は${Math.min(S.nag*2,8)}倍`:S.res.w==ME?'あなたの勝利！':'あなたの敗北…'}
  else if(S.turn==ME){
   const sc=best(S.caps[ME]).sum;
-  sub=S.phase=='chong'?`総統（총통）：${mo(S.hands[ME].find(c=>cntM(S.hands[ME])[mo(c)]==4))+1}月の4枚がそろいました。上がる（10点）か、続けるかを選んでください`:S.phase=='go'?`${sc}点。ストップなら＋${settle(S,ME).pay}点で上がり（倍を含む）。ゴーなら${(g=>g<3?`＋${g}点`:`＋${g}点・×${2**(g-2)}`)(S.go[ME]+1)}で続けるが、相手が先に上がると2倍払い（고박）`:S.phase=='pick2'?'めくった札で取る札を、場の光っている札から選んでください':
+  sub=S.phase=='chong'?`総統（총통）：${mo(S.hands[ME].find(c=>cntM(S.hands[ME])[mo(c)]==4))+1}月の4枚がそろいました。上がる（10点）か、続けるかを選んでください`:S.phase=='go'?`${sc}点。ストップなら＋${settle(S,ME).pay}点で上がり（それまでのゴーの点と倍を含む）。ゴーなら${(g=>g<3?`＋${g}点`:`＋${g}点・×${2**(g-2)}`)(S.go[ME]+1)}で続けるが、相手が先に上がると2倍払い（고박）`:S.phase=='pick2'?'めくった札で取る札を、場の光っている札から選んでください':
    sel!=null?(needPick(sel)?'取る札を場の光っている札から選んでください':'もう一度タップか「出す」でそのまま出します。下のボタンで爆弾・흔들기もできます'):(S.hands[ME].some(c=>S.floor.some(x=>mo(x)==mo(c)))?'あなたの番です。札をタップすると出します。金の枠の札は場の札と合い、出せば取れます':'あなたの番です。場と合う札がありません。タップした札を場に置きます');
  }else if(S.turn>=0)sub=`${nm(S.turn)}が考えています…`;
  $('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;
- drawAct();drawHand();drawRes();fitFloor();flyFlip();
+ drawAct();drawHand();fitFloor();flyFlip();drawRes();
 }
 // 場の束（と山・めくった札の欄）が多くて取った札にかぶるときは、場の札を小さくする
 function fitFloor(){
@@ -560,6 +560,7 @@ function drawRes(){
  const el=$('#res'),R=S.res;
  if(R)window.RANK&&RANK.done('matgo',myName(),{on:!!ON&&seats.some((x,i)=>x&&i!=ME),win:R.w==ME,p:R.w<0?0:R.w==ME?R.pay:-R.pay,id:R.k},S);else window.RANK&&RANK.live('matgo',myName(),!!ON&&seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）
  if(!R||S.hideRes){el.hidden=true;return}
+ if(Date.now()<animUntil){el.hidden=true;clearTimeout(drawRes.t);drawRes.t=setTimeout(drawRes,animUntil-Date.now()+600);return} // 最後の手の動きを見せてから結果を出す
  el.hidden=false;
  const k=JSON.stringify([R.w,R.pay,S.score]);if(el.dataset.k==k)return;el.dataset.k=k;
  if(R.w<0){el.innerHTML=`<h2>流れ（나가리）</h2><p class="sub">誰も上がらないまま札がなくなりました。次の局は点が${Math.min(S.nag*2,8)}倍です</p><div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">次の局</button></div>`;return}
