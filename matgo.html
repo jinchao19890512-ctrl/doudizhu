@@ -52,7 +52,7 @@
 .ex .cd{--w:34px;margin-left:-8px}.ex .cd:first-child{margin-left:0}
 .ex{display:flex;flex-wrap:wrap;padding-top:4px}
 .exr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 0;border-bottom:1px solid #0000000f}
-#lvb{max-width:6.6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} /* まねる CPU の長い名前で上の列が2行にならないように */
+#lvb.mm{max-width:6.6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} /* まねる CPU の長い名前で上の列が2行にならないように */
 .exr b{font-size:15px}.exr span{display:block;font-size:13px;color:#4a5a64}
 #mon .exr{grid-template-columns:4.5em auto minmax(0,1fr)}#mon .ex .cd{margin-left:2px}
 @media(max-width:420px){.exr{grid-template-columns:1fr}}
@@ -122,6 +122,7 @@
   <button data-lv="0"><b>初級</b><span>考えずに出します。取れる札があればどれかを取り、ゴーかストップかはその場の気分です</span></button>
   <button data-lv="1"><b>中級</b><span>取った札の役の進み具合を見て、取りたい札を選び、相手に取られやすい札は置きません</span></button>
   <button data-lv="2"><b>上級</b><span>出た札を記憶し、見えない札の配りをいく通りも試して最後まで先読みし、ゴーかストップかも得になる方を選びます。相手の手札はのぞきません</span></button>
+  <button data-lv="3"><b>達人</b><span>上級の読みに加え、より多くの候補の手を、より多くの配りで最後まで打ってみます。相手の役（光・短冊・かす）を止める札を重く見て、光が無いときは광박よけに光を取ります。相手の手札はのぞきません</span></button>
  </div>
  <div class="lvs" id="lvp"></div>
  <p>変更は現在の対局から反映されます。</p>
@@ -146,18 +147,19 @@
 //LOGIC-START
 // 札：id＝月(0〜11)×4＋番号。種類は h＝光、t＝たね（열끗）、r＝短冊（띠）、k＝かす（피）。並びは絵のファイル名どおり
 const KD=['h','r','k1','k2','t','r','k1','k2','h','r','k1','k2','t','r','k1','k2','t','r','k1','k2','t','r','k1','k2','t','r','k1','k2','h','t','k1','k2','t','r','k1','k2','t','r','k1','k2','h','t','r','k1','h','k1','k2','k3'];
-const mo=c=>c>>2,ty=c=>KD[c][0];
+const TY=KD.map(k=>k[0]),mo=c=>c>>2,ty=c=>TY[c];
 const HONG=[1,5,9],CHEONG=[21,33,37],CHO=[13,17,25],GODORI=[4,12,29],RAIN=40,GUK=32,SSANG=[43,47];
-const piv=c=>ty(c)=='k'?(SSANG.includes(c)?2:1):0; // 쌍피（柳の雷・桐のかす1枚）は2枚分
+const PV=TY.map((k,c)=>k=='k'?(SSANG.includes(c)?2:1):0),piv=c=>PV[c]; // 쌍피（柳の雷・桐のかす1枚）は2枚分
+const YK=Array(48).fill(-1);[GODORI,HONG,CHEONG,CHO].forEach((s,j)=>s.forEach((c,i)=>YK[c]=j*3+i));const B3=[0,1,1,2,1,2,2,3]; // 役の札→役の番号（CPU が何度も数えるので表にする）
 const cntM=cs=>{const c=Array(12).fill(0);for(const x of cs)c[mo(x)]++;return c};
 const rm=(a,x)=>{const i=a.indexOf(x);if(i>=0)a.splice(i,1)};
 // 取った札の点。gj＝9月のたね（국진）をかす2枚分として数えるか
 function pts(caps,gj){
- let nh=0,rain=0,nt=0,nr=0,np=0;
- for(const c of caps){const k=ty(c);if(k=='h'){nh++;if(c==RAIN)rain=1}else if(k=='t'){if(c==GUK&&gj)np+=2;else nt++}else if(k=='r')nr++;else np+=piv(c)}
- const has=a=>a.every(x=>caps.includes(x));
- const o={nh,nt,nr,np,gw:nh==5?15:nh==4?4:nh==3?(rain?2:3):0,t:nt>=5?nt-4:0,r:nr>=5?nr-4:0,p:np>=10?np-9:0,
-  godori:has(GODORI)?5:0,hong:has(HONG)?3:0,cheong:has(CHEONG)?3:0,cho:has(CHO)?3:0};
+ let nh=0,rain=0,nt=0,nr=0,np=0;const y=[0,0,0,0];
+ for(const c of caps){const k=TY[c];if(k=='h'){nh++;if(c==RAIN)rain=1}else if(k=='t'){if(c==GUK&&gj)np+=2;else nt++}else if(k=='r')nr++;else np+=PV[c];if(YK[c]>=0)y[YK[c]/3|0]|=1<<YK[c]%3}
+ for(let j=0;j<4;j++)y[j]=B3[y[j]]; // 同じ札が2度あっても1枚
+ const o={nh,nt,nr,np,y,gw:nh==5?15:nh==4?4:nh==3?(rain?2:3):0,t:nt>=5?nt-4:0,r:nr>=5?nr-4:0,p:np>=10?np-9:0,
+  godori:y[0]==3?5:0,hong:y[1]==3?3:0,cheong:y[2]==3?3:0,cho:y[3]==3?3:0};
  o.sum=o.gw+o.t+o.r+o.p+o.godori+o.hong+o.cheong+o.cho;
  return o;
 }
@@ -275,7 +277,7 @@ function hv(caps){
  const o=best(caps);let v=o.sum;
  if(o.nh<3)v+=o.nh*.8;
  if(o.nt<5)v+=o.nt*.2;if(o.nr<5)v+=o.nr*.2;if(o.np<10)v+=o.np*.15;
- for(const s of[GODORI,HONG,CHEONG,CHO]){const k=s.filter(x=>caps.includes(x)).length;if(k<3)v+=[0,.3,1.2][k]*(s==GODORI?1.5:1)}
+ for(let j=0;j<4;j++){const k=o.y[j];if(k<3)v+=[0,.3,1.2][k]*(j?1:1.5)}
  if(o.np<6)v-=(6-o.np)*.1; // 피박の心配
  return v;
 }
@@ -303,8 +305,13 @@ function evalAct(S,a,mem){
  }
  if(a.shake)v+=hv(cp)-hv(co)>=0?.4:-.6;
  if(a.bomb)v+=.6;
+ if(mem==2){ // 達人：場から取る札が相手の役（光・고도리・홍단など）をどれだけ止めるか。光が1枚も無ければ광박よけに光を重く
+  const ft=tk.filter(x=>S.floor.includes(x));v+=(hv(co.concat(ft))-hv(co))*.5;
+  if(!cp.some(x=>ty(x)=='h')&&ft.some(x=>ty(x)=='h')&&co.some(x=>ty(x)=='h'))v+=.8;
+ }
  return v;
 }
+function bestBy(S,mem){const A=acts(S);let b=A[0],bv=-1e9;for(const a of A){const v=evalAct(S,a,mem);if(v>bv){bv=v;b=a}}return b}
 function normalAct(S){const A=acts(S);let b=A[0],bv=-1e9;for(const a of A){const v=evalAct(S,a);if(v>bv){bv=v;b=a}}return b}
 function normalGo(S){const p=S.turn,o=1-p,l=left(S,p),os=best(S.caps[o]).sum;return l>=3&&os<=3||l>=5&&os<=5}
 function easyAct(S,rnd=Math.random){
@@ -322,36 +329,37 @@ function world(S,p,rnd){
  T.hands[o]=known.concat(u.splice(0,S.hands[o].length-known.length));T.deck=u;
  return T;
 }
-function rollout(T,p){
+function rollout(T,p,H){
  for(let n=0;n<80&&T.phase!='over';n++){
   if(T.phase=='go')goStop(T,normalGo(T));
   else if(T.phase=='pick2')pick2(T,chooser(T,T.pend.g));
-  else step(T,normalAct(T),chooser);
+  else step(T,H&&H.ro?bestBy(T,H.ro):normalAct(T),chooser);
  }
  const r=T.res;return!r||r.w<0?0:r.w==p?r.pay:-r.pay;
 }
-const NW=24,HP={K:2,W:24,lam:3,obj:0};
-function hardAct(S,rnd=Math.random){
- const p=S.turn,ev=acts(S).map(a=>[evalAct(S,a,1),a]).sort((x,y)=>y[0]-x[0]).slice(0,HP.K);if(ev.length==1)return ev[0][1];
- const sc=ev.map(x=>x[0]*HP.lam*HP.W);
- for(let n=0;n<HP.W;n++){const W=world(S,p,rnd);ev.forEach(([,a],i)=>{const T=cl(W);step(T,a,chooser);const r=rollout(T,p);sc[i]+=HP.obj?Math.sign(r)*Math.min(Math.abs(r),HP.obj):r})}
+// 上級と達人の差は、候補の数・試す配りの数・物差し（達人は相手の役を止める分を足す）
+const HP={K:2,W:24,lam:3,obj:0,gw:48,pw:24,mem:1},HP3={K:4,W:64,lam:2,obj:0,gw:160,pw:64,mem:2};
+function hardAct(S,rnd=Math.random,H=HP){
+ const p=S.turn,ev=acts(S).map(a=>[evalAct(S,a,H.mem),a]).sort((x,y)=>y[0]-x[0]).slice(0,H.K);if(ev.length==1)return ev[0][1];
+ const sc=ev.map(x=>x[0]*H.lam*H.W);
+ for(let n=0;n<H.W;n++){const W=world(S,p,rnd);ev.forEach(([,a],i)=>{const T=cl(W);step(T,a,chooser);const r=rollout(T,p,H);sc[i]+=H.obj?Math.sign(r)*Math.min(Math.abs(r),H.obj):r})}
  let b=0;sc.forEach((x,i)=>{if(x>sc[b])b=i});return ev[b][1];
 }
-function hardGo(S,rnd=Math.random){
+function hardGo(S,rnd=Math.random,H=HP){ // ゴーの期待値（打ち切りの平均。相手の上がり・박・고박も点に入る）とストップの点を比べる
  const p=S.turn,stop=settle(S,p).pay;if(!left(S,p))return false;
- let s=0;for(let n=0;n<NW*2;n++){const T=world(S,p,rnd);goStop(T,true);s+=rollout(T,p)}
- return s/(NW*2)>stop;
+ let s=0;for(let n=0;n<H.gw;n++){const T=world(S,p,rnd);goStop(T,true);s+=rollout(T,p,H)}
+ return s/H.gw>stop;
 }
-function hardPick(S,g,rnd=Math.random){ // めくった札で選ぶ：両方を打ち切って比べる
+function hardPick(S,g,rnd=Math.random,H=HP){ // めくった札で選ぶ：両方を打ち切って比べる
  const p=S.turn,sc=g.map(()=>0);
- for(let n=0;n<NW;n++){const W=world(S,p,rnd);g.forEach((x,i)=>{const T=cl(W);pick2(T,x);sc[i]+=rollout(T,p)})}
+ for(let n=0;n<H.pw;n++){const W=world(S,p,rnd);g.forEach((x,i)=>{const T=cl(W);pick2(T,x);sc[i]+=rollout(T,p,H)})}
  return sc[1]>sc[0]?g[1]:g[0];
 }
-function aiAct(S,lv,rnd){return lv==0?easyAct(S,rnd):lv==1?normalAct(S):hardAct(S,rnd)}
-function aiGo(S,lv,rnd=Math.random){return lv==0?rnd()<.5:lv==1?normalGo(S):hardGo(S,rnd)}
-function aiPick(S,lv,rnd=Math.random){const g=S.pend.g;return lv==0?g[Math.floor(rnd()*2)]:lv==1?chooser(S,g):hardPick(S,g,rnd)}
+function aiAct(S,lv,rnd){return lv==0?easyAct(S,rnd):lv==1?normalAct(S):hardAct(S,rnd,lv==3?HP3:HP)}
+function aiGo(S,lv,rnd=Math.random){return lv==0?rnd()<.5:lv==1?normalGo(S):hardGo(S,rnd,lv==3?HP3:HP)}
+function aiPick(S,lv,rnd=Math.random){const g=S.pend.g;return lv==0?g[Math.floor(rnd()*2)]:lv==1?chooser(S,g):hardPick(S,g,rnd,lv==3?HP3:HP)}
 // 各段の CPU ならこの局面で何をするか（人の手番で計算して、まねる CPU の手本に渡す）
-function levelActs(S){return[0,1,2].map(lv=>S.phase=='go'?aiGo(S,lv):S.phase=='pick2'?aiPick(S,lv):aiAct(S,lv))}
+function levelActs(S){return[0,1,2,3].map(lv=>S.phase=='go'?aiGo(S,lv):S.phase=='pick2'?aiPick(S,lv):aiAct(S,lv))}
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['ジフ','ミナ'];
@@ -363,7 +371,7 @@ const human=p=>ON?!!seats[p]:p==0;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const nm=p=>esc(ON?(seats[p]?seats[p].nm:CPU[p]):p==0?myName():CPU[1]);
 const drv=()=>!ON||ME==seats.findIndex(x=>x);
-const LV=['初級','中級','上級'];
+const LV=['初級','中級','上級','達人'];
 // 難易度は CPU の席ごと（S.lvs[席]）。この端末の選択を localStorage 'matgo-lvs' に残す
 const loadLvs=()=>{try{const v=JSON.parse(localStorage.getItem('matgo-lvs'));if(Array.isArray(v)&&v.length==2)return v}catch(e){}return[1,1]};
 const lvSeat=()=>1-ME; // マッコは CPU が1人（相手の席）
@@ -373,7 +381,7 @@ const lvNm=v=>typeof v=='string'?v.slice(2)+'（CPU）':LV[v]??v;
 let MIM=[];try{MIMIC.list('matgo',a=>{MIM=a;if($('#dl').open)lvDlg()})}catch(e){}
 function lvDlg(){
  const cur=S.lvs[lvSeat()],ps=MIM.map(x=>'p:'+x.nm);if(typeof cur=='string'&&!ps.includes(cur))ps.push(cur);
- $('#lvp').innerHTML=ps.map(v=>`<button data-lv="${esc(v)}"><b>${esc(lvNm(v))}</b><span>${esc(v.slice(2))}の打ち方を見て、近い段（初級・中級・上級）を選んで打ちます</span></button>`).join('');
+ $('#lvp').innerHTML=ps.map(v=>`<button data-lv="${esc(v)}"><b>${esc(lvNm(v))}</b><span>${esc(v.slice(2))}の打ち方を見て、近い段（初級・中級・上級・達人）を選んで打ちます</span></button>`).join('');
  for(const x of document.querySelectorAll('[data-lv]'))x.classList.toggle('sel',x.dataset.lv==String(cur));
  $('#lvw').textContent=`対象：${nm(lvSeat())}（CPU）`;
 }
@@ -410,7 +418,7 @@ function badges(p){
 }
 const dl=p=>S.res&&S.res.w>=0?`<b class="dl ${S.res.w==p?'plus':'minus'}">${sgn(S.res.w==p?S.res.pay:-S.res.pay)}</b>`:'';
 function render(){
- {const v=S.lvs[lvSeat()];$('#lvb').textContent='CPU：'+(typeof v=='string'?v.slice(2):lvNm(v))}
+ {const v=S.lvs[lvSeat()];$('#lvb').textContent='CPU：'+(typeof v=='string'?v.slice(2):lvNm(v));$('#lvb').classList.toggle('mm',typeof v=='string')} // 幅の上限は人まねの名前のときだけ（段名は切らない）
  $('#top h1').textContent=ON?'卓'+ON.t:'マッコ';$('#rst').hidden=!!ON;
  const o=1-ME,on=p=>S.turn==p&&S.phase!='over';
  $('#oi').className='opp'+(on(o)?' on':'');
@@ -483,12 +491,12 @@ function drawRes(){
 
 function newRound(){
  const R=S&&S.res,first=R?(R.w>=0?R.w:S.first):Math.floor(Math.random()*2),nag=R&&R.w<0?S.nag*2:1;
- const score=S&&S.score||(ON?[0,0]:loadScore()),lvs=S&&S.lvs||loadLvs();
- S=deal(first,nag);S.score=score;S.lvs=lvs;S.v=S.v||0;S.lastP=-1;sel=null;
+ const score=S&&S.score||(ON?[0,0]:loadScore()),lvs=S&&S.lvs||loadLvs(),v=S&&S.v||0; // 版は引き継ぐ（0に戻すと卓の版照合で負けて前の局に戻される）
+ S=deal(first,nag);S.score=score;S.lvs=lvs;S.v=v;S.lastP=-1;sel=null;
  if(S.res){S.score[S.res.w]+=S.res.pay;S.score[1-S.res.w]-=S.res.pay;S.hideRes=0}
 }
 function after(p){S.lastP=p;sel=null;S.hideRes=0;go()}
-const rec=a=>{if(S.turn==ME)try{MIMIC.record('matgo',myName(),{human:a,lv:levelActs(S)})}catch(e){}}; // 人の1手を各段の手と比べて残す
+const rec=a=>{if(S.turn!=ME)return;const T=JSON.parse(JSON.stringify(S)),nm=myName();setTimeout(()=>{try{MIMIC.record('matgo',nm,{human:a,lv:levelActs(T)})}catch(e){}},30)}; // 人の1手を各段の手と比べて残す。上級・達人の読みは重いので、手を打った画面を先に出してから計算する
 function doAct(a){const p=S.turn;rec(a);step(S,a,null);after(p)} // 2枚から選ぶときは pick2 で止まり、CPU は cpu() で選ぶ
 function go(){run=1;clearTimeout(timer);push();render();sched()}
 function sched(){
@@ -534,7 +542,7 @@ document.addEventListener('click',e=>{
  if(b.id=='reset'){S.score=[0,0];$('#dr').close();return go()}
  if(b.id=='lob')return lobby();
  if(b.id=='rst'){if(confirm('この局をやめて、最初から配り直しますか？')){S.res=null;newRound();go()}return}
- if(b.id=='lbc'){saveName();$('#dlb').close();return render()}
+ if(b.id=='lbc'){saveName();$('#dlb').close();render();return sched()}
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){saveName();$('#dlb').close();leave();S=null;newRound();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
@@ -598,7 +606,7 @@ async function join(t){
  try{T=await NET.join('matgo',t,2,myName(),{
   seats:a=>{seats=a;if(ON&&S){render();sched()}},
   state:(d,f)=>{if(ON)recv(d,f);else pendD=[d,f]},
-  lost:()=>{ON=null;alert('席がほかの人に座られました');lobby()}})}catch(e){alert('つながりませんでした');return}
+  lost:()=>{ON=null;seats=[null,null];ME=0;clearTimeout(timer);alert('席がほかの人に座られました');lobby()}})}catch(e){alert('接続できませんでした');return}
  if(T.me==null){alert('満席です');return lobby()}
  $('#dlb').close();
  ON=T;ME=T.me;S=null;sel=null;

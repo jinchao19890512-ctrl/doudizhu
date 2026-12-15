@@ -218,7 +218,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <h3>操作</h3>
  <p>札をタップするか、指でなぞって選びます。「ヒント」を押すたびに、出せる札を順に選びます（1枚は要らない札から。階段は長さ違いも出ます）。</p>
- <p style="opacity:.6;font-size:12px">版 16</p>
+ <p style="opacity:.6;font-size:12px">版 19</p>
  <div class="btns"><button class="sub" id="reset">点数を0に戻す</button><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
@@ -242,7 +242,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（対局の途中なら手札を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs" id="tbs"></div>
- <p style="opacity:.6;font-size:12px">版 16</p>
+ <p style="opacity:.6;font-size:12px">版 19</p>
 </dialog>
 
 <script src="mimic.js"></script>
@@ -256,7 +256,8 @@ const sortH=h=>h.sort((a,b)=>rk(b)-rk(a)||a-b);
 const cnt=cs=>{const c=Array(15).fill(0);cs.forEach(x=>c[rk(x)]++);return c};
 const ALL=[...Array(54).keys()];
 
-function cls(cs){
+// tg：前の手。同じ札が何通りにも読めるとき（444555666777＝飛行機4連／飛行機3連＋翼 など）は tg と同じ形の読みを返す
+function cls(cs,tg){
  const n=cs.length;if(!n)return null;
  const c=cnt(cs),rs=[];c.forEach((v,r)=>{if(v)rs.push(r)});
  const mx=Math.max(...c),top=rs[rs.length-1];
@@ -269,19 +270,21 @@ function cls(cs){
  const seq=k=>rs.length*k==n&&rs.every(r=>c[r]==k)&&top<=11&&top-rs[0]==rs.length-1;
  if(n>=5&&seq(1))return{t:'straight',m:top,l:n};
  if(n>=6&&seq(2))return{t:'pairs',m:top,l:n/2};
+ const R=[];
  for(let k=Math.floor(n/3);k>=2;k--)for(let t=11;t>=k-1;t--){
   let ok=true;for(let r=t-k+1;r<=t;r++)if(c[r]<3){ok=false;break}
   if(!ok)continue;
   const rest=n-3*k;
-  if(rest==0)return{t:'plane',m:t,l:k};
-  if(rest==k)return{t:'plane1',m:t,l:k};
-  if(rest==2*k){const d=c.slice();for(let r=t-k+1;r<=t;r++)d[r]-=3;if(d.every(v=>v%2==0))return{t:'plane2',m:t,l:k}}
+  if(rest==0)R.push({t:'plane',m:t,l:k});
+  if(rest==k)R.push({t:'plane1',m:t,l:k});
+  if(rest==2*k){const d=c.slice();for(let r=t-k+1;r<=t;r++)d[r]-=3;if(d.every(v=>v%2==0))R.push({t:'plane2',m:t,l:k})}
  }
- if(mx==4){const f=c.indexOf(4);
-  if(n==6)return{t:'four2',m:f,l:1};
-  if(n==8){const d=c.slice();d[f]=0;if(d.every(v=>v%2==0))return{t:'four22',m:f,l:1}}
+ for(let f=0;f<13;f++)if(c[f]==4){
+  if(n==6)R.push({t:'four2',m:f,l:1});
+  if(n==8){const d=c.slice();d[f]=0;if(d.every(v=>v%2==0))R.push({t:'four22',m:f,l:1})}
  }
- return null;
+ const same=R.filter(k=>tg&&k.t==tg.t&&k.l==tg.l);
+ return same.find(k=>beats(k,tg))||same[0]||R[0]||null;
 }
 const NAME={single:'1枚',pair:'2枚組',trio:'3枚組',trio1:'3枚組＋1枚',trio2:'3枚組＋2枚組',straight:'階段',pairs:'2枚組の階段',plane:'飛行機',plane1:'飛行機',plane2:'飛行機',four2:'4枚＋2枚',four22:'4枚＋2枚組',bomb:'爆弾',rocket:'ロケット'};
 function beats(a,b){
@@ -333,7 +336,7 @@ function gen(h,tg){
   for(let r=0;r<13;r++)if(c[r]==4&&(t!='bomb'||r>m))out.push(take(r,4));
   if(c[13]&&c[14])out.push([by[13][0],by[14][0]]);
  }
- return out.filter(cs=>{const k=cls(cs);return k&&(!tg||beats(k,tg))});
+ return out.filter(cs=>{const k=cls(cs,tg);return k&&(!tg||beats(k,tg))});
 }
 
 // ── CPU の頭脳 ──
@@ -378,7 +381,7 @@ function aiPlay(S,p,L){ // L：段（0〜2）。省くと S.lv（読みの中の
  const opts=gen(h,tg);if(!opts.length)return null;
  const fin=opts.find(o=>o.length==h.length);if(fin)return fin;
  if(lv<2){ // かんたん：考えずに、爆弾以外の一番弱い札から、なるべく多く出す
-  const key=o=>{const k=cls(o);return(k.t=='bomb'||k.t=='rocket'?100:0)+k.m-o.length*.01};
+  const key=o=>{const k=cls(o,tg);return(k.t=='bomb'||k.t=='rocket'?100:0)+k.m-o.length*.01};
   return opts.reduce((a,b)=>key(b)<key(a)?b:a);
  }
  const isL=p==S.land,en=[0,1,2].filter(q=>q!=p&&(isL||q==S.land)),mate=isL?-1:3-p-S.land;
@@ -388,7 +391,7 @@ function aiPlay(S,p,L){ // L：段（0〜2）。省くと S.lv（読みの中の
  const sc={},safe=k=>sc[k.t+k.m+'_'+k.l]??(sc[k.t+k.m+'_'+k.l]=S.sim?en.every(q=>!gen(S.hands[q],k).length):!gen(pool,k).length);
  const coop=lv>=2;
  const ev=cs=>{
-  const k=cls(cs),rest=h.filter(x=>!cs.includes(x)),ca=cnt(rest);
+  const k=cls(cs,tg),rest=h.filter(x=>!cs.includes(x)),ca=cnt(rest);
   let s=val(ca);
   const ta=turns(ca),big=k.t=='bomb'||k.t=='rocket';
   if(ta<=1&&safe(k))s-=1000;                 // これを通せば次で上がれる
@@ -408,8 +411,10 @@ function aiPlay(S,p,L){ // L：段（0〜2）。省くと S.lv（読みの中の
   return s;
  };
  let best=null,bs=1e9;
- // 味方の札の後：味方が残り3枚以下なら任せる。それ以外は J 以下の札でかぶせるかを先読みで決める（2・ジョーカー・爆弾で味方にかぶせない）
- if(lv>2&&!S.sim&&tg&&S.last.p==mate)return S.hands[mate].length<=3?null:look(S,p,opts.filter(o=>{const k=cls(o);return k.m<=8&&k.t!='bomb'&&k.t!='rocket'}).map(o=>[ev(o),o]).sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1]).concat([null]));
+ // 味方の札の後：味方が残り3枚以下なら任せる。それ以外は J 以下の札でかぶせるかを先読みで決める（ジョーカー・爆弾で味方にかぶせない）。
+ // 顶牌：次が地主で味方の札が9以下の1枚・2枚なら、A・2 でかぶせて地主に小さい札を捨てさせない手も先読みに入れる（1200局で強さは同じ、顶牌の後は地主の8割がパス）
+ const top=(p+1)%3==S.land&&tg&&(tg.t=='single'||tg.t=='pair')&&tg.m<=9;
+ if(lv>2&&!S.sim&&tg&&S.last.p==mate)return S.hands[mate].length<=3?null:look(S,p,opts.filter(o=>{const k=cls(o,tg);return(k.m<=8||top&&k.t==tg.t&&k.m>=11&&k.m<=12)&&k.t!='bomb'&&k.t!='rocket'}).map(o=>[ev(o),o]).sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1]).concat([null]));
  if(lv>2&&!S.sim)return look(S,p,opts.map(o=>[ev(o),o]).sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1]).concat(tg?[null]:[]));
  for(const o of opts){const s=ev(o);if(s<bs){bs=s;best=o}}
  if(!tg)return best;
@@ -417,7 +422,7 @@ function aiPlay(S,p,L){ // L：段（0〜2）。省くと S.lv（読みの中の
  if(bs<-150)return best;                     // 上がりが見えている
  if(!en.includes(w)){                         // 味方の札
   if(S.hands[w].length<=3)return null;
-  const k=cls(best);
+  const k=cls(best,tg);
   return bs<base-12&&k.m<=8&&k.t!='bomb'&&k.t!='rocket'?best:null;
  }
  let ps=base;
@@ -443,7 +448,7 @@ function look(S,p,cands){
   for(let n=0;n<300;n++){
    const c=n?aiPlay(T,q):cs;
    if(!c){if(++passes==2){T.last=null;passes=0}}
-   else{T.hands[q]=T.hands[q].filter(x=>!c.includes(x));T.out.push(...c);T.last={p:q,k:cls(c),cs:c};passes=0;
+   else{T.hands[q]=T.hands[q].filter(x=>!c.includes(x));T.out.push(...c);T.last={p:q,k:cls(c,T.last&&T.last.k),cs:c};passes=0;
     if(!T.hands[q].length)return(q==S.land)==me}
    q=(q+1)%3;
   }
@@ -627,13 +632,13 @@ function bidStep(p,v){
 }
 function playStep(p,cs){
  // 人のまね用：人が選べた手だけ、打つ前の局面で各段の CPU が選ぶ手と比べて数える
- if(p==ME&&human(ME)&&S.phase=='play'&&(!S.last||gen(S.hands[ME],S.last.k).length)){const k=cs&&cls(cs);
+ if(p==ME&&human(ME)&&S.phase=='play'&&(!S.last||gen(S.hands[ME],S.last.k).length)){const k=cs&&cls(cs,S.last&&S.last.k);
   MIMIC.record('ddz',myName(),{human:cs,lv:[0,1,2].map(l=>aiPlay(S,ME,l)),f:{pass:cs?0:1,bomb:k&&(k.t=='bomb'||k.t=='rocket')?1:0}})}
  if(!cs){
   S.shown[p]={txt:'パス'};S.msg='';
   if(++S.passes==2){S.last=null;S.passes=0}
  }else{
-  const k=cls(cs);
+  const k=cls(cs,S.last&&S.last.k);
   S.hands[p]=S.hands[p].filter(x=>!cs.includes(x));
   S.out.push(...cs);
   if(k.t=='bomb'||k.t=='rocket'){S.mult*=2;S.bombs++}
@@ -694,7 +699,7 @@ function recv(d,force){
 function next(){deal(S.score);go()}
 
 function tryPlay(){
- const k=cls(S.sel);
+ const k=cls(S.sel,S.last&&S.last.k);
  if(!S.sel.length){S.msg='出す札を選んでください';return render()}
  if(!k){S.msg='その組み合わせは出せません';return render()}
  if(S.last&&!beats(k,S.last.k)){S.msg=`${NAME[S.last.k.t]}より強い同じ形を出してください`;return render()}
@@ -703,12 +708,12 @@ function tryPlay(){
 function hint(){
  const tg=S.last?S.last.k:null,opts=gen(S.hands[ME],tg);
  if(!opts.length){S.msg='出せる札がありません';return render()}
- const sc=cs=>{const k=cls(cs);return val(cnt(S.hands[ME].filter(x=>!cs.includes(x))))+k.m*.9+(k.t=='bomb'||k.t=='rocket'?40:0)};
+ const sc=cs=>{const k=cls(cs,S.last&&S.last.k);return val(cnt(S.hands[ME].filter(x=>!cs.includes(x))))+k.m*.9+(k.t=='bomb'||k.t=='rocket'?40:0)};
  // 1枚は「出すと手数が減る浮いた札」（2・ジョーカーを除く）を先に、爆弾・ロケットは後ろに。階段は長さ違いも全部残す
- const h=S.hands[ME],c0=turns(cnt(h)),loose=cs=>{const t=cls(cs).t;return t=='bomb'||t=='rocket'?0:cs.length>1||rk(cs[0])<12&&turns(cnt(h.filter(x=>x!=cs[0])))<c0};
+ const h=S.hands[ME],c0=turns(cnt(h)),loose=cs=>{const t=cls(cs,S.last&&S.last.k).t;return t=='bomb'||t=='rocket'?0:cs.length>1||rk(cs[0])<12&&turns(cnt(h.filter(x=>x!=cs[0])))<c0};
  opts.sort((a,b)=>(loose(b)-loose(a))||sc(a)-sc(b));
  hintI=(hintI+1)%opts.length;S.sel=opts[hintI].slice();
- S.msg=`ヒント ${hintI+1}／${opts.length}：${NAME[cls(S.sel).t]}`;render();
+ S.msg=`ヒント ${hintI+1}／${opts.length}：${NAME[cls(S.sel,S.last&&S.last.k).t]}`;render();
 }
 document.addEventListener('change',e=>{
  const el=e.target;if(!el.matches('#lvr select'))return;
@@ -717,6 +722,7 @@ document.addEventListener('change',e=>{
  go();
 });
 document.addEventListener('click',e=>{
+ if(!S&&!e.target.closest('dialog,#lob,#rules,#kpb'))return; // 卓に座って最初の状態が届くまで、盤のボタン・札は押せない
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
  if(b.id=='kpb'){const k=$('#kp');k.hidden=!k.hidden;b.classList.toggle('sel',!k.hidden);try{localStorage.setItem('ddz-kp',k.hidden?'':'1')}catch(e){}return}
@@ -744,10 +750,10 @@ let drag=null;
 const hand=$('#hand');
 const cardAt=(x,y)=>{const el=document.elementFromPoint(x,y);const c=el&&el.closest('#hand .cd');return c?+c.dataset.id:null};
 const mark=()=>{for(const c of hand.querySelectorAll('.cd'))c.classList.toggle('hv',drag.has(+c.dataset.id))};
-hand.addEventListener('pointerdown',e=>{const id=cardAt(e.clientX,e.clientY);if(id==null)return;drag=new Set([id]);hand.setPointerCapture(e.pointerId);mark()});
+hand.addEventListener('pointerdown',e=>{if(!S)return;const id=cardAt(e.clientX,e.clientY);if(id==null)return;drag=new Set([id]);hand.setPointerCapture(e.pointerId);mark()});
 hand.addEventListener('pointermove',e=>{if(!drag)return;const id=cardAt(e.clientX,e.clientY);if(id!=null&&!drag.has(id)){drag.add(id);mark()}});
 const finish=()=>{if(!drag)return;const add=[...drag].filter(id=>!S.sel.includes(id)).length;for(const id of drag){const i=S.sel.indexOf(id);i<0?S.sel.push(id):S.sel.splice(i,1)}drag=null;hintI=-1;
- if(add>1&&S.phase=='play'){const tg=S.turn==ME&&S.last?S.last.k:null,k=cls(S.sel);
+ if(add>1&&S.phase=='play'){const tg=S.turn==ME&&S.last?S.last.k:null,k=cls(S.sel,tg);
   if(!k||tg&&!beats(k,tg)){const o=gen(S.sel,tg).sort((a,b)=>b.length-a.length)[0];if(o)S.sel=o.slice()}}
  if(/ヒント|選んで|出せません|強い|浮かせて/.test(S.msg))S.msg='';render()};
 hand.addEventListener('pointerup',finish);hand.addEventListener('pointercancel',finish);
@@ -822,7 +828,7 @@ async function join(t){
  if(me<0){alert('満席です');return lobby()}
  $('#dlb').close();
  const sr=db.ref(`seat/${t}/${me}`),cr=db.ref('.info/connected');
- ON={t,db,sr,cr,st:db.ref('st/'+t),seats:[null,null,null]};ME=me;S=null;zkey.fill('');
+ ON={t,db,sr,cr,st:db.ref('st/'+t),seats:[null,null,null]};ME=me;S=null;clearTimeout(timer);zkey.fill('');
  // アプリを閉じたら席は CPU に戻る。iPhone がスリープから戻ってつながり直したら、席を取り直す
  cr.on('value',async x=>{
   if(!x.val()||!ON||ON.sr!==sr)return;
