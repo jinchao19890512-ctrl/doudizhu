@@ -25,10 +25,10 @@ assert(!pick([id(3,0),id(3,1)],k1([id(5,0)]),0),'枚数違いは出せない');
 {const S={hands:[[id(1,0)],[id(9,0),id(2,0)],[id(10,0),id(2,1)],[id(11,0),id(2,2)]],fin:[],ochi:-1,rich:3,out:[],rev:0,last:null,passes:0,phase:'play',turn:0};
  const E=step(S,0,[id(1,0)]);assert(E.fin&&E.ochi==3&&S.ochi==3,'大富豪より先に上がると都落ち');
  step(S,1,null);step(S,2,null);assert(!S.last&&S.turn==1,'上がった人の札が流れたら次の人から');}
-{const R=newRound([3,0,1,2]);const top=R.gv[0].cs;assert(R.gv[0].f==0&&R.gv[0].t==1&&top.length==2,'大貧民→大富豪に2枚');
- assert(R.hands[0].every(x=>x<Math.min(...top)),'渡すのはいちばん強い2枚');assert(R.phase=='xchg'&&R.turn==1);
- const b=aiBack(R,1);assert(b.length==2&&b.every(x=>R.hands[1].includes(x)));giveBack(R,1,b);assert(R.turn==2&&nBack(R,2)==1,'次は富豪が1枚');
- giveBack(R,2,aiBack(R,2));assert(R.phase=='play'&&R.turn==0&&R.hands.reduce((a,h)=>a+h.length,0)==52,'交換後は大貧民から');}
+{const R=newRound([3,0,1,2]);const top=R.pend[0].cs;assert(R.pend[0].f==0&&R.pend[0].t==1&&top.length==2,'大貧民→大富豪に2枚');
+ assert(R.hands[0].filter(x=>!top.includes(x)).every(x=>x<Math.min(...top)),'渡すのはいちばん強い2枚');assert(R.phase=='xchg'&&R.turn==1);
+ const b=aiBack(R,1);assert(b.length==2&&!top.some(x=>R.hands[1].includes(x)),'大富豪は受け取る前に返す札を選ぶ');giveBack(R,1,b);assert(R.turn==2&&nBack(R,2)==1,'次は富豪が1枚');
+ giveBack(R,2,aiBack(R,2));assert(R.phase=='play'&&R.turn==0&&R.hands.every(h=>h.length==13)&&top.every(x=>R.hands[1].includes(x))&&b.every(x=>R.hands[0].includes(x)),'同時に入れ替えて大貧民から');}
 {const S=newRound(null);S.lvs=[2,0,0,0];const a=M.cpuAll(S,S.turn);assert(a.length==4&&M.cpuAll(S,S.turn,3).length==3&&a.every(cs=>cs&&pick(cs,null,0)),'各段の手');assert(S.lvs[0]==2,'cpuAll は S を変えない')}
 // 公式ルール（日本大富豪連盟）に合わせた分
 const P0=()=>({fin:[],ochi:-1,rich:-1,out:[],rev:0,last:null,passes:0,phase:'play',turn:0});
