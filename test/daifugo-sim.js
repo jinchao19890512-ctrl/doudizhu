@@ -1,0 +1,64 @@
+// 大富豪の CPU を node で回す：反則手が出ないか・段の強さ（かんたん<ふつう<むずかしい）を数字で見る
+// 使い方：node test/daifugo-sim.js daifugo.html [各組の回数]
+const fs=require('fs'),assert=require('assert');
+const L=fs.readFileSync(process.argv[2]||'daifugo.html','utf8').split('//LOGIC-START')[1].split('//LOGIC-END')[0];
+const M=new Function(L+';return{kinds,beats,pick,gen,step,newRound,giveBack,nBack,aiPlay,aiBack,actv,JK,PTS}')();
+const {kinds,pick,gen,step,newRound,giveBack,nBack,aiPlay,aiBack,actv,JK,PTS}=M;
+const id=(r,s)=>r*4+s; // r: 0=3 … 12=2、s: 0♠1♥2♣3♦
+// ── 決まりの確かめ ──
+const k1=cs=>pick(cs,null,0);
+assert(pick([id(0,0)],k1([JK]),0),'スペ3はジョーカー1枚に勝つ');
+assert(!pick([id(0,1)],k1([JK]),0),'♥3はジョーカーに勝てない');
+assert(!pick([id(12,0)],k1([JK]),0),'2はジョーカーに勝てない');
+assert(pick([JK],k1([id(12,0)]),0)&&pick([JK],k1([id(0,0)]),1),'ジョーカー1枚は革命中でも最強');
+assert(pick([id(0,1)],k1([id(12,1)]),1)&&!pick([id(12,1)],k1([id(0,1)]),1),'革命中は3が2に勝つ');
+assert(k1([id(4,1),JK,id(6,1)]).t=='seq','ジョーカーで間を埋めた階段');
+assert(!kinds([id(4,1),id(5,2),id(6,1)]).length,'マーク違いは階段でない');
+assert(!kinds([id(12,1),id(0,1),id(1,1)]).length,'2と3はつながらない');
+assert(k1([id(9,1),id(10,1),id(11,1),id(12,1)]).t=='seq','Q K A 2 は階段');
+assert(k1([id(7,0),id(7,1),JK]).t=='grp'&&k1([id(7,0),id(7,1),JK]).m==7,'7・7・ジョーカー＝7が3枚');
+assert(!pick([id(3,0),id(3,1)],k1([id(5,0)]),0),'枚数違いは出せない');
+{const S={hands:[[id(5,0),id(1,1)],[id(9,0)],[id(10,0)],[id(11,0)]],fin:[],ochi:-1,rich:-1,out:[],rev:0,last:null,passes:0,phase:'play',turn:0};
+ const E=step(S,0,[id(5,0)]);assert(E.cut=='8'&&S.turn==0&&!S.last,'8切りで同じ人がもう一度');}
+{const S={hands:[[id(1,0),id(1,1),id(1,2),id(1,3),id(2,0)],[id(9,0)],[id(10,0)],[id(11,0)]],fin:[],ochi:-1,rich:-1,out:[],rev:0,last:null,passes:0,phase:'play',turn:0};
+ const E=step(S,0,[id(1,0),id(1,1),id(1,2),id(1,3)]);assert(E.rev==1&&S.rev==1,'4枚で革命');}
+{const S={hands:[[id(1,0)],[id(9,0),id(2,0)],[id(10,0),id(2,1)],[id(11,0),id(2,2)]],fin:[],ochi:-1,rich:3,out:[],rev:0,last:null,passes:0,phase:'play',turn:0};
+ const E=step(S,0,[id(1,0)]);assert(E.fin&&E.ochi==3&&S.ochi==3,'大富豪より先に上がると都落ち');
+ step(S,1,null);step(S,2,null);assert(!S.last&&S.turn==1,'上がった人の札が流れたら次の人から');}
+{const R=newRound([3,0,1,2]);const top=R.gv[0].cs;assert(R.gv[0].f==0&&R.gv[0].t==1&&top.length==2,'大貧民→大富豪に2枚');
+ assert(R.hands[0].every(x=>x<Math.min(...top)),'渡すのはいちばん強い2枚');assert(R.phase=='xchg'&&R.turn==1);
+ const b=aiBack(R,1);assert(b.length==2&&b.every(x=>R.hands[1].includes(x)));giveBack(R,1,b);assert(R.turn==2&&nBack(R,2)==1,'次は富豪が1枚');
+ giveBack(R,2,aiBack(R,2));assert(R.phase=='play'&&R.turn==0&&R.hands.reduce((a,h)=>a+h.length,0)==53,'交換後は大貧民から');}
+console.log('決まりの確かめ：すべて通りました');
+
+// ── 対局を回す。毎手、反則でないかを確かめる ──
+let moves=0,ms=[0,0,0],cnt=[0,0,0];
+function round(lvs,title){
+ const S=newRound(title);
+ while(S.phase=='xchg'){const p=S.turn,cs=aiBack(S,p);assert(cs.length==nBack(S,p)&&cs.every(x=>S.hands[p].includes(x)),'返す札が反則');giveBack(S,p,cs)}
+ assert.equal(S.hands.reduce((a,h)=>a+h.length,0),53);
+ for(let n=0;S.phase!='over';n++){
+  assert(n<2000,'終わらない');
+  const p=S.turn;S.lv=lvs[p];
+  assert(actv(S).includes(p),'抜けた人の番');
+  const t0=Date.now(),cs=aiPlay(S,p);ms[lvs[p]]+=Date.now()-t0;cnt[lvs[p]]++;
+  if(!cs){assert(S.last,'場が空なのにパス');assert(!gen(S.hands[p],S.last.k,S.rev).some(()=>false))}
+  else{
+   assert(new Set(cs).size==cs.length&&cs.every(x=>S.hands[p].includes(x)),'持っていない札');
+   assert(pick(cs,S.last&&S.last.k,S.rev),'出せない札：'+cs);
+  }
+  step(S,p,cs);moves++;
+ }
+ assert.equal(S.fin.length,4);assert.equal(new Set(S.fin).size,4);
+ const t=[0,0,0,0];S.fin.forEach((q,i)=>t[q]=i);return t;
+}
+const G=+process.argv[3]||200,N=['かんたん','ふつう','むずかしい'];
+// 札の交換つきで続けて回す（反則の確かめ用）
+{let title=null;for(let i=0;i<G;i++)title=round([0,1,2,1],i%5?title:null);console.log(`交換つきで ${G} 回、${moves} 手：反則なし`)}
+// 段の強さ：A の2人と B の2人を交互の席に座らせ、交換なしの回で平均の点（4人同じなら1.5点）を比べる
+for(const[a,b]of[[0,1],[1,2],[0,2]]){
+ const pt={[a]:0,[b]:0};
+ for(let i=0;i<G;i++){const lvs=i%2?[a,b,a,b]:[b,a,b,a],t=round(lvs,null);lvs.forEach((l,q)=>pt[l]+=PTS[t[q]])}
+ console.log(`${N[a]} 対 ${N[b]}：1回の平均点 ${(pt[a]/G/2).toFixed(2)} 対 ${(pt[b]/G/2).toFixed(2)}`);
+}
+console.log('1手の考える時間（平均ms）：'+N.map((x,i)=>x+' '+(ms[i]/Math.max(1,cnt[i])).toFixed(1)).join('、'));
