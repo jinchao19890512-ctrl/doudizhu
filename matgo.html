@@ -175,7 +175,7 @@ function deal(first,nag,rnd=Math.random){
  const S={nc:[0,0],pk:[0,0],tn:[0,0],bon:[0,0],hands:[d.slice(0,10),d.slice(10,20)],floor:d.slice(20,28),deck:d.slice(28),caps:[[],[]],go:[0,0],gs:[6,6],shake:[0,0],bomb:[0,0],dummy:[0,0],rev:[[],[]],
   ppk:{},turn:first,first,phase:'play',nag:nag||1,ev:[],pend:null,flip:null,played:null,took:[],res:null};
  const fm=cntM(S.floor).indexOf(4);
- if(fm>=0){S.res={k:Date.now()+Math.random(),w:first,pay:10*S.nag,rows:[[`場に${fm+1}月の4枚（총통）：先手の上がり`,10]].concat(S.nag>1?[['나가리の持ち越し','×'+S.nag]]:[])};S.phase='over';S.turn=-1;return S} // ハンゲーム신맞고「바닥패가 총통인 경우에도 게임이 종료」。勝ちは先手（両方총통なら先手と同じ扱い。推測）
+ if(fm>=0){S.res={k:Date.now()+Math.random(),w:first,pay:10*S.nag,rows:[[`場に${fm+1}月の4枚（총통）：先手の上がり`,10]].concat(S.nag>1?[['나가리の持ち越し','×'+S.nag]]:[])};S.phase='over';S.turn=-1;return S} // 신맞고ガイド「바닥패가 총통인 경우에도 게임이 종료」。namu.wiki 고스톱「선이 이긴 걸로 간주…선은 기본 점수만…넷마블(10점)과 한게임(5점)」（피망は나가리）。手の총통と同じ10点
  for(const p of[first,1-first])if(cntM(S.hands[p]).includes(4)){S.phase='chong';S.turn=p;break} // 総統：上がるか続けるかを選ぶ（chong）
  return S;
 }
