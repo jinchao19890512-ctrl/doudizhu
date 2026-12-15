@@ -48,6 +48,8 @@
 .ch.w{--c:#f4f6f9;--e:#2f6fd6}.ch.r{--c:#d8322a}.ch.b{--c:#202027}.ch.v{--c:#7b3fc0}.ch.k{--c:#e8b52a;--e:#7a3d00}
 .am{font-size:12px;font-weight:800;background:#000b;border-radius:8px;padding:0 6px;color:#ffe27a;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bt{display:flex;align-items:flex-end;gap:3px}
+.cd.nw{animation:dl .35s ease-out}.cd.fl.nw{animation:fl .4s ease-out}
+@keyframes dl{from{transform:translate(30px,-90px) scale(.7);opacity:0}}@keyframes fl{from{transform:rotateY(90deg)}}
 #ms{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(250px,50%);z-index:1}
 /* 自分：名前・チップ・手（スプリットなら2つ）・操作 */
 #me{padding:0 8px calc(6px + env(safe-area-inset-bottom,0));display:flex;flex-direction:column;gap:6px;position:relative;z-index:3}
@@ -362,7 +364,7 @@ const fmt=n=>n.toLocaleString('ja-JP');
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
 const human=p=>ON?!!ON.seats[p]:p==ME;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); // 名前は他人が付けるので HTML として扱わない
-const nm0=p=>ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==ME?myName():CPU[p],nm=p=>esc(nm0(p)),nm1=p=>esc([...nm0(p)][0]||''); // 顔の1文字は esc の前に取る（「&」にしない・絵文字の対も1文字）
+const nm0=p=>p==ME?myName():ON&&ON.seats[p]?(x=>x&&x!='あなた'?x:'ゲスト'+(p+1))((ON.seats[p].nm||'').trim()):CPU[p],nm=p=>esc(nm0(p)),nm1=p=>esc([...nm0(p)][0]||''); // 顔の1文字は esc の前に取る（「&」にしない・絵文字の対も1文字）
 // ディーラーと CPU を動かすのは、座っている人のうち一番若い席の端末
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
 const LV=['初級','中級','上級','達人'];
@@ -398,6 +400,10 @@ function setSkin(k){
  try{localStorage.setItem('ddz-skin',k)}catch(e){}
 }
 try{setSkin(localStorage.getItem('ddz-skin')||'')}catch(e){setSkin('')}
+// 新しく配られた札だけ、ディーラー（靴）の方から滑らせて見せる。伏せ札は開いたときにめくる。開き直した直後は動かさない
+const SEEN=new Set();let seen0=0;
+const nw=k=>{if(SEEN.has(k))return'';SEEN.add(k);return seen0?' nw':''};
+const cardK=(id,k,x='')=>card(id).replace('class="cd"',`class="cd${nw(k)}${x}"`);
 const card=id=>`<div class="cd"><img src="${CD}/${RC[id>>2]}${'SHCD'[id&3]}.svg" alt="${SU[id&3]}${RL[id>>2]}" draggable="false"></div>`;
 const DEN=[[1000,'k'],[500,'v'],[100,'b'],[50,'r'],[10,'w']];
 function chips(n){
@@ -416,8 +422,8 @@ function hands(p,big){
  return H.map((h,k)=>{
   const cur=S.phase=='play'&&S.tp==p&&S.th==k&&H.length>1,r=R&&R.r[p][k];
   const info=`<span class="tt">${ttx(h.c,h.sp,h.done||S.phase=='over')}</span>${r?`<span class="rs ${r}">${big||r!='bj'?RW[r]:'勝ち'}</span>`:h.bust?'<span class="rs">バースト</span>':h.sur?'<span class="rs">降りた</span>':h.dbl?'<span class="rs">ダブル</span>':''}`;
-  return big?`<div class="mh${cur?' cur':''}"><div class="hd">${h.c.map(card).join('')}</div><div class="ln">${info}${chips(h.b)}</div></div>`
-   :`<div class="hr${cur?' cur':''}"><div class="hd">${h.c.map(card).join('')}</div><div class="ln">${info}</div></div>`;
+  return big?`<div class="mh${cur?' cur':''}"><div class="hd">${h.c.map((c,i)=>cardK(c,`${S.hand}-${p}-${k}-${i}`)).join('')}</div><div class="ln">${info}${chips(h.b)}</div></div>`
+   :`<div class="hr${cur?' cur':''}"><div class="hd">${h.c.map((c,i)=>cardK(c,`${S.hand}-${p}-${k}-${i}`)).join('')}</div><div class="ln">${info}</div></div>`;
  }).join('');
 }
 function render(){
@@ -429,7 +435,7 @@ function render(){
  const MH=S.hands[ME]||[],cw=MH.reduce((a,h)=>a+1+.5*(h.c.length-1),0); // 札の幅の合計（重ねて半分ずつ見せる）。分けた手が全部1行に収まる大きさにする
  document.documentElement.style.setProperty('--mw',Math.round(Math.min(land?Math.min(52,innerHeight*.13):Math.min(64,innerWidth*.16,innerHeight*.075),cw?(innerWidth*(land?.5:1)-120-12*MH.length)/cw:99))+'px');
  // ディーラー
- const dc=S.dl.length?S.dl.map((c,i)=>i==1&&!S.rev?'<i class="bk"></i>':card(c)).join(''):'';
+ const dc=S.dl.length?S.dl.map((c,i)=>i==1&&!S.rev?'<i class="bk"></i>':cardK(c,`${S.hand}-d-${i}`,i==1?' fl':'')).join(''):'';
  $('#dealer').innerHTML=`<span class="lb">ディーラー（残り ${S.shoe.length}枚）</span><div class="hd">${dc}</div>${S.dl.length?`<span class="tt">${S.rev?ttx(S.dl,0,1)+(tot(S.dl).t>21?' バースト':''):val(S.dl[0])==11?'A':val(S.dl[0])}</span>`:''}`;
  // ほかの席
  let h='';
@@ -470,7 +476,7 @@ function render(){
  $('#mine').className=S.tp==ME?'on':'';
  $('#mine').innerHTML=`<div class="av c${ME}">${nm1(ME)}</div><div class="who"><span class="nm">${nm(ME)}</span><span class="sc">${fmt(S.chips[ME])}</span>${net?`<b class="dl ${net>0?'plus':'minus'}">${sgn(net)}</b>`:''}</div>`;
  $('#my').innerHTML=me&&S.hands[ME].length?hands(ME,1):me&&S.bet[ME]?chips(S.bet[ME]):'';
- drawCtl();
+ seen0=1;drawCtl();
 }
 const hkey=()=>S.hand+'-'+S.phase+'-'+S.th+'-'+(S.hands[ME]||[]).map(x=>x.c.length).join();
 function drawCtl(){
