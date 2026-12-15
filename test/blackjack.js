@@ -69,7 +69,7 @@ for(const[c,u,l,a]of BS)eq(basic(H(c),id(u),l),a,'基本戦略 '+c+' 対 '+u);
 {const S=newGame([2,1,2,3,2],0,Array(N).fill(1000));startHand(S,[1,1,1,1,0]);S.shoe=H('TS 9H 4D 2C TD 5S 3H 4C 5C 6C 2D 8D 2H 7S 7D').reverse();for(const p of[0,1,2,3])placeBet(S,p,100);
  S.hands[1][0].c=H('TS 4H 2C');S.hands[2][0].c=H('TS 4H 2C');S.hands[3][0].c=H('TS 4H 2C');S.dl=H('TD 7C');S.rc=20;
  S.tp=1;S.th=0;eq(cpuAct(S,1),'h','席1 中級は 16 対 10 でヒット');S.tp=2;eq(cpuAct(S,2),'h','席2 上級は 16 対 10 でヒット');S.tp=3;eq(cpuAct(S,3),'s','席3 達人はカウントが高いと 16 対 10 でスタンド');
- eq(B.lvMoves(S,3,'play').slice(1),['h','h','s'],'人の手番で各段の手（中級・上級・達人）');eq(B.lvMoves(S,3,'bet'),[50,50,50,500],'各段の賭け額（達人だけカウントで変わる）');eq(cpuBet(S,3),500,'達人はカウントが高いと 500');ok(cpuIns(S,3)&&!cpuIns(S,2),'インシュランスは達人だけ（TC 3 以上）')}
+ eq(B.lvMoves(S,3,'play').slice(1),['h','h','s'],'人の手番で各段の手（中級・上級・達人）');eq(B.lvMoves(S,3,'bet'),[50,50,50,150],'各段の賭け額（達人だけカウントで変わる）');eq(cpuBet(S,3),150,'達人はカウントが高いと 150');ok(cpuIns(S,3)&&!cpuIns(S,2),'インシュランスは達人だけ（TC 3 以上）')}
 // 段ごとの手：cs 対 表 u を、トゥルーカウント tc（rc を残り枚数に合わせて作る）で打たせる
 function lvAct(lv,cs,u,tc=0){
  const S=newGame(lv,0,Array(N).fill(1000));startHand(S,[1,0,0,0,0]);S.shoe=Array(312).fill(id('5S'));placeBet(S,0,100);
@@ -85,8 +85,14 @@ const LVT=[
  [3,'TS TH','6D',4,'p','達人：10・10 対 6 は TC+4 で分ける'],[3,'TS TH','5D',4,'s','達人：10・10 対 5 は TC+4 では分けない'],
  [3,'6S 5H','AD',1,'d','達人：11 対 A は TC+1 でダブル'],[3,'TS 2H','4D',-1,'h','達人：12 対 4 は TC 0 未満ならヒット'],
  [3,'TS 3H','2D',-2,'h','達人：13 対 2 は TC−1 未満ならヒット'],[3,'TS 6H','TD',-1,'r','達人：16 対 10 は表どおりサレンダー'],
- [3,'8S 8H','TD',5,'p','達人：8・8 は降りずに分ける'],[3,'AS 7H','9D',5,'h','達人：ソフトの手は表どおり'],
+ [3,'8S 8H','TD',5,'p','達人：8・8 は降りずに分ける'],[3,'AS 7H','9D',5,'h','達人：ソフト18 対 9 は指数なしで表どおり'],
+ [3,'AS 8H','6D',1,'d','達人：A8 対 6 は TC+1 でダブル'],[3,'AS 8H','6D',0,'s','達人：A8 対 6 は TC 0 ならスタンド'],
+ [3,'AS 8H','4D',3,'d','達人：A8 対 4 は TC+3 でダブル'],[3,'AS 8H','4D',2,'s','達人：A8 対 4 は TC+2 ならスタンド'],
+ [3,'AS 8H','5D',1,'d','達人：A8 対 5 は TC+1 でダブル'],[3,'AS 6H','2D',1,'d','達人：A6 対 2 は TC+1 でダブル'],[3,'AS 6H','2D',0,'h','達人：A6 対 2 は TC 0 ならヒット'],
+ [2,'AS 8H','6D',5,'s','上級：A8 対 6 はカウントを見ずスタンド'],
 ];
+// 表示：スプリットした手の A＋10 は「21」（BJ にしない）。ttx は画面側なので行を抜き出して試す
+{const ttx=new Function('tot','isBJ',src.match(/const ttx=.*/)[0]+';return ttx')(tot,isBJ);eq(ttx(H('AS KH')),'BJ','最初の2枚の A＋K は BJ');eq(ttx(H('AS KH'),1),'21','A・A を分けて A＋K は 21 と表示')}
 for(const[lv,c,u,tc,a,m]of LVT)eq(lvAct(lv,c,u,tc),a,m);
 {let h=0,s0=0;for(let i=0;i<2000;i++){const x=lvAct(0,'TS 3H','TD');x=='h'?h++:s0++}ok(h>1200&&h<1470&&s0>0,'初級は 13 を勘で引いたり止めたり（約 2/3 引く） '+h)}
 console.log('基本戦略：',ng?'NG あり':'OK','（'+BS.length+' 手）');
@@ -118,7 +124,7 @@ if(process.argv[2]==='0'){process.exitCode=ng?1:0;return}
 const M=+process.argv[2]||2e6;
 const pct=x=>(x*100).toFixed(3)+'%';
 // 4段の強さ：賭けた額あたり（m）と1ハンドあたり（ph）の収支。95% の幅（±1.96×標準誤差）が隣の段と重ならないこと
-const NM=['初級（勘）','中級（表の一部）','上級（基本戦略・定額 50）','達人（基本戦略＋ハイロー法・賭け 10〜500）'],RS=[];
+const NM=['初級（勘）','中級（表の一部）','上級（基本戦略・定額 50）','達人（基本戦略＋ハイロー法・賭け 10〜150）'],RS=[];
 for(const lv of[0,1,2,3]){
  const t=Date.now(),r=sim(M,lv);RS.push(r);
  console.log(`${NM[lv]}：${M.toLocaleString()} ハンド、賭けた額あたり ${pct(r.m)} ± ${pct(1.96*r.se)}、1ハンドあたり ${r.ph.toFixed(3)} ± ${(1.96*r.phse).toFixed(3)} チップ（平均の賭け ${r.avg.toFixed(1)}、${((Date.now()-t)/1000).toFixed(1)}秒）`);

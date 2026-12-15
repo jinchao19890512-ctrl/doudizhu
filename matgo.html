@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="マッコ">
+<meta name="apple-mobile-web-app-title" content="みんなの卓">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0b2238">
 <link rel="manifest" href="manifest.json">
@@ -19,6 +19,7 @@
 .cd img{position:absolute;inset:0;object-fit:cover}
 .cd.hl{box-shadow:0 0 0 3px #ffd34d,0 0 14px #ffd34d;cursor:pointer}
 .cd.nw{animation:in .3s ease-out}
+.cd.mt{box-shadow:0 0 0 3px #ffd34d} /* 手札のうち、場の札と同じ月（出せば取れる） */
 .bk{height:calc(var(--sw)*1.64)}
 #table{flex:1;display:flex;flex-direction:column;gap:4px;padding:4px 8px;min-height:0;position:relative}
 .pl{display:flex;flex-direction:column;gap:3px}
@@ -100,11 +101,11 @@
  <p>7点以上になったら選びます。ストップならその点で上がり。ゴーなら続け、もっと点を増やしてからまた選びます（点が増えないうちは選べません）。ゴー1回で＋1点、2回で＋2点、3回で（点＋3）×2、4回で（点＋4）×4…と増えます。ゴーした後に相手に上がられると「고박」で払う点が2倍です。</p>
  <h3>倍になること（上がった時）</h3>
  <ul>
-  <li><b>피박</b>：かすで点を取って上がり、相手のかすが5枚以下 → ×2</li>
+  <li><b>피박</b>：かすで点を取って上がり、相手のかすが1〜7枚分 → ×2（0枚なら付かない）</li>
   <li><b>광박</b>：光で点を取って上がり、相手が光を1枚も持っていない → ×2</li>
   <li><b>멍박</b>：上がった人のたねが7枚以上 → ×2</li>
   <li><b>흔들기・폭탄</b>：どちらがしても、1回ごとに ×2（どちらが上がっても）</li>
-  <li><b>나가리</b>：誰も上がらずに札がなくなると流れ（나가리）、次の局が ×2</li>
+  <li><b>나가리</b>：誰も上がらずに札がなくなると流れ（나가리）、次の局が ×2（続けて流れるとさらに ×2、8倍まで）</li>
  </ul>
  <p>点はお金ではなく点数として積み上げます。</p>
  <h3>札の一覧（月ごと）</h3>
@@ -122,6 +123,7 @@
   <button data-lv="0"><b>初級</b><span>考えずに出します。取れる札があればどれかを取り、ゴーかストップかはその場の気分です</span></button>
   <button data-lv="1"><b>中級</b><span>取った札の役の進み具合を見て、取りたい札を選び、相手に取られやすい札は置きません</span></button>
   <button data-lv="2"><b>上級</b><span>出た札を記憶し、見えない札の配りをいく通りも試して最後まで先読みし、ゴーかストップかも得になる方を選びます。相手の手札はのぞきません</span></button>
+  <button data-lv="3"><b>達人</b><span>上級の読みに加え、より多くの候補の手を、より多くの配りで最後まで打ってみます。相手の役（光・短冊・かす）を止める札を重く見て、光が無いときは광박よけに光を取ります。相手の手札はのぞきません</span></button>
  </div>
  <div class="lvs" id="lvp"></div>
  <p>変更は現在の対局から反映されます。</p>
@@ -146,18 +148,19 @@
 //LOGIC-START
 // 札：id＝月(0〜11)×4＋番号。種類は h＝光、t＝たね（열끗）、r＝短冊（띠）、k＝かす（피）。並びは絵のファイル名どおり
 const KD=['h','r','k1','k2','t','r','k1','k2','h','r','k1','k2','t','r','k1','k2','t','r','k1','k2','t','r','k1','k2','t','r','k1','k2','h','t','k1','k2','t','r','k1','k2','t','r','k1','k2','h','t','r','k1','h','k1','k2','k3'];
-const mo=c=>c>>2,ty=c=>KD[c][0];
+const TY=KD.map(k=>k[0]),mo=c=>c>>2,ty=c=>TY[c];
 const HONG=[1,5,9],CHEONG=[21,33,37],CHO=[13,17,25],GODORI=[4,12,29],RAIN=40,GUK=32,SSANG=[43,47];
-const piv=c=>ty(c)=='k'?(SSANG.includes(c)?2:1):0; // 쌍피（柳の雷・桐のかす1枚）は2枚分
+const PV=TY.map((k,c)=>k=='k'?(SSANG.includes(c)?2:1):0),piv=c=>PV[c]; // 쌍피（柳の雷・桐のかす1枚）は2枚分
+const YK=Array(48).fill(-1);[GODORI,HONG,CHEONG,CHO].forEach((s,j)=>s.forEach((c,i)=>YK[c]=j*3+i));const B3=[0,1,1,2,1,2,2,3]; // 役の札→役の番号（CPU が何度も数えるので表にする）
 const cntM=cs=>{const c=Array(12).fill(0);for(const x of cs)c[mo(x)]++;return c};
 const rm=(a,x)=>{const i=a.indexOf(x);if(i>=0)a.splice(i,1)};
 // 取った札の点。gj＝9月のたね（국진）をかす2枚分として数えるか
 function pts(caps,gj){
- let nh=0,rain=0,nt=0,nr=0,np=0;
- for(const c of caps){const k=ty(c);if(k=='h'){nh++;if(c==RAIN)rain=1}else if(k=='t'){if(c==GUK&&gj)np+=2;else nt++}else if(k=='r')nr++;else np+=piv(c)}
- const has=a=>a.every(x=>caps.includes(x));
- const o={nh,nt,nr,np,gw:nh==5?15:nh==4?4:nh==3?(rain?2:3):0,t:nt>=5?nt-4:0,r:nr>=5?nr-4:0,p:np>=10?np-9:0,
-  godori:has(GODORI)?5:0,hong:has(HONG)?3:0,cheong:has(CHEONG)?3:0,cho:has(CHO)?3:0};
+ let nh=0,rain=0,nt=0,nr=0,np=0;const y=[0,0,0,0];
+ for(const c of caps){const k=TY[c];if(k=='h'){nh++;if(c==RAIN)rain=1}else if(k=='t'){if(c==GUK&&gj)np+=2;else nt++}else if(k=='r')nr++;else np+=PV[c];if(YK[c]>=0)y[YK[c]/3|0]|=1<<YK[c]%3}
+ for(let j=0;j<4;j++)y[j]=B3[y[j]]; // 同じ札が2度あっても1枚
+ const o={nh,nt,nr,np,y,gw:nh==5?15:nh==4?4:nh==3?(rain?2:3):0,t:nt>=5?nt-4:0,r:nr>=5?nr-4:0,p:np>=10?np-9:0,
+  godori:y[0]==3?5:0,hong:y[1]==3?3:0,cheong:y[2]==3?3:0,cho:y[3]==3?3:0};
  o.sum=o.gw+o.t+o.r+o.p+o.godori+o.hong+o.cheong+o.cho;
  return o;
 }
@@ -166,7 +169,7 @@ function best(caps){let b=null;for(const g of gjs(caps)){const o=pts(caps,g);if(
 const shuf=(a,rnd=Math.random)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function deal(first,nag,rnd=Math.random){
  let d;do d=shuf([...Array(48).keys()],rnd);while(cntM(d.slice(20,28)).includes(4)); // 場に同じ月4枚は配り直し
- const S={hands:[d.slice(0,10),d.slice(10,20)],floor:d.slice(20,28),deck:d.slice(28),caps:[[],[]],go:[0,0],gs:[6,6],shake:[0,0],bomb:[0,0],dummy:[0,0],rev:[[],[]],
+ const S={nc:[0,0],hands:[d.slice(0,10),d.slice(10,20)],floor:d.slice(20,28),deck:d.slice(28),caps:[[],[]],go:[0,0],gs:[6,6],shake:[0,0],bomb:[0,0],dummy:[0,0],rev:[[],[]],
   ppk:{},turn:first,first,phase:'play',nag:nag||1,ev:[],pend:null,flip:null,played:null,took:[],res:null};
  for(const p of[0,1])if(cntM(S.hands[p]).includes(4)){S.res={w:p,pay:10*S.nag,rows:[['총통（同じ月の4枚が手に）',10]].concat(S.nag>1?[['나가리の持ち越し','×'+S.nag]]:[])};S.phase='over';S.turn=-1;break}
  return S;
@@ -188,6 +191,7 @@ const diff=g=>ty(g[0])!=ty(g[1])||piv(g[0])!=piv(g[1])||g.includes(GUK);
 function step(S,a,ch){
  const p=S.turn,h=S.hands[p],take=[];let steal=0,st=null;
  S.ev=[];S.played=null;S.took=[];
+ if(S.nc&&a.c!=null&&!a.bomb)for(const x of S.floor)if(mo(x)!=mo(a.c))S.nc[p]|=1<<mo(x); // 場にあって取らなかった月（達人が相手の手を読むのに使う）
  const fl=m=>S.floor.filter(x=>mo(x)==m);
  if(a.flip)S.dummy[p]--;
  else if(a.bomb){
@@ -216,12 +220,13 @@ function step(S,a,ch){
  else if(g.length==2){
   if(diff(g)&&!ch){S.pend={take,steal,f,g};S.phase='pick2';return}
   const pk=diff(g)?ch(S,g):g[0];rm(S.floor,pk);take.push(f,pk);
- }else{for(const x of g)rm(S.floor,x);take.push(f,...g);steal+=S.ppk[mf]==p?2:1;S.ev.push(S.ppk[mf]==p?'자뻑':'뻑먹기');delete S.ppk[mf]}
+ }else{for(const x of g)rm(S.floor,x);take.push(f,...g);steal+=S.ppk[mf]==p?2:1;S.ev.push(S.ppk[mf]==p?'자뻑':'뻑먹기');delete S.ppk[mf]} // 配った時点で場にあった3枚も同じ（자연뻑）
  fin(S,take,steal);
 }
 function pick2(S,x){const P=S.pend;if(!P||!P.g.includes(x))return;S.pend=null;S.phase='play';rm(S.floor,x);P.take.push(P.f,x);fin(S,P.take,P.steal)}
 function fin(S,take,steal){
  const p=S.turn,o=1-p;S.caps[p].push(...take);S.took=take.slice();
+ if(!S.deck.length)steal=S.ev.includes('폭탄')?1:0; // 最後の番の쪽・따닥・ポクを取るでは、かすはもらえない（爆弾は別）
  if(!S.floor.length&&S.deck.length){steal++;S.ev.push('쓸')}
  let n=0;
  for(let i=0;i<steal;i++){const oc=S.caps[o];let x=oc.find(c=>piv(c)==1);if(x==null)x=oc.find(c=>piv(c)==2);if(x==null)break;rm(oc,x);S.caps[p].push(x);S.took.push(x);n++}
@@ -261,7 +266,7 @@ function calc(S,w,gw,gl){
  const x=(n,k)=>{m*=k;rows.push([n,'×'+k])};
  if(g>=3)x(`ゴー${g}回`,2**(g-2));
  const sh=S.shake[0]+S.shake[1]+S.bomb[0]+S.bomb[1];if(sh)x(`흔들기・폭탄（${sh}回）`,2**sh);
- if(W.p&&L.np<=5)x('피박（相手のかす5枚以下）',2);
+ if(W.p&&L.np>=1&&L.np<=7)x('피박（相手のかす7枚分以下）',2);
  if(W.gw&&!L.nh)x('광박（相手に光なし）',2);
  if(W.nt>=7)x('멍박（たね7枚以上）',2);
  if(S.go[l])x('고박（相手がゴーしていた）',2);
@@ -275,7 +280,7 @@ function hv(caps){
  const o=best(caps);let v=o.sum;
  if(o.nh<3)v+=o.nh*.8;
  if(o.nt<5)v+=o.nt*.2;if(o.nr<5)v+=o.nr*.2;if(o.np<10)v+=o.np*.15;
- for(const s of[GODORI,HONG,CHEONG,CHO]){const k=s.filter(x=>caps.includes(x)).length;if(k<3)v+=[0,.3,1.2][k]*(s==GODORI?1.5:1)}
+ for(let j=0;j<4;j++){const k=o.y[j];if(k<3)v+=[0,.3,1.2][k]*(j?1:1.5)}
  if(o.np<6)v-=(6-o.np)*.1; // 피박の心配
  return v;
 }
@@ -298,13 +303,19 @@ function evalAct(S,a,mem){
  else{ // 上級：出た札を覚えていて、見えていない同じ月の枚数から確からしさを出す
   const U=S.hands[o].length+S.deck.length,um=4-cntM(h.concat(S.floor,cp,co))[m]-(a.bomb?0:0),n=S.hands[o].length;
   let none=1;for(let i=0;i<n;i++)none*=Math.max(0,U-um-i)/(U-i);
+  if(mem==2&&S.rev[o].some(x=>mo(x)==m&&S.hands[o].includes(x)))none=0; // 達人：相手が振って見せた月は、相手が必ず取れる
   if(!f.length){v-=mine?0:(hv(co.concat(a.c))-hv(co))*(1-none)+.05;v+=um/U*(hv(cp.concat(a.c,a.c))-base+.3)} // 相手に取られる／めくってチョク
   else if(f.length==1&&!a.bomb)v*=1-um/U; // めくって同じ月ならポク
  }
  if(a.shake)v+=hv(cp)-hv(co)>=0?.4:-.6;
  if(a.bomb)v+=.6;
+ if(mem==2){ // 達人：場から取る札が相手の役（光・고도리・홍단など）をどれだけ止めるか。光が1枚も無ければ광박よけに光を重く
+  const ft=tk.filter(x=>S.floor.includes(x));v+=(hv(co.concat(ft))-hv(co))*.5;
+  if(!cp.some(x=>ty(x)=='h')&&ft.some(x=>ty(x)=='h')&&co.some(x=>ty(x)=='h'))v+=.8;
+ }
  return v;
 }
+function bestBy(S,mem){const A=acts(S);let b=A[0],bv=-1e9;for(const a of A){const v=evalAct(S,a,mem);if(v>bv){bv=v;b=a}}return b}
 function normalAct(S){const A=acts(S);let b=A[0],bv=-1e9;for(const a of A){const v=evalAct(S,a);if(v>bv){bv=v;b=a}}return b}
 function normalGo(S){const p=S.turn,o=1-p,l=left(S,p),os=best(S.caps[o]).sum;return l>=3&&os<=3||l>=5&&os<=5}
 function easyAct(S,rnd=Math.random){
@@ -312,46 +323,49 @@ function easyAct(S,rnd=Math.random){
  const L=cap.length&&rnd()<.7?cap:A;return L[Math.floor(rnd()*L.length)];
 }
 // 上級：見えない札（相手の手札と山）を配り直した局面を何通りも作り、候補ごとに最後まで打ってみて平均の得点で選ぶ
-const cl=S=>({...S,hands:S.hands.map(x=>x.slice()),floor:S.floor.slice(),deck:S.deck.slice(),caps:S.caps.map(x=>x.slice()),go:S.go.slice(),gs:S.gs.slice(),
+const cl=S=>({...S,nc:S.nc&&S.nc.slice(),hands:S.hands.map(x=>x.slice()),floor:S.floor.slice(),deck:S.deck.slice(),caps:S.caps.map(x=>x.slice()),go:S.go.slice(),gs:S.gs.slice(),
  shake:S.shake.slice(),bomb:S.bomb.slice(),dummy:S.dummy.slice(),rev:S.rev.map(x=>x.slice()),ppk:{...S.ppk},score:null,ev:[],res:null,
  pend:S.pend&&{...S.pend,take:S.pend.take.slice()}});
-function world(S,p,rnd){
+function world(S,p,rnd,inf){
  const o=1-p,T=cl(S);
  const known=S.rev[o].filter(x=>S.hands[o].includes(x)),seen=new Set([...S.hands[p],...S.floor,...S.caps[0],...S.caps[1],...known,...(S.pend?[...S.pend.take,S.pend.f]:[])]);
- const u=shuf([...Array(48).keys()].filter(x=>!seen.has(x)),rnd);
+ let u=shuf([...Array(48).keys()].filter(x=>!seen.has(x)),rnd);
+ // 達人：相手が場で取れたのに取らなかった月の札は、相手の手に来にくく配る（重み inf。手札は減るだけなので、その時に無かった月は今も無いことが多い）
+ if(inf&&S.nc&&S.nc[o]){const k=u.map(c=>[S.nc[o]>>mo(c)&1?rnd()**(1/inf):rnd(),c]).sort((x,y)=>y[0]-x[0]);u=k.map(x=>x[1]);T.hands[o]=known.concat(u.splice(0,S.hands[o].length-known.length));T.deck=shuf(u,rnd);return T}
  T.hands[o]=known.concat(u.splice(0,S.hands[o].length-known.length));T.deck=u;
  return T;
 }
-function rollout(T,p){
+function rollout(T,p,H){
  for(let n=0;n<80&&T.phase!='over';n++){
   if(T.phase=='go')goStop(T,normalGo(T));
   else if(T.phase=='pick2')pick2(T,chooser(T,T.pend.g));
-  else step(T,normalAct(T),chooser);
+  else step(T,H&&H.ro?bestBy(T,H.ro):normalAct(T),chooser);
  }
  const r=T.res;return!r||r.w<0?0:r.w==p?r.pay:-r.pay;
 }
-const NW=24,HP={K:2,W:24,lam:3,obj:0};
-function hardAct(S,rnd=Math.random){
- const p=S.turn,ev=acts(S).map(a=>[evalAct(S,a,1),a]).sort((x,y)=>y[0]-x[0]).slice(0,HP.K);if(ev.length==1)return ev[0][1];
- const sc=ev.map(x=>x[0]*HP.lam*HP.W);
- for(let n=0;n<HP.W;n++){const W=world(S,p,rnd);ev.forEach(([,a],i)=>{const T=cl(W);step(T,a,chooser);const r=rollout(T,p);sc[i]+=HP.obj?Math.sign(r)*Math.min(Math.abs(r),HP.obj):r})}
+// 上級と達人の差は、候補の数・試す配りの数・物差し（達人は相手の役を止める分を足す）
+const HP={K:2,W:24,lam:3,obj:0,gw:48,pw:24,mem:1},HP3={K:4,W:64,lam:2,obj:0,gw:160,pw:64,mem:2,inf:.4};
+function hardAct(S,rnd=Math.random,H=HP){
+ const p=S.turn,ev=acts(S).map(a=>[evalAct(S,a,H.mem),a]).sort((x,y)=>y[0]-x[0]).slice(0,H.K);if(ev.length==1)return ev[0][1];
+ const sc=ev.map(x=>x[0]*H.lam*H.W);
+ for(let n=0;n<H.W;n++){const W=world(S,p,rnd,H.inf);ev.forEach(([,a],i)=>{const T=cl(W);step(T,a,chooser);const r=rollout(T,p,H);sc[i]+=H.obj?Math.sign(r)*Math.min(Math.abs(r),H.obj):r})}
  let b=0;sc.forEach((x,i)=>{if(x>sc[b])b=i});return ev[b][1];
 }
-function hardGo(S,rnd=Math.random){
+function hardGo(S,rnd=Math.random,H=HP){ // ゴーの期待値（打ち切りの平均。相手の上がり・박・고박も点に入る）とストップの点を比べる
  const p=S.turn,stop=settle(S,p).pay;if(!left(S,p))return false;
- let s=0;for(let n=0;n<NW*2;n++){const T=world(S,p,rnd);goStop(T,true);s+=rollout(T,p)}
- return s/(NW*2)>stop;
+ let s=0;for(let n=0;n<H.gw;n++){const T=world(S,p,rnd,H.inf);goStop(T,true);s+=rollout(T,p,H)}
+ return s/H.gw>stop;
 }
-function hardPick(S,g,rnd=Math.random){ // めくった札で選ぶ：両方を打ち切って比べる
+function hardPick(S,g,rnd=Math.random,H=HP){ // めくった札で選ぶ：両方を打ち切って比べる
  const p=S.turn,sc=g.map(()=>0);
- for(let n=0;n<NW;n++){const W=world(S,p,rnd);g.forEach((x,i)=>{const T=cl(W);pick2(T,x);sc[i]+=rollout(T,p)})}
+ for(let n=0;n<H.pw;n++){const W=world(S,p,rnd,H.inf);g.forEach((x,i)=>{const T=cl(W);pick2(T,x);sc[i]+=rollout(T,p,H)})}
  return sc[1]>sc[0]?g[1]:g[0];
 }
-function aiAct(S,lv,rnd){return lv==0?easyAct(S,rnd):lv==1?normalAct(S):hardAct(S,rnd)}
-function aiGo(S,lv,rnd=Math.random){return lv==0?rnd()<.5:lv==1?normalGo(S):hardGo(S,rnd)}
-function aiPick(S,lv,rnd=Math.random){const g=S.pend.g;return lv==0?g[Math.floor(rnd()*2)]:lv==1?chooser(S,g):hardPick(S,g,rnd)}
+function aiAct(S,lv,rnd){return lv==0?easyAct(S,rnd):lv==1?normalAct(S):hardAct(S,rnd,lv==3?HP3:HP)}
+function aiGo(S,lv,rnd=Math.random){return lv==0?rnd()<.5:lv==1?normalGo(S):hardGo(S,rnd,lv==3?HP3:HP)}
+function aiPick(S,lv,rnd=Math.random){const g=S.pend.g;return lv==0?g[Math.floor(rnd()*2)]:lv==1?chooser(S,g):hardPick(S,g,rnd,lv==3?HP3:HP)}
 // 各段の CPU ならこの局面で何をするか（人の手番で計算して、まねる CPU の手本に渡す）
-function levelActs(S){return[0,1,2].map(lv=>S.phase=='go'?aiGo(S,lv):S.phase=='pick2'?aiPick(S,lv):aiAct(S,lv))}
+function levelActs(S){return[0,1,2,3].map(lv=>S.phase=='go'?aiGo(S,lv):S.phase=='pick2'?aiPick(S,lv):aiAct(S,lv))}
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['ジフ','ミナ'];
@@ -363,7 +377,7 @@ const human=p=>ON?!!seats[p]:p==0;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const nm=p=>esc(ON?(seats[p]?seats[p].nm:CPU[p]):p==0?myName():CPU[1]);
 const drv=()=>!ON||ME==seats.findIndex(x=>x);
-const LV=['初級','中級','上級'];
+const LV=['初級','中級','上級','達人'];
 // 難易度は CPU の席ごと（S.lvs[席]）。この端末の選択を localStorage 'matgo-lvs' に残す
 const loadLvs=()=>{try{const v=JSON.parse(localStorage.getItem('matgo-lvs'));if(Array.isArray(v)&&v.length==2)return v}catch(e){}return[1,1]};
 const lvSeat=()=>1-ME; // マッコは CPU が1人（相手の席）
@@ -373,7 +387,7 @@ const lvNm=v=>typeof v=='string'?v.slice(2)+'（CPU）':LV[v]??v;
 let MIM=[];try{MIMIC.list('matgo',a=>{MIM=a;if($('#dl').open)lvDlg()})}catch(e){}
 function lvDlg(){
  const cur=S.lvs[lvSeat()],ps=MIM.map(x=>'p:'+x.nm);if(typeof cur=='string'&&!ps.includes(cur))ps.push(cur);
- $('#lvp').innerHTML=ps.map(v=>`<button data-lv="${esc(v)}"><b>${esc(lvNm(v))}</b><span>${esc(v.slice(2))}の打ち方を見て、近い段（初級・中級・上級）を選んで打ちます</span></button>`).join('');
+ $('#lvp').innerHTML=ps.map(v=>`<button data-lv="${esc(v)}"><b>${esc(lvNm(v))}</b><span>${esc(v.slice(2))}の打ち方を見て、近い段（初級・中級・上級・達人）を選んで打ちます</span></button>`).join('');
  for(const x of document.querySelectorAll('[data-lv]'))x.classList.toggle('sel',x.dataset.lv==String(cur));
  $('#lvw').textContent=`対象：${nm(lvSeat())}（CPU）`;
 }
@@ -402,7 +416,8 @@ function caps(el,p){
   return`<div class="grp" style="--ov:${cs.length>7?-kw*.72:-kw*.5}px"><i>${n}${k}</i>${cs.map(x=>card(x,isNew(x)?'nw':'')).join('')}</div>`}).join('');
 }
 function badges(p){
- const o=best(S.caps[p]),b=[`<span class="chip pt">今<b>${o.sum}</b>点</span>`];
+ const o=best(S.caps[p]),b=[`<span class="chip pt">今<b>${o.sum}</b>点</span>`],need=Math.max(7,S.gs[p]+1)-o.sum;
+ if(S.phase!='over'&&need>0)b.push(`<span class="chip">上がりまで<b>${need}</b>点</span>`);
  if(S.go[p])b.push(`<span class="chip">ゴー<b>${S.go[p]}</b></span>`);
  if(S.shake[p])b.push(`<span class="chip">흔들기<b>${S.shake[p]}</b></span>`);
  if(S.bomb[p])b.push(`<span class="chip">폭탄<b>${S.bomb[p]}</b></span>`);
@@ -425,13 +440,21 @@ function render(){
  $('#dk').innerHTML=`<div class="bk" style="--sw:var(--fw)"></div>山 ${S.deck.length}${S.flip!=null&&S.phase!='over'?`<div style="margin-top:4px">めくった札</div>${card(S.flip)}`:''}`;
  // 案内
  const who=S.lastP==ME?'あなた':nm(S.lastP);
- const ev=S.ev&&S.ev.length?who+'：'+S.ev.map(x=>EVN[x]).join(' ')+(S.stole?`（かすを${S.stole}枚もらう）`:''):'';
+ // 直前の手で何が起きたか：出した札・山からめくった札・取った枚数、と特別なこと
+ const cn=c=>`${mo(c)+1}月${TN[ty(c)]}`,pp=[];
+ if(S.lastP>=0&&!S.ev.includes('고')&&(S.played||S.flip!=null)){
+  pp.push(S.played?cn(S.played[0])+(S.played.length>1?`ほか${S.played.length}枚`:'')+'を出す':'めくるだけ');
+  if(S.flip!=null)pp.push(`山から${cn(S.flip)}`);
+  if(S.phase!='pick2'||S.turn!=S.lastP)pp.push(S.took.length?`${S.took.length}枚取った`:'取れずに場へ');
+ }
+ const sp=S.ev&&S.ev.length?S.ev.map(x=>EVN[x]).join(' ')+(S.stole?`（かすを${S.stole}枚もらう）`:''):'';
+ const ev=pp.length||sp?who+'：'+pp.join('、')+(pp.length&&sp?'。':'')+sp:'';
  let msg=ev,sub='';
- if(S.phase=='over'){msg=S.res.w<0?'流れました（나가리）。次の局は2倍':S.res.w==ME?'あなたの勝利！':'あなたの敗北…'}
+ if(S.phase=='over'){msg=S.res.w<0?`流れました（나가리）。次の局は${Math.min(S.nag*2,8)}倍`:S.res.w==ME?'あなたの勝利！':'あなたの敗北…'}
  else if(S.turn==ME){
   const sc=best(S.caps[ME]).sum;
-  sub=S.phase=='go'?`${sc}点になりました。ゴー（고）で続けるか、ストップ（스톱）で上がるか`:S.phase=='pick2'?'めくった札で取る札を、場の光っている札から選んでください':
-   sel!=null?(needPick(sel)?'取る札を場の光っている札から選んでください':'もう一度タップか「出す」で出します'):'あなたの番です。手札を選んでください';
+  sub=S.phase=='go'?`${sc}点。ストップなら＋${settle(S,ME).pay}点で上がり（倍を含む）。ゴーなら＋1点で続けるが、相手が先に上がると2倍払い（고박）`:S.phase=='pick2'?'めくった札で取る札を、場の光っている札から選んでください':
+   sel!=null?(needPick(sel)?'取る札を場の光っている札から選んでください':'もう一度タップか「出す」で出します'):(S.hands[ME].some(c=>S.floor.some(x=>mo(x)==mo(c)))?'あなたの番です。金の枠の札は場の札と合い、出せば取れます':'あなたの番です。場と合う札がありません。手札を1枚選んで場に置きます');
  }else if(S.turn>=0)sub=`${nm(S.turn)}が考えています…`;
  $('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;
  drawAct();drawHand();drawRes();
@@ -464,7 +487,7 @@ function drawHand(){
  if(!h.length){el.innerHTML='';return}
  const rows=land||h.length<=6?1:2,per=Math.ceil(h.length/rows),step=Math.min(cw*1.04,per>1?(W-cw-8)/(per-1):cw);
  let html='';
- for(let i=0;i<rows;i++)html+=`<div class="row">${h.slice(i*per,(i+1)*per).map((id,j)=>card(id,sel==id?'up':'').replace('class="cd',`style="margin-left:${j?step-cw:0}px" class="cd`)).join('')}</div>`;
+ for(let i=0;i<rows;i++)html+=`<div class="row">${h.slice(i*per,(i+1)*per).map((id,j)=>card(id,(sel==id?'up ':'')+(S.turn==ME&&S.phase=='play'&&S.floor.some(x=>mo(x)==mo(id))?'mt':'')).replace('class="cd',`style="margin-left:${j?step-cw:0}px" class="cd`)).join('')}</div>`;
  el.innerHTML=html;
 }
 function drawRes(){
@@ -472,7 +495,7 @@ function drawRes(){
  if(!R||S.hideRes){el.hidden=true;return}
  el.hidden=false;
  const k=JSON.stringify([R.w,R.pay,S.score]);if(el.dataset.k==k)return;el.dataset.k=k;
- if(R.w<0){el.innerHTML=`<h2>流れ（나가리）</h2><p class="sub">誰も上がらないまま札がなくなりました。次の局は点が2倍です</p><div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">次の局</button></div>`;return}
+ if(R.w<0){el.innerHTML=`<h2>流れ（나가리）</h2><p class="sub">誰も上がらないまま札がなくなりました。次の局は点が${Math.min(S.nag*2,8)}倍です</p><div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">次の局</button></div>`;return}
  const win=R.w==ME;
  el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利！':'敗北…'}</h2>
  <p class="sub">${win?'あなた':nm(R.w)}が上がりました</p>
@@ -482,13 +505,13 @@ function drawRes(){
 }
 
 function newRound(){
- const R=S&&S.res,first=R?(R.w>=0?R.w:S.first):Math.floor(Math.random()*2),nag=R&&R.w<0?S.nag*2:1;
+ const R=S&&S.res,first=R?(R.w>=0?R.w:S.first):Math.floor(Math.random()*2),nag=R&&R.w<0?Math.min(S.nag*2,8):1; // 流れが続いても8倍まで
  const score=S&&S.score||(ON?[0,0]:loadScore()),lvs=S&&S.lvs||loadLvs(),v=S&&S.v||0; // 版は引き継ぐ（0に戻すと卓の版照合で負けて前の局に戻される）
  S=deal(first,nag);S.score=score;S.lvs=lvs;S.v=v;S.lastP=-1;sel=null;
  if(S.res){S.score[S.res.w]+=S.res.pay;S.score[1-S.res.w]-=S.res.pay;S.hideRes=0}
 }
 function after(p){S.lastP=p;sel=null;S.hideRes=0;go()}
-const rec=a=>{if(S.turn==ME)try{MIMIC.record('matgo',myName(),{human:a,lv:levelActs(S)})}catch(e){}}; // 人の1手を各段の手と比べて残す
+const rec=a=>{if(S.turn!=ME)return;const T=JSON.parse(JSON.stringify(S)),nm=myName();setTimeout(()=>{try{MIMIC.record('matgo',nm,{human:a,lv:levelActs(T)})}catch(e){}},30)}; // 人の1手を各段の手と比べて残す。上級・達人の読みは重いので、手を打った画面を先に出してから計算する
 function doAct(a){const p=S.turn;rec(a);step(S,a,null);after(p)} // 2枚から選ぶときは pick2 で止まり、CPU は cpu() で選ぶ
 function go(){run=1;clearTimeout(timer);push();render();sched()}
 function sched(){
@@ -553,9 +576,9 @@ addEventListener('resize',()=>{if(S)render()});
 // ルール：特別なことと役（札の絵つき）
 const SP=[
  ['チョク（쪽）','場に置いた札と同じ月を山からめくって取る。相手のかすを1枚もらう',[8,10]],
- ['ポク（뻑）','出して1枚取ったのに、めくった札も同じ月だと3枚とも場に残る。その4枚目を出した人が4枚取り、相手のかすを1枚（自分のポクなら2枚）もらう',[16,18,19]],
+ ['ポク（뻑）','出して1枚取ったのに、めくった札も同じ月だと3枚とも場に残る。その4枚目を出した人が4枚取り（配った時点で場に同じ月が3枚あるときも同じ）、相手のかすを1枚（自分のポクなら2枚）もらう',[16,18,19]],
  ['タダク（따닥）','場に同じ月が2枚あり、出した札とめくった札がどちらもその月なら4枚とも取る。かすを1枚もらう',[20,21,22,23]],
- ['一掃（쓸）','自分の番の終わりに場の札が0枚になる。かすを1枚もらう',[]],
+ ['一掃（쓸）','自分の番の終わりに場の札が0枚になる。かすを1枚もらう。チョク・ポク・タダク・一掃は、最後の番（山の最後の1枚）ではかすをもらえない',[]],
  ['振る（흔들기）','同じ月の3枚を手に持ち、場にその月が無いとき、見せてから出せる。点が2倍',[36,37,38]],
  ['爆弾（폭탄）','同じ月の3枚を手に持ち、場にその月が1枚あるとき、3枚まとめて出して4枚取る。かすを1枚もらい、点が2倍。あとの2回は「めくるだけ」で番を進められる',[24,25,26,27]],
  ['総統（총통）','配られた手札に同じ月が4枚あれば、その場で10点の上がり',[]]];
@@ -589,16 +612,21 @@ function lobby(){
 }
 $('#dlb').addEventListener('close',()=>{if(stopLob){stopLob();stopLob=null}});
 $('#dlb').addEventListener('cancel',e=>{if(run||ON){saveName();setTimeout(render)}else e.preventDefault()});
-function leave(){if(ON){ON.leave();ON=null}seats=[null,null];clearTimeout(timer);ME=0}
+let jn=0,jt=null; // 座りに行った回数と、いま座りに行っている卓。待っている間に別の卓・1人対局を選んだら、遅れて座れた席は捨てる
+function leave(){jn++;jt=null;if(ON){ON.leave();ON=null}seats=[null,null];clearTimeout(timer);ME=0}
 async function join(t){
  saveName();
  if(ON&&ON.t==t){$('#dlb').close();return}
- leave();pendD=undefined;
+ if(jt===t)return; // 同じ卓を2度押した
+ leave();pendD=undefined;const k=jn;jt=t;
  let T;
  try{T=await NET.join('matgo',t,2,myName(),{
-  seats:a=>{seats=a;if(ON&&S){render();sched()}},
-  state:(d,f)=>{if(ON)recv(d,f);else pendD=[d,f]},
-  lost:()=>{ON=null;seats=[null,null];ME=0;clearTimeout(timer);alert('席がほかの人に座られました');lobby()}})}catch(e){alert('つながりませんでした');return}
+  seats:a=>{if(k!=jn)return;seats=a;if(ON&&S){render();sched()}},
+  state:(d,f)=>{if(k!=jn)return;if(ON)recv(d,f);else pendD=[d,f]},
+  lost:()=>{if(k!=jn)return;ON=null;seats=[null,null];ME=0;clearTimeout(timer);alert('席がほかの人に座られました');lobby()}})}catch(e){if(k==jn){jt=null;alert('接続できませんでした')}return}
+ // shortcut: 今座りに行っている卓と同じなら、席の記録が同じ場所なので消さない（古い方の見張りは残る）。気になるなら net.js に席を消さない off を足す
+ if(k!=jn){if(T.me!=null&&jt!==T.t&&!(ON&&ON.t==T.t))T.leave();return}
+ jt=null;
  if(T.me==null){alert('満席です');return lobby()}
  $('#dlb').close();
  ON=T;ME=T.me;S=null;sel=null;

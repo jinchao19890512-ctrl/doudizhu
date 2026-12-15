@@ -30,6 +30,9 @@ function fb(){
  }).catch(e=>{fbp=null;throw e}));
 }
 const uid=()=>firebase.auth().currentUser.uid;
+// 同時に送って負けたとき、直前に画面を触っていた人にだけ知らせる（CPU の手が負けた端末には出さない）。送り直さない：新しい局面ではその操作が出せないことがある
+let tap=0;addEventListener('pointerdown',()=>{tap=Date.now()},true);
+function toast(t){const el=document.createElement('div');el.setAttribute('role','status');el.textContent=t;el.style.cssText='position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(92vw,420px);padding:10px 14px;border-radius:10px;background:rgba(20,30,45,.92);color:#fff;font-size:14px;line-height:1.5;z-index:9999;text-align:center';document.body.appendChild(el);setTimeout(()=>el.remove(),4000)}
 function here(game){
  return fb().then(db=>{
   const r=db.ref(`on/${game}/${uid()}`);
@@ -43,8 +46,8 @@ function counts(cb){
 }
 function lobby(game,cb){
  let ref=null,stop=0;
- fb().then(db=>{if(stop)return;ref=db.ref(`g/${game}/seat`);ref.on('value',s=>cb(s.val()||{}),()=>cb(null,'つながりませんでした'))})
-  .catch(()=>cb(null,window.claude?'この版では使えません（公開版のページで遊べます）':'つながりませんでした（1人で遊べます）'));
+ fb().then(db=>{if(stop)return;ref=db.ref(`g/${game}/seat`);ref.on('value',s=>cb(s.val()||{}),()=>cb(null,'接続できませんでした'))})
+  .catch(()=>cb(null,window.claude?'この版では使えません（公開版のページをご利用ください）':'接続できませんでした（1人での対局は可能です）'));
  return()=>{stop=1;if(ref)ref.off()};
 }
 async function join(game,t,nSeats,name,h){
@@ -52,13 +55,15 @@ async function join(game,t,nSeats,name,h){
  let me=null;
  for(let n=0;n<nSeats&&me==null;n++){const r=await db.ref(`${base}/seat/${t}/${n}`).transaction(c=>c&&c.uid!=me0?undefined:{uid:me0,nm:name});if(r.committed)me=n}
  if(me==null)return{me:null};
+ // 誰もいない卓に座ったら、前の対局の状態を消して新しく始める（ロビーの「空席（着席するとCPU◯人と開始）」どおり）
+ {const v=(await db.ref(`${base}/seat/${t}`).once('value')).val()||{};if(!Object.values(v).some(x=>x&&x.uid!=me0))await db.ref(`${base}/st/${t}`).remove()}
  const sr=db.ref(`${base}/seat/${t}/${me}`),cr=db.ref('.info/connected'),tr=db.ref(`${base}/seat/${t}`),st=db.ref(`${base}/st/${t}`);
  let alive=1,first=1;
  const T={me,t,leave(){if(!alive)return;alive=0;cr.off('value',onc);tr.off();st.off();sr.onDisconnect().cancel();sr.remove()},
   push(S){
    const v0=S.v||0;S.v=v0+1;
    const j=JSON.stringify(S,(k,x)=>k=='sel'||k=='hideRes'?undefined:x);
-   st.transaction(c=>(c?c.v:0)==v0?{v:v0+1,j}:undefined,(e,ok,snap)=>{if(!ok&&alive)h.state(snap&&snap.val(),true)},false);
+   st.transaction(c=>(c?c.v:0)==v0?{v:v0+1,j}:undefined,(e,ok,snap)=>{if(!ok&&alive){h.state(snap&&snap.val(),true);if(Date.now()-tap<3000)toast('ほかの方の操作と重なったため、今の操作は反映されませんでした。もう一度お願いします')}},false);
   }};
  // アプリを閉じたら席は空く（CPU に戻る）。つながり直したら席を取り直す
  const onc=async x=>{
