@@ -41,6 +41,10 @@
 .cd.nw{box-shadow:0 0 0 3px #5be37a,0 4px 10px #0006}
 .cd.up.nw{box-shadow:0 0 0 3px var(--acc),0 8px 14px #0006}
 #lbcr[hidden]{display:none}
+.lvrow{display:flex;align-items:center;gap:8px;margin:6px 0}.lvrow>b{flex:none;width:4.5em}
+.lvrow .seg{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{min-width:0;min-height:40px;padding:0 4px;border-radius:12px;background:#eef3f8;color:#14212c;box-shadow:none;border:2px solid transparent}
+.seg button.sel{border-color:#1f5f9a;background:#fff}
 #exl{display:flex;flex-direction:column;gap:2px;margin-top:6px}
 .exr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid #0000000f}
 .exr b{font-size:15px}.exr span{display:block;font-size:13px;color:#4a5a64}
@@ -114,11 +118,13 @@
 </dialog>
 <dialog id="dl">
  <h2>難易度</h2>
- <div class="lvs">
-  <button data-lv="0"><b>初級</b><span>深く考えずに打ちます。出せる札があれば、最も弱い札を必ず出します</span></button>
-  <button data-lv="1"><b>中級</b><span>手札の組み立てを考え、強い札・8・ジョーカーを残しながら打ちます。出た札は記憶しません</span></button>
-  <button data-lv="2"><b>上級</b><span>出た札をすべて記憶し、相手の手札を推測して最後まで読み、最も上の順位になれる手を選びます。相手の手札は見ません</span></button>
+ <div class="lvd">
+  <p><b>初級</b>：深く考えずに打ちます。出せる札があれば、最も弱い札を必ず出します</p>
+  <p><b>中級</b>：手札の組み立てを考え、強い札・8・ジョーカーを残しながら打ちます。出た札は記憶しません</p>
+  <p><b>上級</b>：出た札をすべて記憶し、相手の手札を推測して最後まで読み、最も上の順位になれる手を選びます。相手の手札は見ません</p>
  </div>
+ <h3>CPU ごとに選ぶ</h3>
+ <div id="lvr"></div>
  <p>変更は現在の対局から反映されます。</p>
  <div class="btns"><button id="dlc">閉じる</button></div>
 </dialog>
@@ -270,7 +276,7 @@ function dfs(h,rev){
 function val(h,rev){let c=dfs(h,rev);for(const x of h)c-=x==JK?6:rk(x)==(rev?0:12)?3:rk(x)==5?2:0;return c}
 function aiPlay(S,p){
  // 段：かんたん＝出せれば弱い札を必ず出す、ふつう＝手札の組み立てを考える（出た札は覚えない）、むずかしい＝出た札を覚え、相手の手札を予想して最後まで読む（手札は見ない）
- const h=S.hands[p],tg=S.last?S.last.k:null,lv=S.lv??1,rev=S.rev;
+ const h=S.hands[p],tg=S.last?S.last.k:null,lv=lvOf(S,p),rev=S.rev;
  const opts=gen(h,tg,rev);if(!opts.length)return null;
  const fin=opts.find(o=>o.length==h.length);if(fin)return fin;
  if(lv<1){const key=o=>(o.includes(JK)?50:0)+str(pick(o,tg,rev),rev)-o.length*.01;return opts.reduce((a,b)=>key(b)<key(a)?b:a)}
@@ -300,7 +306,7 @@ function look(S,p,cands){
  const h=S.hands[p],unseen=ALL.filter(x=>!h.includes(x)&&!S.out.includes(x));
  const world=()=>{const u=shuffle(unseen.slice());return S.hands.map((x,q)=>q==p?h.slice():u.splice(0,x.length))};
  const run=(cs,hands)=>{
-  const T={...S,hands,out:S.out.slice(),fin:S.fin.slice(),fld:null,lv:1,sim:1};
+  const T={...S,hands,out:S.out.slice(),fin:S.fin.slice(),fld:null,lvs:null,lv:1,sim:1};
   step(T,p,cs);
   for(let n=0;n<400&&T.phase!='over'&&!T.fin.includes(p)&&T.ochi!=p;n++){const q=T.turn;step(T,q,aiPlay(T,q))}
   return T.ochi==p?0:T.fin.includes(p)?PTS[T.fin.indexOf(p)]:PTS[actv(T).length>1?2:3];
@@ -317,6 +323,10 @@ function aiBack(S,p){
  for(let i=0;i<h.length;i++)if(k==1)tryc([h[i]]);else for(let j=i+1;j<h.length;j++)tryc([h[i],h[j]]);
  return best;
 }
+// 席 p の段（S.lvs＝席ごと。数でないもの（のちの 'p:<名前>'）は今は中級として扱う）
+function lvOf(S,p){const v=S.lvs?S.lvs[p]:S.lv;return v===0||v===1||v===2?v:1}
+// 人の手番で、各段の CPU ならどれを出すか（[初級,中級,上級]。null はパス）。人の打ち方を覚える mimic.js に渡す用
+function cpuAll(S,p){return[0,1,2].map(l=>aiPlay({...S,lvs:null,lv:l},p))}
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['ケン','リュウ','ハナ','ミキ'];
@@ -329,7 +339,8 @@ const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==0?myName():CPU[p]);
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
 const save=()=>{try{localStorage.setItem('dfg-score',JSON.stringify(S.score))}catch(e){}};
 const LV=['初級','中級','上級'];
-const loadLv=()=>{try{const v=localStorage.getItem('dfg-lv');return v!=null&&+v>=0&&+v<=2?+v:1}catch(e){return 1}};
+// 席ごとの段を端末に残す（前の 'dfg-lv' があれば全席それに）
+const loadLvs=()=>{try{const a=JSON.parse(localStorage.getItem('dfg-lvs'));if(Array.isArray(a)&&a.length==4)return a;const v=localStorage.getItem('dfg-lv');if(v!=null&&+v>=0&&+v<=2)return[+v,+v,+v,+v]}catch(e){}return[1,1,1,1]};
 const loadScore=()=>{try{const v=JSON.parse(localStorage.getItem('dfg-score'));if(Array.isArray(v)&&v.length==4)return v}catch(e){}return[0,0,0,0]};
 
 // 札の絵は Adrian Kennard さんの SVG トランプ（CC0、www.me.uk/cards）
@@ -359,7 +370,7 @@ const dl=p=>S.res?`<b class="dl ${S.res.d[p]>0?'plus':'minus'}">${sgn(S.res.d[p]
 const bub=p=>{const z=S.shown[p];return`<div class="bz">${z?`<span class="bub ${z.y?'y':''}">${z.txt}</span>`:''}</div>`};
 const kname=(k,cs)=>k.t=='one'?cname(cs[0]):k.t=='grp'?`${RN[k.m]}が${k.n}枚`:`${SU[k.s]}の階段（${k.n}枚）`;
 function render(){
- $('#lvb').textContent='CPU：'+LV[S.lv??1];
+ {const cs=[0,1,2,3].filter(p=>!human(p)),ls=[...new Set(cs.map(p=>lvOf(S,p)))];$('#lvb').textContent='CPU：'+(ls.length==1?LV[ls[0]]:ls.length?'混合':LV[lvOf(S,(ME+1)%4)])}
  $('#top h1').textContent=ON?'卓'+ON.t:'大富豪';$('#rst').hidden=!!ON; // 卓では全員の対局なので出さない
  for(const i of[1,2,3]){
   const p=(ME+i)%4,n=S.hands[p].length,el=$('#o'+i);
@@ -413,6 +424,11 @@ function drawHand(){
  for(let i=0;i<rows;i++)html+=`<div class="row">${h.slice(i*per,(i+1)*per).map((id,j)=>card(id,(S.sel.includes(id)?'up ':'')+(got.includes(id)?'nw':'')).replace('class="cd',`style="margin-left:${j?step-cw:0}px" class="cd`)).join('')}</div>`;
  el.innerHTML=html;
 }
+// 難易度の画面：人が座っていない席ごとに 初級・中級・上級
+function drawLv(){
+ const cs=[1,2,3].map(i=>(ME+i)%4).filter(p=>!human(p));
+ $('#lvr').innerHTML=cs.length?cs.map(p=>`<div class="lvrow"><b>${nm(p)}</b><div class="seg">${LV.map((t,l)=>`<button data-p="${p}" data-lv="${l}" class="${lvOf(S,p)==l?'sel':''}">${t}</button>`).join('')}</div></div>`).join(''):'<p>CPU の席はありません</p>';
+}
 function drawRes(){
  const el=$('#res'),R=S.res;
  if(!R||S.hideRes){el.hidden=true;return}
@@ -428,7 +444,7 @@ function drawRes(){
 
 function deal(keep,title,rnd){
  const R=newRound(title);
- S={v:S&&S.v||0,score:keep||(ON?[0,0,0,0]:loadScore()),lv:loadLv(),rnd:(rnd||0)+1,...R,shown:[null,null,null,null],sel:[],res:null,msg:''};
+ S={v:S&&S.v||0,score:keep||(ON?[0,0,0,0]:loadScore()),lvs:loadLvs(),rnd:(rnd||0)+1,...R,shown:[null,null,null,null],sel:[],res:null,msg:''};
  S.msg=title?'札の交換：大貧民は大富豪に2枚、貧民は富豪に1枚、最も強い札を渡しました':`${nm(S.turn)}（♦3を持つ人）から始めます`;
  hintI=-1;fkey=null;
 }
@@ -501,9 +517,9 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sk!=null){setSkin(b.dataset.sk);fkey=null;return S&&render()}
  if(b.id=='rules')return $('#dr').showModal();
- if(b.id=='lvb'){for(const x of document.querySelectorAll('[data-lv]'))x.classList.toggle('sel',+x.dataset.lv==S.lv);return $('#dl').showModal()}
+ if(b.id=='lvb'){drawLv();return $('#dl').showModal()}
  if(b.id=='dlc')return $('#dl').close();
- if(b.dataset.lv!=null){S.lv=+b.dataset.lv;try{localStorage.setItem('dfg-lv',S.lv)}catch(e){}$('#dl').close();return go()}
+ if(b.dataset.lv!=null){if(!S.lvs)S.lvs=[0,1,2,3].map(p=>lvOf(S,p));S.lvs[+b.dataset.p]=+b.dataset.lv;try{localStorage.setItem('dfg-lvs',JSON.stringify(S.lvs))}catch(e){}drawLv();return go()}
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='reset'){S.score=[0,0,0,0];$('#dr').close();return go()}
  if(b.id=='lob')return lobby();
