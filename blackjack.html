@@ -166,6 +166,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <div class="btns" id="lbcr"><button id="lbc">閉じて対局に戻る</button></div>
  <div class="btns"><button class="sub" id="home">← ほかのゲーム</button><button class="sub" id="solo">1人で対局（CPU戦）</button></div>
+ <div class="btns"><button class="sub" id="rank" onclick="window.RANK&amp;&amp;RANK.show('blackjack')">成績・ランキング</button></div>
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（チップも引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs tbs" id="tbs"></div>
@@ -173,6 +174,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
 
 <script src="net.js"></script>
 <script src="mimic.js"></script>
+<script src="rank.js"></script>
 <script>
 {
 //LOGIC-START
@@ -307,6 +309,9 @@ function basic(cs,up,L){
 // DEV：ハード合計 t・表の札 u で、トゥルーカウントが k 以上なら x、未満なら y
 const DEV=[[16,10,0,'s','h'],[15,10,4,'s','h'],[12,3,2,'s','h'],[12,2,3,'s','h'],[11,11,1,'d','h'],[10,10,4,'d','h'],[10,11,4,'d','h'],[9,2,1,'d','h'],[9,7,3,'d','h'],
  [16,9,5,'s','h'],[13,2,-1,'s','h'],[12,4,0,'s','h'],[12,5,-2,'s','h'],[12,6,-1,'s','h'],[13,3,-2,'s','h']];
+// SDEV：ソフト合計 t・表の札 u で、TC が k 以上ならダブル（できなければ表どおり）。6デッキ S17 のハイロー指数
+// 出典：https://www.blackjacktrainer.fyi/charts/deviations/s17 と https://blackjackstrategy.io/strategy/deviations（S17 の表、2026-12-15 に4件とも一致を確認）
+const SDEV=[[19,4,3],[19,5,1],[19,6,1],[17,2,1]];
 const SUR=[[14,10,3],[15,10,0],[15,9,2],[15,11,1]]; // サレンダー：k 以上なら降りる（未満なら DEV と表に従う）
 const lvOf=(S,p)=>typeof S.lvs[p]=='number'?S.lvs[p]:2; // 'p:<名前>'（人まね）は画面側の lvU で段を選ぶ。ここ（node の確かめ）では上級
 const rnd=x=>Math.random()<x;
@@ -327,9 +332,10 @@ function cpuAct(S,p,lv=lvOf(S,p)){
   return c=='D'?(L.dbl?'d':'h'):c=='R'?'h':c=='S'?'s':'h';
  }
  const a=basic(h.c,S.dl[0],L);
- if(lv<3||T.soft)return a;
+ if(lv<3)return a;
  // 達人：トゥルーカウントで表から外れる（見えた札だけで数える。伏せ札と靴の順は見ない）
  const tc=tcount(S);
+ if(T.soft)return L.dbl&&SDEV.some(([t,v,k])=>T.t==t&&u==v&&tc>=k)?'d':a;
  if(L.sur)for(const[t,v,k]of SUR)if(T.t==t&&u==v&&tc>=k)return'r';
  if(pr==10&&(u==5&&tc>=5||u==6&&tc>=4))return'p';
  if(a=='p'||a=='r'&&!SUR.some(([t,v])=>T.t==t&&u==v))return a;
@@ -353,7 +359,7 @@ const fmt=n=>n.toLocaleString('ja-JP');
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
 const human=p=>ON?!!ON.seats[p]:p==ME;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); // 名前は他人が付けるので HTML として扱わない
-const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==ME?myName():CPU[p]);
+const nm0=p=>ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==ME?myName():CPU[p],nm=p=>esc(nm0(p)),nm1=p=>esc([...nm0(p)][0]||''); // 顔の1文字は esc の前に取る（「&」にしない・絵文字の対も1文字）
 // ディーラーと CPU を動かすのは、座っている人のうち一番若い席の端末
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
 const LV=['初級','中級','上級','達人'];
@@ -396,7 +402,7 @@ function chips(n){
  return`<span class="bt"><span class="stk">${h}</span><span class="am">${fmt(n)}</span></span>`;
 }
 const sgn=v=>(v>0?'＋':v<0?'−':'±')+fmt(Math.abs(v));
-const ttx=cs=>{const T=tot(cs);return isBJ(cs)?'BJ':T.soft&&T.t<21?`${T.t-10}／${T.t}`:''+T.t};
+const ttx=(cs,sp)=>{const T=tot(cs);return !sp&&isBJ(cs)?'BJ':T.soft&&T.t<21?`${T.t-10}／${T.t}`:''+T.t};
 const RW={bj:'ブラックジャック！',win:'勝ち',lose:'負け',push:'引き分け',bust:'バースト',sur:'降りた'};
 const ACT={h:'ヒット',s:'スタンド',d:'ダブル',p:'スプリット',r:'サレンダー'};
 // ほかの席の位置（卓の中の %）。自分（下）から時計回り
@@ -405,7 +411,7 @@ function hands(p,big){
  const H=S.hands[p],R=S.res;
  return H.map((h,k)=>{
   const cur=S.phase=='play'&&S.tp==p&&S.th==k&&H.length>1,r=R&&R.r[p][k];
-  const info=`<span class="tt">${ttx(h.c)}</span>${r?`<span class="rs ${r}">${big||r!='bj'?RW[r]:'勝ち'}</span>`:h.bust?'<span class="rs">バースト</span>':h.sur?'<span class="rs">降りた</span>':h.dbl?'<span class="rs">ダブル</span>':''}`;
+  const info=`<span class="tt">${ttx(h.c,h.sp)}</span>${r?`<span class="rs ${r}">${big||r!='bj'?RW[r]:'勝ち'}</span>`:h.bust?'<span class="rs">バースト</span>':h.sur?'<span class="rs">降りた</span>':h.dbl?'<span class="rs">ダブル</span>':''}`;
   return big?`<div class="mh${cur?' cur':''}"><div class="hd">${h.c.map(card).join('')}</div><div class="ln">${info}${chips(h.b)}</div></div>`
    :`<div class="hr${cur?' cur':''}"><div class="hd">${h.c.map(card).join('')}</div><div class="ln">${info}</div></div>`;
  }).join('');
@@ -427,7 +433,7 @@ function render(){
   if(!S.act[p]&&!human(p))continue;
   const net=R&&S.act[p]?R.net[p]:0;
   h+=`<div class="st${S.tp==p?' on':''}" style="left:${x}%;top:${y}%">
-   <div class="pl"><div class="av c${p}">${nm(p)[0]}</div><div class="who2"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span><span class="sc">${fmt(S.chips[p])}</span></div></div>
+   <div class="pl"><div class="av c${p}">${nm1(p)}</div><div class="who2"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span><span class="sc">${fmt(S.chips[p])}</span></div></div>
    ${S.act[p]?(S.hands[p].length?hands(p):S.bet[p]?'':'<span class="wait">賭け額を考えています</span>')+(ph=='over'?'':chips(S.hands[p].reduce((a,x)=>a+x.b,0)||S.bet[p])):'<span class="wait">次のハンドから</span>'}
    ${net?`<b class="dl ${net>0?'plus':'minus'}">${sgn(net)}</b>`:''}
   </div>`;
@@ -447,6 +453,7 @@ function render(){
  }else if(ph=='dealer')msg='ディーラーの番です';
  else{
   const n=me?R.net[ME]:0;
+  if(me)window.RANK&&RANK.done('blackjack',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:n>0,p:n,id:R.k}); // 人の成績（rank.js）。参加したハンドだけ。勝ち＝チップが増えた
   msg=R.dbj?'ディーラーはブラックジャック':R.d>21?'ディーラーはバースト！':'ディーラーは '+R.d;
   sub=me?(n>0?'あなたは '+sgn(n)+'！':n<0?'あなたは '+sgn(n):'あなたは ±0'):'';
  }
@@ -454,7 +461,7 @@ function render(){
  // 自分
  const net=R&&me?R.net[ME]:0;
  $('#mine').className=S.tp==ME?'on':'';
- $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span><span class="sc">${fmt(S.chips[ME])}</span>${net?`<b class="dl ${net>0?'plus':'minus'}">${sgn(net)}</b>`:''}</div>`;
+ $('#mine').innerHTML=`<div class="av c${ME}">${nm1(ME)}</div><div class="who"><span class="nm">${nm(ME)}</span><span class="sc">${fmt(S.chips[ME])}</span>${net?`<b class="dl ${net>0?'plus':'minus'}">${sgn(net)}</b>`:''}</div>`;
  $('#my').innerHTML=me&&S.hands[ME].length?hands(ME,1):me&&S.bet[ME]?chips(S.bet[ME]):'';
  drawCtl();
 }

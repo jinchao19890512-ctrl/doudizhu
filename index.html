@@ -18,6 +18,7 @@
 header{padding:18px 16px 4px;text-align:center}
 header h1{font-size:28px;letter-spacing:.12em}
 header p{margin:6px 0 0;color:var(--mut);font-size:13px}
+#rank{min-width:0;min-height:44px;padding:0 14px;border-radius:22px;background:#0008;color:var(--ink);box-shadow:none;font-size:14px}
 #gs{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 12px 20px;max-width:1100px;margin:0 auto;width:100%}
 .g{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;min-height:0;border-radius:18px;overflow:hidden;background:#ffffff10;color:var(--ink);border:2px solid #ffffff30;box-shadow:0 6px 18px #0006}
 .g:active{transform:translateY(2px)}
@@ -48,7 +49,7 @@ header{display:flex;align-items:center;gap:8px;text-align:left}header h1{flex:1;
 </head>
 <body>
 <div id="felt">
- <header><h1>みんなの卓</h1><button id="cfg" aria-label="名前・テーマ">⚙</button></header>
+ <header><h1>みんなの卓</h1><button id="rank" onclick="window.RANK&amp;&amp;RANK.show()">ランキング</button><button id="cfg" aria-label="名前・テーマ">⚙</button></header>
  <div id="last" hidden><div><b></b>最近遊んだゲーム</div><button class="go">続ける</button></div>
  <main id="gs"></main>
 <dialog id="dcf"><h2>名前・テーマ</h2>
@@ -60,6 +61,7 @@ header{display:flex;align-items:center;gap:8px;text-align:left}header h1{flex:1;
  <footer>札の絵：トランプ Adrian Kennard（CC0）／花札 Louie Mantia・すけじょ（CC BY-SA 4.0、Wikimedia Commons）／麻雀牌 FluffyStuff（CC0）</footer>
 </div>
 <script src="net.js"></script>
+<script src="rank.js"></script>
 <script>
 {
 // ゲームの一覧。ready:1 は公開済み（無いものはトップで「準備中」と出し押せない）。id は net.js の GAMES と、各ページの on/<id> と同じ

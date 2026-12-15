@@ -1,0 +1,109 @@
+// 人の成績（ランキング用、全ゲーム共通）。勝ちの決め方は _台帳\資料\ranking.md
+// 置き場：rk/<game>/<s|o>/<名前のキー> = {nm:名前, n:戦数, w:勝ち数, p:点・チップの増減の合計}  s＝一人（CPU 相手）、o＝オンライン（ほかに人がいた局）
+//        ru/<名前のキー> = その名前を最初に記録した端末の uid（ほかの端末からは同じ名前の成績に書けない）
+// 使い方：
+//  RANK.done(game,nm,{on,win,p,id}) … 人が1局（1回）終えたときに呼ぶ。on＝ほかの席に人がいたか、win＝勝ったか、p＝点の増減、
+//                                      id＝その局だけの値（同じ id は2回数えない。オンラインで同じ結果が何度届いても1回）
+//  RANK.list(game,m,cb)  … cb([{nm,n,w,p}]) を変わるたびに呼ぶ（つながらなければ cb(null)）。止めるときは戻り値の関数を呼ぶ
+//  RANK.show(game,m)     … ランキングの画面（白い dialog）を開く。game を省くと闘地主、m は 's'（一人）か 'o'（オンライン）
+//  RANK.taken(nm)        … その名前がほかの端末の持ち物で、ここでは数えられないなら true
+// 名前が空・「あなた」・「ゲスト」のときは数えない（だれの成績か分からないため）
+(()=>{
+const Q='rank-q',IDS='rank-ids',TK='rank-taken';
+const key=nm=>encodeURIComponent(nm).replace(/[.%]/g,c=>c=='.'?'_2E':'_'); // mimic.js と同じ
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// 対局の通信はタブごとに別人（SESSION）なので、成績には端末に残る別の匿名ログインを使う
+let dbp=null;
+function db(){
+ return dbp||(dbp=Promise.resolve().then(()=>{const f=window.NET?NET.fb:window.fb;if(typeof f!='function')throw Error('fb がまだ無い');return f()}).then(async()=>{
+  const app=firebase.apps.find(a=>a.name=='rank')||firebase.initializeApp(firebase.app().options,'rank'),a=app.auth();
+  await a.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+  if(!a.currentUser)await a.signInAnonymously();
+  return{D:app.database(),uid:a.currentUser.uid};
+ }).catch(e=>{dbp=null;throw e}));
+}
+function done(game,nm,{on,win,p,id}){
+ try{
+ nm=(nm||'').trim();if(!nm||nm=='あなた'||nm=='ゲスト'||id==null)return; // id の無い結果は数えない（何度届いても1回にできないため）
+ const ids=ld(IDS,[]),u=game+'/'+id;if(ids.includes(u))return;ids.push(u);sv(IDS,ids.slice(-100));
+ const q=ld(Q,{}),k=game+'/'+(on?'o':'s')+'/'+key(nm),c=q[k]||{nm,n:0,w:0,p:0};
+ c.n++;c.w+=win?1:0;c.p+=Math.round(+p||0);q[k]=c;sv(Q,q);flush();
+ }catch(e){} // 記録に失敗しても対局は続ける
+}
+// たまった分を送る。送れた分だけ手元から引く（オフラインなら次に回す）
+let busy=0;
+async function flush(){
+ if(busy)return;busy=1;let more=0;
+ try{
+  const q=ld(Q,{}),ks=Object.keys(q);if(!ks.length)return;
+  const{D,uid}=await db();
+  for(const k of ks){
+   const d=q[k],nk=k.split('/')[2];
+   const ro=D.ref('ru/'+nk),o=(await ro.once('value')).val();
+   if(o!=null&&o!=uid){ // ほかの端末の名前：数えられないので捨て、画面で知らせられるよう残す
+    const q2=ld(Q,{});delete q2[k];sv(Q,q2);const t=ld(TK,[]);if(!t.includes(d.nm))sv(TK,[...t,d.nm]);continue;
+   }
+   if(o==null)await ro.set(uid); // 同時にほかの端末が取ったらルールで弾かれ、次の flush で上に入る
+   sv(TK,ld(TK,[]).filter(x=>x!=d.nm));
+   // 書くのはこの端末だけなので読んでから書く。ルールは1回に戦数1〜50増えるだけを通すので50局ずつ送る
+   // 送る分は先に手元から引き、失敗したら戻す（同じ端末のほかのタブが同じ分を送らないように）
+   const m=Math.min(d.n,50),x={n:m,w:Math.min(d.w,m),p:m==d.n?d.p:Math.round(d.p*m/d.n)};
+   const sub=sg=>{const q3=ld(Q,{}),e=q3[k]||{nm:d.nm,n:0,w:0,p:0};e.n-=sg*x.n;e.w-=sg*x.w;e.p-=sg*x.p;if(e.n<=0)delete q3[k];else q3[k]=e;sv(Q,q3)};
+   sub(1);
+   try{const rr=D.ref('rk/'+k),c=(await rr.once('value')).val()||{};await rr.set({nm:d.nm,n:(c.n||0)+x.n,w:(c.w||0)+x.w,p:(c.p||0)+x.p})}
+   catch(e){sub(-1);throw e}
+   if(m<d.n)more=1;
+  }
+ }catch(e){}finally{busy=0;if(more)setTimeout(flush,1000)}
+}
+function list(game,m,cb){
+ let off=()=>{},stop=0;
+ db().then(({D})=>{if(stop)return;const r=D.ref(`rk/${game}/${m}`),h=s=>cb(Object.values(s.val()||{}).filter(x=>x&&x.nm&&x.n>0));r.on('value',h,()=>cb(null));off=()=>r.off('value',h)}).catch(()=>cb(null));
+ return()=>{stop=1;off()};
+}
+const taken=nm=>ld(TK,[]).includes((nm||'').trim());
+// ランキングの画面。勝率の順位は MIN 戦以上の人だけ（少ない戦数の勝率は当てにならないため）。名前は人が入れたものなのでエスケープする
+const MIN=20,GN={ddz:'闘地主',daifugo:'大富豪',poker:'ポーカー',blackjack:'ブラックジャック',hanafuda:'花札',matgo:'マッコ',riichi:'日本麻雀',riichi3:'三麻',sichuan:'四川麻雀'};
+const WIN={ddz:'自分の側が勝った局',daifugo:'大富豪・富豪になった回',poker:'チップが増えたハンド',blackjack:'チップが増えたハンド',hanafuda:'上がった月',matgo:'上がった局',riichi:'和了した局（和了率）',riichi3:'和了した局（和了率）',sichuan:'点がプラスだった局'};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pct=x=>x.n?(100*x.w/x.n).toFixed(1)+'%':'-';
+const sg=v=>(v>0?'+':'')+Math.round(v).toLocaleString();
+let dlg=null,cur={g:'ddz',m:'s'},stopL=()=>{};
+function show(game,m){
+ if(GN[game])cur.g=game;if(m=='s'||m=='o')cur.m=m;
+ if(!dlg){
+  const st=document.createElement('style');
+  st.textContent='#rkd .tbs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}#rkd .tbs button.sel b::after{content:none}#rkd .tbs button{padding:7px 12px}#rkd table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}#rkd th,#rkd td{padding:5px 4px;border-bottom:1px solid #e3e9ef;text-align:right;white-space:nowrap}#rkd th:nth-child(2),#rkd td:nth-child(2){text-align:left;white-space:normal;word-break:break-all}#rkd tr.me td{background:#fff4c7;font-weight:800}#rkd .mine{background:#eef3f8;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:15px}#rkd .note{font-size:12px;color:#5a6a78}';
+  document.head.appendChild(st);
+  dlg=document.createElement('dialog');dlg.id='rkd';document.body.appendChild(dlg);
+  dlg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+   if(b.dataset.g)show(b.dataset.g);else if(b.dataset.m)show(null,b.dataset.m);else if(b.id=='rkx')dlg.close()});
+  dlg.addEventListener('close',()=>{stopL();stopL=()=>{}});
+ }
+ const tab=(k,v,lab)=>`<button class="${cur[k]==v?'sel':''}" data-${k}="${v}"><b>${lab}</b></button>`;
+ dlg.innerHTML=`<h2>ランキング</h2><div class="lvs tbs">${Object.keys(GN).map(g=>tab('g',g,GN[g])).join('')}</div>
+  <div class="lvs tbs">${tab('m','s','一人')}${tab('m','o','オンライン')}</div>
+  <div id="rkl"><p>読み込んでいます…</p></div>
+  <p class="note">勝ち＝${WIN[cur.g]}。勝率の順位は ${MIN}戦以上の人だけ。名前を付けて遊ぶと数えます（「あなた」のままだと数えません）。</p>
+  <div class="btns"><button id="rkx">閉じる</button></div>`;
+ if(!dlg.open)try{dlg.showModal()}catch(e){dlg.show()}
+ stopL();const g=cur.g,md=cur.m;
+ stopL=list(g,md,a=>{if(!dlg.open||g!=cur.g||md!=cur.m)return;const el=dlg.querySelector('#rkl');
+  let me='';try{me=(localStorage.getItem('ddz-nm')||'').trim()}catch(e){}
+  if(!a){el.innerHTML='<p>つながりませんでした（電波のあるところで開いてください）</p>';return}
+  const mine=a.find(x=>x.nm==me);
+  const top=a.filter(x=>x.n>=MIN).sort((x,y)=>y.w/y.n-x.w/x.n||y.n-x.n),few=a.filter(x=>x.n<MIN).sort((x,y)=>y.n-x.n);
+  const row=(x,r)=>`<tr class="${x.nm==me?'me':''}"><td>${r}</td><td>${esc(x.nm)}</td><td>${x.n.toLocaleString()}</td><td>${pct(x)}</td><td>${sg(x.p||0)}</td></tr>`;
+  const head='<tr><th>順位</th><th>名前</th><th>戦数</th><th>勝率</th><th>点</th></tr>';
+  el.innerHTML=(!me||me=='あなた'||me=='ゲスト'?'<div class="mine">名前を付けると、あなたの成績も数えます（遊ぶ前の画面の「名前」）</div>'
+    :taken(me)?`<div class="mine">「${esc(me)}」の成績はほかの端末で記録しています。この端末では数えられないので、別の名前にしてください</div>`
+    :`<div class="mine">${esc(me)}：${mine?`${mine.n.toLocaleString()}戦 ${mine.w.toLocaleString()}勝（勝率 ${pct(mine)}）、点 ${sg(mine.p||0)}${mine.n>=MIN?`、${top.indexOf(mine)+1}位／${top.length}人`:`。あと ${MIN-mine.n}戦で順位に入ります`}`:'まだ記録がありません'}</div>`)
+   +(top.length?`<table>${head}${top.map((x,i)=>row(x,i+1)).join('')}</table>`:'')
+   +(few.length?`<h3>${MIN}戦未満</h3><table>${head}${few.map(x=>row(x,'-')).join('')}</table>`:'')
+   +(a.length?'':'<p>まだだれの記録もありません</p>');
+ });
+}
+window.RANK={done,list,taken,flush,key,show};
+addEventListener('online',flush);setTimeout(flush,3000);
+})();

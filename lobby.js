@@ -20,6 +20,7 @@ button.ent-go{width:100%;min-height:56px;font-size:19px;border-radius:16px;margi
 .ent-me{margin-top:16px;border-top:1px solid #dde6ee;padding-top:8px}
 .ent-me summary{font-weight:800;color:#1f5f9a;min-height:44px;display:flex;align-items:center;cursor:pointer}
 button.ent-home{display:block;border:0;width:100%;margin-top:8px;background:none;box-shadow:none;color:#1f5f9a}
+.ent-foot{display:flex;gap:8px}.ent-foot button{flex:1}
 #res button.ent-top{display:block;margin:8px auto 0;min-height:40px;background:none;box-shadow:none;color:#7a5a2a;font-size:14px;text-decoration:underline}
 #top button.sm{min-height:40px;border-radius:20px}`));
 // 1人で：ゲームの設定（名前とテーマの間にある h3＋.lvs）をそのまま移す
@@ -36,6 +37,8 @@ const me=mk('details','ent-me','<summary>名前・テーマ</summary>');me.appen
 home.className='ent-home';home.textContent='‹ ほかのゲーム';
 const rest=[...d.children].filter(e=>e.tagName!='H2'); // 残りは空になった .btns と版の表示だけ
 d.append(one,on,me,home);
+const rk=q('#rank'); // 成績・ランキング（rank.js）は「‹ ほかのゲーム」の横
+if(rk){const f=mk('div','ent-foot');home.replaceWith(f);rk.className='ent-home';f.append(home,rk)}
 for(const e of rest)if(!e.textContent.trim())e.remove();else d.appendChild(e);
 // 強さの表示は上の列の「CPU：○○」と同じにする（開くたびに写す）
 const sync=()=>{const b=document.getElementById('lvb');solo.textContent=lbcr.hidden?'1人で対局':'最初から1人で対局';lv.innerHTML=`CPU の強さ<b>${b?b.textContent.replace(/^CPU：/,''):''}</b>`;lv.hidden=!b};
