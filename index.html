@@ -185,15 +185,16 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <h3>残り札</h3>
  <p>上の「残り札」を押すと、まだ出ていない札のうち相手二人の手にある枚数を表で出します（あなたの手札は数えません）。もう一度押すと隠れます。</p>
  <h3>操作</h3>
- <p>札をタップするか、指でなぞって選びます。「ヒント」を押すたびに、出せる札を順に選びます。</p>
+ <p>札をタップするか、指でなぞって選びます。「ヒント」を押すたびに、出せる札を順に選びます（1枚は要らない札から。階段は長さ違いも出ます）。</p>
+ <p style="opacity:.6;font-size:12px">版 12</p>
  <div class="btns"><button class="sub" id="reset">点数を0に戻す</button><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
  <h2>難易度</h2>
  <div class="lvs">
-  <button data-lv="0"><b>かんたん</b><span>手札の組み立てを考えて出します。出た札は覚えず、ときどき2番目にいい手を選びます</span></button>
-  <button data-lv="1"><b>ふつう</b><span>出た札を覚え、止められない札で主導権を取り、農民どうしで協力します</span></button>
-  <button data-lv="2"><b>むずかしい</b><span>「ふつう」に加えて相手の手札を見て、候補の手ごとに最後まで打ってみて勝てる手を選びます（ずるありの強さ）</span></button>
+  <button data-lv="0"><b>かんたん</b><span>考えずに押します。出せる札があれば、味方の札の上にでも必ず出します</span></button>
+  <button data-lv="1"><b>ふつう</b><span>手札の組み立てを考え、農民どうしで協力して、ほどよく強く打ちます。出た札は覚えません</span></button>
+  <button data-lv="2"><b>むずかしい</b><span>出た札をすべて覚え、相手の手札をいく通りも予想して先まで読み、一番勝てる手を選びます。相手の手札はのぞきません</span></button>
  </div>
  <p>変えると、いまの対局から効きます。</p>
  <div class="btns"><button id="dlc">閉じる</button></div>
@@ -334,15 +335,19 @@ const turns=c=>cost(dfs(c.slice()));
 function val(c){const d=dfs(c.slice());return cost(d)*10+d.L*1.5-(c[12]*4+c[13]*5+c[14]*6)}
 
 function aiPlay(S,p){
- // 段：かんたん＝考えるが出た札は覚えない、ふつう＝出た札を覚えて協力、むずかしい＝相手の手札を見て判断
+ // 段：かんたん＝出せれば必ず出す、ふつう＝手札の組み立てと協力（出た札は覚えない）、むずかしい＝出た札を覚え、相手の手札を予想して先読み（手札は見ない）
  const h=S.hands[p],tg=S.last?S.last.k:null,lv=(S.lv??2)+1;
  const opts=gen(h,tg);if(!opts.length)return null;
  const fin=opts.find(o=>o.length==h.length);if(fin)return fin;
+ if(lv<2){ // かんたん：考えずに、爆弾以外の一番弱い札から、なるべく多く出す
+  const key=o=>{const k=cls(o);return(k.t=='bomb'||k.t=='rocket'?100:0)+k.m-o.length*.01};
+  return opts.reduce((a,b)=>key(b)<key(a)?b:a);
+ }
  const isL=p==S.land,en=[0,1,2].filter(q=>q!=p&&(isL||q==S.land)),mate=isL?-1:3-p-S.land;
  const emin=Math.min(...en.map(q=>S.hands[q].length));
- const out=S.out||[],pool=ALL.filter(x=>!h.includes(x)&&!out.includes(x));
- // かんたんは出た札を覚えていないので「もう返されない札」が分からない。むずかしいは敵の手札で一人ずつ確かめる
- const sc={},safe=k=>lv<2?k.t=='rocket':sc[k.t+k.m+'_'+k.l]??(sc[k.t+k.m+'_'+k.l]=lv>2?en.every(q=>!gen(S.hands[q],k).length):!gen(pool,k).length);
+ const out=S.out||[],pool=ALL.filter(x=>!h.includes(x)&&(lv<3||!out.includes(x))); // ふつうは出た札を覚えていない
+ // 「もう返されない札」か。先読みの中（S.sim）は予想した手札で一人ずつ確かめる
+ const sc={},safe=k=>sc[k.t+k.m+'_'+k.l]??(sc[k.t+k.m+'_'+k.l]=S.sim?en.every(q=>!gen(S.hands[q],k).length):!gen(pool,k).length);
  const coop=lv>=2;
  const ev=cs=>{
   const k=cls(cs),rest=h.filter(x=>!cs.includes(x)),ca=cnt(rest);
@@ -366,10 +371,7 @@ function aiPlay(S,p){
  };
  let best=null,bs=1e9;
  if(lv>2&&!S.sim)return look(S,p,opts.map(o=>[ev(o),o]).sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1]).concat(tg?[null]:[]));
- if(lv<2){ // かんたん：ときどき2番手・3番手の手を選ぶ
-  const r=opts.map(o=>[ev(o),o]).sort((a,b)=>a[0]-b[0]),i=Math.random()<.3?Math.floor(Math.random()*Math.min(3,r.length)):0;
-  [bs,best]=r[i];
- }else for(const o of opts){const s=ev(o);if(s<bs){bs=s;best=o}}
+ for(const o of opts){const s=ev(o);if(s<bs){bs=s;best=o}}
  if(!tg)return best;
  const w=S.last.p,base=val(cnt(h));
  if(bs<-150)return best;                     // 上がりが見えている
@@ -385,11 +387,18 @@ function aiPlay(S,p){
  if(coop&&!isL&&S.hands[mate].length<=2&&w==S.land)ps+=10;
  return bs<=ps?best:null;
 }
-// むずかしい：候補の手ごとに、全員「ふつう」で最後まで打ち切ってみて（相手の手札も見る）、自分の側が勝つ手を選ぶ
+// むずかしい：まだ見ていない札を相手に配り直した「ありうる局面」を何通りか作り、
+// 候補の手ごとに最後まで打ち切ってみて、自分の側が一番多く勝つ手を選ぶ（本当の手札は見ない）
 function look(S,p,cands){
- const me=p==S.land;
- const run=cs=>{
-  const T={hands:S.hands.map(h=>h.slice()),land:S.land,out:(S.out||[]).slice(),lv:1,sim:1,last:S.last||null};
+ const me=p==S.land,h=S.hands[p],out=S.out||[];
+ const bot=p==S.land?[]:(S.bottom||[]).filter(x=>!out.includes(x)); // 地主に渡った底札はみんな見ている
+ const unseen=ALL.filter(x=>!h.includes(x)&&!out.includes(x)&&!bot.includes(x));
+ const world=()=>{
+  const u=unseen.slice();for(let i=u.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[u[i],u[j]]=[u[j],u[i]]}
+  return S.hands.map((x,q)=>{if(q==p)return h.slice();const f=q==S.land?bot.slice():[];return f.concat(u.splice(0,x.length-f.length))});
+ };
+ const run=(cs,hands)=>{
+  const T={hands,land:S.land,out:out.slice(),lv:2,sim:1,last:S.last||null};
   let q=p,passes=S.last?(p-S.last.p+2)%3:0;
   for(let n=0;n<300;n++){
    const c=n?aiPlay(T,q):cs;
@@ -400,8 +409,10 @@ function look(S,p,cands){
   }
   return false;
  };
- for(const cs of cands)if(run(cs))return cs;  // 候補はよい順なので、勝てる最初の手
- return cands[0];
+ const w=cands.map(()=>0);
+ for(let n=0;n<12;n++){const hs=world();cands.forEach((cs,i)=>{if(run(cs,hs.map(x=>x.slice())))w[i]++})}
+ let b=0;w.forEach((x,i)=>{if(x>w[b])b=i});  // 同じ勝ち数なら、よい順で先の手
+ return cands[b];
 }
 // 入札：S.phase が 'call'（地主になる）・'rob'（奪う）・'dbl'（倍にする）。1＝する、0＝しない
 function aiBid(S,p){
@@ -627,7 +638,9 @@ function hint(){
  const tg=S.last?S.last.k:null,opts=gen(S.hands[ME],tg);
  if(!opts.length){S.msg='出せる札がありません';return render()}
  const sc=cs=>{const k=cls(cs);return val(cnt(S.hands[ME].filter(x=>!cs.includes(x))))+k.m*.9+(k.t=='bomb'||k.t=='rocket'?40:0)};
- opts.sort((a,b)=>sc(a)-sc(b));
+ // 1枚は「出すと手数が減る浮いた札」（2・ジョーカーを除く）を先に、爆弾・ロケットは後ろに。階段は長さ違いも全部残す
+ const h=S.hands[ME],c0=turns(cnt(h)),loose=cs=>{const t=cls(cs).t;return t=='bomb'||t=='rocket'?0:cs.length>1||rk(cs[0])<12&&turns(cnt(h.filter(x=>x!=cs[0])))<c0};
+ opts.sort((a,b)=>(loose(b)-loose(a))||sc(a)-sc(b));
  hintI=(hintI+1)%opts.length;S.sel=opts[hintI].slice();
  S.msg=`ヒント ${hintI+1}／${opts.length}：${NAME[cls(S.sel).t]}`;render();
 }
