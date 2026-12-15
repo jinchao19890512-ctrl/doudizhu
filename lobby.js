@@ -38,7 +38,7 @@ const rest=[...d.children].filter(e=>e.tagName!='H2'); // 残りは空になっ�
 d.append(one,on,me,home);
 for(const e of rest)if(!e.textContent.trim())e.remove();else d.appendChild(e);
 // 強さの表示は上の列の「CPU：○○」と同じにする（開くたびに写す）
-const sync=()=>{const b=document.getElementById('lvb');lv.innerHTML=`CPU の強さ<b>${b?b.textContent.replace(/^CPU：/,''):''}</b>`;lv.hidden=!b};
+const sync=()=>{const b=document.getElementById('lvb');solo.textContent=lbcr.hidden?'1人で対局':'最初から1人で対局';lv.innerHTML=`CPU の強さ<b>${b?b.textContent.replace(/^CPU：/,''):''}</b>`;lv.hidden=!b};
 new MutationObserver(sync).observe(d,{attributes:true,attributeFilter:['open']});document.addEventListener('close',sync,true);sync(); // 強さの板を閉じたら写し直す
 // 結果の板：やめてトップへ
 const res=document.getElementById('res');
