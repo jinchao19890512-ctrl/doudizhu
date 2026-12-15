@@ -648,7 +648,7 @@ document.addEventListener('click',e=>{
  if(b.id=='reset'){if(ON||!confirm('点数を0にして、セットを最初からやり直しますか？'))return;deal([0,0,0,0],null,0);$('#dr').close();return go()} // オンラインでは全員の点が消えるので押せない
  if(b.id=='lob')return lobby();
  if(b.id=='rst'){if(S.phase!='over'&&confirm('この回をやめて、配り直しますか？'))deal(S.score,S.title,S.rnd-1,S.bl),go();return}
- if(b.id=='lbc'){saveName();$('#dlb').close();return run?render():go()} // 開き直したあとの「続ける」は、残した局をここから動かす
+ if(b.id=='lbc'){saveName();$('#dlb').close();if(!run)return go();render();return sched()} // 開き直したあとの「続ける」は、残した局をここから動かす
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){saveName();$('#dlb').close();const fr=!!ON,c=!$('#lbcr').hidden;leave();const d=fr?loadSt():null;if(d)S=d;else if(c||!S)deal([0,0,0,0],null,0);return go()} // 対局があるとき（主が「続ける」）は「最初から1人で対局」＝点0の新しいセット。卓からは1人用の続き
  if(b.dataset.t)return join(+b.dataset.t);
@@ -719,7 +719,8 @@ async function join(t){
  try{T=await NET.join('daifugo',t,4,myName(),{
   seats:s=>{o.seats=s;if(ON===o&&o.T&&S){render();sched()}},
   state:(d,f)=>{if(ON!==o)return;if(!o.T){o.pd=[d,f];return}recv(d,f)},
-  lost:()=>{if(ON!==o)return;ON=null;alert('席がほかの人に座られました');lobby()}})}
+ // 席を取られたら1人用の局に戻す（オンラインの局を1人用として続けると、1人用の保存が上書きされる）
+  lost:()=>{if(ON!==o)return;leave();S=loadSt();if(!S)deal();render();sched();alert('席がほかの人に座られました');lobby()}})}
  catch(e){if(ON===o)ON=null;alert('接続できませんでした');return lobby()}
  if(ON!==o)return T.me!=null&&T.leave();
  if(T.me==null){ON=null;alert('満席です');return lobby()}
