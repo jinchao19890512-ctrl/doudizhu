@@ -207,10 +207,10 @@ function pots(put,fold){
  const lv=[...new Set(put.filter(x=>x>0))].sort((a,b)=>a-b),o=[];let prev=0;
  for(const L of lv){
   let amt=0;for(const x of put)amt+=Math.min(x,L)-Math.min(x,prev);
-  const el=ALL.filter(i=>!fold[i]&&put[i]>=L);prev=L;
+  const el=ALL.filter(i=>!fold[i]&&put[i]>=L),u=put.filter(x=>x>prev).length==1;prev=L; // u：一人しか積んでいない分（受けてもらえなかった上乗せ）
   if(!el.length){if(o.length)o[o.length-1].amt+=amt;continue} // 降りた人だけが積んだ分は一つ前のポットへ
   const last=o[o.length-1];
-  if(last&&last.el.join()==el.join())last.amt+=amt;else o.push({amt,el});
+  if(last&&last.el.join()==el.join()&&last.u==u)last.amt+=amt;else o.push({amt,el,u});
  }
  return o;
 }
@@ -223,7 +223,7 @@ function settle(S){
   ws.sort((a,b)=>(a-S.dealer+N-1)%N-(b-S.dealer+N-1)%N);
   const sh=Math.floor(pt.amt/ws.length);let rem=pt.amt-sh*ws.length;
   for(const i of ws){win[i]+=sh+(rem>0?1:0);rem--}
-  P.push({amt:pt.amt,el:pt.el,w:ws,v:bv});
+  P.push({amt:pt.amt,el:pt.el,u:pt.u,w:ws,v:bv});
  }
  ALL.forEach(i=>S.chips[i]+=win[i]);
  return{k:Date.now()+Math.random(),pots:P,win,sd,vals,net:ALL.map(i=>win[i]-S.put[i])};
@@ -493,7 +493,8 @@ const fmt=n=>n.toLocaleString('ja-JP');
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
 const human=p=>ON?!!ON.seats[p]:p==0;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); // 名前は他人が付けるので HTML として扱わない
-const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==0?myName():CPU[p]);
+const rn=p=>ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==0?myName():CPU[p],nm=p=>esc(rn(p));
+const nm1=p=>esc([...rn(p)][0]||''); // 顔の丸の1文字：エスケープ前の名前から取る（「&」や絵文字の半分にならない）
 // CPU の手番・次の札を開くのは、座っている人のうち一番若い席の端末
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
 const LV=['初級','中級','上級','達人'];
@@ -573,7 +574,7 @@ function render(){
   const show=over&&R.sd&&!S.fold[p],won=over&&R.win[p]>0;
   h+=`<div class="st${S.turn==p&&!over?' on':''}${S.fold[p]?' fd':''}${won?' wn':''}" style="left:${x}%;top:${y}%">
    ${S.shown[p]&&!over?`<span class="bub ${S.shown[p].y?'y':''}">${S.shown[p].txt}</span>`:''}
-   <div class="av c${p}">${nm(p)[0]}${!S.fold[p]&&!show?'<span class="hc"><i class="bk"></i><i class="bk"></i></span>':''}</div>
+   <div class="av c${p}">${nm1(p)}${!S.fold[p]&&!show?'<span class="hc"><i class="bk"></i><i class="bk"></i></span>':''}</div>
    <div class="who2"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span><span class="sc">${fmt(S.chips[p])}</span>
    ${over&&R.net[p]&&(R.sd||won)?`<b class="dl ${R.net[p]>0?'plus':'minus'}">${sgn(R.net[p])}</b>`:''}</div>
    ${show?`<div class="sd">${S.hole[p].map(c=>card(c,b5&&!b5.includes(c)?'dim':'')).join('')}</div><span class="hn">${hname(R.vals[p])}</span>`:''}
@@ -586,8 +587,9 @@ function render(){
  const SN=['配った直後','フロップ','ターン','リバー'];
  let msg='',sub='';
  if(over){
-  const ws=[...new Set(R.pots.filter(x=>!R.sd||x.el.length>1).flatMap(x=>x.w))];
-  msg=R.sd?ws.map(nm).join('・')+'の勝ち（'+hname(R.pots[0].v)+'）':`${nm(ws[0])}が ${fmt(R.win[ws[0]])} をもらいました`;
+  const ws=[...new Set(R.pots.filter(x=>!R.sd||!x.u).flatMap(x=>x.w))];
+  // サイドポットを別の人が取ったときは、人ごとに役を書く
+  msg=R.sd?(new Set(ws.map(i=>R.vals[i])).size>1?ws.map(i=>nm(i)+'（'+hname(R.vals[i])+'）').join('・')+'の勝ち':ws.map(nm).join('・')+'の勝ち（'+hname(R.vals[ws[0]])+'）'):`${nm(ws[0])}が ${fmt(R.win[ws[0]])} をもらいました`;
   sub=R.sd?'':'ほかの人が全員降りました';
  }else{
   msg=S.rebuy&&S.rebuy.length&&S.street==0&&!S.put.some((x,i)=>x>(i==(S.dealer+1)%N?SB:i==(S.dealer+2)%N?BB:0))?S.rebuy.map(nm).join('・')+'がチップを 2,000 に買い直しました':SN[S.street];
@@ -596,7 +598,7 @@ function render(){
  $('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;
  $('#mine').className=(S.turn==ME&&!over?'on':'')+(S.fold[ME]?' fd':'');
  const won=over&&R.win[ME]>0;
- $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span><span class="sc">${fmt(S.chips[ME])}</span>${over&&R.net[ME]?`<b class="dl ${R.net[ME]>0?'plus':'minus'}">${sgn(R.net[ME])}</b>`:''}</div>`;
+ $('#mine').innerHTML=`<div class="av c${ME}">${nm1(ME)}</div><div class="who"><span class="nm">${nm(ME)}</span><span class="sc">${fmt(S.chips[ME])}</span>${over&&R.net[ME]?`<b class="dl ${R.net[ME]>0?'plus':'minus'}">${sgn(R.net[ME])}</b>`:''}</div>`;
  const mine=S.hole[ME],mv=S.board.length?ev(mine.concat(S.board)):null;
  $('#my').innerHTML=mine.map(c=>card(c,S.fold[ME]?'dim':over&&R.sd&&b5&&!b5.includes(c)?'dim':'')).join('')+(mv!=null&&!S.fold[ME]?`<span class="hn">${hname(mv)}</span>`:'');
  drawCtl();drawRes();
@@ -618,7 +620,7 @@ function drawRes(){
  if(!R||!R.sd||S.hideRes){el.hidden=true;return}
  el.hidden=false;
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;
- const n=R.net[ME],cls=n>0?'win':'lose',ps=R.pots.filter(x=>x.el.length>1),back=R.pots.find(x=>x.el.length==1); // 1人しか取れないポットは、受けてもらえなかった上乗せ
+ const n=R.net[ME],cls=n>0?'win':'lose',ps=R.pots.filter(x=>!x.u),back=R.pots.find(x=>x.u); // 一人しか積んでいない分は、受けてもらえなかった上乗せ
  const t=S.fold[ME]?'ハンド終了':n>0?'勝利！':R.win[ME]>0?'引き分け':'敗北…';
  el.innerHTML=`<h2 class="${cls}">${t}</h2>
  <p class="sub">場：${S.board.map(c=>SU[c&3]+RL[c>>2]).join(' ')}</p>
@@ -723,7 +725,7 @@ async function join(t){
   seats:s=>{o.seats=s;if(ON===o&&o.T&&S){render();sched()}},
   state:(d,f)=>{if(ON!==o)return;if(!o.T){o.pend=[d,f];return}recv(d,f)},
   lost:()=>{if(ON!==o)return;ON=null;alert('席がほかの人に座られました');lobby()}})}
- catch(e){ON=null;alert('つながりませんでした');return}
+ catch(e){ON=null;alert('接続できませんでした');return}
  if(T.me==null){ON=null;alert('満席です');return}
  closeLobby();
  o.T=T;ME=T.me;S=null;
