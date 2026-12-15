@@ -507,7 +507,8 @@ const fmt=n=>n.toLocaleString('ja-JP');
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
 const human=p=>ON?!!ON.seats[p]:p==0;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); // 名前は他人が付けるので HTML として扱わない
-const rn=p=>ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==0?myName():CPU[p],nm=p=>esc(rn(p));
+const sn=(x,p)=>(x=(x||'').trim())&&x!='あなた'&&x!='ゲスト'?x:'ゲスト'+(p+1); // 名前の無い人は相手の画面では「ゲストN」（番号は卓の席で、どの端末でも同じ）
+const rn=p=>ON?(p==ME?myName():ON.seats[p]?sn(ON.seats[p].nm,p):CPU[p]):p==0?myName():CPU[p],nm=p=>esc(rn(p));
 const nm1=p=>esc([...rn(p)][0]||''); // 顔の丸の1文字：エスケープ前の名前から取る（「&」や絵文字の半分にならない）
 // CPU の手番・次の札を開くのは、座っている人のうち一番若い席の端末
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
@@ -542,7 +543,7 @@ function drawLv(){
 const loadChips=()=>{try{const v=JSON.parse(localStorage.getItem('poker-chips'));if(v&&v.c.length==N&&v.c.every(x=>x>=0))return v}catch(e){}return{c:null,r:null}};
 const save=()=>{try{localStorage.setItem('poker-chips',JSON.stringify({c:S.chips.map((x,i)=>x+(S.phase=='over'?0:S.put[i])),r:S.rb}));localStorage.setItem('poker-solo',JSON.stringify(S))}catch(e){}};
 // 1人対局の途中の局面（閉じて開き直しても、そのハンドの続きから）。壊れていれば使わない
-const loadSolo=()=>{try{const v=JSON.parse(localStorage.getItem('poker-solo'));if(v&&v.hole&&v.chips&&v.chips.length==N&&v.al)return v}catch(e){}return null};
+const loadSolo=()=>{try{const v=JSON.parse(localStorage.getItem('poker-solo'));if(v&&['hole','chips','bet','put','fold','acted','al','rb'].every(k=>Array.isArray(v[k])&&v[k].length==N)&&v.hole.every(h=>Array.isArray(h)&&h.length==2)&&Array.isArray(v.board)&&typeof v.phase=='string')return v /* 欠けた保存は使わない（開いたときに止まった） */}catch(e){}return null};
 const soloS=()=>{const v=loadSolo();if(v){v.lvs=loadLv();if(v.phase=='over')startHand(v);return v}const c=loadChips(),g=newGame(loadLv(),c.c,c.r);startHand(g);return g};
 const potTot=()=>S.put.reduce((a,b)=>a+b,0);
 
@@ -561,9 +562,9 @@ try{setSkin(localStorage.getItem('ddz-skin')||'')}catch(e){setSkin('')}
 const card=(id,x='')=>`<div class="cd ${x}"><img src="${CD}/${RC[id>>2]}${'SHCD'[id&3]}.svg" alt="${SU[id&3]}${RL[id>>2]}" draggable="false"></div>`;
 // チップの山：額を 1000 金・500 紫・100 黒・50 赤・10 白 に分けて積む
 const DEN=[[1000,'k'],[500,'v'],[100,'b'],[50,'r'],[10,'w']];
-function chips(n){
- if(!n)return'';let r=n,h='';
- for(const[d,c]of DEN){const k=Math.floor(r/d);r-=k*d;if(k)h+=`<i class="cs">${`<b class="ch ${c}"></b>`.repeat(Math.min(k,5))}</i>`}
+function chips(n,m=5){ // m：山の数とひと山の枚数の上限（額の数字はそのまま）
+ if(!n)return'';let r=n,h='',j=m;
+ for(const[d,c]of DEN){const k=Math.floor(r/d);r-=k*d;if(k&&j-->0)h+=`<i class="cs">${`<b class="ch ${c}"></b>`.repeat(Math.min(k,m))}</i>`}
  return`<span class="stk">${h}</span><span class="am">${fmt(n)}</span>`;
 }
 const sgn=v=>(v>0?'＋':v<0?'−':'±')+fmt(Math.abs(v));
@@ -584,9 +585,16 @@ function render(){
  for(let i=0;i<N;i++){
   const p=(ME+i)%N,[x,y]=P[i],cx=50,cy=land?46:48;
   let bx=lerp(x,cx,i==0?.5:i==3?.4:.3),by=lerp(y,cy,i==0?(land?.42:.38):i==3?.4:.3);
-  if(land&&i==3){bx=x+11;by=y+6} // 横画面は上の人のチップをポットに重ねない
-  if(S.bet[p])h+=`<div class="bt" style="left:${bx}%;top:${by}%">${chips(S.bet[p])}</div>`;
-  if(p==S.dealer)h+=`<div class="db" style="left:${lerp(x,cx,i==0?.3:.2)+(i==0||i==3?12:x<50?4:-4)}%;top:${lerp(y,cy,i==0?(land?.36:.3):.2)+(i==0||i==3?0:8)}%">D</div>`;
+  if(land&&i==3)by=y+6; // 横画面は上の人のチップをポットに重ねない
+  let bs=`left:${bx}%;top:${by}%`;
+  // 縦画面：左右の席の賭けは席の内側の端に揃えて真ん中へ伸ばす。上の段は顔の高さ（右は吹き出しの幅だけ内へ）、下の段は案内の下、上の人は持ちチップの右、自分は卓の下の空き。チップは1枚と額だけ（375 幅でポット・案内・持ちチップに重ならない）
+  if(!land)bs=!i?`left:50%;top:calc(${y}% - 40px)`:i==3?`left:calc(50% + 58px);top:calc(${y}% + 30px);transform:translate(0,-50%)`:(t=>x<50?`left:calc(${x}% + 52px);top:${t};transform:translate(0,-50%)`:`left:calc(${x}% - 38px);top:${t};transform:translate(-100%,-50%)`)(i==2||i==4?`calc(${y}% - 24px)`:`calc(${y}% + 12px)`);
+  // 横画面：上の人は持ちチップの右、上の左右は席の下、下の左右は席の内側で吹き出しより下（席の持ちチップ・顔・札の裏に重なった）
+  if(land&&i)bs=i==3?`left:calc(${x}% + 52px);top:${by}%;transform:translate(0,-50%)`:i==2?`left:calc(${x}% - 46px);top:calc(${y}% + 40px);transform:translate(0,-50%)`:i==4?`left:calc(${x}% + 46px);top:calc(${y}% + 40px);transform:translate(-100%,-50%)`:i==1?`left:calc(${x}% + 52px);top:calc(${y}% + 10px);transform:translate(0,-50%)`:`left:calc(${x}% - 62px);top:calc(${y}% + 10px);transform:translate(-100%,-50%)`;
+  if(S.bet[p])h+=`<div class="bt" style="${bs}">${chips(S.bet[p],1)}</div>`;
+  // 縦画面の左右の席の D：下の段は賭けの下、上の段は持ちチップの真下（ポットの行・賭けに重なった）
+  // 横画面の左右の席の D：上の段は席の外側の下（ポットの「合計」に重なった）、下の段は席の下（賭けに重なった）
+  if(p==S.dealer)h+=`<div class="db" style="${land&&(i==2||i==4)?`left:calc(${x}% ${i==2?'-':'+'} 60px);top:calc(${y}% + 40px)`:land&&(i==1||i==5)?`left:${lerp(x,cx,.2)+(x<50?4:-4)}%;top:calc(${y}% + 36px)`:!land&&(i==2||i==4)?`left:${x}%;top:calc(${y}% + 54px)`:`left:${lerp(x,cx,i==0?.3:.2)+(i==0||i==3?12:x<50?4:-4)}%;top:${!land&&(i==1||i==5)?`calc(${y}% + 42px)`:lerp(y,cy,i==0?(land?.36:.3):.2)+(i==0||i==3?0:8)+'%'}`}">D</div>`;
   if(i==0)continue;
   const show=over&&R.sd&&!S.fold[p]&&(!R.shw||R.shw[p]),muck=over&&R.sd&&!S.fold[p]&&!show,won=over&&R.win[p]>0;
   // up：縦画面の上の左右2席は、見せた札を席の上に出す（下に出すと場の札に重なる）
@@ -686,9 +694,10 @@ document.addEventListener('click',e=>{
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='lob')return lobby();
  if(b.id=='rst'){if(confirm('みんなのチップを 2,000 に戻して、最初から始めますか？')){S=newGame(S.lvs);startHand(S);go()}return}
- if(b.id=='lbc'){saveName();closeLobby();return render()}
+ if(b.id=='lbc'){saveName();closeLobby();render();return sched()} // 戻した局が CPU の番でも止まらない
  if(b.id=='home')return location.href='./';
- if(b.id=='solo'){saveName();closeLobby();leave();S=soloS();return go()}
+ // 対局中（「対局に戻る」が出ている）なら「最初から1人で対局」：確かめてから本当に配り直す。そうでなければ1人用の続き
+ if(b.id=='solo'){const mid=!$('#lbcr').hidden;if(mid&&!confirm('チップを 2,000 に戻して、最初から1人で対局しますか？'))return;saveName();closeLobby();leave();if(mid){S=newGame(loadLv());startHand(S)}else S=soloS();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rn'||b.id=='bn')return next();
@@ -721,7 +730,7 @@ $('#exl').innerHTML=EX.map(([t,d,cs])=>`<div class="exr"><div><b>${t}</b><span>$
 const saveName=()=>{try{localStorage.setItem('ddz-nm',$('#nmi').value.trim().slice(0,8))}catch(e){}};
 function drawTables(v,err){
  $('#tbs').innerHTML=[1,2,3,4].map(t=>{
-  const st=v&&v[t]||{},who=ALL.map(n=>st[n]?esc(st[n].nm):null),full=who.every(x=>x),k=who.filter(x=>x).length;
+  const st=v&&v[t]||{},who=ALL.map(n=>st[n]?esc(sn(st[n].nm,n)):null),full=who.every(x=>x),k=who.filter(x=>x).length;
   const txt=err?err:v===undefined?'接続中…':k?who.filter(x=>x).join('・')+`（${k}人）`:'空席（着席するとCPU5人と開始）';
   return`<button data-t="${t}" ${err||full||v===undefined?'disabled':''}><b>卓${t}${full?'（満席）':''}</b><span>${txt}</span></button>`;
  }).join('');
@@ -745,7 +754,8 @@ async function join(t){
  try{T=await NET.join('poker',t,N,myName(),{
   seats:s=>{o.seats=s;if(ON===o&&o.T&&S){render();sched()}},
   state:(d,f)=>{if(ON!==o)return;if(!o.T){o.pend=[d,f];return}recv(d,f)},
-  lost:()=>{if(ON!==o)return;ON=null;alert('席がほかの人に座られました');lobby()}})}
+ // 席を取られたら1人用の局に戻す（オンラインの局を1人用として続けると、1人用の保存が上書きされる）
+  lost:()=>{if(ON!==o)return;leave();S=soloS();render();sched();alert('席がほかの人に座られました');lobby()}})}
  catch(e){ON=null;alert('接続できませんでした');return}
  if(T.me==null){ON=null;alert('満席です');return}
  closeLobby();
