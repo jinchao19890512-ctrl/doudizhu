@@ -368,9 +368,9 @@ const LV=['初級','中級','上級'];
 const loadLvs=()=>{try{const v=JSON.parse(localStorage.getItem('matgo-lvs'));if(Array.isArray(v)&&v.length==2)return v}catch(e){}return[1,1]};
 const lvSeat=()=>1-ME; // マッコは CPU が1人（相手の席）
 // 'p:<名前>' はその人のまね：一致の割合で段を選ぶ（mimic.js）
-const lvOf=p=>{const v=S.lvs[p];return typeof v=='string'?MIMIC.pick('matgo',v.slice(2)):v};
+const lvOf=p=>{const v=S.lvs[p];if(typeof v!='string')return v;try{return MIMIC.pick('matgo',v.slice(2))}catch(e){return 1}}; // mimic.js が落ちても中級で続ける
 const lvNm=v=>typeof v=='string'?v.slice(2)+'（CPU）':LV[v]??v;
-let MIM=[];MIMIC.list('matgo',a=>{MIM=a;if($('#dl').open)lvDlg()});
+let MIM=[];try{MIMIC.list('matgo',a=>{MIM=a;if($('#dl').open)lvDlg()})}catch(e){}
 function lvDlg(){
  const cur=S.lvs[lvSeat()],ps=MIM.map(x=>'p:'+x.nm);if(typeof cur=='string'&&!ps.includes(cur))ps.push(cur);
  $('#lvp').innerHTML=ps.map(v=>`<button data-lv="${esc(v)}"><b>${esc(lvNm(v))}</b><span>${esc(v.slice(2))}の打ち方を見て、近い段（初級・中級・上級）を選んで打ちます</span></button>`).join('');
