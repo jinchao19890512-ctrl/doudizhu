@@ -91,7 +91,7 @@ function show(game,m){
  stopL();const g=cur.g,md=cur.m;
  stopL=list(g,md,a=>{if(!dlg.open||g!=cur.g||md!=cur.m)return;const el=dlg.querySelector('#rkl');
   let me='';try{me=(localStorage.getItem('ddz-nm')||'').trim()}catch(e){}
-  if(!a){el.innerHTML='<p>つながりませんでした（電波のあるところで開いてください）</p>';return}
+  if(!a){el.innerHTML='<p>接続できませんでした（電波のあるところで開いてください）</p>';return}
   const mine=a.find(x=>x.nm==me);
   const top=a.filter(x=>x.n>=MIN).sort((x,y)=>y.w/y.n-x.w/x.n||y.n-x.n),few=a.filter(x=>x.n<MIN).sort((x,y)=>y.n-x.n);
   const row=(x,r)=>`<tr class="${x.nm==me?'me':''}"><td>${r}</td><td>${esc(x.nm)}</td><td>${x.n.toLocaleString()}</td><td>${pct(x)}</td><td>${sg(x.p||0)}</td></tr>`;
