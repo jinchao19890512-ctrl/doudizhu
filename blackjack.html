@@ -458,14 +458,14 @@ function render(){
  if(me&&ph!='bet'&&ph!='over')window.RANK&&RANK.live('blackjack',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）：配ったら始まった局
  if(ph=='bet'){
   msg=S.rebuy.includes(ME)?'チップを 1,000 に買い直しました':S.shuf&&S.hand>1?'札を混ぜ直しました':'賭けてください';
-  sub=!me?'次のハンドから加わります':S.bet[ME]?'ほかの人を待っています':`チップを選んで「配る」<br>賭けは ${MINB}〜${MAXB}`;
+  sub=!me?'次のハンドから加わります':S.bet[ME]?'ほかの人を待っています':`チップを押すと賭けに足します<br>決まったら「配る」<br>賭けは ${MINB}〜${MAXB}`;
   sub+='<br>ブラックジャックは 3：2<br>インシュランスは 2：1<br>ディーラーはソフト17で止まる'; // 卓に書いてあるルール（定番の卓と同じ）
  }else if(ph=='ins'){msg='ディーラーの表が A です';sub=!(me&&S.ins[ME]==null)?'ほかの人を待っています':isBJ(S.hands[ME][0].c)?'イーブンマネー：今 1：1 で勝ちを確定できます（しなければ 3：2、ディーラーも BJ なら引き分け）':`インシュランス：賭けの半分（${fmt(S.bet[ME]/2)}）を出し、ディーラーがブラックジャックなら 2：1 で払われます`}
  else if(ph=='play'){
   msg=S.tp==ME?'あなたの番です':`${nm(S.tp)}が考えています…`;
   if(S.tp==ME&&HINT&&HINT.k==hkey())sub='ヒント：'+HINT.t;
   else if(S.ins[ME])sub='インシュランスは外れました（ディーラーはブラックジャックではありません）';
-  else if(S.tp==ME)sub='ヒット＝もう1枚引く<br>スタンド＝ここで止める';
+  else if(S.tp==ME){const L=legal(S,ME);sub='ヒット＝もう1枚引く<br>スタンド＝ここで止める'+(L.dbl?'<br>ダブル＝2倍賭けて1枚引く':'')+(L.split?'<br>スプリット＝2つの手に分ける':'')+(L.sur?'<br>サレンダー＝半額で降りる':'')}
  }else if(ph=='dealer')msg='ディーラーの番です';
  else{
   const n=me?R.net[ME]:0;
@@ -479,7 +479,7 @@ function render(){
  const net=R&&me?R.net[ME]:0;
  $('#mine').className=S.tp==ME?'on':'';
  $('#mine').innerHTML=`<div class="av c${ME}">${nm1(ME)}</div><div class="who"><span class="nm">${nm(ME)}</span><span class="sc">${fmt(S.chips[ME])}</span>${net?`<b class="dl ${net>0?'plus':'minus'}">${sgn(net)}</b>`:''}</div>`;
- $('#my').innerHTML=me&&S.hands[ME].length?hands(ME,1):me&&S.bet[ME]?chips(S.bet[ME]):'';
+ $('#my').innerHTML=me&&S.hands[ME].length?hands(ME,1):me&&S.bet[ME]?chips(S.bet[ME]):me&&ph=='bet'&&Math.min(BET,MAXB,S.chips[ME])>=MINB?chips(Math.min(BET,MAXB,S.chips[ME])):''; // 賭ける前も今の賭け額を席に積んで見せる
  seen0=1;drawCtl();
 }
 const hkey=()=>S.hand+'-'+S.phase+'-'+S.th+'-'+(S.hands[ME]||[]).map(x=>x.c.length).join();
