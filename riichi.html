@@ -142,7 +142,7 @@ dialog table{border-collapse:collapse;font-size:13px;margin:4px 0}dialog td,dial
  <h3>3人打ち（三麻）</h3>
  <p>ロビーで「3人打ち」を選ぶと三人麻雀になります。採っているルール：萬子の2〜8を抜いた108枚（1萬の次のドラは9萬）。チーはなし。北は「北を抜く」で横に出すと抜きドラ1枚（1翻）になり、代わりに1枚引きます（その牌でツモれば嶺上開花）。抜いた北でロンはできません。35000点持ち。ツモ損なし（子のツモは親が2.5倍・子が1.5倍を払い、ロンと同じ点になる）。1本場はロンで200点・ツモで1人100点。東風戦は東1〜3局、半荘戦は東南の6局。</p>
  <h3>終わり</h3>
- <p>東風戦は東1局〜東4局、半荘戦は東南の8局。誰かの点が0点より少なくなったら、そこで終わります。最後の局で親がアガって1位なら、そこで終わります。</p>
+ <p>東風戦は東1局〜東4局、半荘戦は東南の8局。誰かの点が0点より少なくなったら、そこで終わります。最後の局で親がアガるかテンパイで流局して、そのとき親が1位なら、そこで終わります（アガリやめ・テンパイやめ）。</p>
  <h3>点数</h3>
  <p>点は「翻（役の合計）」と「符（手の形）」で決まります。符は20から始め、鳴かずにロンで＋10、ツモで＋2、刻子（字牌・1・9は倍、鳴かずなら倍、カンは4倍）、待ちの形などを足して10の位に切り上げ。この画面で自動で計算します。</p>
  <table><tr><th>子のロン</th><th>1翻</th><th>2翻</th><th>3翻</th><th>4翻</th></tr><tr><th>30符</th><td>1000</td><td>2000</td><td>3900</td><td>7700</td></tr><tr><th>40符</th><td>1300</td><td>2600</td><td>5200</td><td>8000</td></tr></table>
@@ -163,8 +163,10 @@ dialog table{border-collapse:collapse;font-size:13px;margin:4px 0}dialog td,dial
  <p>CPUの席ごとに選べます。</p>
  <div id="lvr"></div>
  <p><b>初級</b>：テンパイに近づくことだけ考えて打ちます。役がなくても鳴き、危ない牌も気にしません。</p>
- <p><b>中級</b>：受け入れの多い牌を残し、役牌や喰いタンで鳴きます。リーチされて手が遠いときは、通った牌を切ります。</p>
- <p><b>上級</b>：見えている牌を数えて受け入れと待ちの広さで選び、リーチや鳴いた相手には、通った牌・すじ・壁から安全な牌を選んで押し引きします。相手の手牌はのぞきません。</p>
+ <p><b>中級</b>：受け入れの多い牌を残し、役牌や喰いタンで鳴きます。リーチされても降りずに、自分の手を進めます。</p>
+ <p><b>上級</b>：見えている牌を数えて受け入れと待ちの広さで選びます。リーチされて手が遠いときは通った牌を切り、テンパイしない鳴きはしません。</p>
+ <p><b>達人</b>：上級の打ち方に加えて、リーチや3つ鳴いた相手には、通った牌・すじ・壁から危ない度合いを見積もり、自分の手の近さと打点で押すか降りるかを決めます。</p>
+ <p>どの段も、相手の手牌・山・裏ドラはのぞきません。</p>
  <p>変更は現在の局から反映されます。</p>
  <div class="btns"><button id="dlc">閉じる</button></div>
 </dialog>
@@ -542,7 +544,7 @@ function nextKyoku(S,rnd=Math.random){
 const rank=S=>[...Array(S.n).keys()].sort((a,b)=>S.score[b]-S.score[a]||(a-S.base+S.n)%S.n-(b-S.base+S.n)%S.n);
 
 // ── CPU ──
-// 席ごとの段（S.lvs[席]＝0初級・1中級・2上級。のちに 'p:<名前>' も入る。数でなければ中級）
+// 席ごとの段（S.lvs[席]＝0初級・1中級・2上級・3達人。のちに 'p:<名前>' も入る。数でなければ中級）
 let PICK=null; // 画面側が入れる：'p:<名前>' の席は、その人と一致した割合で段を選ぶ（mimic.js）
 const LVOF=(S,p)=>{const v=S.lvs?S.lvs[p]:1;if(typeof v=='number')return v;try{return PICK?PICK(v):1}catch(e){return 1}};
 // 人の手番で「この段の CPU ならどうするか」（opts を渡せば鳴きの判断）
@@ -637,13 +639,13 @@ function aiDiscard(S,p){
   cand.splice(0,top.length,...top);
  }
  // 押し引き
- const th=Z(S).map((_,i)=>i).filter(q=>q!=p&&(S.riichi[q]||S.rpend==q||(lv>=2&&S.melds[q].length>=3)));
+ const th=Z(S).map((_,i)=>i).filter(q=>q!=p&&(S.riichi[q]||S.rpend==q||(lv>=3&&S.melds[q].length>=3)));
  if(!th.length)return cand[0].id;
  const risk=k=>th.reduce((s,q)=>s+dangerOf(S,p,q,k,V)*(S.riichi[q]?1:.5),0);
  for(const x of cand)x.r=risk(x.k);
  const best=cand[0];
- if(lv==1){ // ふつう：リーチに対し、手が遠ければ現物だけ切る
-  if(best.sh>=2){const g=cand.find(x=>x.r==0);if(g)return g.id}
+ if(lv<=2){ // 上級：リーチに対し、手が遠ければ現物だけ切る。中級は降りない
+  if(lv==2&&best.sh>=2){const g=cand.find(x=>x.r==0);if(g)return g.id}
   return best.id;
  }
  const dn=h.filter(x=>doraInd(S).some(d=>doraOf(kd(d),S.n==3)==kd(x))).length+h.filter(isRed).length+S.melds[p].flatMap(m=>m.ids).filter(isRed).length;
@@ -703,7 +705,7 @@ function cpuStep(S){
 }
 //LOGIC-END
 const $=s=>document.querySelector(s);
-const CPU=['ケン','リュウ','ハナ','ユキ'],LV=['初級','中級','上級'];
+const CPU=['ケン','リュウ','ハナ','ユキ'],LV=['初級','中級','上級','達人'];
 let S=null,ME=0,ON=null,timer=0,sel=null,rmode=0,kpick=0,hideRes=0,run=0,stopLob=null;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 const myName=()=>(ls('ddz-nm')||'').trim()||'あなた';
@@ -711,7 +713,7 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); // 名�
 const human=p=>ON?!!ON.seats[p]:p==ME;
 const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==ME?myName():CPU[p]);
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x); // CPU を動かすのは、座っている人のうち一番若い席の端末
-// CPU の強さは席ごと（0初級・1中級・2上級）。この端末に席ごとに残す
+// CPU の強さは席ごと（0初級・1中級・2上級・3達人）。この端末に席ごとに残す
 const loadLvs=()=>{let a=null;try{a=JSON.parse(ls('riichi-lvs'))}catch(e){}return Array.isArray(a)&&a.length==4?a:[1,1,1,1]};
 const loadN=()=>ls('riichi-n')=='3'?3:4;
 const fresh=n=>{const g=newGame(loadLen(),Math.random,n);g.lvs=loadLvs().slice(0,n);return g};
@@ -845,7 +847,7 @@ function drawRes(){
   h=`<h2 class="${r==1?'win':'lose'}">終局（${r}位）</h2><p class="sub">${S.len==1?'東風戦':'半荘戦'}が終わりました</p><table>${R.rank.map((q,i)=>`<tr><td>${i+1}位　${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}</td><td>${R.score[q]}</td></tr>`).join('')}</table>`;
   btn='もう一度';
  }else if(R.t=='ryuu'){
-  h=`<h2>流局</h2><p class="sub">${R.ten[S.oya]?'親がテンパイなので親が続きます':'親が交代します'}</p><table>${[...Array(S.n).keys()].map(q=>`<tr><td>${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}　${R.ten[q]?'テンパイ':'ノーテン'}</td><td>${sgn(R.d[q])}</td></tr>`).join('')}</table>`;
+  h=`<h2>流局</h2><p class="sub">${S.score.some(x=>x<0)?'0点より少ない人がいるので、ここで終わります':R.ten[S.oya]?(S.kyoku==S.len*S.n-1&&rank(S)[0]==S.oya?'親がテンパイで1位なので、ここで終わります':'親がテンパイなので親が続きます'):'親が交代します'}</p><table>${[...Array(S.n).keys()].map(q=>`<tr><td>${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}　${R.ten[q]?'テンパイ':'ノーテン'}</td><td>${sgn(R.d[q])}</td></tr>`).join('')}</table>`;
  }else{
   const me=R.w==ME,lost=R.from==ME;
   const win=R.tsumo?tile(R.win):tile(R.win);
@@ -854,7 +856,7 @@ function drawRes(){
   <div class="rdr">ドラ表示${R.dora.map(x=>tile(x)).join('')}${R.ura.length?`<span>裏</span>${R.ura.map(x=>tile(x)).join('')}`:''}</div>
   <table>${R.yaku.map(([a,b])=>`<tr><td>${a}</td><td>${b=='役満'?b:b+'翻'}</td></tr>`).join('')}
   <tr class="tot"><td>${R.ym?R.label:`${R.fu}符 ${R.han}翻 ${R.label}`}</td><td>${R.pts}点</td></tr>
-  ${R.honba?`<tr><td><small>${R.honba}本場（${R.tsumo?'1人100':'300'}点ずつ）を含む</small></td><td></td></tr>`:''}${R.kt?`<tr><td>供託（リーチ棒）</td><td>＋${R.kt*1000}</td></tr>`:''}
+  ${R.honba?`<tr><td><small>${R.honba}本場（${R.tsumo?'1人100':S.n==3?'200':'300'}点ずつ）を含む</small></td><td></td></tr>`:''}${R.kt?`<tr><td>供託（リーチ棒）</td><td>＋${R.kt*1000}</td></tr>`:''}
   ${pl(R.d)}</table>`;
  }
  el.innerHTML=h+`<div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">${btn}</button></div>`;
@@ -934,15 +936,15 @@ addEventListener('resize',()=>S&&render());
 // ── ロビーと卓（共通の通信 net.js） ──
 const saveName=()=>ls('ddz-nm',$('#nmi').value.trim().slice(0,8));
 const markLen=()=>{for(const x of document.querySelectorAll('[data-len]'))x.classList.toggle('sel',+x.dataset.len==loadLen());for(const x of document.querySelectorAll('[data-pn]'))x.classList.toggle('sel',+x.dataset.pn==loadN())};
-function drawLv(){$('#lvr').innerHTML=[...Array(S.n).keys()].filter(q=>!human(q)).map(q=>{const cur=S.lvs?S.lvs[q]:1,ops=[0,1,2].concat(MIM.map(x=>'p:'+x.nm));if(!ops.includes(cur))ops.push(cur);
+function drawLv(){$('#lvr').innerHTML=[...Array(S.n).keys()].filter(q=>!human(q)).map(q=>{const cur=S.lvs?S.lvs[q]:1,ops=[0,1,2,3].concat(MIM.map(x=>'p:'+x.nm));if(!ops.includes(cur))ops.push(cur);
  return`<div class="lr"><b>${nm(q)}</b><div class="lvs" style="flex-wrap:wrap">${ops.map(v=>`<button data-lq="${q}" data-lv="${esc(v)}" class="${cur===v?'sel':''}"><b>${esc(lvName(v))}</b></button>`).join('')}</div></div>`}).join('')||'<p>CPUの席はありません。</p>'}
 // 人まね CPU（mimic.js）。読めない・失敗しても対局は続ける
 const mm=(f,d)=>{try{return window.MIMIC?f(MIMIC):d}catch(e){return d}};
 let MIM=[];mm(M=>M.list('riichi',a=>{MIM=a;if($('#dl').open)drawLv()}));
 PICK=v=>mm(M=>M.pick('riichi',String(v).slice(2)),1);
-// 人が1手打つ前に、各段（初級・中級・上級）の CPU ならどうするかを数えて渡す。手は文字で：捨て牌は種類の番号（リーチなら末尾に r）、ほかは tsumo・kita・ankan・kakan・ron・pon・chi・kan・skip
+// 人が1手打つ前に、各段（初級・中級・上級・達人）の CPU ならどうするかを数えて渡す。手は文字で：捨て牌は種類の番号（リーチなら末尾に r）、ほかは tsumo・kita・ankan・kakan・ron・pon・chi・kan・skip
 const mvKey=a=>!a?'skip':a.t=='discard'?kd(a.id)+(a.riichi?'r':''):a.t;
-function mimRec(h,opts){mm(M=>M.record('riichi',myName(),{human:h,lv:[0,1,2].map(l=>mvKey(aiAs(S,ME,l,opts))),f:{[/^\d/.test(h)?(h.endsWith('r')?'riichi':'d'):h]:1}}))}
+function mimRec(h,opts){mm(M=>M.record('riichi',myName(),{human:h,lv:[0,1,2,3].map(l=>mvKey(aiAs(S,ME,l,opts))),f:{[/^\d/.test(h)?(h.endsWith('r')?'riichi':'d'):h]:1}}))}
 function drawTables(v,err){
  $('#tbs').innerHTML=[1,2,3,4].map(t=>{
   const n=t<=2?4:3,st=v&&v[t]||{},who=[...Array(n).keys()].map(i=>st[i]?esc(st[i].nm):null),full=who.every(x=>x);
