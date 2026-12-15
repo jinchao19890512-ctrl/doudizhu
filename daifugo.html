@@ -527,7 +527,7 @@ function next(){deal(S.score,S.nt,S.rnd);go()}
 // 人が1手打つ前に、各段の CPU ならどう打つかと並べて記録する（まね CPU 用）
 function rec(cs){
  try{if(S.phase=='play'&&S.last?gen(S.hands[ME],S.last.k,S.rev).length:1){const k=cs&&pick(cs,S.last&&S.last.k,S.rev);
-  MIMIC.record('daifugo',ON?(ON.seats[ME]||{}).nm:myName(),{human:cs,lv:cpuAll(S,ME,3),f:{pass:cs?0:1,jk:cs&&cs.includes(JK)?1:0,rev:k&&isRev(k)?1:0}})}}catch(e){} // 記録は初級〜上級の3段だけ（Firebase の決まりが m.3 を許すと連絡が来るまで達人を入れない）
+  MIMIC.record('daifugo',ON?(ON.seats[ME]||{}).nm:myName(),{human:cs,lv:cpuAll(S,ME),f:{pass:cs?0:1,jk:cs&&cs.includes(JK)?1:0,rev:k&&isRev(k)?1:0}})}}catch(e){} // 4段（初級〜達人）を記録する（Firebase の prof.m は 0〜3、mimic.js c70232b）
 }
 function tryPlay(){
  const tg=S.last?S.last.k:null;
