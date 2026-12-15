@@ -37,7 +37,7 @@
 .cs .ch+.ch{margin-bottom:calc(var(--chw)*-.8)}
 .ch.w{--c:#f4f6f9;--e:#2f6fd6}.ch.r{--c:#d8322a}.ch.b{--c:#202027}.ch.v{--c:#7b3fc0}.ch.k{--c:#e8b52a;--e:#7a3d00}
 .am{font-size:12px;font-weight:800;background:#000b;border-radius:8px;padding:0 6px;color:#ffe27a;font-variant-numeric:tabular-nums;white-space:nowrap}
-.db{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:radial-gradient(#fff 55%,#dfe6ee);color:#123;font-size:12px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 2px #123,0 2px 4px #0008;z-index:1}
+.db{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:50%;background:radial-gradient(#fff 55%,#dfe6ee);color:#123;font-size:12px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 2px #123,0 2px 4px #0008;z-index:4} /* 背の低い画面で場の札に隠れない */
 /* 真ん中：ポット・場の5枚・案内 */
 #mid{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:1;width:min(330px,62%)}
 #pot{display:flex;align-items:flex-end;gap:4px;min-height:24px}#pot .ch{--chw:22px}#pot .am{font-size:14px}
@@ -165,6 +165,7 @@
 
 <script src="net.js"></script>
 <script src="mimic.js"></script>
+<script src="rank.js"></script>
 <script>
 {
 //LOGIC-START
@@ -617,6 +618,7 @@ function drawCtl(){
 const rzLabel=()=>{const b=$('#br');if(b)b.textContent=(RZ>=S.bet[ME]+S.chips[ME]?'オールイン ':S.cur?'レイズ ':'ベット ')+fmt(RZ)};
 function drawRes(){
  const el=$('#res'),R=S.res;
+ if(R)window.RANK&&RANK.done('poker',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.net[ME]>0,p:R.net[ME],id:R.k}); // 人の成績（rank.js）。降りて終わったハンドも数える
  if(!R||!R.sd||S.hideRes){el.hidden=true;return}
  el.hidden=false;
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;
