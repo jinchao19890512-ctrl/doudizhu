@@ -35,12 +35,15 @@ eq(M.total([0,8,28,44,24,36,20]),8+5,'四光＋猪鹿蝶＝13');
 const cnt={h:0,t:0,r:0,k:0};for(let i=0;i<48;i++)cnt[M.typ(i)]++;
 eq(cnt,{h:5,t:9,r:10,k:24},'札の種類の数');
 eq([0,1,2,3,32,40,41,42,43,44,45,46,47].map(M.cfile),['01h','01r','01k1','01k2','09t','11h','11t','11r','11k1','12h','12k1','12k2','12k3'],'絵のファイル名');
-// 絵はリポジトリの hanafuda/ に。まだ無ければ親の作業フォルダの分を見る（どちらも無ければ空）
-const dir=[path.join(__dirname,'..','hanafuda'),path.join(__dirname,'..','..','game-hub','hanafuda')].find(d=>fs.existsSync(d));
-const files=(dir?fs.readdirSync(dir):[]).filter(f=>/^\d\d/.test(f)).map(f=>f.replace('.svg',''));
-const want=[...Array(48).keys()].map(M.cfile);
-console.log('絵のファイル：名前の規則に合う',files.filter(f=>want.includes(f)).length,'／いま手元にある',files.length,'（48枚＋裏が親の作業フォルダにそろう予定）');
-eq(files.filter(f=>!want.includes(f)),[],'絵のファイル名が全部規則どおり');
+// 絵：48枚と裏が hanafuda/ にあり、中身が SVG として完結し、同じ絵の取り違え（同じ中身）が無いこと
+const dir=path.join(__dirname,'..','hanafuda'),want=[...Array(48).keys()].map(M.cfile).concat('back');
+const svg=want.map(f=>{const p=path.join(dir,f+'.svg');return fs.existsSync(p)?fs.readFileSync(p,'utf8'):''});
+eq(want.filter((f,i)=>!svg[i]),[],'絵48枚＋裏がそろう');
+eq(want.filter((f,i)=>svg[i]&&!(/^\s*(<\?xml[^>]*>\s*)?<svg[^>]*\s(viewBox="[\d. ]+"|width="[\d.]+(px)?")/.test(svg[i])&&/<\/svg>\s*$/.test(svg[i])&&svg[i].length>300)),[],'絵の中身が SVG として完結している');
+const hs=svg.map(t=>require('crypto').createHash('sha1').update(t).digest('hex'));
+eq(want.filter((f,i)=>svg[i]&&hs.indexOf(hs[i])!==i),[],'同じ中身の絵が2枚ない');
+eq(fs.readdirSync(dir).filter(f=>!want.includes(f.replace(/\.svg$/,''))),[],'規則外のファイルがない');
+eq(/src="hanafuda\/\$\{cfile\(id\)\}\.svg"/.test(fs.readFileSync(path.join(__dirname,'..','hanafuda.html'),'utf8')),true,'画面は cfile の名前で絵を読む');
 eq(M.instant([0,1,2,3,4,8,12,16]),'手四','手四');
 eq(M.instant([0,1,4,5,8,9,12,13]),'くっつき','くっつき');
 eq(M.instant([0,1,4,5,8,9,12,16]),'','手四・くっつきでない');
