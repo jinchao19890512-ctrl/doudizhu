@@ -94,6 +94,6 @@ function play(lv,first){
 const N=+(process.argv[2]||0);
 if(N){
  const vs=(a,b)=>{let s=0,w=0,d=0,t=Date.now();for(let i=0;i<N;i++){const f=i%2,sc=play(i%4<2?[a,b]:[b,a],f),me=i%4<2?0:1;s+=sc[me];if(sc[me]>0)w++;else if(!sc[me])d++}
-  console.log(`${['かんたん','ふつう','むずかしい'][a]} 対 ${['かんたん','ふつう','むずかしい'][b]}：${N}局、1局あたり ${(s/N).toFixed(2)} 点、勝ち ${w} 負け ${N-w-d} 流れ ${d}（${((Date.now()-t)/1000).toFixed(0)}秒）`)};
+  console.log(`${['初級','中級','上級'][a]} 対 ${['初級','中級','上級'][b]}：${N}局、1局あたり ${(s/N).toFixed(2)} 点、勝ち ${w} 負け ${N-w-d} 流れ ${d}（${((Date.now()-t)/1000).toFixed(0)}秒）`)};
  vs(1,0);vs(2,1);
 }
