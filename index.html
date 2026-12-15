@@ -101,7 +101,7 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 /* 結果の板（卓の中央） */
 #res{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:min(340px,92%);max-height:92%;overflow:auto;
  background:linear-gradient(#fffaf0,#ffe9c2);color:#3a2408;border-radius:18px;padding:12px 16px 14px;box-shadow:0 0 0 3px #ffd34d,0 14px 40px #000a;animation:in .3s ease-out}
-#res[hidden]{display:none}
+#res[hidden],#lbcr[hidden]{display:none}
 #res h2{margin:0;text-align:center;font-size:30px;line-height:1.15}
 #res h2.win{color:#d9661f}#res h2.lose{color:#2554b8}
 #res .sub{text-align:center;font-size:13px;margin:2px 0 6px;opacity:.8}
@@ -231,6 +231,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <label class="nmr">名前 <input id="nmi" maxlength="8" autocomplete="off" placeholder="あなた"></label>
  <h3>見た目（卓と札）</h3>
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>いつもの</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>かわいい</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>かっこいい</button></div>
+ <div class="btns" id="lbcr"><button id="lbc">閉じて対局に戻る</button></div>
  <div class="btns"><button class="sub" id="solo">1人で遊ぶ（通信なし）</button></div>
  <h3>みんなで遊ぶ：卓を選ぶ</h3>
  <p>空いた席に座ると、その席のCPUと交代します（途中からなら手札を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
@@ -639,7 +640,7 @@ function end(w){
  go();
 }
 // 自分が状態を変えたら go()：保存（卓なら送る）→ 描く → 次の手番を予約
-function go(){clearTimeout(timer);push();render();sched()}
+function go(){run=1;clearTimeout(timer);push();render();sched()}
 function sched(){
  clearTimeout(timer);
  if(S.phase=='over')return;
@@ -696,6 +697,7 @@ document.addEventListener('click',e=>{
  if(b.id=='reset'){S.score=[0,0,0];$('#dr').close();return go()}
  if(b.id=='lob')return lobby();
  if(b.id=='rst'){if(confirm('この対局をやめて、最初から配り直しますか？'))next();return}
+ if(b.id=='lbc'){saveName();$('#dlb').close();return render()}
  if(b.id=='solo'){saveName();$('#dlb').close();leave();deal();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
@@ -764,12 +766,14 @@ function drawTables(v,err){
 }
 function lobby(){
  $('#nmi').value=myName()=='あなた'?'':myName();
+ $('#lbcr').hidden=!(run||ON);// 対局が動いているときだけ閉じて戻れる（起動直後は配っただけで CPU が動かないので閉じさせない）
  if(!$('#dlb').open)$('#dlb').showModal();
  drawTables(undefined);
  fb().then(db=>{lobRef=db.ref('seat');lobRef.on('value',s=>drawTables(s.val()),()=>drawTables(null,'つながりませんでした'))})
   .catch(()=>drawTables(null,window.claude?'この版では使えません（公開版のページで遊べます）':'つながりませんでした（1人で遊べます）'));
 }
-$('#dlb').addEventListener('cancel',e=>e.preventDefault());
+let run=0;
+$('#dlb').addEventListener('cancel',e=>{if(run||ON){saveName();setTimeout(render)}else e.preventDefault()});
 function leave(){
  if(ON){ON.cr.off();ON.sr.onDisconnect().cancel();ON.sr.remove();ON.db.ref('seat/'+ON.t).off();ON.st.off();ON=null}
  clearTimeout(timer);ME=0;
