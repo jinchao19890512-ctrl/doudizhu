@@ -42,7 +42,7 @@
 .cd.up.nw{box-shadow:0 0 0 3px var(--acc),0 8px 14px #0006}
 #lbcr[hidden]{display:none}
 .lvrow{display:flex;align-items:center;gap:8px;margin:6px 0}.lvrow>b{flex:none;width:4.5em}
-.lvrow .seg{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.lvrow .seg{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
 .seg button{min-width:0;min-height:40px;padding:0 4px;border-radius:12px;background:#eef3f8;color:#14212c;box-shadow:none;border:2px solid transparent}
 .seg button.sel{border-color:#1f5f9a;background:#fff}
 #exl{display:flex;flex-direction:column;gap:2px;margin-top:6px}
@@ -141,6 +141,7 @@
 </dialog>
 
 <script src="net.js"></script>
+<script src="mimic.js"></script>
 <script>
 {
 //LOGIC-START
@@ -323,8 +324,8 @@ function aiBack(S,p){
  for(let i=0;i<h.length;i++)if(k==1)tryc([h[i]]);else for(let j=i+1;j<h.length;j++)tryc([h[i],h[j]]);
  return best;
 }
-// 席 p の段（S.lvs＝席ごと。数でないもの（のちの 'p:<名前>'）は今は中級として扱う）
-function lvOf(S,p){const v=S.lvs?S.lvs[p]:S.lv;return v===0||v===1||v===2?v:1}
+// 席 p の段（S.lvs＝席ごと。'p:<名前>' はその人のまね：一致の割合で毎手どの段で打つかを選ぶ）
+function lvOf(S,p){const v=S.lvs?S.lvs[p]:S.lv;if(typeof v=='string'&&v.startsWith('p:'))return typeof MIMIC!='undefined'?MIMIC.pick('daifugo',v.slice(2)):1;return v===0||v===1||v===2?v:1}
 // 人の手番で、各段の CPU ならどれを出すか（[初級,中級,上級]。null はパス）。人の打ち方を覚える mimic.js に渡す用
 function cpuAll(S,p){return[0,1,2].map(l=>aiPlay({...S,lvs:null,lv:l},p))}
 //LOGIC-END
@@ -424,10 +425,12 @@ function drawHand(){
  for(let i=0;i<rows;i++)html+=`<div class="row">${h.slice(i*per,(i+1)*per).map((id,j)=>card(id,(S.sel.includes(id)?'up ':'')+(got.includes(id)?'nw':'')).replace('class="cd',`style="margin-left:${j?step-cw:0}px" class="cd`)).join('')}</div>`;
  el.innerHTML=html;
 }
-// 難易度の画面：人が座っていない席ごとに 初級・中級・上級
+// 難易度の画面：人が座っていない席ごとに 初級・中級・上級・まねできる人（MIMIC.MIN 手以上たまった人）
+let MIM=[];try{MIMIC.list('daifugo',a=>{MIM=a;if($('#dl').open)drawLv()})}catch(e){}
 function drawLv(){
  const cs=[1,2,3].map(i=>(ME+i)%4).filter(p=>!human(p));
- $('#lvr').innerHTML=cs.length?cs.map(p=>`<div class="lvrow"><b>${nm(p)}</b><div class="seg">${LV.map((t,l)=>`<button data-p="${p}" data-lv="${l}" class="${lvOf(S,p)==l?'sel':''}">${t}</button>`).join('')}</div></div>`).join(''):'<p>CPU の席はありません</p>';
+ const cur=p=>S.lvs?S.lvs[p]:S.lv??1,vs=[0,1,2].concat(MIM.map(x=>'p:'+x.nm));
+ $('#lvr').innerHTML=cs.length?cs.map(p=>`<div class="lvrow"><b>${nm(p)}</b><div class="seg">${vs.concat(vs.includes(cur(p))?[]:[cur(p)]).map(v=>`<button data-p="${p}" data-lv="${esc(v)}" class="${cur(p)===v?'sel':''}">${esc(typeof v=='string'?v.slice(2)+'（CPU）':LV[v])}</button>`).join('')}</div></div>`).join(''):'<p>CPU の席はありません</p>';
 }
 function drawRes(){
  const el=$('#res'),R=S.res;
@@ -498,12 +501,17 @@ function recv(d,force){
 }
 function next(){deal(S.score,S.nt,S.rnd);go()}
 
+// 人が1手打つ前に、各段の CPU ならどう打つかと並べて記録する（まね CPU 用）
+function rec(cs){
+ try{if(S.phase=='play'&&S.last?gen(S.hands[ME],S.last.k,S.rev).length:1){const k=cs&&pick(cs,S.last&&S.last.k,S.rev);
+  MIMIC.record('daifugo',ON?(ON.seats[ME]||{}).nm:myName(),{human:cs,lv:cpuAll(S,ME),f:{pass:cs?0:1,jk:cs&&cs.includes(JK)?1:0,rev:k&&isRev(k)?1:0}})}}catch(e){}
+}
 function tryPlay(){
  const tg=S.last?S.last.k:null;
  if(!S.sel.length){S.msg='出す札を選んでください';return render()}
  if(!kinds(S.sel).length){S.msg='その組み合わせは出せません';return render()}
  if(!pick(S.sel,tg,S.rev)){S.msg=`場（${kname(tg,S.last.cs)}）より強い、同じ形・同じ枚数を出してください`;return render()}
- const cs=S.sel;S.sel=[];playStep(ME,cs);
+ const cs=S.sel;S.sel=[];rec(cs);playStep(ME,cs);
 }
 function hint(){
  const tg=S.last?S.last.k:null,h=S.hands[ME],opts=gen(h,tg,S.rev);
@@ -519,7 +527,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rules')return $('#dr').showModal();
  if(b.id=='lvb'){drawLv();return $('#dl').showModal()}
  if(b.id=='dlc')return $('#dl').close();
- if(b.dataset.lv!=null){if(!S.lvs)S.lvs=[0,1,2,3].map(p=>lvOf(S,p));S.lvs[+b.dataset.p]=+b.dataset.lv;try{localStorage.setItem('dfg-lvs',JSON.stringify(S.lvs))}catch(e){}drawLv();return go()}
+ if(b.dataset.lv!=null){if(!S.lvs)S.lvs=[0,1,2,3].map(p=>lvOf(S,p));S.lvs[+b.dataset.p]=/^[012]$/.test(b.dataset.lv)?+b.dataset.lv:b.dataset.lv;try{localStorage.setItem('dfg-lvs',JSON.stringify(S.lvs))}catch(e){}drawLv();return go()}
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='reset'){S.score=[0,0,0,0];$('#dr').close();return go()}
  if(b.id=='lob')return lobby();
@@ -533,7 +541,7 @@ document.addEventListener('click',e=>{
  if(S.turn!=ME)return;
  if(b.id=='bx'){if(S.phase=='xchg'&&S.sel.length==nBack(S,ME))backStep(ME,S.sel.slice());return}
  if(S.phase!='play')return;
- if(b.id=='bp'){if(!S.last)return;S.sel=[];return playStep(ME,null)}
+ if(b.id=='bp'){if(!S.last)return;S.sel=[];rec(null);return playStep(ME,null)}
  if(b.id=='bh')return hint();
  if(b.id=='bo')return tryPlay();
 });
