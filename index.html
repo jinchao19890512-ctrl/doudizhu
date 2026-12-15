@@ -521,8 +521,8 @@ function render(){
  $('#kp').innerHTML=[14,13,12,11,10,9,8,7,6,5,4,3,2,1,0].map(r=>{const v=(r>=13?1:4)-c[r];return`<div class="${v?(r>=12||v==4?'hi':''):'z'}"><i>${RN[r]}</i><b>${v}</b></div>`}).join('');
  setZone($('#mz'),ME,0);
  const Q={call:'地主になりますか？',rob:'地主を奪いますか？（倍率×2）',dbl:'倍にしますか？'};
- const turnTxt=S.phase=='over'?'':S.turn==ME?(Q[S.phase]||(S.last?'あなたの番です':'あなたの番です（自由に出せます）')):S.turn>=0?`${nm(S.turn)}の番です`:'';
- const msg=S.phase=='over'&&S.res?(S.res.d[ME]>0?'あなたの勝ちです':'あなたの負けです'):S.phase=='dbl'&&S.land==ME&&S.msg==nm(ME)+'が地主になりました'?'あなたが地主です（もらった3枚を浮かせています）':S.msg||'';
+ const turnTxt=S.phase=='over'?'':S.turn==ME?(Q[S.phase]||(S.last?'あなたの番です':'あなたの番です（自由に出せます）')):S.turn>=0?`${nm(S.turn)}が考え中…`:'';
+ const msg=S.phase=='over'&&S.res?(S.res.d[ME]>0?'あなたの勝ち！':'あなたの負け…'):S.phase=='dbl'&&S.land==ME&&S.msg==nm(ME)+'が地主になりました'?'あなたが地主です（もらった3枚を浮かせています）':S.msg||'';
  $('#ms').innerHTML=`<p>${msg}<small>${turnTxt}</small></p>`;
  drawAct();drawHand();drawRes();
 }
@@ -554,7 +554,7 @@ function drawRes(){
  el.hidden=false;
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;
  const win=R.d[ME]>0;
- el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利':'敗北'}</h2>
+ el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利！':'敗北…'}</h2>
  <p class="sub">${R.lw?'地主':'農民'}の勝ち（${R.wn}が出し切りました）</p>
  <table>${R.rows.concat([['あなたの倍率',multOf(ME)]]).map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
  <tr class="tot"><td>あなたの点</td><td style="color:${win?'#d9661f':'#2554b8'}">${sgn(R.d[ME])}</td></tr></table>
@@ -574,7 +574,7 @@ function deal(keep){
 function bidStep(p,v){
  S.msg='';
  if(S.phase=='call'){
-  S.shown[p]={txt:v?'地主になる':'ならない',y:v};
+  S.shown[p]={txt:v?'地主になる！':'ならない',y:v};
   if(!v){
    if(++S.nno==3){S.msg='全員が辞退したため配り直します';S.turn=-1;return go()} // 配り直しは sched()
    S.turn=(p+1)%3;return go();
@@ -582,10 +582,10 @@ function bidStep(p,v){
   // 名乗った人より後で、まだ断っていない人が一度ずつ奪える
   S.caller=S.cand=p;S.q=[1,2].map(i=>(p+i)%3).slice(0,2-S.nno);
  }else if(S.phase=='rob'){
-  S.shown[p]={txt:v?'奪う':'奪わない',y:v};
+  S.shown[p]={txt:v?'奪う！':'奪わない',y:v};
   if(v){S.cand=p;S.rob++;S.mult*=2}
  }else{ // dbl
-  S.shown[p]={txt:v?'倍にする':'倍にしない',y:v};S.dbl[p]=v;
+  S.shown[p]={txt:v?'倍にする！':'倍にしない',y:v};S.dbl[p]=v;
   if(S.q.length){S.turn=S.q.shift();return go()}
   S.phase='play';S.turn=S.land;S.shown=[null,null,null];S.msg=`${nm(S.land)}が地主。${nm(S.land)}から出します`;
   return go();
@@ -614,7 +614,7 @@ function playStep(p,cs){
   if(k.t=='bomb'||k.t=='rocket'){S.mult*=2;S.bombs++}
   S.last={p,k,cs};S.passes=0;S.plays[p]++;
   S.shown[p]={cs:sortH(cs.slice())};
-  S.msg=`${nm(p)}：${NAME[k.t]}${k.t=='bomb'||k.t=='rocket'?'（倍率2倍）':''}`;
+  S.msg=`${nm(p)}：${NAME[k.t]}${k.t=='bomb'||k.t=='rocket'?'！ 倍率2倍':''}`;
   if(!S.hands[p].length)return end(p);
  }
  S.turn=(p+1)%3;hintI=-1;
