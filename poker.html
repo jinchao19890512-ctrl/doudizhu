@@ -90,7 +90,7 @@
 </head>
 <body>
 <div id="felt">
- <div id="top"><h1>ポーカー</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">遊び方</button><span class="chip">ブラインド <b>10</b>／<b>20</b></span></div>
+ <div id="top"><h1>ポーカー</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">ルール</button><span class="chip">ブラインド <b>10</b>／<b>20</b></span></div>
  <main id="table">
   <div id="seats"></div>
   <div id="mid"><div id="pot"></div><div id="board"></div><div id="ms"></div></div>
@@ -103,19 +103,19 @@
 </div>
 
 <dialog id="dr">
- <h2>遊び方</h2>
- <p>テキサスホールデム（ノーリミット）です。最大6人。チップを賭け合い、最後まで残った人のうち一番強い役の人がポット（賭けたチップの合計）をもらいます。</p>
+ <h2>ルール</h2>
+ <p>テキサスホールデム（ノーリミット）です。最大6人。チップを賭け合い、最後まで残った人のうち最も強い役の人がポット（賭けたチップの合計）をもらいます。</p>
  <h3>流れ</h3>
  <ol>
   <li>全員に2枚ずつ配ります（自分の札は自分だけが見られます）。</li>
   <li>「D」の印（ディーラー）の左の人が小ブラインド10、その左が大ブラインド20を先に出します。D は1回ごとに左へ回ります。</li>
   <li>賭けるのは4回。配った直後、場に3枚開いたとき（フロップ）、4枚目（ターン）、5枚目（リバー）。</li>
-  <li>最後まで残った人で札を見せ合い（ショーダウン）、手札2枚と場の5枚の中から一番強い5枚で比べます。同じ強さなら山分けです。</li>
+  <li>最後まで残った人で札を見せ合い（ショーダウン）、手札2枚と場の5枚の中から最も強い5枚で比べます。同じ強さなら山分けです。</li>
  </ol>
  <h3>自分の番にできること</h3>
  <ul>
   <li><b>フォールド</b>：降ります。このハンドで出したチップは戻りません。</li>
-  <li><b>チェック</b>：だれも賭けていないとき、賭けずに次の人へ回します。</li>
+  <li><b>チェック</b>：誰も賭けていないとき、賭けずに次の人へ回します。</li>
   <li><b>コール</b>：前の人と同じ額まで出します。</li>
   <li><b>ベット／レイズ</b>：額を上げます。スライダーか「½ポット」「ポット」「オールイン」で決めます。ボタンの数字は、このラウンドで自分が出す合計です。上げ幅は前の上げ幅以上です。</li>
   <li><b>オールイン</b>：持ちチップを全部出します。</li>
@@ -123,35 +123,35 @@
  <h3>オールインとサイドポット</h3>
  <p>チップが足りなくても、全部出して勝負を続けられます。その人がもらえるのは、自分が出した額までの分（メインポット）だけです。それを超えて賭けられた分は別のポット（サイドポット）になり、残りの人で取り合います。</p>
  <h3>チップ</h3>
- <p>最初は全員 2,000。チップが0になったら、次のハンドで 2,000 に買い直します。1人で遊ぶときは、持ちチップをこの端末に残します。</p>
+ <p>最初は全員 2,000。チップが0になったら、次のハンドで 2,000 に買い直します。1人で対局するときは、持ちチップをこの端末に残します。</p>
  <div class="chl"><span><i class="ch w"></i>10</span><span><i class="ch r"></i>50</span><span><i class="ch b"></i>100</span><span><i class="ch v"></i>500</span><span><i class="ch k"></i>1,000</span></div>
  <h3>役（上ほど強い）</h3>
  <div id="exl"></div>
- <h3>見た目（卓と札）</h3>
- <p>あなたの画面だけが変わります（同じ卓の人には見えません）。</p>
- <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>いつもの</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>かわいい</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>かっこいい</button></div>
+ <h3>テーマ（卓と札）</h3>
+ <p>この端末の表示だけが変わります。同じ卓の相手には反映されません。</p>
+ <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <p style="opacity:.6;font-size:12px">版 1</p>
  <div class="btns"><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
  <h2>難易度</h2>
  <div class="lvs">
-  <button data-lv="0"><b>かんたん</b><span>手が弱くてもよくついてきて、めったに上げません</span></button>
-  <button data-lv="1"><b>ふつう</b><span>配られた2枚の強さと場の役を見て、決まった型どおりに打ちます</span></button>
-  <button data-lv="2"><b>むずかしい</b><span>勝つ見込みを何百通りも試して計算し、ポットの額と比べて打ちます。相手の賭け方から手の強さを読みます（相手の手札はのぞきません）</span></button>
+  <button data-lv="0"><b>初級</b><span>手が弱くてもよくついてきて、めったに上げません</span></button>
+  <button data-lv="1"><b>中級</b><span>配られた2枚の強さと場の役を見て、決まった型どおりに打ちます</span></button>
+  <button data-lv="2"><b>上級</b><span>勝つ見込みを何百通りも試して計算し、ポットの額と比べて打ちます。相手の賭け方から手の強さを読みます（相手の手札はのぞきません）</span></button>
  </div>
- <p>変えると、すぐに効きます。</p>
+ <p>変更はすぐに反映されます。</p>
  <div class="btns"><button id="dlc">閉じる</button></div>
 </dialog>
 <dialog id="dlb">
  <h2>テキサスポーカー</h2>
  <label class="nmr">名前 <input id="nmi" maxlength="8" autocomplete="off" placeholder="あなた"></label>
- <h3>見た目（卓と札）</h3>
- <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>いつもの</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>かわいい</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>かっこいい</button></div>
- <div class="btns" id="lbcr"><button id="lbc">閉じて続きを遊ぶ</button></div>
- <div class="btns"><button class="sub" id="home">← ほかのゲーム</button><button class="sub" id="solo">1人で遊ぶ（通信なし）</button></div>
- <h3>みんなで遊ぶ：卓を選ぶ</h3>
- <p>空いた席に座ると、その席のCPUと交代します（チップも引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
+ <h3>テーマ（卓と札）</h3>
+ <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
+ <div class="btns" id="lbcr"><button id="lbc">閉じて対局に戻る</button></div>
+ <div class="btns"><button class="sub" id="home">← ほかのゲーム</button><button class="sub" id="solo">1人で対局（CPU戦）</button></div>
+ <h3>オンライン対戦：卓を選ぶ</h3>
+ <p>空席に着くと、その席のCPUと交代します（チップも引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs tbs" id="tbs"></div>
 </dialog>
 
@@ -240,7 +240,7 @@ function startHand(S){
 function legal(S,p){
  const toCall=Math.min(S.cur-S.bet[p],S.chips[p]),max=S.bet[p]+S.chips[p];
  const other=ALL.some(q=>q!=p&&!S.fold[q]&&S.chips[q]>0);
- // 一度動いた人は、だれかがきちんと上げ直したときだけもう一度上げられる（足りないオールインでは上げ直せない）
+ // 一度動いた人は、誰かがきちんと上げ直したときだけもう一度上げられる（足りないオールインでは上げ直せない）
  return{toCall,canRaise:!S.acted[p]&&S.chips[p]>toCall&&other,min:Math.min(S.cur+S.minR,max),max};
 }
 // a：'f' フォールド、'c' チェック／コール、'r' ベット／レイズ（to＝このラウンドで出す合計）
@@ -268,7 +268,7 @@ function nextStreet(S){
  S.street++;S.board.push(...S.deck.splice(-(S.street==1?3:1)));
  S.turn=-2;
  for(let i=1;i<=N;i++){const q=(S.dealer+i)%N;if(need(S,q)){S.turn=q;break}}
- // だれも動けない（オールイン同士）ときは turn が -2 のまま。続けて nextStreet() で最後まで開く
+ // 誰も動けない（オールイン同士）ときは turn が -2 のまま。続けて nextStreet() で最後まで開く
 }
 function finish(S){S.bet.fill(0);S.res=settle(S);S.phase='over';S.turn=-1}
 
@@ -396,7 +396,7 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); // 名�
 const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==0?myName():CPU[p]);
 // CPU の手番・次の札を開くのは、座っている人のうち一番若い席の端末
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
-const LV=['かんたん','ふつう','むずかしい'];
+const LV=['初級','中級','上級'];
 const loadLv=()=>{try{const v=localStorage.getItem('poker-lv');return v!=null&&+v>=0&&+v<=2?+v:1}catch(e){return 1}};
 // 1人で遊ぶときの持ちチップ。ハンドの途中で閉じたら、そのハンドで出した分は戻す
 const loadChips=()=>{try{const v=JSON.parse(localStorage.getItem('poker-chips'));if(v&&v.c.length==N&&v.c.every(x=>x>=0))return v}catch(e){}return{c:null,r:null}};
@@ -494,11 +494,11 @@ function drawRes(){
  el.hidden=false;
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;
  const n=R.net[ME],cls=n>0?'win':'lose',ps=R.pots.filter(x=>x.el.length>1),back=R.pots.find(x=>x.el.length==1); // 1人しか取れないポットは、受けてもらえなかった上乗せ
- const t=S.fold[ME]?'ハンド終了':n>0?'勝ち！':R.win[ME]>0?'引き分け':'負け…';
+ const t=S.fold[ME]?'ハンド終了':n>0?'勝利！':R.win[ME]>0?'引き分け':'敗北…';
  el.innerHTML=`<h2 class="${cls}">${t}</h2>
  <p class="sub">場：${S.board.map(c=>SU[c&3]+RL[c>>2]).join(' ')}</p>
  <table>${ps.map((x,i)=>`<tr><td>${ps.length>1?(i?'サイドポット'+(ps.length>2?i:''):'メインポット'):'ポット'} ${fmt(x.amt)}</td><td>${x.w.map(nm).join('・')}<br><small>${hname(x.v)}</small></td></tr>`).join('')}
- ${back?`<tr><td>だれも受けなかった分</td><td>${nm(back.w[0])}に戻る ${fmt(back.amt)}</td></tr>`:''}
+ ${back?`<tr><td>誰も受けなかった分</td><td>${nm(back.w[0])}に戻る ${fmt(back.amt)}</td></tr>`:''}
  <tr class="tot"><td>あなた</td><td style="color:${n>0?'#d9661f':'#2554b8'}">${sgn(n)}</td></tr></table>
  <div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">次のハンド</button></div>`;
 }
@@ -563,16 +563,16 @@ const EX=[
  ['スリーカード','同じ数字3枚',['7S','7H','7D','KC','2S']],
  ['ツーペア','同じ数字2枚が2組',['JS','JH','4C','4D','AS']],
  ['ワンペア','同じ数字2枚',['AH','AC','9S','7D','3H']],
- ['ハイカード','役なし。一番強い数字で比べる',['AS','QD','8H','5C','3S']]];
+ ['ハイカード','役なし。最も強い数字で比べる',['AS','QD','8H','5C','3S']]];
 $('#exl').innerHTML=EX.map(([t,d,cs])=>`<div class="exr"><div><b>${t}</b><span>${d}</span></div><div class="ex">${cs.map(s=>card(id(s))).join('')}</div></div>`).join('')+
- '<p>同じ役なら、役を作る数字が強いほうが勝ち（A が一番強く、2 が一番弱い）。それも同じなら残りの札で比べます。マークに強さはありません。</p>';
+ '<p>同じ役なら、役を作る数字が強いほうが勝ち（A が最も強く、2 が最も弱い）。それも同じなら残りの札で比べます。マークに強さはありません。</p>';
 
 // ── ロビーと卓（通信は net.js） ──
 const saveName=()=>{try{localStorage.setItem('ddz-nm',$('#nmi').value.trim().slice(0,8))}catch(e){}};
 function drawTables(v,err){
  $('#tbs').innerHTML=[1,2,3,4].map(t=>{
   const st=v&&v[t]||{},who=ALL.map(n=>st[n]?esc(st[n].nm):null),full=who.every(x=>x),k=who.filter(x=>x).length;
-  const txt=err?err:v===undefined?'つないでいます…':k?who.filter(x=>x).join('・')+`（${k}人）`:'だれもいません（座るとCPU5人と始まります）';
+  const txt=err?err:v===undefined?'接続中…':k?who.filter(x=>x).join('・')+`（${k}人）`:'空席（着席するとCPU5人と開始）';
   return`<button data-t="${t}" ${err||full||v===undefined?'disabled':''}><b>卓${t}${full?'（満席）':''}</b><span>${txt}</span></button>`;
  }).join('');
 }
