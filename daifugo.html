@@ -331,15 +331,21 @@ function look(S,p,cands,ex){
   for(let t=0;t<(pz.length?12:1)&&bv;t++){const hs=deal1();let v=0;for(const z of pz)if(gen(hs[z.q],z.k,z.r).length)v++;if(v<bv){bv=v;b=hs}}
   return b;
  };
- const run=(cs,hands)=>{
+ const run=(cs,hands,dl)=>{ // dl：この時刻を過ぎたら打ち切りをやめて -1（その局面は数えない）
   const T={...S,hands,out:S.out.slice(),fin:S.fin.slice(),fld:null,pz:[],lvs:null,lv:1,sim:1,xr:ex?p+1:0};
   step(T,p,cs);
-  for(let n=0;n<400&&T.phase!='over'&&!T.fin.includes(p)&&T.ochi!=p;n++){const q=T.turn;step(T,q,aiPlay(T,q))}
+  for(let n=0;n<400&&T.phase!='over'&&!T.fin.includes(p)&&T.ochi!=p;n++){if(dl&&Date.now()>dl)return-1;const q=T.turn;step(T,q,aiPlay(T,q))}
   return T.ochi==p?0:T.fin.includes(p)?PTS[T.fin.indexOf(p)]:PTS[actv(T).length>1?2:3];
  };
  const w=cands.map(()=>0);
  const t0=Date.now(),lim=ex?700:350; // 時間の上限：手札が多い序盤でも待たせない（最低1局面は読む）
- for(let n=0;n<(ex?30:10)&&(n<1||Date.now()-t0<lim);n++){const hs=world();cands.forEach((cs,i)=>{w[i]+=run(cs,hs.map(x=>x.slice()))})}
+ // 打ち切りの1手ごとに時間を見る。上限を超えたら、読みかけの局面は数えずに止める（遅いスマホでも上限＋CPU 1手ぶんで止まる。1局面目は必ず読む）
+ for(let n=0;n<(ex?30:10)&&(n<1||Date.now()-t0<lim);n++){
+  const hs=world(),v=[];
+  for(const cs of cands){const r=run(cs,hs.map(x=>x.slice()),n&&t0+lim);if(r<0)break;v.push(r)}
+  if(v.length<cands.length)break;
+  v.forEach((x,i)=>w[i]+=x);
+ }
  let b=0;w.forEach((x,i)=>{if(x>w[b])b=i}); // 同じ点なら、よい順で先の手
  return cands[b];
 }
