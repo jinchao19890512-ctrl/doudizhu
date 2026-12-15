@@ -33,10 +33,12 @@ eq('8 청단・초단 各3点',[pts([21,33,37]).sum,pts([13,17,25]).sum],[3,3]);
  eq('10 뻑：出して取った月をめくると3枚とも場に残る',[so(S.floor),S.caps[0],S.ppk,S.ev],[[16,17,18],[],{4:0},['뻑']]);
  S.turn=1;S.hands[1]=[19];S.deck=[46,44];S.caps[0]=[2,3];step(S,{c:19});
  eq('11 뻑먹기：相手のポクを取ると4枚とかす1枚',[so(S.caps[1]),S.caps[0],S.ppk],[[2,16,17,18,19],[3],{}]);}
-{const S=mk({h0:[17,1],fl:[16],dk:[46,18]});step(S,{c:17});
- eq('12b 첫뻑：最初の番のポクで相手から7点',[S.ev,S.score],[['뻑','첫뻑'],[7,-7]]);}
+{const S=mk({h0:[17,1],fl:[16],dk:[46,18]});S.bon=[0,0];step(S,{c:17});
+ eq('12b 첫뻑：最初の番のポクで相手から7点（結果の表に出すため bon にも残す）',[S.ev,S.score,S.bon],[['뻑','첫뻑'],[7,-7],[7,0]]);}
 {const S=mk({h0:[17,1],fl:[16],dk:[46,18],pk:[2,0],tn:[5,5]});step(S,{c:17});
  eq('12c 쓰리뻑：ポク3回でその場で7点の上がり',[S.phase,S.res.w,S.res.pay,S.score],['over',0,7,[7,-7]]);}
+{const S=mk({h0:[17,1],fl:[16],dk:[46,18],pk:[2,0],tn:[2,2]});step(S,{c:17});
+ eq('12d 3연뻑：最初の3番続けてポクなら7＋21点',[S.phase,S.res.pay,S.score],['over',28,[28,-28]]);}
 {const S=mk({h0:[19],fl:[16,17,18,0],dk:[46,44],ppk:{4:0},c1:[2,3,6]});step(S,{c:19});
  eq('12 자뻑：自分のポクを取るとかす2枚',[so(S.caps[0]),S.caps[1],S.ev],[[2,3,16,17,18,19],[6],['자뻑']]);}
 {const S=mk({h0:[21],fl:[20,22,0],dk:[46,23],c1:[2]});step(S,{c:21,pick:20});
@@ -92,9 +94,12 @@ eq('8 청단・초단 各3点',[pts([21,33,37]).sum,pts([13,17,25]).sum],[3,3]);
  for(let i=0;i<2000;i++){a+=E.world(S,0,Math.random).hands[1].filter(c=>mo(c)==M).length;b+=E.world(S,0,Math.random,.4).hands[1].filter(c=>mo(c)==M).length}
  eq('33 取らなかった月は相手の手に来にくい（重み0.4で2割以上減る）',b<a*.8,true);}
 
-// ── 配り：場に同じ月4枚は無く、配る枚数が合う ──
-for(let i=0;i<300;i++){const S=deal(i%2,1);if(cntM(S.floor).includes(4))throw new Error('場に4枚');if(S.hands[0].length+S.hands[1].length+S.floor.length+S.deck.length!=48)throw new Error('枚数')}
-eq('32 配り300回：場に同じ月4枚なし・48枚',1,1);
+// ── 配り：枚数が合う。場に同じ月4枚なら先手の10点で終わる（ハンゲーム신맞고）──
+{let fc=null;for(let i=0;i<20000;i++){const S=deal(i%2,1);if(S.hands[0].length+S.hands[1].length+S.floor.length+S.deck.length!=48)throw new Error('枚数');
+ if(cntM(S.floor).includes(4)!=(S.phase=='over'))throw new Error('場の4枚と終わりが合わない');if(S.phase=='over'&&!fc)fc=S}
+ eq('32 配り2万回：48枚・場に同じ月4枚なら先手の10点で終わる',fc&&[fc.res.w==fc.first,fc.res.pay],[true,10]);}
+{const S=mk({h0:[0,1,2,3,8],h1:[4,5,6,7,9]});S.phase='chong';S.turn=0;E.chong(S,false);const a=[S.phase,S.turn];E.chong(S,false);
+ eq('34 両方総統：先手が続けたら後手にも選ばせ、そのあと先手から',[a,[S.phase,S.turn]],[['chong',1],['play',0]]);}
 console.log(`\n手で作った例 ${n} 件すべて一致`);
 
 // ── 最後まで打って壊れないか・段の強さ ──
