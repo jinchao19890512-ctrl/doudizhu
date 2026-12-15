@@ -10,7 +10,7 @@ const eq=(name,got,want)=>{const g=JSON.stringify(got),w=JSON.stringify(want);if
 const so=a=>a.slice().sort((x,y)=>x-y);
 // 局面を手で作る（山は最後がめくられる札）
 const mk=o=>({hands:[o.h0||[],o.h1||[]],floor:o.fl||[],deck:o.dk||[],caps:[o.c0||[],o.c1||[]],go:o.go||[0,0],gs:o.gs||[6,6],shake:o.sh||[0,0],bomb:[0,0],dummy:[0,0],rev:[[],[]],
- ppk:o.ppk||{},turn:o.t||0,first:0,phase:'play',nag:o.nag||1,ev:[],pend:null,flip:null,played:null,took:[],res:null,score:[0,0]});
+ ppk:o.ppk||{},pk:o.pk||[0,0],tn:o.tn||[0,0],turn:o.t||0,first:0,phase:'play',nag:o.nag||1,ev:[],pend:null,flip:null,played:null,took:[],res:null,score:[0,0]});
 // 札番号：月(0〜11)×4＋並び。1月:0光 1短冊 2,3かす／2月:4たね 5短冊／3月:8光 9短冊／4月:12たね 13短冊／5月:16たね 17短冊／6月:20たね 21短冊
 // 7月:24たね 25短冊／8月:28光 29たね／9月:32たね 33短冊／10月:36たね 37短冊／11月:40光 41たね 42短冊 43雷(쌍피)／12月:44光 45,46かす 47かす(쌍피)
 
@@ -27,10 +27,14 @@ eq('8 청단・초단 各3点',[pts([21,33,37]).sum,pts([13,17,25]).sum],[3,3]);
 // ── 取り方 ──
 {const S=mk({h0:[8,50].filter(x=>x<48),fl:[0],dk:[46,10],c1:[2,3]});step(S,{c:8});
  eq('9 쪽：置いた札をめくって取り、かすを1枚もらう',[so(S.caps[0]),S.ev,S.floor,S.caps[1]],[[2,8,10],['쪽'],[0],[3]]);}
-{const S=mk({h0:[17],fl:[16],dk:[18]});step(S,{c:17});
+{const S=mk({h0:[17],fl:[16],dk:[18],tn:[3,3]});step(S,{c:17});
  eq('10 뻑：出して取った月をめくると3枚とも場に残る',[so(S.floor),S.caps[0],S.ppk,S.ev],[[16,17,18],[],{4:0},['뻑']]);
  S.turn=1;S.hands[1]=[19];S.deck=[46,44];S.caps[0]=[2,3];step(S,{c:19});
  eq('11 뻑먹기：相手のポクを取ると4枚とかす1枚',[so(S.caps[1]),S.caps[0],S.ppk],[[2,16,17,18,19],[3],{}]);}
+{const S=mk({h0:[17,1],fl:[16],dk:[46,18]});step(S,{c:17});
+ eq('12b 첫뻑：最初の番のポクで相手から7点',[S.ev,S.score],[['뻑','첫뻑'],[7,-7]]);}
+{const S=mk({h0:[17,1],fl:[16],dk:[46,18],pk:[2,0],tn:[5,5]});step(S,{c:17});
+ eq('12c 쓰리뻑：ポク3回でその場で7点の上がり',[S.phase,S.res.w,S.res.pay,S.score],['over',0,7,[7,-7]]);}
 {const S=mk({h0:[19],fl:[16,17,18,0],dk:[46,44],ppk:{4:0},c1:[2,3,6]});step(S,{c:19});
  eq('12 자뻑：自分のポクを取るとかす2枚',[so(S.caps[0]),S.caps[1],S.ev],[[2,3,16,17,18,19],[6],['자뻑']]);}
 {const S=mk({h0:[21],fl:[20,22,0],dk:[46,23],c1:[2]});step(S,{c:21,pick:20});
