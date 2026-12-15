@@ -143,8 +143,9 @@
  <div id="lvsel"></div>
  <div class="lvs lvd">
   <div><b>初級</b><span>手が弱くてもよくついてきて、めったに上げません</span></div>
-  <div><b>中級</b><span>配られた2枚の強さと場の役を見て、決まった型どおりに打ちます</span></div>
-  <div><b>上級</b><span>勝つ見込みを何百通りも試して計算し、ポットの額と比べて打ちます。相手の賭け方から手の強さを読みます（相手の手札はのぞきません）</span></div>
+  <div><b>中級</b><span>配られた2枚の強さと場の役を見て、決まった型どおりに打ちます。ペアがあるとなかなか降りません</span></div>
+  <div><b>上級</b><span>席の位置で参加する手を決め、勝つ見込みを試して計算し、ポットの額と比べて打ちます。ブラフはしません</span></div>
+  <div><b>達人</b><span>上級の打ち方に加えて、一人ひとりの打ち方（参加の多さ・上げる多さ・降りやすさ）を覚えて手を読み、降りやすい相手にはブラフします（伏せた札や山はのぞきません）</span></div>
   <div><b>〇〇（CPU）</b><span>その人の打ち方をまねます。上げる額もその人の癖に寄せます（その人が200手以上打つと選べます）</span></div>
  </div>
  <p>変更はすぐに反映されます。</p>
@@ -228,6 +229,12 @@ function settle(S){
  return{k:Date.now()+Math.random(),pots:P,win,sd,vals,net:ALL.map(i=>win[i]-S.put[i])};
 }
 
+// 相手ごとの打ち方の数（達人が読む）：[ハンド数, 参加, プリフロップで上げた, フロップ以降で上げた, ついていった, ベットを受けた, 降りた]。どの席も見える賭け方だけ
+function seen(S){
+ if(!S.om)S.om=ALL.map(()=>[0,0,0,0,0,0,0]);
+ if(!S.ag)return;
+ for(const p of ALL){const a=S.ag[p],o=S.om[p];o[0]++;if(a[0])o[1]++;if(a[0]==2)o[2]++;for(let s=1;s<4;s++){if(a[s]==2)o[3]++;if(a[s]==1)o[4]++}}
+}
 function newGame(lvs,chips,rb){return{v:0,lvs,chips:chips||Array(N).fill(BUY),rb:rb||Array(N).fill(0),dealer:Math.floor(Math.random()*N),hand:0}}
 function pay(S,p,x){x=Math.min(x,S.chips[p]);S.chips[p]-=x;S.bet[p]+=x;S.put[p]+=x}
 // まだ動く必要がある人か（降りていない・チップが残っている・まだ動いていないか額が足りない。ほかに動ける人がいなくて額が足りていれば不要）
@@ -239,6 +246,7 @@ function startHand(S){
  const d=shuf([...Array(52).keys()]);
  S.hole=ALL.map(()=>[d.pop(),d.pop()]);S.deck=d;S.board=[];
  S.bet=Array(N).fill(0);S.put=Array(N).fill(0);S.fold=Array(N).fill(false);S.acted=Array(N).fill(false);
+ seen(S);
  S.ag=ALL.map(()=>[0,0,0,0]);S.shown=Array(N).fill(null);S.street=0;S.phase='bet';S.res=null;
  const sb=(S.dealer+1)%N,bb=(S.dealer+2)%N;pay(S,sb,SB);pay(S,bb,BB);
  S.cur=BB;S.minR=BB;S.turn=-2;
@@ -256,6 +264,7 @@ function act(S,p,a,to){
  const L=legal(S,p),st=S.street;
  if(a=='r'&&!L.canRaise)a='c';
  if(a=='f'&&!L.toCall)a='c'; // チェックで済むときは降りない
+ if(S.om&&st&&L.toCall){S.om[p][5]++;if(a=='f')S.om[p][6]++}
  if(a=='f'){S.fold[p]=true;S.shown[p]={txt:'フォールド'}}
  else if(a=='c'){pay(S,p,L.toCall);S.shown[p]={txt:L.toCall&&!S.chips[p]?'オールイン':L.toCall?'コール':'チェック'};if(L.toCall)S.ag[p][st]=Math.max(S.ag[p][st],1)}
  else{
@@ -334,7 +343,9 @@ function equity(S,p,T){
  return w/T;
 }
 function aiAct(S,p){
- const lv0=S.lvs?S.lvs[p]:S.lv,lv=lv0===0||lv0===1||lv0===2?lv0:1,L=legal(S,p),pot=S.put.reduce((a,b)=>a+b,0),h=S.hole[p],st=S.street,r=Math.random();
+ const lv0=S.lvs?S.lvs[p]:S.lv,lv=lv0===0||lv0===1||lv0===2||lv0===3?lv0:1;
+ if(lv==3)return aiPro(S,p);
+ const L=legal(S,p),pot=S.put.reduce((a,b)=>a+b,0),h=S.hole[p],st=S.street,r=Math.random();
  const C={a:'c'},F={a:'f'},R=x=>({a:'r',to:Math.round(x/10)*10});
  const live=ALL.filter(q=>!S.fold[q]),odds=L.toCall/(pot+L.toCall);
  if(lv==0){ // かんたん：よくついていき、めったに上げない
@@ -353,7 +364,7 @@ function aiAct(S,p){
    const pos=(p-S.dealer+N)%N,c=chen(h)+(pos==0||pos==N-1?1:0);
    if(S.cur<=BB){
     if(c>=10)return R(BB*3+BB*live.filter(q=>S.bet[q]>=BB&&q!=(S.dealer+2)%N).length);
-    if(c>=7||L.toCall==0)return C;
+    if(c>=6||L.toCall==0)return C;
     return c>=5&&p==(S.dealer+1)%N?C:F;
    }
    if(c>=12)return R(S.cur*3);
@@ -367,31 +378,103 @@ function aiAct(S,p){
    return C;
   }
   if(I.k>=3)return r<.5?R(S.cur*2.5):C;
-  if(I.k==2&&odds<=.35||I.k==1&&odds<=.2||I.draw&&odds<=(st==1?.3:.2))return C;
+  if(I.k==2&&odds<=.45||I.k==1&&odds<=.3||I.draw&&odds<=(st==1?.35:.25))return C; // ペアがあると降りにくい
   return F;
  }
- // むずかしい：Poki（アルバータ大）の考え方に寄せる。賭け方で重み付けした相手の手に対する勝率を
- // シミュレーションで出し、「上げる価値」は勝率で、「ついていく価値」はポットオッズで決める
- const nO=live.length-1,fair=1/(nO+1),ord=q=>(q-S.dealer+N-1)%N;
- const late=!live.some(q=>q!=p&&S.chips[q]>0&&ord(q)>ord(p));
- const e=equity(S,p,S.trials||300)+(late&&st>0?.03:0);
- const strong=e>Math.min(.8,fair*2+.12),good=e>Math.min(.65,fair*1.4);
- const stack=S.chips[p];
+ // 上級：達人と同じ型（席ごとのオープン幅・ポットオッズ）。ただし相手の打ち方は読まず、ブラフもせず、勝率は賭け方で重みをつけた簡単な見積もり（試す回数も3分の1）
+ return aiPro(S,p,1);
+}
+// ── 達人 ──
+// 出典：席ごとのオープン幅は Pokerskill の 6人卓の表（UTG 14.3%・HJ 18.9%・CO 25.5%・BTN 43.3%・SB 33.0%）、
+// 相手の手の重み表とモンテカルロの勝率は Poki（Billings ほか, アルバータ大, AAAI-98／ICAI-2000）、
+// ブラフは「相手が降りる割合 > 賭け額÷(ポット＋賭け額)」のときだけ（Card Player「Thoughts on Game Theory」の損益分岐）
+// 配られ方 169 通りを、2人を相手にした勝率の高い順に並べたもの（node で 6,000 回ずつ試して作った）
+const HR='AA KK QQ JJ TT 99 AKs AQs AJs 88 AKo AQo ATs KQs KJs 77 AJo A9s KTs KQo QJs QTs A8s ATo 66 KJo A7s A9o Q9s A5s JTs K9s KTo QJo A4s A6s A8o 55 K8s A3s QTo A7o A5o K9o T9s JTo K7s J9s K6s A2s Q8s J8s K8o Q9o T8s A4o K4s K5s Q7s A3o 44 Q6s A6o 98s A2o T9o J9o T7s K6o K2s K7o K3s Q8o Q5s T8o K5o J8o Q4s 87s 97s 33 J7s J6s K4o Q3s J5s 98o T6s Q6o Q7o 96s Q2s 76s 22 Q5o J4s J3s 86s T7o 95s J7o T5s 65s K3o 97o K2o 87o Q3o T4s Q4o 85s 75s J2s J5o T2s J6o T6o 94s 76o 64s T5o 86o T3s 93s 84s 54s Q2o J4o 74s 43s J2o 65o 96o 63s 53s T4o J3o 73s 92s 85o 95o T3o 83s 75o 52s 82s 64o 42s 54o T2o 62s 74o 84o 94o 72s 93o 32s 53o 92o 43o 63o 82o 73o 52o 72o 83o 62o 42o 32o'.split(' ');
+// 2枚 → 上位何%か（組み合わせ数で数える。AA＝0.5%、72o＝100%）
+const PCT=(()=>{const m={};let c=0;for(const k of HR){const n=k.length==2?6:k[2]=='s'?4:12;c+=n;m[k]=(c-n/2)/1326}return m})();
+const pct=h=>{const R='23456789TJQKA',a=h[0]>>2,b=h[1]>>2,hi=Math.max(a,b),lo=Math.min(a,b);return PCT[R[hi]+R[lo]+(a==b?'':(h[0]&3)==(h[1]&3)?'s':'o')]};
+const OPEN=[.43,.33,.12,.143,.189,.255]; // ボタンからの順：BTN・SB・BB（前に参加者がいるとき）・UTG・HJ・CO
+// 相手の数（見たハンドが少ないうちは、ふつうの人の値に寄せる）
+const stat=(S,q,lite)=>{const o=!lite&&(S.om||[])[q]||[0,0,0,0,0,0,0],k=10;
+ return{vp:(o[1]+.3*k)/(o[0]+k),pf:(o[2]+.15*k)/(o[0]+k),ag:(o[3]+.4*k)/(o[3]+o[4]+k),ff:(o[6]+.4*k)/(o[5]+k)}};
+// 場の札ごとに、全 1,326 組の手の様子を一度だけ調べて使い回す
+let IC={k:'',v:null};
+const COMBO=(()=>{const a=[];for(let i=0;i<52;i++)for(let j=i+1;j<52;j++)a.push([i,j]);return a})();
+const PRE=COMBO.map(h=>pct(h));
+const infoAll=b=>{const k=b.join();if(IC.k!=k)IC={k,v:COMBO.map(h=>b.length?info(h,b):null)};return IC.v};
+// 相手 q の重み表（Poki の weight table）：この賭け方をした人がこの2枚を持つ見込み
+function wtab(S,q,dead,lite){
+ const a=S.ag[q],t=stat(S,q,lite),pre=PRE,out=new Float64Array(COMBO.length);
+ const I=[1,2,3].map(s=>s<=S.street?infoAll(S.board.slice(0,s+2)):null);
+ for(let i=0;i<COMBO.length;i++){
+  const h=COMBO[i];if(dead.has(h[0])||dead.has(h[1]))continue;
+  const c=pre[i];let w=1;
+  if(a[0]==2)w=c<=t.pf?1:c<=t.pf*1.6?.3:.03;
+  else if(a[0]==1)w=c<=t.vp?(c<t.pf*.4?.4:1):.08;
+  for(let s=1;s<=S.street;s++)if(a[s]){const J=I[s-1][i];
+   w*=a[s]==2?(J.k>=2?1:J.draw?.6:J.k==1?.35:.1+.4*t.ag):(J.k>=1||J.draw?1:.15+.5*(1-t.ff))}
+  out[i]=w;
+ }
+ return out;
+}
+function equity3(S,p,T,lite){
+ const opp=ALL.filter(q=>q!=p&&!S.fold[q]),my=S.hole[p],dead=new Set(my.concat(S.board));
+ const tabs=opp.map(q=>{const w=wtab(S,q,dead,lite),cum=new Float64Array(w.length);let t=0;for(let i=0;i<w.length;i++)cum[i]=t+=w[i];return{cum,t}});
+ const pickC=({cum,t})=>{const x=Math.random()*t;let lo=0,hi=cum.length-1;while(lo<hi){const m=lo+hi>>1;if(cum[m]<x)lo=m+1;else hi=m}return COMBO[lo]};
+ const deck=[...Array(52).keys()].filter(x=>!dead.has(x));
+ let w=0,n=0;
+ for(let t=0;t<T;t++){
+  const used=new Set(),hs=[];let ok=true;
+  for(const tb of tabs){let h,k=0;do h=pickC(tb);while((used.has(h[0])||used.has(h[1]))&&++k<20);if(k>=20){ok=false;break}used.add(h[0]);used.add(h[1]);hs.push(h)}
+  if(!ok)continue;
+  const b=S.board.slice();while(b.length<5){const x=deck[Math.floor(Math.random()*deck.length)];if(!used.has(x)&&!b.includes(x))b.push(x)}
+  const mv=ev(my.concat(b));let tie=0,lose=false;
+  for(const h of hs){const v=ev(h.concat(b));if(v>mv){lose=true;break}if(v==mv)tie++}
+  n++;if(!lose)w+=1/(tie+1);
+ }
+ return n?w/n:0;
+}
+// lite：上級が使う。相手の数は読まない（だれもふつうの人の値として打つ）
+function aiPro(S,p,lite){
+ const L=legal(S,p),pot=S.put.reduce((a,b)=>a+b,0),h=S.hole[p],st=S.street,r=Math.random(),stack=S.chips[p];
+ const C={a:'c'},F={a:'f'},R=x=>{x=Math.round(x/10)*10;return{a:'r',to:x>=(S.bet[p]+stack)*.45?L.max:x}};
+ const live=ALL.filter(q=>!S.fold[q]),opp=live.filter(q=>q!=p),nO=opp.length,pos=(p-S.dealer+N)%N,odds=L.toCall/(pot+L.toCall);
+ if(st==0){
+  const c=pct(h),rs=opp.filter(q=>S.ag[q][0]==2),lim=opp.filter(q=>S.ag[q][0]==1).length;
+  if(!rs.length){ // だれも上げていない
+   if(c<=(lim?Math.min(OPEN[pos],.12):OPEN[pos]))return R(BB*2.5+BB*lim);
+   if(L.toCall==0)return C;
+   return lim&&c<=.2||pos==1&&c<=.45&&!lim?C:F;
+  }
+  const rr=Math.max(...rs.map(q=>stat(S,q,lite).pf)),lvl=S.cur/BB;
+  if(lvl<=5){ // 1回上げられた：3ベットか、ついていくか
+   if(c<=Math.max(.03,rr*.22))return R(S.cur*(pos<=1||pos==2?3.5:3));
+   if(c<=rr*(pos==2?1:.7)&&L.toCall<=stack*.1)return C;
+   return F;
+  }
+  if(c<=.026)return R(S.cur*2.3); // QQ 以上・AK
+  if(c<=Math.max(.045,rr*.3)&&L.toCall<=stack*.3)return C;
+  return F;
+ }
+ const e=lite?equity(S,p,Math.round((S.trials||300)/3)):equity3(S,p,Math.min(S.trials||300,nO>=3?150:300)),I=info(h,S.board),ts=opp.map(q=>stat(S,q,lite));
+ const ff=ts.reduce((a,t)=>a+t.ff,0)/nO,sta=ff<.3; // sta：よくついてくる相手（降りない）にはブラフせず、大きく賭ける
+ const big=e>Math.min(.82,.5+.3/nO+.12),val=e>Math.min(.7,.5/nO+.2);
  if(L.toCall==0){
-  if(strong)return R(st==0?S.cur*3+BB:pot*(.6+.25*r));
-  if(good&&r<.5)return R(st==0?S.cur*3:pot*.5);
-  if(st>0&&late&&nO<=2&&r<.2)return R(pot*.5); // 後ろから時々ブラフ
+  if(big)return R(pot*(sta?.9:.7));
+  if(val&&nO<=2)return R(pot*(sta?.7:.5));
+  const be=.5/1.5; // 半ポットのベットが得になる降り率
+  if(lite)return C; // 上級はここまで（ブラフしない）
+  if(I.draw&&st<3&&nO<=2&&ff>be&&r<.6)return R(pot*.55);
+  if(nO<=2&&ff>.5&&st<3&&r<.6)return R(pot*.5); // よく降りる相手からは、手が無くても取りにいく
+  if(nO==1&&ff>be+.05&&!sta){
+   if(st==1&&S.ag[p][0]==2&&r<.7)return R(pot*.5); // 上げて入った人のフロップのベット
+   if(st==3&&e<.2&&r<.35)return R(pot*.6);          // リバーのブラフ（価値の賭けの約3分の1）
+  }
   return C;
  }
- if(strong&&L.canRaise){
-  const to=st==0?S.cur*3:S.cur*2.5+pot*.3;
-  return e>.6&&to>(S.bet[p]+stack)*.4?{a:'r',to:L.max}:R(to);
- }
- // プリフロップは後のラウンドで取り返せる分（インプライドオッズ）を見込んで少し広く
- const need=st==0?(L.toCall<=BB?fair*1.1:odds*.85):odds*1.05;
- if(e>need)return C;
- if(st==1&&odds<.25&&info(h,S.board).draw)return C;
- return F;
+ if(big&&L.canRaise)return R(S.cur*2.5+pot*.3);
+ const need=st<3&&I.draw?odds*.8:odds;
+ return e>need?C:F;
 }
 //LOGIC-END
 const $=s=>document.querySelector(s);
@@ -404,8 +487,8 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); // 名�
 const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==0?myName():CPU[p]);
 // CPU の手番・次の札を開くのは、座っている人のうち一番若い席の端末
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
-const LV=['初級','中級','上級'];
-// CPU の難易度は席ごと（0 初級・1 中級・2 上級。のちに 'p:<名前>' の「人の打ち方を覚えた CPU」も入る）。端末には席ごとの選択を残す
+const LV=['初級','中級','上級','達人'];
+// CPU の難易度は席ごと（0 初級・1 中級・2 上級・3 達人、'p:<名前>' は人の打ち方を覚えた CPU。人まねの記録 lv は m.3 が許されるまで 0〜2 だけ）。端末には席ごとの選択を残す
 const loadLv=()=>{try{const v=JSON.parse(localStorage.getItem('poker-lvs'));if(Array.isArray(v)&&v.length==N)return v;const o=localStorage.getItem('poker-lv');return Array(N).fill(o!=null&&+o>=0&&+o<=2?+o:1)}catch(e){return Array(N).fill(1)}};
 const lvName=v=>LV[v]??(typeof v=='string'&&v.startsWith('p:')?v.slice(2)+'（CPU）':LV[1]);
 // 人が1手打つとき、各段の CPU ならどう打ったか（人の打ち方を覚える mimic.js に渡す）
@@ -427,8 +510,8 @@ function mimAct(S,p,name){
 }
 let MIM=[];mm(M=>M.list('poker',a=>{MIM=a;if($('#dl').open)drawLv()}));
 function drawLv(){
- $('#lvsel').innerHTML=ALL.filter(p=>!human(p)).map(p=>`<div class="lvr"><span>${nm(p)}</span>${(v=>v.includes(S.lvs[p])?v:v.concat(S.lvs[p]))([0,1,2].concat(MIM.map(x=>'p:'+x.nm))).map(l=>`<button class="sm${S.lvs[p]===l?' sel':''}" data-lp="${p}" data-lv="${esc(l)}">${esc(lvName(l))}</button>`).join('')}</div>`).join('')+
-  `<div class="lvr"><span>全員</span>${[0,1,2].map(l=>`<button class="sm" data-lp="a" data-lv="${l}">${LV[l]}</button>`).join('')}</div>`;
+ $('#lvsel').innerHTML=ALL.filter(p=>!human(p)).map(p=>`<div class="lvr"><span>${nm(p)}</span>${(v=>v.includes(S.lvs[p])?v:v.concat(S.lvs[p]))([0,1,2,3].concat(MIM.map(x=>'p:'+x.nm))).map(l=>`<button class="sm${S.lvs[p]===l?' sel':''}" data-lp="${p}" data-lv="${esc(l)}">${esc(lvName(l))}</button>`).join('')}</div>`).join('')+
+  `<div class="lvr"><span>全員</span>${[0,1,2,3].map(l=>`<button class="sm" data-lp="a" data-lv="${l}">${LV[l]}</button>`).join('')}</div>`;
 }
 // 1人で遊ぶときの持ちチップ。ハンドの途中で閉じたら、そのハンドで出した分は戻す
 const loadChips=()=>{try{const v=JSON.parse(localStorage.getItem('poker-chips'));if(v&&v.c.length==N&&v.c.every(x=>x>=0))return v}catch(e){}return{c:null,r:null}};
