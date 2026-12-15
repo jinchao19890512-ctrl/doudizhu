@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>闘地主</title>
+<meta name="claude:search" content="三人で遊ぶトランプの闘地主（とうじぬし）を、すべて日本語で遊べるページ。あなたと二人のコンピュータで、地主を決める入札をしてから札を出し合い、先に手札をなくした側が勝ちます。赤い卓に白い札を並べた、スマホの縦画面向けのカードゲームです。ドウディージュ、斗地主とも呼ばれます。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="闘地主">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#5e1414">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#5e1414;--felt:#7a1d1d;--gold:#f0c24b;--ink:#fff6e6;--card:#fffdf7;--cw:52px;--sw:34px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(120% 80% at 50% 40%,#8e2424 0,var(--felt) 45%,var(--bg) 100%);color:var(--ink);font:16px/1.5 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+ display:grid;grid-template-rows:auto 1fr auto;padding:env(safe-area-inset-top,0) max(12px,env(safe-area-inset-right,0)) env(safe-area-inset-bottom,0) max(12px,env(safe-area-inset-left,0))}
+header{display:flex;align-items:center;gap:10px;padding:8px 0 4px}
+h1{font-size:28px;line-height:1.05;margin:0;font-weight:900;color:var(--gold);letter-spacing:.04em}
+#pts{margin-left:auto;font-size:14px;text-align:right;line-height:1.3}
+#pts b{font-size:18px;color:var(--gold)}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:#fff6e6;color:#5e1414;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.35}
+button.go{background:var(--gold);color:#4a0f0f}
+button.ghost{background:transparent;color:var(--ink);border:2px solid #ffffff55}
+#table{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:6px;max-width:900px;width:100%;margin:0 auto}
+.opp{display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:4px}
+.opp svg{width:64px;height:64px}
+.nm{font-weight:700;font-size:15px}
+.cnt{display:flex;align-items:center;gap:6px;font-size:14px}
+.cnt .bk{width:24px;height:34px;border-radius:4px}
+.cnt.warn{color:var(--gold);font-weight:900}
+.role{font-size:13px;padding:1px 8px;border-radius:99px;background:#00000040}
+.role.ld{background:var(--gold);color:#4a0f0f;font-weight:900}
+.on .nm::before{content:"▶ ";color:var(--gold)}
+#mid{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:8px}
+#bot{display:flex;gap:4px}
+#info{font-size:14px;text-align:center;line-height:1.4}
+#info b{color:var(--gold);font-size:17px}
+.zone{grid-column:span 1;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;min-height:calc(var(--sw)*1.4)}
+.zone .cd{--w:var(--sw);margin-left:calc(var(--sw)*-.55)}
+.zone .cd:first-child{margin-left:0}
+.bub{background:#fff6e6;color:#5e1414;font-weight:900;border-radius:12px;padding:4px 12px;font-size:16px;height:max-content}
+#cz{grid-column:1/-1;grid-row:2;display:flex;align-items:center;justify-content:center}
+#me{max-width:900px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:6px;padding-bottom:10px}
+#mz{display:flex;justify-content:center;min-height:calc(var(--sw)*1.4)}
+#mz .cd{--w:var(--sw);margin-left:calc(var(--sw)*-.55)}#mz .cd:first-child{margin-left:0}
+#msg{text-align:center;min-height:24px;font-size:15px;color:var(--gold);font-weight:700}
+#act{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;min-height:44px;align-items:center}
+#act span{font-size:15px;opacity:.85}
+#hand{touch-action:none;padding-top:16px}
+.row{display:flex;justify-content:center}
+.row+.row{margin-top:calc(var(--cw)*-.62)}
+.cd{--w:var(--cw);width:var(--w);height:calc(var(--w)*1.42);flex:none;position:relative;background:var(--card);color:#1d1a17;border-radius:calc(var(--w)*.12);box-shadow:-2px 0 3px #0003,0 2px 4px #0004;transition:transform .12s}
+.cd b{position:absolute;left:calc(var(--w)*.07);top:calc(var(--w)*.04);font-size:calc(var(--w)*.36);line-height:1;font-weight:900;letter-spacing:-.06em}
+.cd i{position:absolute;left:calc(var(--w)*.08);top:calc(var(--w)*.42);font-style:normal;font-size:calc(var(--w)*.3);line-height:1}
+.cd em{position:absolute;right:calc(var(--w)*.06);bottom:calc(var(--w)*.04);font-style:normal;font-size:calc(var(--w)*.62);line-height:1}
+.cd.red{color:#c8161d}
+.cd.face{background:linear-gradient(160deg,#fffdf7 40%,#fbe7b4)}
+.cd.jk i{writing-mode:vertical-rl;font-size:calc(var(--w)*.2);top:calc(var(--w)*.42);font-weight:700;letter-spacing:-.05em}
+.cd.jk{background:linear-gradient(160deg,#fffdf7 40%,#f6d6d6)}
+.cd.jk:not(.red){background:linear-gradient(160deg,#fffdf7 40%,#dcdcdc)}
+.cd.up{transform:translateY(-14px);background:#fff3c4;box-shadow:0 0 0 3px var(--gold),0 4px 8px #0006}
+.cd.hv{filter:brightness(.82)}
+.bk{background:repeating-linear-gradient(45deg,#b3262a 0 5px,#9a1d21 5px 10px);border:2px solid var(--gold);box-shadow:0 2px 4px #0005}
+#bot .bk,#bot .cd{--w:var(--sw);width:var(--sw);height:calc(var(--sw)*1.42);border-radius:5px}
+dialog{border:0;border-radius:16px;background:#fff8ec;color:#2a1210;max-width:min(560px,92vw);max-height:84vh;padding:20px;overflow:auto}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 8px;font-size:24px;color:#7a1d1d}
+dialog h3{margin:14px 0 4px;font-size:17px;color:#7a1d1d}
+dialog p,dialog li{font-size:15px;margin:4px 0}
+dialog ul{padding-left:1.2em;margin:4px 0}
+dialog button{background:#7a1d1d;color:#fff;margin-top:12px;width:100%}
+#res table{width:100%;border-collapse:collapse;margin:8px 0}
+#res td{padding:6px 4px;border-bottom:1px solid #0001;font-size:16px}
+#res td:last-child{text-align:right;font-weight:900}
+.plus{color:#0f7a35}.minus{color:#c8161d}
+@media(min-width:700px){:root{--sw:42px}.opp svg{width:80px;height:80px}}
+@media(prefers-reduced-motion:reduce){.cd{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>闘地主</h1><button class="ghost" id="rules">遊び方</button><div id="pts"></div></header>
+<main id="table">
+ <section class="opp" id="o2"></section>
+ <section id="mid"><div id="bot"></div><div id="info"></div></section>
+ <section class="opp" id="o1"></section>
+ <div class="zone" id="z2"></div><div></div><div class="zone" id="z1"></div>
+</main>
+<section id="me">
+ <div id="mz"></div>
+ <div id="msg"></div>
+ <div id="act"></div>
+ <div id="hand"></div>
+</section>
+
+<dialog id="dr">
+ <h2>遊び方</h2>
+ <p>三人で遊びます。一人が「地主」、残りの二人が「農民」になり、地主と農民の二組で戦います。先に手札をすべて出した側の勝ちです。</p>
+ <h3>はじめに：入札</h3>
+ <p>一人17枚ずつ配り、3枚を伏せて残します。順番に「1点」「2点」「3点」で名乗るか「降りる」を選び、いちばん高く名乗った人が地主になって伏せた3枚をもらいます。全員が降りたら配り直します。</p>
+ <h3>札の強さ</h3>
+ <p>3 → 4 → … → 10 → J（ジャック）→ Q（クイーン）→ K（キング）→ A（エース）→ 2 → 小ジョーカー → 大ジョーカー。マークは関係ありません。</p>
+ <h3>出し方</h3>
+ <p>地主から始めます。前の人と同じ形で、より強い札を出すか「パス」します。二人続けてパスしたら、最後に出した人が好きな形で出し直します。</p>
+ <ul>
+  <li>1枚、2枚組（同じ数字2枚）、3枚組</li>
+  <li>3枚組＋1枚、3枚組＋2枚組</li>
+  <li>階段：5枚以上の連続（3〜Aまで。2とジョーカーは使えない）</li>
+  <li>2枚組の階段：3組以上の連続した2枚組</li>
+  <li>飛行機：2組以上の連続した3枚組。同じ数の1枚、または2枚組を付けてもよい</li>
+  <li>4枚＋2枚：同じ数字4枚に、1枚を2つ、または2枚組を2つ付ける</li>
+  <li>爆弾：同じ数字4枚。どの形にも勝てる</li>
+  <li>ロケット：ジョーカー2枚。いちばん強い</li>
+ </ul>
+ <h3>点数</h3>
+ <p>入札の点に、爆弾とロケットが出るたびに2倍。地主が一度も相手に出させずに勝つか、農民が地主に1回しか出させずに勝つと、さらに2倍。地主は二人分をやりとりします。</p>
+ <h3>操作</h3>
+ <p>札をタップするか、指でなぞって選びます。「ヒント」を押すと出せる札を順に選びます。</p>
+ <button id="dc">閉じる</button>
+</dialog>
+<dialog id="res"></dialog>
+
+<script>
+{
+//LOGIC-START
+const RN=['3','4','5','6','7','8','9','10','J','Q','K','A','2','小','大'];
+const SU=['♠','♥','♣','♦'];
+const rk=id=>id<52?id>>2:id-39;
+const sortH=h=>h.sort((a,b)=>rk(b)-rk(a)||a-b);
+const cnt=cs=>{const c=Array(15).fill(0);cs.forEach(x=>c[rk(x)]++);return c};
+
+function cls(cs){
+ const n=cs.length;if(!n)return null;
+ const c=cnt(cs),rs=[];c.forEach((v,r)=>{if(v)rs.push(r)});
+ const mx=Math.max(...c),top=rs[rs.length-1];
+ if(n==1)return{t:'single',m:rs[0],l:1};
+ if(n==2){if(c[13]&&c[14])return{t:'rocket',m:14,l:1};return mx==2?{t:'pair',m:rs[0],l:1}:null}
+ if(n==3)return mx==3?{t:'trio',m:rs[0],l:1}:null;
+ if(n==4&&mx==4)return{t:'bomb',m:rs[0],l:1};
+ if(n==4&&mx==3)return{t:'trio1',m:c.indexOf(3),l:1};
+ if(n==5&&mx==3&&rs.length==2)return{t:'trio2',m:c.indexOf(3),l:1};
+ const seq=k=>rs.length*k==n&&rs.every(r=>c[r]==k)&&top<=11&&top-rs[0]==rs.length-1;
+ if(n>=5&&seq(1))return{t:'straight',m:top,l:n};
+ if(n>=6&&seq(2))return{t:'pairs',m:top,l:n/2};
+ for(let k=Math.floor(n/3);k>=2;k--)for(let t=11;t>=k-1;t--){
+  let ok=true;for(let r=t-k+1;r<=t;r++)if(c[r]<3){ok=false;break}
+  if(!ok)continue;
+  const rest=n-3*k;
+  if(rest==0)return{t:'plane',m:t,l:k};
+  if(rest==k)return{t:'plane1',m:t,l:k};
+  if(rest==2*k){const d=c.slice();for(let r=t-k+1;r<=t;r++)d[r]-=3;if(d.every(v=>v%2==0))return{t:'plane2',m:t,l:k}}
+ }
+ if(mx==4){const f=c.indexOf(4);
+  if(n==6)return{t:'four2',m:f,l:1};
+  if(n==8){const d=c.slice();d[f]=0;if(d.every(v=>v%2==0))return{t:'four22',m:f,l:1}}
+ }
+ return null;
+}
+const NAME={single:'1枚',pair:'2枚組',trio:'3枚組',trio1:'3枚組＋1枚',trio2:'3枚組＋2枚組',straight:'階段',pairs:'2枚組の階段',plane:'飛行機',plane1:'飛行機（1枚付き）',plane2:'飛行機（2枚組付き）',four2:'4枚＋2枚',four22:'4枚＋2枚組×2',bomb:'爆弾',rocket:'ロケット'};
+function beats(a,b){
+ if(a.t=='rocket')return true;if(b.t=='rocket')return false;
+ if(a.t=='bomb'&&b.t!='bomb')return true;
+ return a.t==b.t&&a.l==b.l&&a.m>b.m;
+}
+// 出せる組み合わせをすべて作る（tg があればそれに勝つものだけ）
+function gen(h,tg){
+ const by=Array.from({length:15},()=>[]);h.forEach(x=>by[rk(x)].push(x));
+ const c=by.map(a=>a.length),out=[],t=tg?tg.t:null,m=tg?tg.m:-1;
+ const take=(r,k)=>by[r].slice(0,k);
+ const want=x=>!tg||t==x;
+ const kick=(ex,k,sz)=>{const o=[];for(let r=0;r<15;r++)if(!ex.includes(r)&&c[r]>=sz&&c[r]<4)o.push(r);
+  o.sort((a,b)=>(c[a]-c[b])||(a-b));return o.length<k?null:o.slice(0,k).flatMap(r=>take(r,sz))};
+ const add=(cs,more)=>{if(more)out.push(cs.concat(more))};
+ for(let r=0;r<15;r++){
+  if(r<=m)continue;
+  if(want('single')&&c[r]>=1)out.push(take(r,1));
+  if(want('pair')&&c[r]>=2)out.push(take(r,2));
+  if(c[r]>=3){
+   if(want('trio'))out.push(take(r,3));
+   if(want('trio1'))add(take(r,3),kick([r],1,1));
+   if(want('trio2'))add(take(r,3),kick([r],1,2));
+  }
+  if(c[r]==4){
+   if(want('four2'))add(take(r,4),kick([r],2,1));
+   if(want('four22'))add(take(r,4),kick([r],2,2));
+  }
+ }
+ const seqs=(k,minL,types)=>{
+  if(tg&&!types.includes(t))return;
+  const lens=tg?[tg.l]:[...Array(13).keys()].filter(L=>L>=minL);
+  for(const L of lens)for(let tp=L-1;tp<=11;tp++){
+   if(tp<=m)continue;
+   const rs=[];for(let r=tp-L+1;r<=tp;r++)rs.push(r);
+   if(!rs.every(r=>c[r]>=k))continue;
+   const base=rs.flatMap(r=>take(r,k));
+   if(k<3){out.push(base);continue}
+   if(want('plane'))out.push(base);
+   if(want('plane1'))add(base,kick(rs,L,1));
+   if(want('plane2'))add(base,kick(rs,L,2));
+  }
+ };
+ seqs(1,5,['straight']);seqs(2,3,['pairs']);seqs(3,2,['plane','plane1','plane2']);
+ if(t!='rocket'){
+  for(let r=0;r<13;r++)if(c[r]==4&&(t!='bomb'||r>m))out.push(take(r,4));
+  if(c[13]&&c[14])out.push([by[13][0],by[14][0]]);
+ }
+ return out.filter(cs=>{const k=cls(cs);return k&&(!tg||beats(k,tg))});
+}
+// 札の出し方の点数（小さいほど出したい）
+function scorer(h,tg,emin){
+ const c=cnt(h);
+ return cs=>{const k=cls(cs),u=cnt(cs);let s=0;
+  for(let r=0;r<15;r++)if(u[r]&&u[r]<c[r])s+=c[r]==4?40:6;
+  if(k.t=='bomb'||k.t=='rocket')s+=100;
+  else if(cs.length>2)for(let r=12;r<15;r++)s+=u[r]*12; // 2・ジョーカーを付け札で捨てない
+  s+=tg?k.m*2:k.m*2-cs.length*3;
+  if(k.t=='single'&&emin<=2)s+=tg?-k.m*4:30-k.m*3;
+  return s};
+}
+function aiPlay(S,p){
+ const h=S.hands[p],tg=S.last?S.last.k:null;
+ const opts=gen(h,tg);if(!opts.length)return null;
+ const fin=opts.find(o=>o.length==h.length);if(fin)return fin;
+ const en=[0,1,2].filter(q=>q!=p&&(p==S.land||q==S.land));
+ if(S.last&&!en.includes(S.last.p))return null; // 味方の札には重ねない
+ const emin=Math.min(...en.map(q=>S.hands[q].length));
+ const sc=scorer(h,tg,emin);opts.sort((a,b)=>sc(a)-sc(b));
+ const best=opts[0],k=cls(best);
+ if(tg){
+  const big=k.t=='bomb'||k.t=='rocket';
+  if(big&&!(emin<=4||h.length-best.length<=4))return null;
+  if(!big&&k.m>=12&&emin>6&&h.length>8&&Math.random()<.5)return null;
+ }
+ return best;
+}
+function aiBid(S,p){
+ const c=cnt(S.hands[p]);let s=c[12]*2+c[11]+c[13]*2+c[14]*3;
+ c.forEach((v,r)=>{if(v==4&&r<13)s+=4});if(c[13]&&c[14])s+=2;
+ const v=s>=11?3:s>=8?2:s>=6?1:0;return v>S.bid?v:0;
+}
+//LOGIC-END
+const $=s=>document.querySelector(s);
+const NM=['あなた','リュウ','ハナ'];
+let S,timer,hintI=-1,hintKey='';
+const save=()=>{try{localStorage.setItem('ddz-score',JSON.stringify(S.score))}catch(e){}};
+const loadScore=()=>{try{const v=JSON.parse(localStorage.getItem('ddz-score'));if(Array.isArray(v)&&v.length==3)return v}catch(e){}return[0,0,0]};
+
+function card(id,x=''){
+ const r=rk(id);
+ if(r>=13)return`<div class="cd jk ${r==14?'red':''} ${x}" data-id="${id}"><b>${RN[r]}</b><i>ジョーカー</i><em>★</em></div>`;
+ const s=id&3;
+ return`<div class="cd ${s&1?'red':''} ${r>=8&&r<=10?'face':''} ${x}" data-id="${id}"><b>${RN[r]}</b><i>${SU[s]}</i><em>${SU[s]}</em></div>`;
+}
+function face(p){
+ const hair=p==1?'#2b1d16':'#4a2a1a',skin=p==1?'#f2c9a0':'#f6d2b0',ld=S.land==p;
+ return`<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="34" r="26" fill="#00000030"/>
+ <circle cx="32" cy="36" r="20" fill="${skin}"/>
+ ${p==2?`<path d="M12 38 Q12 14 32 14 Q52 14 52 38 L48 30 Q32 26 16 30Z" fill="${hair}"/><circle cx="50" cy="22" r="6" fill="#e04848"/>`
+   :`<path d="M13 34 Q14 14 32 15 Q50 14 51 34 Q44 22 32 24 Q20 22 13 34Z" fill="${hair}"/>`}
+ <circle cx="25" cy="38" r="2.4" fill="#2a1210"/><circle cx="39" cy="38" r="2.4" fill="#2a1210"/>
+ <path d="M26 46 Q32 50 38 46" stroke="#2a1210" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+ <circle cx="21" cy="44" r="3" fill="#f08a8a88"/><circle cx="43" cy="44" r="3" fill="#f08a8a88"/>
+ ${ld?`<path d="M14 18 L50 18 L46 4 L39 12 L32 2 L25 12 L18 4Z" fill="#f0c24b" stroke="#8a5a00" stroke-width="1.5"/>`:''}
+ </svg>`;
+}
+function role(p){return S.land<0?'':`<span class="role ${S.land==p?'ld':''}">${S.land==p?'地主':'農民'}</span>`}
+function zone(p){const z=S.shown[p];if(!z)return'';return z.txt?`<span class="bub">${z.txt}</span>`:z.cs.map(i=>card(i)).join('')}
+
+function render(){
+ $('#pts').innerHTML=`あなた <b>${S.score[0]}</b> 点<br>リュウ ${S.score[1]}・ハナ ${S.score[2]}`;
+ for(const p of[1,2]){
+  const n=S.hands[p].length,el=$('#o'+p);
+  el.className='opp'+(S.turn==p&&S.phase!='over'?' on':'');
+  el.innerHTML=`${face(p)}<div class="nm">${NM[p]}</div>${role(p)}<div class="cnt ${n<=2?'warn':''}"><div class="bk"></div>残り ${n} 枚</div>`;
+  $('#z'+p).innerHTML=zone(p);
+ }
+ $('#bot').innerHTML=S.bottom.map(i=>S.land<0?'<div class="bk"></div>':card(i)).join('');
+ $('#info').innerHTML=S.land<0?(S.bid?`いまの最高 <b>${S.bid}点</b>`:'入札中'):`<b>${S.bid}点 × ${S.mult}倍</b><br>地主は ${NM[S.land]}`;
+ $('#mz').innerHTML=zone(0);
+ $('#msg').textContent=S.msg||'';
+ drawAct();drawHand();
+}
+function drawAct(){
+ const a=$('#act');
+ if(S.phase=='over'){a.innerHTML=`<button class="go" id="bn">次の対局</button>`;return}
+ if(S.turn!=0){a.innerHTML=`<span>${NM[S.turn]}が考えています…</span>`;return}
+ if(S.phase=='bid'){
+  a.innerHTML=[1,2,3].map(v=>`<button class="go" data-bid="${v}" ${v<=S.bid?'disabled':''}>${v}点</button>`).join('')+`<button data-bid="0">降りる</button>`;
+  return;
+ }
+ a.innerHTML=`<button id="bp" ${S.last?'':'disabled'}>パス</button><button id="bh">ヒント</button><button class="go" id="bo">出す</button>`;
+}
+function drawHand(){
+ const el=$('#hand'),h=S.hands[0],W=el.clientWidth||320;
+ const cw=Math.round(Math.min(80,Math.max(46,innerWidth*.15)));
+ document.documentElement.style.setProperty('--cw',cw+'px');
+ const n=h.length;if(!n){el.innerHTML='';return}
+ const maxPer=Math.max(1,Math.floor((W-cw)/30)+1),rows=Math.ceil(n/maxPer),per=Math.ceil(n/rows);
+ const step=Math.min(cw*.62,per>1?(W-cw)/(per-1):cw);
+ let html='';
+ for(let i=0;i<rows;i++)html+=`<div class="row">${h.slice(i*per,(i+1)*per).map((id,j)=>card(id,S.sel.includes(id)?'up':'').replace('class="cd',`style="margin-left:${j?step-cw:0}px" class="cd`)).join('')}</div>`;
+ el.innerHTML=html;
+}
+
+function deal(keepScore){
+ const d=[...Array(54).keys()];
+ for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+ const first=Math.floor(Math.random()*3);
+ S={score:keepScore||loadScore(),hands:[d.slice(0,17),d.slice(17,34),d.slice(34,51)].map(sortH),bottom:d.slice(51),
+  land:-1,bid:0,bidder:-1,nbid:0,mult:1,phase:'bid',turn:first,last:null,passes:0,shown:[null,null,null],plays:[0,0,0],sel:[],
+  msg:first==0?'あなたから入札です':`${NM[first]}から入札です`};
+ hintI=-1;
+}
+function bidStep(p,v){
+ S.shown[p]={txt:v?v+'点':'降りる'};
+ if(v>S.bid){S.bid=v;S.bidder=p}
+ S.nbid++;S.msg='';
+ if(v==3||S.nbid==3){
+  if(!S.bid){S.msg='全員降りたので配り直します';S.turn=-1;render();clearTimeout(timer);timer=setTimeout(()=>{deal(S.score);go()},1400);return}
+  S.land=S.bidder;S.hands[S.land].push(...S.bottom);sortH(S.hands[S.land]);
+  S.phase='play';S.turn=S.land;S.shown=[null,null,null];
+  S.msg=S.land==0?'あなたが地主です。好きな形で出してください':`${NM[S.land]}が地主になりました`;
+ }else S.turn=(p+1)%3;
+ go();
+}
+function playStep(p,cs){
+ if(!cs){
+  S.shown[p]={txt:'パス'};
+  if(++S.passes==2){S.last=null;S.passes=0}
+ }else{
+  const k=cls(cs);
+  S.hands[p]=S.hands[p].filter(x=>!cs.includes(x));
+  if(k.t=='bomb'||k.t=='rocket')S.mult*=2;
+  S.last={p,k,cs};S.passes=0;S.plays[p]++;
+  S.shown[p]={cs:sortH(cs.slice())};
+  S.msg=`${NM[p]}：${NAME[k.t]}${k.t=='bomb'||k.t=='rocket'?'！ 点数が2倍':''}`;
+  if(!S.hands[p].length)return end(p);
+ }
+ S.turn=(p+1)%3;hintI=-1;
+ go();
+}
+function end(w){
+ const lw=w==S.land,far=[0,1,2].filter(q=>q!=S.land);
+ let spring='';
+ if(lw&&far.every(q=>!S.plays[q])){S.mult*=2;spring='春（農民が一度も出せなかった）で2倍'}
+ if(!lw&&S.plays[S.land]==1){S.mult*=2;spring='反春（地主が1回しか出せなかった）で2倍'}
+ const u=S.bid*S.mult,d=[0,1,2].map(q=>q==S.land?(lw?2*u:-2*u):(lw?-u:u));
+ d.forEach((v,q)=>S.score[q]+=v);save();
+ for(const q of[1,2])if(S.hands[q].length)S.shown[q]={cs:S.hands[q]};
+ S.phase='over';S.turn=-1;
+ const win=d[0]>0;
+ S.msg=win?'あなたの勝ち！':'あなたの負け…';
+ render();
+ $('#res').innerHTML=`<h2>${win?'あなたの勝ち！':'あなたの負け…'}</h2>
+ <p>${lw?'地主':'農民'}の勝ち。${NM[w]}が先に出し切りました。</p>
+ <p>${S.bid}点 × ${S.mult}倍${spring?'（'+spring+'）':''}</p>
+ <table>${d.map((v,q)=>`<tr><td>${NM[q]}（${q==S.land?'地主':'農民'}）</td><td class="${v>0?'plus':'minus'}">${v>0?'＋':'−'}${Math.abs(v)}点</td><td>計 ${S.score[q]}点</td></tr>`).join('')}</table>
+ <button id="rn">次の対局</button>`;
+ $('#res').showModal();
+}
+function go(){
+ clearTimeout(timer);render();
+ if(S.phase=='over'||S.turn<0)return;
+ if(S.turn!=0){timer=setTimeout(cpu,850);return}
+ if(S.phase=='play'&&S.last&&!gen(S.hands[0],S.last.k).length)S.msg='出せる札がありません。パスしてください',$('#msg').textContent=S.msg;
+}
+function cpu(){
+ const p=S.turn;
+ if(S.phase=='bid')bidStep(p,aiBid(S,p));else playStep(p,aiPlay(S,p));
+}
+function next(){$('#res').open&&$('#res').close();deal(S.score);go()}
+
+// 操作
+function tryPlay(){
+ const k=cls(S.sel);
+ if(!S.sel.length){S.msg='出す札を選んでください';return render()}
+ if(!k){S.msg='その組み合わせは出せません';return render()}
+ if(S.last&&!beats(k,S.last.k)){S.msg=`前の${NAME[S.last.k.t]}より強い同じ形を出してください`;return render()}
+ const cs=S.sel;S.sel=[];playStep(0,cs);
+}
+function hint(){
+ const opts=gen(S.hands[0],S.last?S.last.k:null);
+ if(!opts.length){S.msg='出せる札がありません';return render()}
+ const en=[1,2].filter(q=>S.land==0||q==S.land),sc=scorer(S.hands[0],S.last?S.last.k:null,Math.min(...en.map(q=>S.hands[q].length)));
+ opts.sort((a,b)=>sc(a)-sc(b));
+ hintI=(hintI+1)%opts.length;S.sel=opts[hintI].slice();
+ const k=cls(S.sel);S.msg=`ヒント ${hintI+1}／${opts.length}：${NAME[k.t]}`;render();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id=='rules')return $('#dr').showModal();
+ if(b.id=='dc')return $('#dr').close();
+ if(b.id=='rn'||b.id=='bn')return next();
+ if(S.turn!=0)return;
+ if(b.dataset.bid!=null)return bidStep(0,+b.dataset.bid);
+ if(b.id=='bp'){S.sel=[];return playStep(0,null)}
+ if(b.id=='bh')return hint();
+ if(b.id=='bo')return tryPlay();
+});
+// タップ・なぞりで選ぶ
+let drag=null;
+const cardAt=(x,y)=>{const el=document.elementFromPoint(x,y);const c=el&&el.closest('#hand .cd');return c?+c.dataset.id:null};
+const hand=$('#hand');
+hand.addEventListener('pointerdown',e=>{const id=cardAt(e.clientX,e.clientY);if(id==null)return;drag=new Set([id]);hand.setPointerCapture(e.pointerId);mark()});
+hand.addEventListener('pointermove',e=>{if(!drag)return;const id=cardAt(e.clientX,e.clientY);if(id!=null&&!drag.has(id)){drag.add(id);mark()}});
+const finish=()=>{if(!drag)return;for(const id of drag){const i=S.sel.indexOf(id);i<0?S.sel.push(id):S.sel.splice(i,1)}drag=null;hintI=-1;if(S.msg.startsWith('ヒント')||S.msg.includes('選んで')||S.msg.includes('出せません')||S.msg.includes('強い'))S.msg='';render()};
+hand.addEventListener('pointerup',finish);hand.addEventListener('pointercancel',finish);
+function mark(){for(const c of hand.querySelectorAll('.cd'))c.classList.toggle('hv',drag.has(+c.dataset.id))}
+new ResizeObserver(()=>S&&drawHand()).observe(hand);
+
+window.claude?.hot?.snapshot?.(()=>S);
+const start=d=>{if(d&&d.hands){S=d;S.sel=S.sel||[];if(S.phase=='over'){deal(S.score)}go()}else{deal();go()}};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
