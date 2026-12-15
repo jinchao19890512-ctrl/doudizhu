@@ -725,6 +725,7 @@ function recv(d,force){
 function next(){deal(S.score,S.nd??S.dealer);go()}
 
 document.addEventListener('click',e=>{
+ if(!S&&!e.target.closest('dialog,#lob,#rules,#kpb'))return; // 卓に座って最初の状態が届くまで、盤のボタン・札は押せない
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
  if(b.id=='rules')return $('#dr').showModal();
@@ -751,7 +752,7 @@ document.addEventListener('click',e=>{
 });
 function discard(id){if(id==null)return;if(S.turn==ME&&S.st=='act')mimRec(String(id>>2));if(doAct(S,ME,{k:'dis',id})){sel=[];go()}}
 $('#hand').addEventListener('click',e=>{
- const t=e.target.closest('.tl');if(!t)return;const id=+t.dataset.id;
+ const t=e.target.closest('.tl');if(!t||!S)return;const id=+t.dataset.id;
  if(S.phase=='swap'&&!S.swp[ME]){
   const i=sel.indexOf(id);
   if(i>=0)sel.splice(i,1);else{if(sel.length&&su(sel[0]>>2)!=su(id>>2))sel=[];if(sel.length<3)sel.push(id)}
