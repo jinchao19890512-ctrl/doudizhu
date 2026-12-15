@@ -2,7 +2,8 @@
 const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(path.join(__dirname,'..','matgo.html'),'utf8');
 const L=src.split('//LOGIC-START')[1].split('//LOGIC-END')[0];
-const E=new Function(L+';return{pts,best,step,pick2,goStop,settle,deal,acts,aiAct,aiGo,aiPick,left,cntM}')();
+const E=new Function(L+';return{pts,best,step,pick2,goStop,settle,deal,acts,aiAct,aiGo,aiPick,left,cntM,HP3}')();
+if(process.env.HP3)Object.assign(E.HP3,JSON.parse(process.env.HP3)); // 達人の設定を試すとき
 const {pts,best,step,pick2,goStop,settle,deal,acts,aiAct,aiGo,aiPick,cntM}=E;
 let n=0;
 const eq=(name,got,want)=>{const g=JSON.stringify(got),w=JSON.stringify(want);if(g!==w)throw new Error(`${name}\n  得た値 ${g}\n  正しい値 ${w}`);n++;console.log('OK',name)};
@@ -78,22 +79,28 @@ eq('32 配り300回：場に同じ月4枚なし・48枚',1,1);
 console.log(`\n手で作った例 ${n} 件すべて一致`);
 
 // ── 最後まで打って壊れないか・段の強さ ──
-function play(lv,first){
- const S=deal(first,1);S.score=[0,0];let k=0;
+// CPU の乱数は「配りの種＋何手目か」で決める。席を入れ替えた2局で同じ局面なら同じ乱数になり、運の散らばりが減る（平均は変わらない）
+function play(lv,first,rnd,seed){
+ const S=deal(first,1,rnd);S.score=[0,0];let k=0;
  while(S.phase!='over'){
   if(++k>200)throw new Error('終わらない');
-  const p=S.turn;
-  if(S.phase=='go')goStop(S,aiGo(S,lv[p]));
-  else if(S.phase=='pick2')pick2(S,aiPick(S,lv[p]));
-  else{const A=acts(S),a=aiAct(S,lv[p]);if(!A.some(x=>JSON.stringify(x)==JSON.stringify(a)))throw new Error('できない手');step(S,a,null)}
+  const p=S.turn,r=seed==null?Math.random:rng(seed*1009+k);
+  if(S.phase=='go')goStop(S,aiGo(S,lv[p],r));
+  else if(S.phase=='pick2')pick2(S,aiPick(S,lv[p],r));
+  else{const A=acts(S),a=aiAct(S,lv[p],r);if(!A.some(x=>JSON.stringify(x)==JSON.stringify(a)))throw new Error('できない手');step(S,a,null)}
   const all=[...S.hands[0],...S.hands[1],...S.floor,...S.deck,...S.caps[0],...S.caps[1],...(S.pend?[...S.pend.take,S.pend.f]:[])];
   if(all.length!=48||new Set(all).size!=48)throw new Error('札の数が合わない '+all.length);
  }
  return S.score;
 }
-const N=+(process.argv[2]||0);
-if(N){
- const vs=(a,b)=>{let s=0,w=0,d=0,t=Date.now();for(let i=0;i<N;i++){const f=i%2,sc=play(i%4<2?[a,b]:[b,a],f),me=i%4<2?0:1;s+=sc[me];if(sc[me]>0)w++;else if(!sc[me])d++}
-  console.log(`${['初級','中級','上級'][a]} 対 ${['初級','中級','上級'][b]}：${N}局、1局あたり ${(s/N).toFixed(2)} 点、勝ち ${w} 負け ${N-w-d} 流れ ${d}（${((Date.now()-t)/1000).toFixed(0)}秒）`)};
- vs(1,0);vs(2,1);
-}
+// 配りを決める乱数（同じ配りで席を入れ替えて2局打ち、配りの運を打ち消す）
+var rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const LVN=['初級','中級','上級','達人'];
+const N=+(process.argv[2]||0),SEED=+(process.argv[5]||1);
+// N組（2N局）。a の1局あたりの点の平均と95%の幅、勝ち越した組の数
+const vs=(a,b)=>{const xs=[];let w=0,l=0;const t=Date.now();
+ for(let i=0;i<N;i++){const f=i%2,s1=play([a,b],f,rng(SEED*100003+i),SEED*100003+i)[0],s2=play([b,a],f,rng(SEED*100003+i),SEED*100003+i)[1];xs.push((s1+s2)/2);w+=(s1>0)+(s2>0);l+=(s1<0)+(s2<0)}
+ const m=xs.reduce((x,y)=>x+y,0)/N,sd=Math.sqrt(xs.reduce((x,y)=>x+(y-m)**2,0)/(N-1)),h=1.96*sd/Math.sqrt(N);
+ console.log(`${LVN[a]} 対 ${LVN[b]}：${N}組${2*N}局、1局あたり ${m.toFixed(2)} 点（95%の幅 ${(m-h).toFixed(2)}〜${(m+h).toFixed(2)}）、勝ち ${w} 負け ${l}（${((Date.now()-t)/1000).toFixed(0)}秒）`)};
+if(N&&process.argv[6]=='json'){const a=+process.argv[3],b=+process.argv[4],xs=[];for(let i=0;i<N;i++){const f=i%2,r=SEED*100003+i;xs.push((play([a,b],f,rng(r),r)[0]+play([b,a],f,rng(r),r)[1])/2)}console.log(JSON.stringify(xs))} // 並列で回す test/matgo-par.js から
+else if(N){if(process.argv[3]!=null)vs(+process.argv[3],+process.argv[4]);else{vs(1,0);vs(2,1);vs(3,2)}}
