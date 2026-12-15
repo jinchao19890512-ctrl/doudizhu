@@ -966,7 +966,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.lq!=null){const q=+b.dataset.lq,v=/^\d$/.test(b.dataset.lv)?+b.dataset.lv:b.dataset.lv;S.lvs=S.lvs||Array(S.n).fill(1);S.lvs[q]=v;const a=loadLvs();a[q]=v;ls('riichi-lvs',JSON.stringify(a));drawLv();return go()}
  if(b.id=='lob')return lobby();
  if(b.id=='rst'){if(confirm('この対局をやめて、最初から始めますか？'))newSolo();return}
- if(b.id=='lbc'){saveName();$('#dlb').close();return render()}
+ if(b.id=='lbc'){saveName();$('#dlb').close();render();return sched()} // 戻した局が CPU の番でも止まらない
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){saveName();$('#dlb').close();leave();return newSolo()}
  if(b.dataset.t)return join(+b.dataset.t);
@@ -1029,7 +1029,7 @@ async function join(t){
   seats:s=>{if(ON!==me)return;me.seats=s;if(S){render();sched()}},
   state:(d,f)=>{if(ON===me)recv(d,f)},
  // 席を取られたら1人用の局に戻す（オンラインの局を1人用として続けると、1人用の保存が上書きされる）
-  lost:()=>{if(ON!==me)return;leave();let d=null;try{d=JSON.parse(ls('riichi-st'))}catch(e){}try{S=d&&d.hands&&d.n&&d.phase!='end'?d:fresh(loadN());render()}catch(e){S=fresh(loadN());render()}alert('席がほかの人に座られました');lobby()}})}catch(e){}
+  lost:()=>{if(ON!==me)return;leave();let d=null;try{d=JSON.parse(ls('riichi-st'))}catch(e){}try{S=d&&d.hands&&d.n&&d.phase!='end'?d:fresh(loadN());render()}catch(e){S=fresh(loadN());render()}sched();alert('席がほかの人に座られました');lobby()}})}catch(e){}
  if(!T||T.me==null){ON=null;alert(T?'満席です':'接続できませんでした');return lobby()}
  me.T=T;ME=T.me;$('#dlb').close();
 }
