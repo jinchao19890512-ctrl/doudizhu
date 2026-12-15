@@ -1,0 +1,99 @@
+// ブラックジャック（blackjack.html）の芯を node で確かめる。使い方：node test/blackjack.js [ハウスエッジを見るハンド数（既定 200万）]
+const fs=require('fs'),path=require('path');
+const src=fs.readFileSync(path.join(__dirname,'..','blackjack.html'),'utf8');
+const L=src.split('//LOGIC-START')[1].split('//LOGIC-END')[0];
+const B=new Function(L+';return{N,tot,isBJ,newGame,startHand,placeBet,insure,act,legal,dealerStep,basic,cpuAct,cpuBet,cpuIns,tcount,hilo}')();
+const{N,tot,isBJ,newGame,startHand,placeBet,insure,act,legal,dealerStep,basic,cpuAct,cpuBet,cpuIns}=B;
+const id=s=>{const r='23456789TJQKA'.indexOf(s[0]);if(r<0)throw s;return r*4+'SHCD'.indexOf(s[1]||'S')};
+const H=s=>s.split(' ').map(id);
+let ng=0,n=0;const ok=(c,m)=>{n++;if(!c){ng++;console.log('NG',m)}};
+const eq=(a,b,m)=>ok(JSON.stringify(a)==JSON.stringify(b),m+' 期待 '+JSON.stringify(b)+' 実際 '+JSON.stringify(a));
+
+// 1) 点数（A は 1 か 11）
+const T=[['AS 6H',17,true],['AS 6H TD',17,false],['AS AH',12,true],['AS AH 9C',21,true],['KS QH',20,false],['AS KH',21,true],
+ ['AS 5H 5C',21,true],['TS 6H AC AD',18,false],['AS AH AC AD 7S',21,true],['5S 5H KC 2D',22,false],['AS AH TC',12,false]];
+for(const[s,t,soft]of T)eq(tot(H(s)),{t,soft},'点数 '+s);
+ok(isBJ(H('AS KH'))&&!isBJ(H('AS 5H 5C'))&&!isBJ(H('TS 6H 5C')),'ブラックジャックは最初の2枚の 21 だけ');
+console.log('点数：',ng?'NG あり':'OK','（'+T.length+' 手）');
+
+// 2) 1ハンドを札の順を決めて回す。cards は配る順（自分1枚目、ディーラー表、自分2枚目、ディーラー伏せ、以降引く順）
+function run(cards,acts,o={}){
+ const S=newGame(1,0,Array(N).fill(1000));
+ startHand(S,[1,0,0,0,0]);
+ S.shoe=H(cards).reverse();
+ placeBet(S,0,o.bet||100);
+ if(S.phase=='ins')insure(S,0,!!o.ins);
+ for(const a of acts){ok(act(S,0,a),'できる手 '+a+' '+cards);}
+ while(S.phase=='dealer')dealerStep(S);
+ ok(S.phase=='over','終わっている '+cards);
+ return{net:S.res.net[0],r:S.res.r[0],chips:S.chips[0],dl:S.dl.length,S};
+}
+const P=[
+ // [説明, 札, 手, 期待の増減, 期待の結果, オプション]
+ ['ブラックジャック 3:2','AS TD KH 7C',[],150,['bj']],
+ ['両方ブラックジャック（インシュランスなし）は引き分け','AS AD KH KC',[],0,['push']],
+ ['ブラックジャックでインシュランス（イーブンマネー）、ディーラーも BJ','AS AD KH KC',[],100,['push'],{ins:1}],
+ ['インシュランスが外れ、19 対 ソフト17 で勝ち','TS AD 9H 6C',['s'],50,['win'],{ins:1}],
+ ['表 10 でディーラー BJ を確かめ、すぐ負け','TS KD 9H AC',[],-100,['lose']],
+ ['ダブルで 21、勝ち','5S TD 6H 7C TC',['d'],200,['win']],
+ ['ダブルで 13、負け','5S TD 6H 8C 2C',['d'],-200,['lose']],
+ ['8・8 をスプリット、片方はダブル（20）・片方 18、17 に2勝','8S TD 8H 7C 3S TH 9C',['p','d','s'],300,['win','win']],
+ ['A・A をスプリット：A+K は 21 だがブラックジャックではない（ディーラー 21 と引き分け）','AS 6D AH TC KS 9H 5C',['p'],-100,['push','lose']],
+ ['A・A をスプリット、ディーラーがバーストして2勝','AS 6D AH TC KS 2H TD',['p'],200,['win','win']],
+ ['サレンダーで半分戻る','TS TD 6H 7C',['r'],-50,['sur']],
+ ['バースト（ディーラーは引かない）','TS TD 6H 6C TH',['h'],-100,['bust']],
+ ['同じ点は引き分け','TS TD 8H 8C',['s'],0,['push']],
+ ['ディーラーはソフト17で止まる（引き分け）','TS 6D 7H AC',['s'],0,['push']],
+ ['ディーラーはソフト16なら引く（5+A+10+4＝20 で負け）','TS 5D 9H AC TS 4H',['s'],-100,['lose']],
+ ['3枚で 21 は普通の勝ち','5S TD 6H 9C TH',['h'],100,['win']],
+ ['ディーラーがバースト','TS 6D 8H TC 9S',['s'],100,['win']],
+ ['スプリット後の手が片方バースト・片方勝ち','9S 6D 9H TC 7S TH TC TD',['p','h','s'],0,['bust','win']],
+];
+let np=0;
+for(const[m,c,a,net,r,o]of P){const x=run(c,a,o);eq([x.net,x.r],[net,r],m);eq(x.chips,1000+net,'持ちチップ '+m);np++}
+const d=run('TS TD 6H 6C TH',['h']);eq(d.dl,2,'全員バーストならディーラーは伏せ札を開くだけ');
+// できない手は断る
+{const S=newGame(1,0,Array(N).fill(1000));startHand(S,[1,0,0,0,0]);S.shoe=H('9S 6D 8H TC 2C').reverse();placeBet(S,0,100);
+ eq(legal(S,0),{dbl:true,split:false,sur:true},'最初の2枚でできること');act(S,0,'h');eq(legal(S,0),{dbl:false,split:false,sur:false},'3枚目からはダブル・サレンダー不可');
+ ok(!act(S,0,'d'),'3枚でダブルは断る')}
+{const S=newGame(1,0,[100,1000,1000,1000,1000]);startHand(S,[1,0,0,0,0]);S.shoe=H('8S 6D 8H TC').reverse();placeBet(S,0,100);eq(legal(S,0).split,false,'チップが足りなければスプリット不可')}
+console.log('配当・スプリット・ダブル：',ng?'NG あり':'OK','（手で作った例 '+np+' 件）');
+
+// 3) 基本戦略の抜き取り
+const two={dbl:true,split:true,sur:true},no={dbl:false,split:false,sur:false};
+const BS=[['TS 6H','TD',two,'r'],['TS 4H 2C','TD',no,'h'],['AS 7H','3D',two,'d'],['AS 4H 3C','3D',no,'s'],['AS 7H','9D',two,'h'],['8S 8H','AD',two,'p'],
+ ['9S 9H','7D',two,'s'],['9S 9H','8D',two,'p'],['6S 5H','AD',two,'h'],['6S 5H','TD',two,'d'],['TS 2H','4D',two,'s'],['TS 2H','2D',two,'h'],['5S 5H','9D',two,'d'],
+ ['TS TH','6D',two,'s'],['AS AH','TD',two,'p'],['AS 6H','2D',two,'h'],['AS 6H','3D',two,'d'],['4S 4H','5D',two,'p'],['4S 4H','5D',{dbl:true,split:false,sur:false},'h'],['9S 8H','AD',two,'s'],['AS 8H','6D',two,'s']];
+for(const[c,u,l,a]of BS)eq(basic(H(c),id(u),l),a,'基本戦略 '+c+' 対 '+u);
+console.log('基本戦略：',ng?'NG あり':'OK','（'+BS.length+' 手）');
+
+// 4) 回す：席 act の CPU が段 lv で打つ。edge＝損した額÷最初に賭けた額
+function sim(hands,lv,seats=1,check){
+ const S=newGame(lv,0,Array(N).fill(1e12)),act=ALL5.map(i=>i<seats);let net=0,wag=0,sq=0,c0=0;
+ for(let h=0;h<hands;h+=seats){
+  if(check)c0=S.chips.reduce((a,b)=>a+b,0);
+  startHand(S,act);
+  const bets=[];for(let p=0;p<seats;p++){const b=cpuBet(S,p);bets.push(b);placeBet(S,p,b)}
+  if(S.phase=='ins')for(let p=0;p<seats;p++)insure(S,p,cpuIns(S,p));
+  while(S.phase=='play')if(!act_(S))throw'動けない';
+  while(S.phase=='dealer')dealerStep(S);
+  for(let p=0;p<seats;p++){const x=S.res.net[p];net+=x;wag+=bets[p];sq+=x*x}
+  if(check){const c1=S.chips.reduce((a,b)=>a+b,0);if(c1-c0!=S.res.net.reduce((a,b)=>a+b,0))throw'チップが合わない';
+   for(let p=0;p<seats;p++)if(S.res.net[p]!=S.res.win[p]-S.put[p])throw'増減が合わない'}
+ }
+ const m=net/wag,se=Math.sqrt(sq/hands-(net/hands)**2)/Math.sqrt(hands)/(wag/hands);
+ return{m,se,avg:wag/hands};
+}
+const ALL5=[...Array(N).keys()];
+const act_=S=>act(S,S.tp,cpuAct(S,S.tp));
+sim(200000,2,5,true);console.log('5席・上級で20万ハンド：持ちチップの合計と増減が毎ハンド一致 OK');
+// 靴を最後まで数えるとランニングカウントは 0
+{const S=newGame(1,0);startHand(S,[1,0,0,0,0]);let rc=0;for(const c of S.shoe)rc+=B.hilo(c);eq(rc,0,'ハイロー法で6デッキを全部数えると 0')}
+console.log('確かめ：',n,'件中 NG',ng);
+const M=+process.argv[2]||2e6;
+const pct=x=>(x*100).toFixed(3)+'%';
+for(const[lv,nm]of[[1,'中級（基本戦略・定額）'],[0,'初級（ディーラーのまね）'],[2,'上級（基本戦略＋ハイロー法・賭け 20〜300）']]){
+ const t=Date.now(),r=sim(M,lv);
+ console.log(`${nm}：${M.toLocaleString()} ハンド、プレイヤーの損 ${pct(-r.m)} ± ${pct(r.se)}（1ハンドの平均の賭け ${r.avg.toFixed(1)}、${((Date.now()-t)/1000).toFixed(1)}秒）`);
+}
+process.exitCode=ng?1:0;
