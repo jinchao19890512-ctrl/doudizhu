@@ -30,12 +30,22 @@
 #fl{font-size:13px;font-weight:700;color:var(--mut);min-height:18px}
 #ms{grid-area:ms}
 #me{padding:0 6px 6px;display:flex;flex-direction:column;gap:4px}
-#act{display:flex;align-items:center;gap:8px;min-height:52px}
+#act{display:flex;align-items:center;gap:8px;min-height:44px}
 #mine{display:flex;align-items:center;gap:6px;flex:none}
 #mine .av{width:40px;height:40px;font-size:17px}
 #mine .who{padding-left:2px}
-#bs{flex:1;min-width:0;display:flex;justify-content:center;gap:6px}
-#bs button{flex:1 1 0;min-width:0;max-width:110px;padding:0 6px} /* 375幅でも3つが入るように縮める */
+#bs{min-width:0;min-height:46px;display:flex;justify-content:center;align-items:center;gap:8px;padding-top:2px} /* 定番アプリと同じく、ボタンは手札の下の段 */
+#bs button{flex:1 1 0;min-width:0;max-width:120px;padding:0 6px}
+/* 相手の手札の裏：左右の相手は画面の端に寄せる */
+.fan{display:flex;--sw:17px;min-height:24px}.fan .bk{margin-left:-12px;border-radius:3px}.fan .bk:first-child{margin-left:0}
+#o3 .fan{align-self:flex-start}#o1 .fan{align-self:flex-end}
+/* 革命中は卓のふちを赤く光らせ、出た瞬間に短く「革命！」 */
+.revon #felt{box-shadow:inset 0 0 0 3px #ff5a4a,inset 0 0 90px #ff2a1acc}
+.revon #info{background:#b3261e;color:#fff}.revon #info .rv{color:#fff}
+#fx{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
+#fx b{font-size:40px;font-weight:900;color:#fff;background:linear-gradient(#ff6b4a,#c8321a);padding:6px 28px;border-radius:18px;box-shadow:0 0 0 4px #ffd34d,0 12px 30px #000a;animation:in .25s ease-out,fxo .3s ease-in .95s forwards}
+@keyframes fxo{to{opacity:0;transform:scale(1.15)}}
+#fx[hidden]{display:none}
 #hand{touch-action:none;padding-top:14px;position:relative}
 .row{display:flex;justify-content:center}
 .row+.row{margin-top:calc(var(--cw)*-.55)}
@@ -62,8 +72,14 @@
  #table{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"o3 o2 o1" "o3 fz o1" "ms ms ms";padding:4px 16px 0;gap:2px}
  #o2{flex-direction:row;gap:4px}
  #o2 .who{align-items:flex-start;text-align:left;padding-left:16px}
- #o1,#o3{align-self:center}
+ #o1,#o3{align-self:start}
  #o1{padding-top:56px}
+ #o3{padding-top:34px} /* 左上の回・革命の表示の下から */
+ /* 横画面は高さが足りないので、ボタンは手札の右に縦に並べる */
+ #me{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"act bs" "hand bs";column-gap:8px}
+ #act{grid-area:act}#hand{grid-area:hand}
+ #bs{grid-area:bs;flex-direction:column;justify-content:flex-end;padding:0 0 4px}
+ #bs button{flex:none;width:96px}
  .bz{min-height:26px}
  #ms p{font-size:13px}
  #felt::before{top:4%;bottom:24%}
@@ -82,10 +98,12 @@
   <div id="ms"></div>
  </main>
  <section id="me">
-  <div id="act"><div id="mine"></div><div id="bs"></div></div>
+  <div id="act"><div id="mine"></div></div>
   <div id="hand"></div>
+  <div id="bs"></div>
  </section>
  <div id="res" hidden></div>
+ <div id="fx" hidden></div>
 </div>
 
 <dialog id="dr">
@@ -438,16 +456,20 @@ const bub=p=>{const z=S.shown[p];return`<div class="bz">${z?`<span class="bub ${
 // 従う番に、何を出せばよいかを文で示す
 const need=(k,cs)=>(k.b&&!k.j?`${k.b.split(',').map(x=>SU[x]).join('')}しばり中。`:'')+(k.j?'ジョーカーに勝てるのは♠3だけ。出すか、パス':k.t=='one'?`${cname(cs[0])}より強い1枚を出すか、パス`:k.t=='grp'?`${RN[k.m]}の${k.n}枚組より強い${k.n}枚組を出すか、パス`:`より強い${k.n}枚の階段（同じマーク）を出すか、パス`);
 const kname=(k,cs)=>k.jj?'ジョーカー2枚':k.t=='one'?cname(cs[0]):k.t=='grp'?`${RN[k.m]}が${k.n}枚`:`${SU[k.s]}の階段（${k.n}枚）`;
+let revSeen=null;
+const fx=t=>{const e=$('#fx');e.innerHTML=`<b>${t}</b>`;e.hidden=false;clearTimeout(fx.t);fx.t=setTimeout(()=>e.hidden=true,1300)};
 function render(){
  {const cs=[0,1,2,3].filter(p=>!human(p)),ls=[...new Set(cs.map(p=>lvName(lvRaw(p))))];$('#lvb').textContent='CPU：'+(ls.length==1?ls[0]:ls.length?'混合':lvName(lvRaw((ME+1)%4)))}
  $('#top h1').textContent=ON?'卓'+ON.t:'大富豪';$('#rst').hidden=!!ON;$('#reset').hidden=!!ON; // 卓では全員の対局なので出さない
  for(const i of[1,2,3]){
   const p=(ME+i)%4,n=S.hands[p].length,el=$('#o'+i);
   el.className='opp'+(S.turn==p&&S.phase!='over'?' on':'');
-  el.innerHTML=`<div class="av c${p}">${nm(p)[0]}<span class="cnt ${n&&n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span>${role(p)}<span class="sc">${S.score[p]}点</span>${dl(p)}</div>${bub(p)}`;
+  el.innerHTML=`<div class="fan">${'<div class="bk"></div>'.repeat(n)}</div><div class="av c${p}">${nm(p)[0]}<span class="cnt ${n&&n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span>${role(p)}<span class="sc">${S.score[p]}点</span>${dl(p)}</div>${bub(p)}`;
  }
  $('#mine').className=S.turn==ME&&S.phase!='over'?'on':'';
- $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span>${role(ME)}<span class="sc">${S.score[ME]}点</span>${dl(ME)}</div>${S.shown[ME]&&!(S.turn==ME&&S.phase!='over')?bub(ME):''}`; // 自分の番はボタンを出すので吹き出しは描かない（375幅で「出す」が切れた）
+ document.body.classList.toggle('revon',!!S.rev&&S.phase!='over');
+ {if(revSeen&&revSeen.r==S.rnd&&revSeen.v!=S.rev&&S.out.length)fx(S.rev?'革命！':'革命返し！');revSeen={r:S.rnd,v:S.rev}} // 卓の相手の手でも出るように、描くときに変わったかで見る
+ $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span>${role(ME)}<span class="sc">${S.score[ME]}点</span>${dl(ME)}</div>${S.shown[ME]?bub(ME):''}`;
  $('#info').innerHTML=`第${S.rnd}ゲーム／4${S.rev?'　<b class="rv">革命中（強さが逆）</b>':''}${S.last&&S.last.k.b?`　<b class="rv">${S.last.k.b.split(',').map(x=>SU[x]).join('')}しばり</b>`:''}`;
  drawField();
  const me=ME;
@@ -480,14 +502,14 @@ function drawAct(){
 }
 function drawHand(){
  const el=$('#hand'),h=S.hands[ME],W=el.clientWidth||320,land=innerWidth>innerHeight;
- // 横画面は手札を大きく1列、縦画面は幅に合わせて2段まで
+ // 手札は1列（定番アプリと同じ）。縦画面で重ねすぎる（18px 未満）ときだけ2段
  const cw=Math.round(land?Math.min(92,Math.max(48,innerHeight*.19)):Math.min(86,Math.max(44,innerWidth*.19),innerHeight*.115));
  const rs=document.documentElement.style;
  rs.setProperty('--cw',cw+'px');
  rs.setProperty('--fw',Math.round(land?Math.min(64,Math.max(36,innerHeight*.12)):Math.min(66,Math.max(40,innerWidth*.15),innerHeight*.085))+'px');
  const n=h.length;if(!n){el.innerHTML='';return}
  const got=S.out.length?[]:S.gv.filter(g=>g.t==ME).flatMap(g=>g.cs);
- const maxPer=Math.max(1,Math.floor((W-cw-8)/30)+1),rows=Math.ceil(n/maxPer),per=Math.ceil(n/rows);
+ const maxPer=Math.max(1,Math.floor((W-cw-8)/(land?30:18))+1),rows=Math.ceil(n/maxPer),per=Math.ceil(n/rows);
  const step=Math.min(cw*.62,per>1?(W-cw-8)/(per-1):cw);
  let html='';
  for(let i=0;i<rows;i++)html+=`<div class="row">${h.slice(i*per,(i+1)*per).map((id,j)=>card(id,(S.sel.includes(id)?'up ':'')+(got.includes(id)?'nw':'')).replace('class="cd',`style="margin-left:${j?step-cw:0}px" class="cd`)).join('')}</div>`;
