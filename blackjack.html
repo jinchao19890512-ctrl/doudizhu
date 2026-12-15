@@ -49,7 +49,7 @@
 .am{font-size:12px;font-weight:800;background:#000b;border-radius:8px;padding:0 6px;color:#ffe27a;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bt{display:flex;align-items:flex-end;gap:3px}
 .cd.nw{animation:dl .35s ease-out}.cd.fl.nw{animation:fl .4s ease-out}
-@keyframes dl{from{transform:translate(30px,-90px) scale(.7);opacity:0}}@keyframes fl{from{transform:rotateY(90deg)}}
+@keyframes dl{from{transform:translateY(-90px) scale(.7);opacity:0}}@keyframes fl{from{transform:rotateY(90deg)}}
 #ms{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(250px,50%);z-index:1;flex-direction:column}
 /* 自分：名前・チップ・手（スプリットなら2つ）・操作 */
 #me{padding:0 8px calc(6px + env(safe-area-inset-bottom,0));display:flex;flex-direction:column;gap:6px;position:relative;z-index:3}
