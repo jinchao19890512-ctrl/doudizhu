@@ -173,6 +173,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
 
 <script src="net.js"></script>
 <script src="mimic.js"></script>
+<script src="rank.js"></script>
 <script>
 {
 //LOGIC-START
@@ -451,6 +452,7 @@ function render(){
  }else if(ph=='dealer')msg='ディーラーの番です';
  else{
   const n=me?R.net[ME]:0;
+  if(me)window.RANK&&RANK.done('blackjack',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:n>0,p:n,id:R.k}); // 人の成績（rank.js）。参加したハンドだけ。勝ち＝チップが増えた
   msg=R.dbj?'ディーラーはブラックジャック':R.d>21?'ディーラーはバースト！':'ディーラーは '+R.d;
   sub=me?(n>0?'あなたは '+sgn(n)+'！':n<0?'あなたは '+sgn(n):'あなたは ±0'):'';
  }
