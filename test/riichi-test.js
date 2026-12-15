@@ -133,6 +133,9 @@ const shoot=(S,ids,ans)=>{S.turn=0;S.phase='turn';S.drawn=null;S.hands[0][0]=ids
  S.hands[0][0]=121;S.turn=0;S.phase='turn';S.drawn=121;R.kita(S,0);
  eq('抜いた北でロン',[S.phase,JSON.stringify(S.ask&&S.ask[1]),S.ipp.join()],['call','[{"t":"ron"}]','0,0,0']);
  S.ans={1:{t:'ron'}};for(const q in S.ask)if(q!='1')S.ans[q]=null;R.resolve(S);eq('北のロンに槍槓は付かない',[S.res.t,S.res.yaku.some(y=>y[0]=='槍槓')],['agari',false]);}
+// 三麻：リーチ中は引いた北だけ抜ける（手の中の北を抜くと待ちが変わる）
+{const S=G(3);S.hands[0]=P('11p22p33p44p55p66p4z');S.riichi[0]=1;S.turn=0;S.phase='turn';S.hands[0].push(P('9s')[0]);S.drawn=S.hands[0][13];
+ const a=R.turnOpts(S,0).kita;S.hands[0][13]=122;S.drawn=122;eq('リーチ中の北抜き',[a,R.turnOpts(S,0).kita],[false,true]);}
 // R4 延長：東4局でトップが30000未満なら南入、延長中に30000に届いたら終わる。東風は南4まで
 {const S=G();S.kyoku=3;S.score=[28000,26000,24000,22000];S.after={ren:0,draw:0};R.nextKyoku(S);eq('南入',[S.phase,S.kyoku],['turn',4]);
  S.score=[31000,25000,22000,22000];S.after={ren:0,draw:0};R.nextKyoku(S);eq('延長はトップが30000で終わる',S.phase,'end');}
