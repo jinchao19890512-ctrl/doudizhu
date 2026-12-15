@@ -83,6 +83,7 @@
 #res .rdr{display:flex;justify-content:center;align-items:center;gap:2px;font-size:12px;margin-bottom:4px;--w:18px}
 #res .rdr span{margin:0 4px 0 8px}
 #res td small{font-weight:500;opacity:.75}
+#res .plus{color:#d9661f}
 /* 遊び方の役の一覧 */
 .yk{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;border-bottom:1px solid #0000000f;padding:6px 0}
 .yk b{font-size:15px}.yk em{font-style:normal;font-size:12px;color:#4a5a64;margin-left:6px}.yk u{text-decoration:none;float:right;font-weight:800;color:#c8321a;font-size:14px}
@@ -804,14 +805,14 @@ function drawRes(){
  const R=S.phase=='end'?S.fin:S.phase=='over'?S.res:null;
  if(!R||hideRes){el.hidden=true;return}
  el.hidden=false;if(el.dataset.k==R.k)return;el.dataset.k=R.k;
- const pl=d=>[0,1,2,3].map(q=>`<tr><td>${nm(q)}${q==ME?'（あなた）':''}</td><td class="${d[q]>0?'plus':''}">${sgn(d[q])}</td></tr>`).join('');
+ const pl=d=>[0,1,2,3].map(q=>`<tr><td>${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}</td><td class="${d[q]>0?'plus':''}">${sgn(d[q])}</td></tr>`).join('');
  let h='',btn='次の局へ';
  if(S.phase=='end'){
   const r=R.rank.indexOf(ME)+1;
-  h=`<h2 class="${r==1?'win':'lose'}">終局（${r}位）</h2><p class="sub">${S.len==1?'東風戦':'半荘戦'}が終わりました</p><table>${R.rank.map((q,i)=>`<tr><td>${i+1}位　${nm(q)}${q==ME?'（あなた）':''}</td><td>${R.score[q]}</td></tr>`).join('')}</table>`;
+  h=`<h2 class="${r==1?'win':'lose'}">終局（${r}位）</h2><p class="sub">${S.len==1?'東風戦':'半荘戦'}が終わりました</p><table>${R.rank.map((q,i)=>`<tr><td>${i+1}位　${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}</td><td>${R.score[q]}</td></tr>`).join('')}</table>`;
   btn='もう一度';
  }else if(R.t=='ryuu'){
-  h=`<h2>流局</h2><p class="sub">${R.ten[S.oya]?'親がテンパイなので親が続きます':'親が交代します'}</p><table>${[0,1,2,3].map(q=>`<tr><td>${nm(q)}${q==ME?'（あなた）':''}　${R.ten[q]?'テンパイ':'ノーテン'}</td><td>${sgn(R.d[q])}</td></tr>`).join('')}</table>`;
+  h=`<h2>流局</h2><p class="sub">${R.ten[S.oya]?'親がテンパイなので親が続きます':'親が交代します'}</p><table>${[0,1,2,3].map(q=>`<tr><td>${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}　${R.ten[q]?'テンパイ':'ノーテン'}</td><td>${sgn(R.d[q])}</td></tr>`).join('')}</table>`;
  }else{
   const me=R.w==ME,lost=R.from==ME;
   const win=R.tsumo?tile(R.win):tile(R.win);
