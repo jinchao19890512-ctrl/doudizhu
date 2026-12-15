@@ -13,24 +13,24 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{color-scheme:dark;--bg:#0b2238;--acc:#ff9a1f;--ink:#f4f7fb;--mut:#a8bdd2;--card:#ffffff;--cw:56px;--sw:44px}
+:root{color-scheme:dark;--bg:#0b2238;--acc:#ff9a1f;--ink:#f4f7fb;--mut:#d5e3f1;--card:#ffffff;--cw:56px;--sw:44px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;
+body{background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;
  display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
 /* 卓：青い楕円を上から見た形 */
 #felt{flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative;
- background:radial-gradient(120% 85% at 50% 42%,#2f7fc0 0,#1f5f9a 38%,#163f6a 70%,#0b2238 100%)}
-#felt::before{content:"";position:absolute;left:4%;right:4%;top:9%;bottom:30%;border-radius:50%;border:2px solid #ffffff14;pointer-events:none}
+ background:radial-gradient(120% 85% at 50% 42%,#2a74b4 0,#1d5a93 40%,#123e6a 72%,#0a2140 100%)}
+#felt::before{content:"";position:absolute;left:4%;right:4%;top:9%;bottom:30%;border-radius:50%;border:2px solid #ffffff22;pointer-events:none}
 #top{display:flex;align-items:center;gap:6px;padding:6px 10px 0;position:relative;z-index:2}
 h1{font-size:17px;line-height:1;margin:0 4px 0 0;white-space:nowrap;font-weight:800;letter-spacing:.06em}
-button{font:inherit;font-weight:800;min-height:44px;min-width:76px;padding:0 16px;border-radius:22px;border:0;background:linear-gradient(#fff,#dfe7ef);color:#123;cursor:pointer;box-shadow:0 3px 0 #0005}
+button{font:inherit;font-weight:800;min-height:44px;min-width:76px;padding:0 16px;border-radius:22px;border:1px solid #0003;background:linear-gradient(#fff,#e6edf4);color:#123;cursor:pointer;box-shadow:0 3px 0 #00000070}
 button:active{transform:translateY(2px);box-shadow:0 1px 0 #0005}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button:disabled{opacity:.35;box-shadow:none}
 button.go{background:linear-gradient(#ffc24a,var(--acc));color:#3a1d00}
 button.bl{background:linear-gradient(#7fd3ff,#2f8fd8);color:#fff}
-button.sm{white-space:nowrap;min-height:32px;min-width:0;padding:0 12px;font-size:13px;background:#00000033;color:var(--ink);box-shadow:none;border-radius:16px}
+button.sm{white-space:nowrap;min-height:32px;min-width:0;padding:0 12px;font-size:13px;background:#0008;color:var(--ink);box-shadow:none;border-radius:16px}
 #table{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto minmax(0,1fr);
  grid-template-areas:"o2 bt o1" "kp kp kp" ". . ." "z2 z2 z2" "z1 z1 z1" "ms ms ms" ". . .";padding:4px 10px;gap:4px;position:relative;min-height:0}
 #o1{grid-area:o1;justify-self:end}#o2{grid-area:o2;justify-self:start}
@@ -56,23 +56,25 @@ button.sm{white-space:nowrap;min-height:32px;min-width:0;padding:0 12px;font-siz
 #o1 .who{align-items:flex-end}
 .nm{font-weight:700;font-size:14px;white-space:nowrap}
 .sc{color:#ffe27a;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.role{font-size:11px;font-weight:800;padding:1px 7px;border-radius:6px;background:#ffffff26;color:#dbe7f2;width:max-content}
+.role{font-size:11px;font-weight:800;padding:1px 7px;border-radius:6px;background:#0008;color:#fff;width:max-content}
 .role.ld{background:#ffd34d;color:#3a2a00}
-.chip{background:#0004;border-radius:14px;padding:2px 12px;font-size:12px;font-weight:700;white-space:nowrap;color:var(--mut)}
+.chip{background:#000a;border-radius:14px;padding:2px 12px;font-size:12px;font-weight:700;white-space:nowrap;color:var(--mut)}
 .chip b{color:#ffe27a;font-size:16px;margin:0 2px}
 #bot{display:flex;gap:3px}
 /* 記牌器：まだ相手の手にある枚数 */
-#kp{display:flex;background:#0006;border-radius:8px;padding:2px 4px;gap:1px}
+#kp{display:flex;background:#000a;border-radius:8px;padding:2px 4px;gap:1px}
 #kp div{display:flex;flex-direction:column;align-items:center;width:clamp(20px,5.6vw,26px);line-height:1.05}
 #kp i{font-style:normal;font-size:10px;color:var(--mut)}
 #kp b{font-size:14px;font-variant-numeric:tabular-nums}
-#kp .z b{color:#ffffff40}
+#kp .z b{color:#ffffff55}
+#kp[hidden]{display:none}
+button.sm.sel{background:#ffd34d;color:#3a1d00}
 #kp .hi b{color:#ffd34d}
 .zone{display:flex;align-items:center;min-height:calc(var(--sw)*1.42 + 4px);padding:0 4px}
 .zone .cd{--w:var(--sw);margin-left:var(--ov,calc(var(--sw)*-.5));animation:in .28s ease-out backwards}
 .zone .cd:first-child{margin-left:0}
 @keyframes in{from{transform:translateY(24px) scale(.85);opacity:0}}
-.bub{background:#ffffffee;color:#123;font-weight:800;border-radius:14px;padding:5px 14px;font-size:15px;animation:in .2s ease-out;white-space:nowrap}
+.bub{background:#fff;color:#123;font-weight:800;border-radius:14px;padding:5px 14px;font-size:15px;animation:in .2s ease-out;white-space:nowrap}
 .bub.y{background:#ffd34d;color:#3a1d00}
 #ms p{margin:0;font-size:14px;font-weight:700;color:var(--ink);max-width:30em}
 #ms small{display:block;font-size:12px;color:var(--mut);font-weight:500;margin-top:1px}
@@ -86,14 +88,14 @@ button.sm{white-space:nowrap;min-height:32px;min-width:0;padding:0 12px;font-siz
 .row{display:flex;justify-content:center}
 .row+.row{margin-top:calc(var(--cw)*-.55)}
 .cd{--w:var(--cw);width:var(--w);height:calc(var(--w)*1.42);flex:none;position:relative;background:var(--card);color:#1d2330;border-radius:calc(var(--w)*.06);
- box-shadow:-2px 0 3px #0003,0 3px 8px #0004;transition:transform .12s}
-.cd img{display:block;width:100%;height:100%;pointer-events:none}
+ box-shadow:-1px 0 1px #0004,0 1px 3px #0005;transition:transform .12s}
+.cd img{display:block;width:100%;height:100%;pointer-events:none;image-rendering:-webkit-optimize-contrast}
 .cd.up{transform:translateY(calc(var(--w)*-.2));box-shadow:0 0 0 3px var(--acc),0 8px 14px #0006}
 .cd.hv{filter:brightness(.8)}
 .bk{width:var(--sw);height:calc(var(--sw)*1.42);border-radius:5px;background:#244a86;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 5px #244a86,inset 0 0 0 6px #ffffff66,0 2px 4px #0005}
 #bot .bk,#bot .cd{--w:30px;width:30px;height:43px;animation:none;margin:0}
 /* 点の増減（決着後、各人の位置に大きく） */
-.dl{font-size:22px;line-height:1.1;font-weight:900;white-space:nowrap;text-shadow:0 2px 0 #0008}
+.dl{font-size:22px;line-height:1.1;font-weight:900;white-space:nowrap;text-shadow:0 0 3px #000,0 2px 0 #000}
 .dl.plus,.plus{color:#ffe14d}.dl.minus,.minus{color:#9fc4ff}
 /* 結果の板（卓の中央） */
 #res{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:min(340px,92%);max-height:92%;overflow:auto;
@@ -143,12 +145,12 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
 </head>
 <body>
 <div id="felt">
- <div id="top"><h1>闘地主</h1><button class="sm" id="lvb"></button><button class="sm" id="rules">遊び方</button></div>
+ <div id="top"><h1>闘地主</h1><button class="sm" id="lvb"></button><button class="sm" id="kpb">残り札</button><button class="sm" id="rules">遊び方</button></div>
  <main id="table">
   <section class="opp" id="o2"></section>
   <section id="bt"><div id="bot"></div><div class="chip" id="info"></div></section>
   <section class="opp" id="o1"></section>
-  <div id="kp" aria-label="記牌器（相手の手にある枚数）"></div>
+  <div id="kp" aria-label="残り札（相手の手にある枚数）" hidden></div>
   <div class="zone" id="z2"></div>
   <div class="zone" id="z1"></div>
   <div id="ms"></div>
@@ -164,7 +166,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <h2>遊び方</h2>
  <p>三人で遊びます。一人が「地主」、残りの二人が「農民」になって戦います。先に手札をすべて出した人の側が勝ちです。農民は二人で協力します。</p>
  <h3>はじめに：地主を決める</h3>
- <p>一人17枚ずつ配り、3枚を伏せて残します。順番に「地主になる」か「ならない」を選びます。だれかが名乗ると、まだ断っていない人は一度ずつ「奪う」ことができ、奪うたびに倍数が2倍。だれかが奪ったら、最初に名乗った人も最後に一度だけ奪い返せます。最後に名乗った（奪った）人が地主になり、伏せた3枚をもらいます。全員が断ったら配り直します。</p>
+ <p>一人17枚ずつ配り、3枚を伏せて残します。順番に「地主になる」か「ならない」を選びます。だれかが名乗ると、まだ断っていない人は一度ずつ「奪う」ことができ、奪うたびに倍率が2倍。だれかが奪ったら、最初に名乗った人も最後に一度だけ奪い返せます。最後に名乗った（奪った）人が地主になり、伏せた3枚をもらいます。全員が断ったら配り直します。</p>
  <p>地主が決まったら、三人それぞれ「倍にする」かを選びます。地主が倍にすると全員との点が2倍、農民が倍にするとその人と地主の点が2倍です。</p>
  <h3>札の強さ</h3>
  <p>左ほど弱く、右ほど強い。マークは関係ありません。</p>
@@ -173,9 +175,9 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <p>地主から始めます。前の人と<b>同じ形・同じ枚数</b>で、より強い札を出すか「パス」します。二人続けてパスしたら、最後に出した人が好きな形で出し直します。出せる形は次のとおりです。</p>
  <div id="exl"></div>
  <h3>点数</h3>
- <p>底点10 × 倍数。倍数は、奪うたび・爆弾とロケットが出るたびに2倍。地主が農民に一度も出させずに勝つ「春」、農民が地主に1回しか出させずに勝つ「反春」も2倍。地主は農民二人の分をまとめてやりとりします。</p>
- <h3>記牌器</h3>
- <p>上の真ん中の表は、まだ出ていない札のうち相手二人の手にある枚数です（あなたの手札は数えません）。</p>
+ <p>基本点10 × 倍率。倍率は、奪うたび・爆弾とロケットが出るたびに2倍。地主が農民に一度も出させずに勝つ「完封」、農民が地主に1回しか出させずに勝つ「逆完封」も2倍。地主は農民二人の分をまとめてやりとりします。</p>
+ <h3>残り札</h3>
+ <p>上の「残り札」を押すと、まだ出ていない札のうち相手二人の手にある枚数を表で出します（あなたの手札は数えません）。もう一度押すと隠れます。</p>
  <h3>操作</h3>
  <p>札をタップするか、指でなぞって選びます。「ヒント」を押すたびに、出せる札を順に選びます。</p>
  <div class="btns"><button class="sub" id="reset">点数を0に戻す</button><button id="dc">閉じる</button></div>
@@ -413,7 +415,7 @@ const CROWN=`<svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path d="
 function role(p){return S.land<0?'':`<span class="role ${S.land==p?'ld':''}">${S.land==p?'地主':'農民'}</span>`}
 const sgn=v=>(v>0?'＋':v<0?'−':'±')+Math.abs(v);
 const dl=p=>S.res?`<b class="dl ${S.res.d[p]>0?'plus':'minus'}">${sgn(S.res.d[p])}</b>`:'';
-// その人から見た倍数（地主は農民二人分の合計）
+// その人から見た倍率（地主は農民二人分の合計）
 function multOf(p){
  if(S.land<0)return S.mult;
  const lD=S.dbl[S.land]?2:1,f=q=>S.mult*lD*(S.dbl[q]?2:1);
@@ -438,12 +440,12 @@ function render(){
  $('#mine').className=S.turn==0&&S.phase!='over'?'on':'';
  $('#mine').innerHTML=`<div class="av c0">あ${S.land==0?CROWN:''}</div><div class="who"><span class="nm">あなた</span>${role(0)}<span class="sc">${S.score[0]}</span>${dl(0)}</div>`;
  $('#bot').innerHTML=S.bottom.map(i=>S.land<0?'<div class="bk"></div>':card(i)).join('');
- $('#info').innerHTML=`底点 <b>${BASE}</b> 倍数 <b>${multOf(0)}</b>`;
+ $('#info').innerHTML=`基本点 <b>${BASE}</b> 倍率 <b>${multOf(0)}</b>`;
  // 記牌器：4枚（ジョーカーは1枚）から、出た札とあなたの手札を引いた数
  const c=cnt(S.out.concat(S.hands[0]));
  $('#kp').innerHTML=[14,13,12,11,10,9,8,7,6,5,4,3,2,1,0].map(r=>{const v=(r>=13?1:4)-c[r];return`<div class="${v?(r>=12||v==4?'hi':''):'z'}"><i>${RN[r]}</i><b>${v}</b></div>`}).join('');
  setZone($('#mz'),0);
- const Q={call:'地主になりますか？',rob:'地主を奪いますか？（倍数×2）',dbl:'倍にしますか？'};
+ const Q={call:'地主になりますか？',rob:'地主を奪いますか？（倍率×2）',dbl:'倍にしますか？'};
  const turnTxt=S.phase=='over'?'':S.turn==0?(Q[S.phase]||(S.last?'あなたの番です':'あなたの番です。好きな形で出せます')):S.turn>0?`${NM[S.turn]}が考えています…`:'';
  $('#ms').innerHTML=`<p>${S.msg||''}<small>${turnTxt}</small></p>`;
  drawAct();drawHand();drawRes();
@@ -535,7 +537,7 @@ function playStep(p,cs){
   if(k.t=='bomb'||k.t=='rocket'){S.mult*=2;S.bombs++}
   S.last={p,k,cs};S.passes=0;S.plays[p]++;
   S.shown[p]={cs:sortH(cs.slice())};
-  S.msg=`${NM[p]}：${NAME[k.t]}${k.t=='bomb'||k.t=='rocket'?'！ 倍数が2倍に':''}`;
+  S.msg=`${NM[p]}：${NAME[k.t]}${k.t=='bomb'||k.t=='rocket'?'！ 倍率が2倍に':''}`;
   if(!S.hands[p].length)return end(p);
  }
  S.turn=(p+1)%3;hintI=-1;
@@ -551,13 +553,13 @@ function end(w){
  d.forEach((v,q)=>S.score[q]+=v);save();
  for(const q of[1,2])if(S.hands[q].length)S.shown[q]={cs:S.hands[q]};
  S.phase='over';S.turn=-1;S.hideRes=0;
- const rows=[['底点',BASE]];
+ const rows=[['基本点',BASE]];
  if(S.rob)rows.push([`奪い合い（${S.rob}回）`,'×'+2**S.rob]);
  if(S.bombs)rows.push([`爆弾・ロケット（${S.bombs}回）`,'×'+2**S.bombs]);
- if(spring)rows.push([spring,'×2']);
+ if(spring)rows.push([spring=='春'?'完封':'逆完封','×2']);
  if(S.dbl[S.land])rows.push([`地主（${NM[S.land]}）が倍にした`,'×2']);
  for(const q of far)if(S.dbl[q])rows.push([`${NM[q]}が倍にした`,q==0||S.land==0?'×2':'×2（'+NM[q]+'の分だけ）']);
- rows.push(['あなたの倍数',multOf(0)]);
+ rows.push(['あなたの倍率',multOf(0)]);
  S.res={k:Date.now(),w,lw,d,rows,win:d[0]>0};
  S.msg=d[0]>0?'あなたの勝ち！':'あなたの負け…';
  render();
@@ -588,6 +590,7 @@ function hint(){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.id=='kpb'){const k=$('#kp');k.hidden=!k.hidden;b.classList.toggle('sel',!k.hidden);try{localStorage.setItem('ddz-kp',k.hidden?'':'1')}catch(e){}return}
  if(b.id=='rules')return $('#dr').showModal();
  if(b.id=='lvb'){for(const x of document.querySelectorAll('[data-lv]'))x.classList.toggle('sel',+x.dataset.lv==S.lv);return $('#dl').showModal()}
  if(b.id=='dlc')return $('#dl').close();
@@ -629,6 +632,7 @@ const EX=[
  ['ロケット','ジョーカー2枚。いちばん強く、点数が2倍',[52,53]]];
 $('#exl').innerHTML=EX.map(([t,d,cs])=>`<div class="exr"><div><b>${t}</b><span>${d}</span></div><div class="ex">${cs.map(x=>card(x)).join('')}</div></div>`).join('');
 $('#exs').innerHTML=[...Array(13).keys()].map(r=>card(r*4+(r%4))).join('')+card(52)+card(53);
+try{if(localStorage.getItem('ddz-kp')){$('#kp').hidden=false;$('#kpb').classList.add('sel')}}catch(e){}
 window.claude?.hot?.snapshot?.(()=>S);
 const start=d=>{if(d&&d.hands){S=d;S.sel=S.sel||[];S.out=S.out||[];if(S.phase=='over')deal(S.score)}else deal();go()};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
