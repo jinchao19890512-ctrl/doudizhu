@@ -147,8 +147,8 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
  <p>CPU の席ごとに選べます。</p>
  <div id="lvr"></div>
  <dl class="lvd"><dt>初級</dt><dd>ルールを知っている初心者。交換と欠く色は少ない色から。浮いた牌をなんとなく捨て、ポン・カンできれば必ずします</dd>
- <dt>中級</dt><dd>アガリまでの近さ（向聴数）だけを見て、つながりの薄い牌から捨てます。ポンは手が進むときだけ</dd>
- <dt>上級</dt><dd>向聴数に加えて、見えている牌を引いた残り枚数で待ちの広さを数えて捨てます</dd>
+ <dt>中級</dt><dd>半分ほどはアガリまでの近さ（向聴数）を見て捨て、残りは浮いた牌をなんとなく捨てます。ポンは手が進むときだけ</dd>
+ <dt>上級</dt><dd>いつもアガリまでの近さ（向聴数）を見て、つながりの薄い牌から捨てます。ポンは手が進むときだけ</dd>
  <dt>達人</dt><dd>交換と欠く色を手の形で選びます。アガリまでの近さを第一に、待ちの広さ（チーがないので、ポンで取れる対子の受けを重く見る）と点の高さ（清一色・対々和・根）で捨てます。他家の欠く色・捨て牌・鳴きからテンパイの気配を読み、自分の手が遠いほど当たりにくい牌を選びます。相手の手と山は見ません</dd>
  <dt>〇〇（CPU）</dt><dd>その人の打ち方をまねます（その人が200手以上打つと選べます）</dd></dl>
  <p>変更は現在の対局から反映されます。</p>
@@ -504,11 +504,11 @@ function pickDis(S,p){
  else if(lv==0)t=Math.random()<.1?types[Math.floor(Math.random()*types.length)]:types.map(x=>[isoScore(c,x)-c[x]*0+Math.random()*2,x]).sort((a,b)=>a[0]-b[0])[0][1];
  else{
   const v=seen(S,p),ex=1<<q;let bs=-1e9;
-  const sh0=lv==3?shanten(c,nm,ex):0;
+  const sh0=lv==3?shanten(c,nm,ex):0,sloppy=lv==1&&Math.random()<.5; // 中級は半分ほど向聴を見ずに捨てる
   for(const x of types){
    c[x]--;let s;
-   if(lv==1)s=-shanten(c,nm,ex)*1000-isoScore(c,x); // 中級：向聴数だけ。同じなら孤立した牌から
-   else if(lv==2){const e=ev1(c,nm,ex,v);s=-e.sh*1000+e.uk-(x%9==0||x%9==8?0:.5)}
+   if(lv==1&&sloppy)s=-isoScore(c,x);
+   else if(lv<=2)s=-shanten(c,nm,ex)*1000-isoScore(c,x); // 上級（と中級の残り半分）：向聴数。同じなら孤立した牌から
    else s=hval(S,p,c,ms,v)-danger(S,p,x,v)*(sh0>=2?40:sh0==1?15:4); // 守りは同じ向聴の中でだけ効く
    c[x]++;
    if(s>bs){bs=s;t=x}
