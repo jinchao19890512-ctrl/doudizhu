@@ -9,6 +9,11 @@ t([[0],[1],[2],[3],[4]],'straight');t([[8],[9],[10],[11],[12]],null);t([[7],[8],
 t([[0],[0,1],[1],[1,1],[2],[2,1]],'pairs');t([[0],[0,1],[0,2],[1],[1,1],[1,2]],'plane');
 t([[0],[0,1],[0,2],[1],[1,1],[1,2],[5],[7]],'plane1');t([[0],[0,1],[0,2],[1],[1,1],[1,2],[5],[5,1],[7],[7,1]],'plane2');
 t([[4],[4,1],[4,2],[4,3],[0],[1]],'four2');t([[11],[11,1],[11,2],[12],[12,1],[12,2]],null);
+// 2通りに読める札は前の手の形で読む（444555666777 で 333444555＋789 に、88889999 で 4444＋55＋66 に返せる）
+const T3=r=>[[r],[r,1],[r,2]],tb=(a,b,g=1)=>{const kb=cls(H(b)),ka=cls(H(a),kb);if(!ka||!beats(ka,kb)||g&&!gen(H(a),kb).some(o=>o.length==a.length))throw new Error('読み直し '+JSON.stringify(a))};
+tb([...T3(1),...T3(2),...T3(3),...T3(4)],[...T3(0),...T3(1),...T3(2),[4],[5],[6]]);
+tb([[5],[5,1],[5,2],[5,3],[6],[6,1],[6,2],[6,3]],[[1],[1,1],[1,2],[1,3],[2],[2,1],[3],[3,1]],0); // CPU の手づくり（gen）は爆弾を付け札に割らない
+t([...T3(1),...T3(2),...T3(3),...T3(4)],'plane');
 console.log('分類テスト OK');
 let games=0,plays=0,bombs=0,landWins=0;
 for(let g=0;g<300;g++){
@@ -21,7 +26,7 @@ for(let g=0;g<300;g++){
   if(++steps>500)throw new Error('終わらない');
   const cs=aiPlay(S,turn);
   if(!cs){if(!S.last)throw new Error('親なのにパス');if(++passes==2){S.last=null;passes=0}}
-  else{const k=cls(cs);if(!k)throw new Error('不正な形');if(S.last&&!beats(k,S.last.k))throw new Error('弱い札');
+  else{const k=cls(cs,S.last&&S.last.k);if(!k)throw new Error('不正な形');if(S.last&&!beats(k,S.last.k))throw new Error('弱い札');
    if(!cs.every(x=>S.hands[turn].includes(x))||new Set(cs).size!=cs.length)throw new Error('手札に無い札');
    S.hands[turn]=S.hands[turn].filter(x=>!cs.includes(x));S.last={p:turn,k,cs};passes=0;plays++;if(k.t=='bomb'||k.t=='rocket')bombs++;
    if(!S.hands[turn].length){games++;if(turn==S.land)landWins++;break}}

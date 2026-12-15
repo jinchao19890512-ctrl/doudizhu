@@ -9,7 +9,7 @@ function play(d,land,ai){ // ai[p]= module
   if(++steps>600)throw new Error('loop');
   const cs=ai[turn].aiPlay(S,turn);
   if(!cs){if(!S.last)throw new Error('lead pass');if(++passes==2){S.last=null;passes=0}}
-  else{const k=cls(cs);if(!k||(S.last&&!beats(k,S.last.k))||!cs.every(x=>S.hands[turn].includes(x)))throw new Error('illegal');
+  else{const k=cls(cs,S.last&&S.last.k);if(!k||(S.last&&!beats(k,S.last.k))||!cs.every(x=>S.hands[turn].includes(x)))throw new Error('illegal');
    S.hands[turn]=S.hands[turn].filter(x=>!cs.includes(x));S.out.push(...cs);S.last={p:turn,k,cs};passes=0;
    if(!S.hands[turn].length)return turn==land;}
   turn=(turn+1)%3;
