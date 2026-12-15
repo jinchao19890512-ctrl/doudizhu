@@ -52,7 +52,7 @@
 .ex .cd{--w:34px;margin-left:-8px}.ex .cd:first-child{margin-left:0}
 .ex{display:flex;flex-wrap:wrap;padding-top:4px}
 .exr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 0;border-bottom:1px solid #0000000f}
-#lvb{max-width:6.6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} /* まねる CPU の長い名前で上の列が2行にならないように */
+#lvb.mm{max-width:6.6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} /* まねる CPU の長い名前で上の列が2行にならないように */
 .exr b{font-size:15px}.exr span{display:block;font-size:13px;color:#4a5a64}
 #mon .exr{grid-template-columns:4.5em auto minmax(0,1fr)}#mon .ex .cd{margin-left:2px}
 @media(max-width:420px){.exr{grid-template-columns:1fr}}
@@ -410,7 +410,7 @@ function badges(p){
 }
 const dl=p=>S.res&&S.res.w>=0?`<b class="dl ${S.res.w==p?'plus':'minus'}">${sgn(S.res.w==p?S.res.pay:-S.res.pay)}</b>`:'';
 function render(){
- {const v=S.lvs[lvSeat()];$('#lvb').textContent='CPU：'+(typeof v=='string'?v.slice(2):lvNm(v))}
+ {const v=S.lvs[lvSeat()];$('#lvb').textContent='CPU：'+(typeof v=='string'?v.slice(2):lvNm(v));$('#lvb').classList.toggle('mm',typeof v=='string')} // 幅の上限は人まねの名前のときだけ（段名は切らない）
  $('#top h1').textContent=ON?'卓'+ON.t:'マッコ';$('#rst').hidden=!!ON;
  const o=1-ME,on=p=>S.turn==p&&S.phase!='over';
  $('#oi').className='opp'+(on(o)?' on':'');
