@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(path.join(__dirname,'..','matgo.html'),'utf8');
 const L=src.split('//LOGIC-START')[1].split('//LOGIC-END')[0];
-const E=new Function(L+';return{pts,best,step,pick2,goStop,settle,deal,acts,aiAct,aiGo,aiPick,left,cntM,HP3,world}')();
+const E=new Function(L+';return{chong,pts,best,step,pick2,goStop,settle,deal,acts,aiAct,aiGo,aiPick,left,cntM,HP3,world}')();
 if(process.env.HP3)Object.assign(E.HP3,JSON.parse(process.env.HP3)); // 達人の設定を試すとき
 const {pts,best,step,pick2,goStop,settle,deal,acts,aiAct,aiGo,aiPick,cntM}=E,mo=c=>c>>2;
 let n=0;
@@ -102,6 +102,7 @@ function play(lv,first,rnd,seed){
  while(S.phase!='over'){
   if(++k>200)throw new Error('終わらない');
   const p=S.turn,r=seed==null?Math.random:rng(seed*1009+k);
+  if(S.phase=='chong'){E.chong(S,true);continue}
   if(S.phase=='go')goStop(S,aiGo(S,lv[p],r));
   else if(S.phase=='pick2')pick2(S,aiPick(S,lv[p],r));
   else{const A=acts(S),a=aiAct(S,lv[p],r);if(!A.some(x=>JSON.stringify(x)==JSON.stringify(a)))throw new Error('できない手');step(S,a,null)}
