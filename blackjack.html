@@ -54,7 +54,8 @@
 /* 自分：名前・チップ・手（スプリットなら2つ）・操作 */
 #me{padding:0 8px calc(6px + env(safe-area-inset-bottom,0));display:flex;flex-direction:column;gap:6px;position:relative;z-index:3}
 #mrow{display:flex;align-items:flex-end;justify-content:center;gap:8px;min-height:calc(var(--mw,60px)*1.42 + 22px)}
-#mine{display:flex;align-items:center;gap:6px;align-self:center}
+#mine{display:flex;align-items:center;gap:6px;align-self:center;flex:none}
+#mine.nar{flex-direction:column;gap:2px}#mine.nar .who{align-items:center}
 #mine .av{width:40px;height:40px;font-size:17px}
 #my{display:flex;gap:6px}
 .mh{display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px;border-radius:10px}
@@ -379,13 +380,13 @@ const lvU=p=>{const n=pm(p);return n?mm(M=>M.pick('blackjack',n),2):lvOf(S,p)};
 // 人まねの席の賭け額：その人の平均の賭け額（5回以上たまってから）
 const betU=p=>{const n=pm(p),f=n&&mm(M=>M.prof('blackjack',n),null)?.f||{};return f.nb>=5?Math.max(MINB,Math.min(MAXB,Math.round(f.b/f.nb/10)*10)):cpuBet(S,p,lvU(p))};
 // 人が打つ直前に、各段の CPU ならどうしたかと並べて数える
-const mimRec=(kind,human,f)=>mm(M=>M.record('blackjack',myName(),{human,lv:lvMoves(S,ME,kind),f}));
+let mimK='';const mimRec=(kind,human,f)=>{const k=hkey()+kind;if(k==mimK)return;mimK=k;mm(M=>M.record('blackjack',myName(),{human,lv:lvMoves(S,ME,kind),f}))}; // 卓で同時に押して負け、押し直したときに二重に記録しない
 let MIM=[];mm(M=>M.list('blackjack',a=>{MIM=a;if($('#dl').open)drawLv()}));
 const ld=(k,d,ok)=>{try{const v=localStorage.getItem(k);return v!=null&&ok(+v)?+v:d}catch(e){return d}};
 const loadLv=()=>{try{const v=JSON.parse(localStorage.getItem('bj-lvs4'));if(Array.isArray(v)&&v.length==N)return v}catch(e){}return Array(N).fill(2)},loadNc=()=>ld('bj-nc',2,v=>v>=0&&v<=4);
 // 1人で遊ぶときは局面ごと保存する（途中で閉じても、賭けた分が戻らずそのハンドの続きから）。前の版の bj-chips（持ちチップだけ）も読む
 const loadChips=()=>{try{const v=JSON.parse(localStorage.getItem('bj-chips'));if(v&&v.c.length==N&&v.c.every(x=>x>=0))return v}catch(e){}return{c:null,r:null}};
-const soloGame=()=>{try{const v=JSON.parse(localStorage.getItem('bj-st'));if(v&&v.hands&&v.chips&&v.chips.length==N&&v.lvs&&v.phase){v.v=0;return v}}catch(e){}const c=loadChips();S=newGame(loadLv(),loadNc(),c.c,c.r);startHand(S,actArr());return S};
+const soloGame=()=>{try{const v=JSON.parse(localStorage.getItem('bj-st'));if(v&&['hands','act','bet','put','ins','chips'].every(k=>Array.isArray(v[k])&&v[k].length==N)&&Array.isArray(v.dl)&&Array.isArray(v.shoe)&&v.lvs&&v.phase){v.v=0;return v}}catch(e){}const c=loadChips();S=newGame(loadLv(),loadNc(),c.c,c.r);startHand(S,actArr());return S};
 const save=()=>{try{localStorage.setItem('bj-st',JSON.stringify(S))}catch(e){}};
 // このハンドに加わる席：座っている人と、空いた席の S.nc 人の CPU
 const actArr=()=>{const a=ALL.map(human);let k=S.nc;for(const p of[1,4,2,3,0])if(!a[p]&&k>0){a[p]=true;k--}return a}; // 左右に交互に座らせる
@@ -477,7 +478,7 @@ function render(){
  $('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>${myt?'<button class="sm hb" id="bh">ヒント</button>':''}`;
  // 自分
  const net=R&&me?R.net[ME]:0;
- $('#mine').className=S.tp==ME?'on':'';
+ $('#mine').className=(S.tp==ME?'on':'')+(MH.length>2?' nar':''); // 手が3つ以上なら名前をアイコンの下に置き、名前が札に隠れないようにする
  $('#mine').innerHTML=`<div class="av c${ME}">${nm1(ME)}</div><div class="who"><span class="nm">${nm(ME)}</span><span class="sc">${fmt(S.chips[ME])}</span>${net?`<b class="dl ${net>0?'plus':'minus'}">${sgn(net)}</b>`:''}</div>`;
  $('#my').innerHTML=me&&S.hands[ME].length?hands(ME,1):me&&S.bet[ME]?chips(S.bet[ME]):me&&ph=='bet'&&Math.min(BET,MAXB,S.chips[ME])>=MINB?chips(Math.min(BET,MAXB,S.chips[ME])):''; // 賭ける前も今の賭け額を席に積んで見せる
  seen0=1;drawCtl();
@@ -554,7 +555,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.nc!=null){S.nc=+b.dataset.nc;try{localStorage.setItem('bj-nc',S.nc)}catch(e){}drawLv();return go()}
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='lob')return lobby();
- if(b.id=='rst'){if(confirm('みんなのチップを 1,000 に戻して、最初から始めますか？')){S=newGame(S.lvs,S.nc);startHand(S,actArr());go()}return}
+ if(b.id=='rst'){if(confirm('みんなのチップを 1,000 に戻して、最初から始めますか？')){S=newGame(S.lvs,S.nc);startHand(S,actArr());mimK='';go()}return}
  if(b.id=='lbc'){saveName();closeLobby();return render()}
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){ // 対局中は「最初から1人で対局」：確かめてからチップを 1,000 に戻して配り直す。対局前は1人用の局面から始める
@@ -602,7 +603,7 @@ function lobby(){
  if(stopLob)stopLob();stopLob=NET.lobby('blackjack',drawTables);
 }
 $('#dlb').addEventListener('cancel',e=>{if(run||ON){saveName();if(stopLob){stopLob();stopLob=null}setTimeout(render)}else e.preventDefault()});
-function leave(){if(ON){ON.T&&ON.T.leave();ON=null}clearTimeout(timer);ME=0}
+function leave(){const on=ON;if(ON){ON.T&&ON.T.leave();ON=null}clearTimeout(timer);ME=0;mimK='';if(on)S=soloGame()} // 卓を離れたら1人用の局に戻す（卓の局のまま保存すると1人用の保存が上書きされる）
 async function join(t){
  saveName();
  if(ON&&ON.t==t){closeLobby();return}
@@ -613,7 +614,7 @@ async function join(t){
   seats:s=>{o.seats=s;if(ON===o&&o.T&&S){render();sched()}},
   state:(d,f)=>{if(ON!==o)return;if(!o.T){o.pend=[d,f];return}recv(d,f)},
  // 席を取られたら1人用の局に戻す（オンラインの局を1人用として続けると、1人用の保存が上書きされる）
-  lost:()=>{if(ON!==o)return;leave();S=soloGame();render();sched();alert('席がほかの人に座られました');lobby()}})}
+  lost:()=>{if(ON!==o)return;leave();render();sched();alert('席がほかの人に座られました');lobby()}})}
  catch(e){ON=null;alert('接続できませんでした');return}
  if(T.me==null){ON=null;alert('満席です');return}
  closeLobby();
