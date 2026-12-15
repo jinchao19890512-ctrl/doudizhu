@@ -12,7 +12,7 @@ const M=s=>s.split(' ').filter(Boolean).map(x=>{const[t,v]=x.split(':');return{t
 function sc(hand,win,o={}){
  const ids=P(hand),melds=M(o.m||''),w=ids.find(x=>kd(x)==kd(P(win)[0]));
  const r=score({hand:ids,melds,win:w,tsumo:!!o.tsumo,sw:o.oya?27:28,rw:27,riichi:o.riichi||0,ipp:o.ipp||0,haitei:o.haitei,houtei:o.houtei,rinshan:o.rinshan,chankan:o.chankan,tenhou:o.tenhou,
-  dora:o.dora?P(o.dora):[],ura:o.ura?P(o.ura):[],oya:!!o.oya});
+  dora:o.dora?P(o.dora):[],ura:o.ura?P(o.ura):[],oya:!!o.oya,s3:!!o.s3,kita:o.kita||0});
  if(!r)return null;
  const out={han:r.han,fu:r.fu};
  if(o.tsumo)out.pay=r.pay.oya==r.pay.ko||o.oya?r.pay.oya+' all':r.pay.ko+'/'+r.pay.oya;else out.pay=r.pay.ron;
@@ -79,6 +79,17 @@ eq('赤ドラ',sc('234067m234p67888s','6s',{riichi:1}),{han:4,fu:30,pay:7700});
 // アガリでない形
 eq('アガリでない',sc('123456m789p23456s','6s'),null);
 eq('国士の頭なし',sc('19m19p19s1234567z2m','2m'),null);
+// 三麻（ツモ損なし・抜きドラ・1萬の次は9萬）
+// 子の30符1翻ツモ：base240 → 親 r100(600)=600、子 r100(360)=400、合計1000＝ロンと同じ
+eq('三麻 子ツモ',sc('111m234p567s789s55p','4p',{tsumo:1,s3:1,riichi:1,yaku:1}),{han:2,fu:30,pay:'800/1200',yaku:['立直','門前清自摸和'].sort()});
+// 親の平和ツモタンヤオ 20符3翻：base640 → 子が r100(1920)=2000 ずつ（4人打ちなら 1300オール）
+eq('三麻 親ツモ',sc('234p567p234s678s88p','8s',{tsumo:1,s3:1,oya:1}),{han:3,fu:20,pay:'2000 all'});
+// 抜きドラ2枚（北が2枚出ている）。立直平和ロン＋抜きドラ2＝4翻30符 7700
+eq('三麻 抜きドラ',sc('123p456p789s23455s','4s',{riichi:1,s3:1,kita:2}),{han:4,fu:30,pay:7700});
+// 表示牌が西なら北がドラ：抜いた北もドラ。表示牌1萬ならドラは9萬
+eq('三麻 北がドラ',sc('123p456p789s23455s','4s',{riichi:1,s3:1,kita:1,dora:'3z'}),{han:4,fu:30,pay:7700});
+// 表示牌1萬 → ドラ9萬が3枚。立直＋ドラ3＝4翻、符 20+10+8+8+2(単騎)=48→50 → 満貫 8000
+eq('三麻 1萬の次は9萬',sc('111m999m456p789p55s','5s',{riichi:1,s3:1,dora:'1m'}),{han:4,fu:50,pay:8000});
 // 向聴数と待ち
 eq('向聴 国士テンパイ',shanten(cnt34(P('19m19p19s1234567z'))),0);
 eq('向聴 七対子1向聴',shanten(cnt34(P('1122m3344p556s7z'))),1);
@@ -90,17 +101,17 @@ console.log(`照合 ${ok}件 一致、${ng}件 不一致`);
 // ── 進行の検査：CPU 4人で何局も回して、点と牌の数が合うか ──
 let games=0,hands=0,agari=0,ryuu=0;
 for(let g=0;g<40;g++){
- const S=R.newGame(g%2?2:1);S.lvs=[0,1,2,2];
- let n=0;
- while(S.phase!='end'&&n++<5000){
+ const n=g%4==3?3:4,S=R.newGame(g%2?2:1,Math.random,n);S.lvs=[0,1,2,2];
+ let st=0;
+ while(S.phase!='end'&&st++<5000){
   if(S.phase=='turn')R.cpuStep(S);
   else if(S.phase=='call')R.resolve(S);
   else if(S.phase=='over'){hands++;S.res.t=='agari'?agari++:ryuu++;R.nextKyoku(S)}
-  const tot=S.score.reduce((a,b)=>a+b,0)+S.kyotaku*1000+(S.rpend>=0?0:0);
-  if(tot!==100000){console.log('点が合わない',tot,S.score,S.kyotaku);process.exit(1)}
+  const tot=S.score.reduce((a,b)=>a+b,0)+S.kyotaku*1000;
+  if(tot!==(n==3?105000:100000)){console.log('点が合わない',tot,S.score,S.kyotaku);process.exit(1)}
   if(S.phase=='turn'||S.phase=='call'){
-   const t=S.live.length+S.dead.length+S.hands.flat().length+S.melds.flat().reduce((a,m)=>a+m.ids.length,0)+S.river.flat().filter(e=>!e.c).length;
-   if(t!==136){console.log('牌の数が合わない',t);process.exit(1)}
+   const t=S.live.length+S.dead.length+S.hands.flat().length+S.melds.flat().reduce((a,m)=>a+m.ids.length,0)+S.river.flat().filter(e=>!e.c).length+S.kita.flat().length;
+   if(t!==(n==3?108:136)){console.log('牌の数が合わない',t);process.exit(1)}
    S.hands.forEach((h,p)=>{const need=13-3*S.melds[p].length+(S.phase=='turn'&&S.turn==p?1:0);if(h.length!=need){console.log('手牌の数',p,h.length,need,S.phase);process.exit(1)}});
   }
  }

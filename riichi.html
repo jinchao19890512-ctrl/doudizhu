@@ -14,13 +14,14 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="common.css">
 <style>
-:root{--t:20px;--ht:40px;--back:#e8a33d}
+:root{--t:20px;--ht:40px}
 #tb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0;padding:2px 4px;position:relative}
 #sq{position:relative;width:calc(var(--t)*17.2);height:calc(var(--t)*17.2);flex:none}
 /* 牌：白い本体（Front.svg）に図柄を重ねる */
 .tl{--w:var(--t);display:block;width:var(--w);height:calc(var(--w)*1.333);background:url(mahjong/Front.svg) center/100% 100%;position:relative;flex:none;border-radius:calc(var(--w)*.12);box-shadow:0 1px 2px #0006}
 .tl img{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
-.tl.b{background:var(--back);box-shadow:inset 0 0 0 1px #fff8,0 1px 2px #0006}
+/* 牌の裏：闘地主の札の裏（.bk）と同じ紺に白い縁。スキンで変わる */
+.tl.b{background:#244a86;box-shadow:inset 0 0 0 1px #fff,inset 0 0 0 2px #244a86,inset 0 0 0 3px #ffffff66,0 1px 2px #0005}
 .sd{width:calc(var(--w,var(--t))*1.333);height:var(--w,var(--t));position:relative;flex:none;display:block}
 .sd>.tl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg)}
 /* 河：自分の河の位置に置いて、卓の中心で回す */
@@ -61,6 +62,7 @@
 #c0 .wt{display:flex;flex-wrap:wrap;gap:1px;align-items:center;font-size:11px;background:#0008;border-radius:8px;padding:2px 5px;--w:calc(var(--t)*.6);width:max-content;max-width:100%}
 #c0 .wt b{margin-right:3px}
 #c0 .wt .fr{color:#ff9a7a;margin-left:3px}
+.lr{display:flex;align-items:center;gap:8px;margin:6px 0}.lr b{width:4.5em}.lr .lvs{flex-direction:row;flex:1;gap:6px}.lr .lvs button{flex:1;align-items:center;padding:8px 4px;min-width:0}.lr .lvs button.sel b::after{content:none}
 /* 案内とボタン */
 #side{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
 #ms{min-height:36px}
@@ -90,9 +92,11 @@
 .yk span{font-size:13px;color:#4a5a64}
 .yk .ex{display:flex;flex-wrap:wrap;--w:20px;margin-top:2px}
 dialog table{border-collapse:collapse;font-size:13px;margin:4px 0}dialog td,dialog th{border:1px solid #c9d6e2;padding:2px 6px;text-align:right}
-.skr i .tl{--w:26px}
-.sk-cute{--back:#f17aa8}
-.sk-cool{--back:#1b2233}.sk-cool .tl.b{box-shadow:inset 0 0 0 1px #d9ad4f,0 1px 2px #0008}
+.skr i{display:flex;gap:3px;align-items:center;justify-content:center}.skr i .tl{--w:26px}
+.sk-cute .tl.b{background:radial-gradient(circle at 50% 50%,#fff 0 1.5px,transparent 2px) 0 0/6px 6px,#f17aa8;box-shadow:inset 0 0 0 1px #fff,inset 0 0 0 2px #f8b6cf,0 1px 2px #0005}
+.sk-cool .tl.b{background:repeating-linear-gradient(45deg,#d9ad4f22 0 2px,transparent 2px 5px),#121722;box-shadow:inset 0 0 0 1px #d9ad4f,inset 0 0 0 2px #121722,inset 0 0 0 3px #3fd2ff66,0 1px 2px #0008}
+/* 縦の狭い画面：上のボタン列を1行に収める */
+@media (max-width:420px){#top h1{display:none}#top{flex-wrap:nowrap;gap:5px}}
 /* 横画面：左に卓、右に案内とボタン、下に手牌 */
 @media (orientation:landscape){
  #top{position:absolute;right:6px;top:0;z-index:3;justify-content:flex-end;max-width:40%}
@@ -104,7 +108,7 @@ dialog table{border-collapse:collapse;font-size:13px;margin:4px 0}dialog td,dial
 </head>
 <body>
 <div id="felt">
- <div id="top"><h1>日本麻雀</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">遊び方</button></div>
+ <div id="top"><h1>日本麻雀</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">ルール</button></div>
  <main id="tb">
   <div id="sq">
    <div class="rv" id="r0"></div><div class="rv" id="r1"></div><div class="rv" id="r2"></div><div class="rv" id="r3"></div>
@@ -118,14 +122,14 @@ dialog table{border-collapse:collapse;font-size:13px;margin:4px 0}dialog td,dial
 </div>
 
 <dialog id="dr">
- <h2>遊び方</h2>
+ <h2>ルール</h2>
  <p>4人で打つ日本の麻雀（リーチ麻雀）です。みんな25000点から始め、アガって点をもらい、最後に点の多い順に順位がつきます。</p>
  <h3>1局の流れ</h3>
  <p>一人13枚ずつ配ります。自分の番になったら山から1枚引き（ツモ）、いらない牌を1枚捨てます。これをくり返し、14枚で「アガリの形」と「役」がそろったらアガリです。</p>
  <p>アガリの形は、<b>3枚の組（面子）4つ＋同じ牌2枚（雀頭）1つ</b>。組は同じ牌3枚（刻子）か、同じ色の連続した3枚（順子）。ほかに七対子（2枚組7つ）と国士無双があります。</p>
  <p>人が捨てた牌でアガるのが「ロン」（捨てた人が全部払う）、自分で引いてアガるのが「ツモ」（3人で分けて払う）。<b>役が1つもないとアガれません</b>（ドラは役になりません）。</p>
  <h3>鳴き（ポン・チー・カン）</h3>
- <p>人の捨て牌をもらって組を作れます。ポン＝同じ牌2枚を持っていれば、だれの捨て牌でも。チー＝左の人（上家）の捨て牌で順子を作る。カン＝同じ牌4枚の組（引いた牌で作る暗槓、ポンに足す加槓、捨て牌でする明槓）。カンすると王牌から1枚引き（嶺上）、ドラが1つ増えます。</p>
+ <p>人の捨て牌をもらって組を作れます。ポン＝同じ牌2枚を持っていれば、誰の捨て牌でも。チー＝左の人（上家）の捨て牌で順子を作る。カン＝同じ牌4枚の組（引いた牌で作る暗槓、ポンに足す加槓、捨て牌でする明槓）。カンすると王牌から1枚引き（嶺上）、ドラが1つ増えます。</p>
  <p>鳴くと「門前（鳴いていない）」でしかつかない役がなくなり、いくつかの役は1翻下がります。鳴いたタンヤオ（喰いタン）はあり。鳴いた牌と同じ牌・すじの牌をすぐ捨てる「喰い替え」はできません。</p>
  <h3>リーチ</h3>
  <p>鳴かずにテンパイ（あと1枚でアガリ）したら、1000点を出して「リーチ」と言えます。それからは引いた牌をそのまま捨て、手は変えられません。リーチで1翻、1巡以内にアガれば「一発」、アガったら「裏ドラ」もめくります。出した1000点（供託）は、次にアガった人がもらいます。</p>
@@ -134,17 +138,19 @@ dialog table{border-collapse:collapse;font-size:13px;margin:4px 0}dialog td,dial
  <h3>ドラ</h3>
  <p>王牌でめくった牌（表示牌）の<b>次の牌</b>がドラで、1枚ごとに1翻。数牌は 9の次が1、風は 東→南→西→北→東、三元牌は 白→發→中→白。赤い5（萬・筒・索に各1枚）もドラです。</p>
  <h3>流局と親</h3>
- <p>山がなくなるまでだれもアガらなければ流局。テンパイの人が、ノーテンの人から合わせて3000点をもらいます。親がアガるかテンパイなら、親が続きます（連荘）。続くたび「本場」が1つ増え、1本場ごとにアガリ点が300点増えます。ロンは同時に2人できるときは、捨てた人の次の人が優先（頭ハネ）。</p>
+ <p>山がなくなるまで誰もアガらなければ流局。テンパイの人が、ノーテンの人から合わせて3000点をもらいます。親がアガるかテンパイなら、親が続きます（連荘）。続くたび「本場」が1つ増え、1本場ごとにアガリ点が300点増えます。ロンが同時に2人できるときは、捨てた人の次の人が優先（頭ハネ）。</p>
+ <h3>3人打ち（三麻）</h3>
+ <p>ロビーで「3人打ち」を選ぶと三人麻雀になります。採っているルール：萬子の2〜8を抜いた108枚（1萬の次のドラは9萬）。チーはなし。北は「北を抜く」で横に出すと抜きドラ1枚（1翻）になり、代わりに1枚引きます（その牌でツモれば嶺上開花）。抜いた北でロンはできません。35000点持ち。ツモ損なし（子のツモは親が2.5倍・子が1.5倍を払い、ロンと同じ点になる）。1本場はロンで200点・ツモで1人100点。東風戦は東1〜3局、半荘戦は東南の6局。</p>
  <h3>終わり</h3>
- <p>東風戦は東1局〜東4局、半荘戦は東南の8局。だれかの点が0点より少なくなったら、そこで終わります。最後の局で親がアガって1位なら、そこで終わります。</p>
+ <p>東風戦は東1局〜東4局、半荘戦は東南の8局。誰かの点が0点より少なくなったら、そこで終わります。最後の局で親がアガって1位なら、そこで終わります。</p>
  <h3>点数</h3>
  <p>点は「翻（役の合計）」と「符（手の形）」で決まります。符は20から始め、鳴かずにロンで＋10、ツモで＋2、刻子（字牌・1・9は倍、鳴かずなら倍、カンは4倍）、待ちの形などを足して10の位に切り上げ。この画面で自動で計算します。</p>
  <table><tr><th>子のロン</th><th>1翻</th><th>2翻</th><th>3翻</th><th>4翻</th></tr><tr><th>30符</th><td>1000</td><td>2000</td><td>3900</td><td>7700</td></tr><tr><th>40符</th><td>1300</td><td>2600</td><td>5200</td><td>8000</td></tr></table>
  <p>5翻＝満貫 8000、6〜7翻＝跳満 12000、8〜10翻＝倍満 16000、11〜12翻＝三倍満 24000、13翻以上（数え役満）・役満＝32000。親はどれも1.5倍。</p>
  <h3>役の一覧</h3>
  <div id="yks"></div>
- <h3>見た目（卓と牌の裏）</h3>
- <p>あなたの画面だけが変わります。</p>
+ <h3>テーマ（卓と牌の裏）</h3>
+ <p>この端末の表示だけが変わります。同じ卓の相手には反映されません。</p>
  <div class="skr"></div>
  <h3>操作</h3>
  <p>捨てる牌をタップすると少し浮きます。もう一度タップすると捨てます。ポン・チー・カン・ロン・ツモ・リーチのボタンは、できるときだけ出ます。テンパイすると、左下に待ちの牌が出ます。</p>
@@ -153,26 +159,28 @@ dialog table{border-collapse:collapse;font-size:13px;margin:4px 0}dialog td,dial
  <div class="btns"><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
- <h2>難易度</h2>
- <div class="lvs">
-  <button data-lv="0"><b>かんたん</b><span>テンパイに近づくことだけ考えて打ちます。役がなくても鳴き、危ない牌も気にしません</span></button>
-  <button data-lv="1"><b>ふつう</b><span>受け入れの多い牌を残し、役牌や喰いタンで鳴きます。リーチされて手が遠いときは、通った牌を切ります</span></button>
-  <button data-lv="2"><b>むずかしい</b><span>見えている牌を数えて受け入れと待ちの広さで選び、リーチや鳴いた相手には、通った牌・すじ・壁から安全な牌を選んで押し引きします。相手の手牌はのぞきません</span></button>
- </div>
- <p>変えると、いまの局から効きます。</p>
+ <h2>CPUの強さ</h2>
+ <p>CPUの席ごとに選べます。</p>
+ <div id="lvr"></div>
+ <p><b>初級</b>：テンパイに近づくことだけ考えて打ちます。役がなくても鳴き、危ない牌も気にしません。</p>
+ <p><b>中級</b>：受け入れの多い牌を残し、役牌や喰いタンで鳴きます。リーチされて手が遠いときは、通った牌を切ります。</p>
+ <p><b>上級</b>：見えている牌を数えて受け入れと待ちの広さで選び、リーチや鳴いた相手には、通った牌・すじ・壁から安全な牌を選んで押し引きします。相手の手牌はのぞきません。</p>
+ <p>変更は現在の局から反映されます。</p>
  <div class="btns"><button id="dlc">閉じる</button></div>
 </dialog>
 <dialog id="dlb">
  <h2>日本麻雀</h2>
  <label class="nmr">名前 <input id="nmi" maxlength="8" autocomplete="off" placeholder="あなた"></label>
+ <h3>人数（新しく始めるとき）</h3>
+ <div class="lvs tbs" id="pns"><button data-pn="4"><b>4人打ち</b><span>25000点持ち</span></button><button data-pn="3"><b>3人打ち（三麻）</b><span>35000点持ち</span></button></div>
  <h3>長さ（新しく始めるとき）</h3>
- <div class="lvs tbs" id="lns"><button data-len="1"><b>東風戦</b><span>東1〜4局</span></button><button data-len="2"><b>半荘戦</b><span>東南の8局</span></button></div>
- <h3>見た目（卓と牌の裏）</h3>
+ <div class="lvs tbs" id="lns"><button data-len="1"><b>東風戦</b><span>東場だけ</span></button><button data-len="2"><b>半荘戦</b><span>東場と南場</span></button></div>
+ <h3>テーマ（卓と牌の裏）</h3>
  <div class="skr"></div>
  <div class="btns" id="lbcr"><button id="lbc">閉じて対局に戻る</button></div>
- <div class="btns"><button class="sub" id="home">← ほかのゲーム</button><button class="sub" id="solo">1人で遊ぶ（通信なし）</button></div>
- <h3>みんなで遊ぶ：卓を選ぶ</h3>
- <p>空いた席に座ると、その席のCPUと交代します（途中からなら手牌を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
+ <div class="btns"><button class="sub" id="home">← ほかのゲーム</button><button class="sub" id="solo">1人で対局（CPU戦）</button></div>
+ <h3>オンライン対戦：卓を選ぶ</h3>
+ <p>卓1・卓2は4人打ち、卓3・卓4は3人打ちです。空席に着くと、その席のCPUと交代します（途中からなら手牌を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs tbs" id="tbs"></div>
 </dialog>
 <script src="net.js"></script>
@@ -187,7 +195,7 @@ const isTerm=k=>k<27&&(k%9==0||k%9==8);
 const YAO13=[0,8,9,17,18,26,27,28,29,30,31,32,33];
 const GREEN=[19,20,21,23,25,32];
 const cnt34=ids=>{const c=Array(34).fill(0);for(const x of ids)c[x>>2]++;return c};
-const doraOf=k=>k<27?Math.floor(k/9)*9+(k%9+1)%9:k<31?27+(k-26)%4:31+(k-30)%3;
+const doraOf=(k,s3)=>s3&&k<9?(k?0:8):k<27?Math.floor(k/9)*9+(k%9+1)%9:k<31?27+(k-26)%4:31+(k-30)%3;
 const sortT=a=>a.sort((x,y)=>x-y);
 const r100=x=>Math.ceil(x/100)*100;
 // 「123m0p11z」の書き方から牌を作る（0＝赤5、z は 1東2南3西4北5白6發7中）
@@ -272,7 +280,8 @@ function decs(c,need){
 function baseOf(han,fu){if(han>=13)return 8000;if(han>=11)return 6000;if(han>=8)return 4000;if(han>=6)return 3000;const b=fu*2**(han+2);return han>=5||b>=2000?2000:b}
 const LVN={2000:'満貫',3000:'跳満',4000:'倍満',6000:'三倍満',8000:'数え役満'};
 // 支払い：ron＝放銃者が払う点、tsumo＝[子の払い, 親の払い]（親のアガリなら全員 oya 分）
-function pays(base,oya){return{ron:r100(base*(oya?6:4)),ko:r100(base*(oya?2:1)),oya:r100(base*2)}}
+// 三麻はツモ損なし：北家の分を親と子で折半（子のアガリ：親2.5倍・子1.5倍、親のアガリ：子3倍ずつ）
+function pays(base,oya,s3){const ron=r100(base*(oya?6:4));return s3?{ron,ko:r100(base*1.5),oya:r100(base*(oya?3:2.5))}:{ron,ko:r100(base*(oya?2:1)),oya:r100(base*2)}}
 const WN=['東','南','西','北'];
 // o={hand（手の中の牌。アガリ牌を含む）,melds,win,tsumo,sw,rw（自風・場風の種類）,riichi(0/1/2),ipp,haitei,houtei,rinshan,chankan,tenhou,chiihou,dora,ura（表示牌）,oya}
 function score(o){
@@ -296,15 +305,16 @@ function score(o){
  if(kinds.every(k=>!isYao(k)))cm.push(['断幺九',1]);
  if(suits.size==1)cm.push(hon?['混一色',menzen?3:2]:['清一色',menzen?6:5]);
  if(kinds.every(isYao)&&hon&&suits.size)cm.push(['混老頭',2]);
- const dn=o.dora.reduce((s,d)=>s+ca[doraOf(kd(d))],0),un=(o.ura||[]).reduce((s,d)=>s+ca[doraOf(kd(d))],0),an=all.filter(isRed).length;
+ const kn=o.kita||0,dc=d=>{const k=doraOf(kd(d),o.s3);return ca[k]+(k==30?kn:0)};
+ const dn=o.dora.reduce((s,d)=>s+dc(d),0),un=(o.ura||[]).reduce((s,d)=>s+dc(d),0),an=all.filter(isRed).length;
  const cands=[];
  const fin=(ys,ym,fu)=>{
   ym=cy.concat(ym);
   if(ym.length){const n=ym.reduce((s,y)=>s+y[1],0);cands.push({yaku:ym.map(([a])=>[a,'役満']),han:13*n,fu:0,ym:n,base:8000*n,label:n>1?n+'倍役満':'役満'});return}
   ys=cm.concat(ys);
   const han0=ys.reduce((s,y)=>s+y[1],0);if(!han0)return;
-  if(dn)ys.push(['ドラ',dn]);if(un)ys.push(['裏ドラ',un]);if(an)ys.push(['赤ドラ',an]);
-  const han=han0+dn+un+an,base=baseOf(han,fu);
+  if(dn)ys.push(['ドラ',dn]);if(un)ys.push(['裏ドラ',un]);if(an)ys.push(['赤ドラ',an]);if(kn)ys.push(['抜きドラ',kn]);
+  const han=han0+dn+un+an+kn,base=baseOf(han,fu);
   cands.push({yaku:ys,han,fu,ym:0,base,label:LVN[base]||''});
  };
  // 国士無双
@@ -356,31 +366,32 @@ function score(o){
  }
  if(!cands.length)return null;
  cands.sort((a,b)=>b.base-a.base||b.han-a.han||b.fu-a.fu);
- const r=cands[0];r.pay=pays(r.base,o.oya);
+ const r=cands[0];r.pay=pays(r.base,o.oya,o.s3);
  return r;
 }
 
 // ── 局の進行（画面にもシミュレーションにも使う） ──
-const sw=(S,p)=>27+(p-S.oya+4)%4;
+const sw=(S,p)=>27+(p-S.oya+S.n)%S.n;
+const Z=S=>Array(S.n).fill(0);
 const menz=(S,p)=>S.melds[p].every(m=>m.t=='ankan');
-function newGame(len,rnd=Math.random){
- const S={v:0,len,kyoku:0,honba:0,kyotaku:0,score:[25000,25000,25000,25000],base:Math.floor(rnd()*4),fin:null};
+// n＝4（4人打ち）か3（三麻：萬子の2〜8を抜く・北は抜きドラ・チーなし・35000点持ち）
+function newGame(len,rnd=Math.random,n=4){
+ const S={v:0,n,len,kyoku:0,honba:0,kyotaku:0,score:Array(n).fill(n==3?35000:25000),base:Math.floor(rnd()*n),fin:null};
  deal(S,rnd);return S;
 }
 function deal(S,rnd=Math.random){
- const w=[...Array(136).keys()];
+ const w=[...Array(136).keys()].filter(x=>S.n==4||kd(x)<1||kd(x)>7);
  for(let i=w.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[w[i],w[j]]=[w[j],w[i]]}
  S.dead=w.splice(0,14);S.live=w;
- S.oya=(S.base+S.kyoku)%4;S.rw=27+Math.floor(S.kyoku/4);
- S.hands=[0,1,2,3].map(()=>sortT(S.live.splice(0,13)));
- S.melds=[[],[],[],[]];S.river=[[],[],[],[]];
- S.riichi=[0,0,0,0];S.ipp=[0,0,0,0];S.tf=[0,0,0,0];S.rf=[0,0,0,0];S.first=[1,1,1,1];
+ S.oya=(S.base+S.kyoku)%S.n;S.rw=27+Math.floor(S.kyoku/S.n);
+ S.hands=Z(S).map(()=>sortT(S.live.splice(0,13)));
+ S.melds=Z(S).map(()=>[]);S.river=Z(S).map(()=>[]);S.kita=Z(S).map(()=>[]);
+ S.riichi=Z(S);S.ipp=Z(S);S.tf=Z(S);S.rf=Z(S);S.first=Z(S).map(()=>1);
  S.kans=0;S.kanP=0;S.nDora=1;S.rpend=-1;S.nd=0;S.ask=null;S.ans=null;S.ck=0;S.res=null;S.shout=null;S.last=null;S.kk=null;
  draw(S,S.oya,false);
 }
 function draw(S,p,rin){
- const id=rin?S.dead[S.kans-1]:S.live.shift();
- if(rin)S.live.pop(); // 王牌は14枚のまま：嶺上で取った分、山の最後を王牌へ回す
+ const id=rin?S.live.pop():S.live.shift(); // 嶺上（カン・北抜きの補充）：王牌は14枚のままなので、山の最後の1枚を取るのと同じ
  S.hands[p].push(id);S.drawn=id;S.turn=p;S.phase='turn';S.rin=rin?1:0;S.kk=null;
  if(!rin)S.shout=null;
 }
@@ -389,13 +400,14 @@ function ctx(S,q,id,tsumo,ck){
  return{hand:tsumo?S.hands[q].slice():S.hands[q].concat([id]),melds:S.melds[q],win:id,tsumo,sw:sw(S,q),rw:S.rw,riichi:S.riichi[q],ipp:S.ipp[q],
   haitei:tsumo&&!S.rin&&!S.live.length,houtei:!tsumo&&!ck&&!S.live.length,rinshan:tsumo&&!!S.rin,chankan:!!ck,
   tenhou:tsumo&&S.first[q]&&q==S.oya,chiihou:tsumo&&S.first[q]&&q!=S.oya,
-  dora:doraInd(S),ura:S.riichi[q]?S.dead.slice(9,9+S.nDora):[],oya:q==S.oya};
+  dora:doraInd(S),ura:S.riichi[q]?S.dead.slice(9,9+S.nDora):[],oya:q==S.oya,s3:S.n==3,kita:S.kita?S.kita[q].length:0};
 }
 const furiten=(S,q,ws)=>S.rf[q]||S.tf[q]||S.river[q].some(e=>ws.includes(kd(e.id)));
 // 手番の人ができること
 function turnOpts(S,p){
- const h=S.hands[p],c=cnt34(h),nm=S.melds[p].length,o={tsumo:false,riichi:[],kan:[]};
+ const h=S.hands[p],c=cnt34(h),nm=S.melds[p].length,o={tsumo:false,riichi:[],kan:[],kita:false};
  if(S.drawn==null)return o;
+ o.kita=S.n==3&&S.live.length>0&&c[30]>0;
  o.tsumo=!!score(ctx(S,p,S.drawn,true));
  if(!S.riichi[p]&&menz(S,p)&&S.score[p]>=1000&&S.live.length>=4){
   const seen=new Set();
@@ -424,7 +436,7 @@ function callOpts(S,q,id,p,ck){
  const pick=kk=>{const a=h.filter(x=>kd(x)==kk);return a.find(isRed)??a[0]};
  if(c[k]>=2){const u=h.filter(x=>kd(x)==k).slice(0,2);if(ok(u,[k]))o.push({t:'pon'})}
  if(c[k]==3&&S.kans<4)o.push({t:'kan'});
- if(q==(p+1)%4&&k<27){
+ if(S.n==4&&q==(p+1)%4&&k<27){
   const n=k%9;
   for(const[a,b]of[[-2,-1],[-1,1],[1,2]]){
    if(n+a<0||n+b>8||!c[k+a]||!c[k+b])continue;
@@ -447,7 +459,7 @@ function discard(S,p,id,riichi){
 }
 function askAll(S,p,id,ck){
  const ask={};
- for(let i=1;i<4;i++){const q=(p+i)%4,o=callOpts(S,q,id,p,ck);if(o.length)ask[q]=o}
+ for(let i=1;i<S.n;i++){const q=(p+i)%S.n,o=callOpts(S,q,id,p,ck);if(o.length)ask[q]=o}
  S.ask=ask;S.ans={};S.phase='call';
  if(!Object.keys(ask).length)resolve(S);
 }
@@ -455,18 +467,18 @@ function askAll(S,p,id,ck){
 function resolve(S,ai=aiCall){
  const p=S.last.p,id=S.last.id,k=kd(id),A=S.ans;
  for(const q in S.ask)if(A[q]===undefined)A[q]=ai(S,+q,S.ask[q]);
- const ord=[1,2,3].map(i=>(p+i)%4);
+ const ord=Z(S).slice(1).map((_,i)=>(p+i+1)%S.n);
  const rq=ord.find(q=>A[q]&&A[q].t=='ron');
  S.ask=null;S.ans=null;
  if(rq!=null)return agari(S,rq,p,id,S.ck);
  // 見逃し：同巡内フリテン（リーチ中はずっと）
  for(const q of ord)if(waits(cnt34(S.hands[q]),S.melds[q]).includes(k)){S.tf[q]=1;if(S.riichi[q])S.rf[q]=1}
- if(S.ck){S.ck=0;S.kans++;S.kanP++;S.ipp=[0,0,0,0];return draw(S,p,true)}
+ if(S.ck){S.ck=0;S.kans++;S.kanP++;S.ipp=Z(S);return draw(S,p,true)}
  if(S.rpend>=0){const q=S.rpend;S.riichi[q]=S.rdbl;S.score[q]-=1000;S.kyotaku++;S.ipp[q]=1;S.rpend=-1;S.rAt=S.rAt||[-1,-1,-1,-1];S.rAt[q]=S.nd-1}
  const cq=ord.find(q=>A[q]&&(A[q].t=='pon'||A[q].t=='kan'))??ord.find(q=>A[q]&&A[q].t=='chi');
- if(cq==null){if(!S.live.length)return ryuu(S);return draw(S,(p+1)%4,false)}
+ if(cq==null){if(!S.live.length)return ryuu(S);return draw(S,(p+1)%S.n,false)}
  const a=A[cq],h=S.hands[cq];
- S.river[p][S.river[p].length-1].c=1;S.first=[0,0,0,0];S.ipp=[0,0,0,0];
+ S.river[p][S.river[p].length-1].c=1;S.first=Z(S);S.ipp=Z(S);
  const take=ids=>{for(const x of ids)h.splice(h.indexOf(x),1)};
  if(a.t=='chi'){
   take(a.u);S.melds[cq].push({t:'chi',ids:[id,...a.u],from:p});
@@ -480,7 +492,12 @@ function resolve(S,ai=aiCall){
 }
 function ankan(S,p,k){
  const h=S.hands[p],u=h.filter(x=>kd(x)==k);for(const x of u)h.splice(h.indexOf(x),1);
- S.melds[p].push({t:'ankan',ids:u});S.kans++;S.nDora++;S.first=[0,0,0,0];S.ipp=[0,0,0,0];S.shout={p,txt:'カン'};
+ S.melds[p].push({t:'ankan',ids:u});S.kans++;S.nDora++;S.first=Z(S);S.ipp=Z(S);S.shout={p,txt:'カン'};
+ draw(S,p,true);
+}
+// 北抜き（三麻）：北を横に出して抜きドラ1枚、補充を引く
+function kita(S,p){
+ const h=S.hands[p],id=h.find(x=>kd(x)==30);h.splice(h.indexOf(id),1);S.kita[p].push(id);S.shout={p,txt:'北'};S.first=Z(S);
  draw(S,p,true);
 }
 function kakan(S,p,k){
@@ -490,27 +507,27 @@ function kakan(S,p,k){
  askAll(S,p,id,true);
 }
 function agari(S,w,from,id,ck){
- const tsumo=from<0,r=score(ctx(S,w,id,tsumo,ck)),d=[0,0,0,0],h=S.honba;
- if(tsumo){for(let q=0;q<4;q++)if(q!=w){const x=(w==S.oya||q==S.oya?r.pay.oya:r.pay.ko)+100*h;d[q]-=x;d[w]+=x}}
- else{const x=r.pay.ron+300*h;d[from]-=x;d[w]+=x}
+ const tsumo=from<0,r=score(ctx(S,w,id,tsumo,ck)),d=Z(S),h=S.honba,hr=(S.n==3?200:300)*h;
+ if(tsumo){for(let q=0;q<S.n;q++)if(q!=w){const x=(w==S.oya||q==S.oya?r.pay.oya:r.pay.ko)+100*h;d[q]-=x;d[w]+=x}}
+ else{const x=r.pay.ron+hr;d[from]-=x;d[w]+=x}
  S.rpend=-1; // 立直宣言牌でロンされたら、その立直は不成立（供託なし）
  d[w]+=S.kyotaku*1000;const kt=S.kyotaku;S.kyotaku=0;
  d.forEach((x,q)=>S.score[q]+=x);
  const hand=tsumo?S.hands[w].filter(x=>x!=id):S.hands[w].slice();
- S.res={t:'agari',w,from,tsumo,yaku:r.yaku,han:r.han,fu:r.fu,ym:r.ym,label:r.label,pts:tsumo?d[w]-kt*1000:r.pay.ron+300*h,d,hand:sortT(hand),melds:S.melds[w],win:id,dora:doraInd(S),ura:S.riichi[w]?S.dead.slice(9,9+S.nDora):[],honba:h,kt,k:Date.now()+Math.random()};
+ S.res={t:'agari',w,from,tsumo,yaku:r.yaku,han:r.han,fu:r.fu,ym:r.ym,label:r.label,pts:tsumo?d[w]-kt*1000:r.pay.ron+hr,kita:S.kita?S.kita[w].slice():[],d,hand:sortT(hand),melds:S.melds[w],win:id,dora:doraInd(S),ura:S.riichi[w]?S.dead.slice(9,9+S.nDora):[],honba:h,kt,k:Date.now()+Math.random()};
  S.after={ren:w==S.oya,draw:0};
  S.phase='over';S.turn=-1;S.shout={p:w,txt:tsumo?'ツモ':'ロン'};
 }
 function ryuu(S){
- const ten=[0,1,2,3].map(q=>waits(cnt34(S.hands[q]),S.melds[q]).length>0?1:0),n=ten.reduce((a,b)=>a+b,0),d=[0,0,0,0];
- if(n&&n<4)for(let q=0;q<4;q++)d[q]=ten[q]?3000/n:-3000/(4-n);
+ const ten=S.hands.map((h,q)=>waits(cnt34(h),S.melds[q]).length>0?1:0),n=ten.reduce((a,b)=>a+b,0),d=Z(S);
+ if(n&&n<S.n)for(let q=0;q<S.n;q++)d[q]=ten[q]?3000/n:-3000/(S.n-n);
  d.forEach((x,q)=>S.score[q]+=x);
  S.res={t:'ryuu',ten,d,hands:S.hands.map(h=>h.slice()),k:Date.now()+Math.random()};
  S.after={ren:!!ten[S.oya],draw:1};
  S.phase='over';S.turn=-1;
 }
 function nextKyoku(S,rnd=Math.random){
- const a=S.after,last=S.len*4-1;
+ const a=S.after,last=S.len*S.n-1;
  const allLast=S.kyoku==last;
  if(a.ren)S.honba++;else{S.kyoku++;S.honba=a.draw?S.honba+1:0}
  const top=rank(S)[0];
@@ -521,14 +538,17 @@ function nextKyoku(S,rnd=Math.random){
  deal(S,rnd);
 }
 // 順位：点の多い順。同点は最初の親に近い席が上
-const rank=S=>[0,1,2,3].sort((a,b)=>S.score[b]-S.score[a]||(a-S.base+4)%4-(b-S.base+4)%4);
+const rank=S=>[...Array(S.n).keys()].sort((a,b)=>S.score[b]-S.score[a]||(a-S.base+S.n)%S.n-(b-S.base+S.n)%S.n);
 
 // ── CPU ──
-const LVOF=(S,p)=>S.lvs?S.lvs[p]:S.lv??1;
+// 席ごとの段（S.lvs[席]＝0初級・1中級・2上級。のちに 'p:<名前>' も入る。数でなければ中級）
+const LVOF=(S,p)=>{const v=S.lvs?S.lvs[p]:1;return typeof v=='number'?v:1};
+// 人の手番で「この段の CPU ならどうするか」（opts を渡せば鳴きの判断）
+function aiAs(S,p,lv,opts){const o=S.lvs;S.lvs=(o||Z(S).map(()=>1)).slice();S.lvs[p]=lv;try{return opts?aiCall(S,p,opts):aiTurn(S,p)}finally{S.lvs=o}}
 function vis(S,p){
  const v=Array(34).fill(0);
  for(const id of S.hands[p])v[kd(id)]++;
- for(let q=0;q<4;q++){for(const e of S.river[q])if(!e.c)v[kd(e.id)]++;for(const m of S.melds[q])for(const id of m.ids)v[kd(id)]++}
+ for(let q=0;q<S.n;q++){if(S.kita)for(const id of S.kita[q])v[kd(id)]++;for(const e of S.river[q])if(!e.c)v[kd(e.id)]++;for(const m of S.melds[q])for(const id of m.ids)v[kd(id)]++}
  for(const id of doraInd(S))v[kd(id)]++;
  return v;
 }
@@ -559,14 +579,14 @@ function dangerOf(S,p,q,k,V){
  // 壁：両面で待てないなら低く
  const can=(a,b)=>a>=0&&b<=8&&V[s+a]<4&&V[s+b]<4;
  if(!(can(n+1,n+2)||can(n-2,n-1)))d=Math.min(d,2.5);
- if(doraInd(S).some(x=>doraOf(kd(x))==k))d*=1.3;
+ if(doraInd(S).some(x=>doraOf(kd(x),S.n==3)==k))d*=1.3;
  return d;
 }
 function tileVal(S,p,k,c,path){
  let v=0;
  if(k>=27){const Y=[31,32,33,sw(S,p),S.rw];v=Y.includes(k)?(c[k]>=2?6:1.5):0;if(c[k]>=2)v+=3}
  else{const n=k%9;v=[0,1,2,3,3,3,2,1,0][n]*.4;for(const d of[-2,-1,1,2])if(n+d>=0&&n+d<=8&&c[k+d])v+=d*d==1?1:.6;if(c[k]>=2)v+=1.2}
- if(doraInd(S).some(x=>doraOf(kd(x))==k))v+=2.5;
+ if(doraInd(S).some(x=>doraOf(kd(x),S.n==3)==k))v+=2.5;
  if(path=='tan'&&isYao(k))v-=8;
  if(path&&path.startsWith('hon')&&k<27&&Math.floor(k/9)!=+path[3])v-=8;
  return v;
@@ -615,7 +635,7 @@ function aiDiscard(S,p){
   cand.splice(0,top.length,...top);
  }
  // 押し引き
- const th=[0,1,2,3].filter(q=>q!=p&&(S.riichi[q]||S.rpend==q||(lv>=2&&S.melds[q].length>=3)));
+ const th=Z(S).map((_,i)=>i).filter(q=>q!=p&&(S.riichi[q]||S.rpend==q||(lv>=2&&S.melds[q].length>=3)));
  if(!th.length)return cand[0].id;
  const risk=k=>th.reduce((s,q)=>s+dangerOf(S,p,q,k,V)*(S.riichi[q]?1:.5),0);
  for(const x of cand)x.r=risk(x.k);
@@ -624,7 +644,7 @@ function aiDiscard(S,p){
   if(best.sh>=2){const g=cand.find(x=>x.r==0);if(g)return g.id}
   return best.id;
  }
- const dn=h.filter(x=>doraInd(S).some(d=>doraOf(kd(d))==kd(x))).length+h.filter(isRed).length+S.melds[p].flatMap(m=>m.ids).filter(isRed).length;
+ const dn=h.filter(x=>doraInd(S).some(d=>doraOf(kd(d),S.n==3)==kd(x))).length+h.filter(isRed).length+S.melds[p].flatMap(m=>m.ids).filter(isRed).length;
  const big=dn>=2||p==S.oya,lim=best.sh==0?(best.u>=4||big?13:7):best.sh==1?(big?5:2.5):1;
  if(best.r<=lim)return best.id;
  const keep=cand.filter(x=>x.sh<=best.sh).sort((a,b)=>a.r-b.r||b.u-a.u)[0];
@@ -634,11 +654,12 @@ function aiDiscard(S,p){
 function aiTurn(S,p){
  const lv=LVOF(S,p),o=turnOpts(S,p);
  if(o.tsumo)return{t:'tsumo'};
+ if(o.kita)return{t:'kita'};
  if(S.riichi[p]){const a=o.kan.find(x=>x.t=='ankan');if(a&&lv>=1)return a;return{t:'discard',id:S.drawn}}
  if(lv>=1){
   const c=cnt34(S.hands[p]),sh=shanten(c,S.melds[p].length);
   for(const x of o.kan){
-   if(x.t=='kakan'){if(![0,1,2,3].some(q=>S.riichi[q]))return x;continue}
+   if(x.t=='kakan'){if(!S.riichi.some(x=>x))return x;continue}
    const d=c.slice();d[x.k]=0;if(shanten(d,S.melds[p].length+1)<=sh)return x;
   }
  }
@@ -649,7 +670,7 @@ function aiCall(S,q,opts){
  if(opts.some(o=>o.t=='ron'))return{t:'ron'};
  const lv=LVOF(S,q),h=S.hands[q],nm=S.melds[q].length,c=cnt34(h),cur=shanten(c,nm),k=kd(S.last.id);
  const Y=[31,32,33,sw(S,q),S.rw];
- const th=[0,1,2,3].some(x=>x!=q&&S.riichi[x]);
+ const th=S.riichi.some((x,i)=>i!=q&&x);
  let best=null,bs=99;
  for(const o of opts){
   if(o.t=='kan'||o.t=='ron')continue;
@@ -675,11 +696,12 @@ function cpuStep(S){
  if(a.t=='tsumo')agari(S,p,-1,S.drawn,0);
  else if(a.t=='ankan')ankan(S,p,a.k);
  else if(a.t=='kakan')kakan(S,p,a.k);
+ else if(a.t=='kita')kita(S,p);
  else discard(S,p,a.id,a.riichi);
 }
 //LOGIC-END
 const $=s=>document.querySelector(s);
-const CPU=['ケン','リュウ','ハナ','ユキ'],LV=['かんたん','ふつう','むずかしい'];
+const CPU=['ケン','リュウ','ハナ','ユキ'],LV=['初級','中級','上級'];
 let S=null,ME=0,ON=null,timer=0,sel=null,rmode=0,kpick=0,hideRes=0,run=0,stopLob=null;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
 const myName=()=>(ls('ddz-nm')||'').trim()||'あなた';
@@ -687,7 +709,11 @@ const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); // 名�
 const human=p=>ON?!!ON.seats[p]:p==ME;
 const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==ME?myName():CPU[p]);
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x); // CPU を動かすのは、座っている人のうち一番若い席の端末
-const loadLv=()=>{const v=ls('riichi-lv');return v!=null&&+v>=0&&+v<=2?+v:1};
+// CPU の強さは席ごと（0初級・1中級・2上級）。この端末に席ごとに残す
+const loadLvs=()=>{let a=null;try{a=JSON.parse(ls('riichi-lvs'))}catch(e){}return Array.isArray(a)&&a.length==4?a:[1,1,1,1]};
+const loadN=()=>ls('riichi-n')=='3'?3:4;
+const fresh=n=>{const g=newGame(loadLen(),Math.random,n);g.lvs=loadLvs().slice(0,n);return g};
+const pos=q=>{const r=(q-ME+S.n)%S.n;return S.n==3&&r==2?3:r};
 const loadLen=()=>ls('riichi-len')=='2'?2:1;
 // 見た目（スキン）：卓の色と牌の裏の色。localStorage 'ddz-skin' を全ゲームで共有
 function setSkin(k){
@@ -708,29 +734,32 @@ function tile(id,x='',side=0){
 // 鳴いた組：もらった牌を横に（上家＝左、対面＝真ん中、下家＝右）
 function meldHTML(m,q){
  if(m.t=='ankan')return`<span class="mld">${tile(-1)}${tile(m.ids[1])}${tile(m.ids[2])}${tile(-1)}</span>`;
- const rel=(m.from-q+4)%4,o=m.ids.slice(1).sort((a,b)=>a-b),pos=rel==3?0:rel==2?1:o.length;
+ const n=S.n,rel=(m.from-q+n)%n,o=m.ids.slice(1).sort((a,b)=>a-b),pos=rel==n-1?0:rel==2&&n==4?1:o.length;
  const parts=o.map(x=>tile(x));parts.splice(pos,0,tile(m.ids[0],'',1));
  if(m.t=='kakan'){parts.splice(pos+1,1);parts[pos]=`<span style="display:flex;flex-direction:column">${tile(m.ids[3],'',1)}${tile(m.ids[0],'',1)}</span>`}
  return`<span class="mld">${parts.join('')}</span>`;
 }
-const RND=S=>['東','南','西','北'][Math.floor(S.kyoku/4)]+(S.kyoku%4+1)+'局';
+const RND=S=>['東','南','西','北'][Math.floor(S.kyoku/S.n)]+(S.kyoku%S.n+1)+'局';
+const lvLabel=()=>{const v=[...Array(S.n).keys()].filter(q=>!human(q)).map(q=>LVOF(S,q));return'CPU：'+(!v.length?'なし':v.every(x=>x==v[0])?LV[v[0]]:'席ごと')};
+const kitaHTML=q=>S.kita&&S.kita[q].length?`<span class="mld">${S.kita[q].map(x=>tile(x,'',1)).join('')}</span>`:'';
 const sgn=v=>(v>0?'＋':v<0?'−':'±')+Math.abs(v);
 
 function render(){
  if(!S)return;
  layout();
- $('#lvb').textContent='CPU：'+LV[S.lv??1];
+ $('#lvb').textContent=lvLabel();
+ if(S.n==3){for(const x of['#r2','#l2','#c2'])$(x).innerHTML='';$('#c2').className='cor';$('#l2').className='sl'}
  $('#top h1').textContent=ON?'卓'+ON.t:'日本麻雀';$('#rst').hidden=!!ON;
  const live=S.phase=='turn'||S.phase=='call';
- for(let q=0;q<4;q++){
-  const r=(q-ME+4)%4,ri=S.river[q];
+ for(let q=0;q<S.n;q++){
+  const r=pos(q),ri=S.river[q];
   const lastI=S.last&&S.last.p==q&&S.phase=='call'?ri.length-1:-1;
   $('#r'+r).innerHTML=ri.map((e,i)=>tile(e.id,(e.c?'cl ':'')+(i==lastI?'ls':''),e.r)).join('');
-  const w=(q-S.oya+4)%4;
+  const w=(q-S.oya+S.n)%S.n;
   $('#l'+r).className='sl'+(w==0?' oy':'')+(S.turn==q&&live?' tn':'');
   $('#l'+r).innerHTML=`<b>${WN[w]}</b><span>${S.score[q]}</span>${S.riichi[q]?'<i>リーチ</i>':''}`;
   const sh=S.shout&&S.shout.p==q?`<span class="bub y">${S.shout.txt}</span>`:'';
-  const ml=`<div class="ml">${S.melds[q].map(m=>meldHTML(m,q)).join('')}</div>`;
+  const ml=`<div class="ml">${S.melds[q].map(m=>meldHTML(m,q)).join('')}${kitaHTML(q)}</div>`;
   const hd=`<div class="hd"><div class="av c${q}">${nm(q)[0]}</div><div class="who"><span class="nm">${nm(q)}${human(q)?'':'<i class="cp">（CPU）</i>'}</span></div></div>`;
   const el=$('#c'+r);el.className='cor'+(S.turn==q&&live?' on':'');
   if(r==0){
@@ -761,7 +790,7 @@ function drawHand(){
  const o=my?turnOpts(S,ME):null;
  const ok=id=>!my||S.riichi[ME]?false:rmode?o.riichi.includes(kd(id)):!(S.kk||[]).includes(kd(id));
  const cls=id=>(sel===id?'up ':'')+(my&&!ok(id)&&!S.riichi[ME]?'dim':'');
- el.innerHTML=base.map(id=>tile(id,cls(id))).join('')+(dr!=null?tile(dr,cls(dr)+' nw'):'')+(S.melds[ME].length?`<span class="myml">${S.melds[ME].map(m=>meldHTML(m,ME)).join('')}</span>`:'');
+ el.innerHTML=base.map(id=>tile(id,cls(id))).join('')+(dr!=null?tile(dr,cls(dr)+' nw'):'')+(S.melds[ME].length||kitaHTML(ME)?`<span class="myml">${S.melds[ME].map(m=>meldHTML(m,ME)).join('')}${kitaHTML(ME)}</span>`:'');
 }
 function drawMsg(){
  let m='',s='',b='';
@@ -790,7 +819,8 @@ function drawMsg(){
    if(o.tsumo)B.push(`<button class="go" id="ts">ツモ</button>`);
    if(o.riichi.length)B.push(`<button class="go" id="ri">リーチ</button>`);
    if(o.kan.length)B.push(`<button id="kn">カン</button>`);
-   if(S.riichi[ME]&&(o.tsumo||o.kan.length))B.push(`<button class="bl" id="sk">スキップ</button>`);
+   if(o.kita)B.push(`<button id="kt">北を抜く</button>`);
+   if(S.riichi[ME]&&(o.tsumo||o.kan.length||o.kita))B.push(`<button class="bl" id="sk">スキップ</button>`);
    b=B.join('');
    m=S.riichi[ME]?'リーチ中':'あなたの番です';
    s=S.riichi[ME]?'引いた牌は自動で捨てます':sel!=null?'もう一度タップで捨てます':S.drawn==null?'鳴いたので1枚捨てます':'捨てる牌をタップ';
@@ -805,14 +835,14 @@ function drawRes(){
  const R=S.phase=='end'?S.fin:S.phase=='over'?S.res:null;
  if(!R||hideRes){el.hidden=true;return}
  el.hidden=false;if(el.dataset.k==R.k)return;el.dataset.k=R.k;
- const pl=d=>[0,1,2,3].map(q=>`<tr><td>${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}</td><td class="${d[q]>0?'plus':''}">${sgn(d[q])}</td></tr>`).join('');
+ const pl=d=>[...Array(S.n).keys()].map(q=>`<tr><td>${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}</td><td class="${d[q]>0?'plus':''}">${sgn(d[q])}</td></tr>`).join('');
  let h='',btn='次の局へ';
  if(S.phase=='end'){
   const r=R.rank.indexOf(ME)+1;
   h=`<h2 class="${r==1?'win':'lose'}">終局（${r}位）</h2><p class="sub">${S.len==1?'東風戦':'半荘戦'}が終わりました</p><table>${R.rank.map((q,i)=>`<tr><td>${i+1}位　${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}</td><td>${R.score[q]}</td></tr>`).join('')}</table>`;
   btn='もう一度';
  }else if(R.t=='ryuu'){
-  h=`<h2>流局</h2><p class="sub">${R.ten[S.oya]?'親がテンパイなので親が続きます':'親が交代します'}</p><table>${[0,1,2,3].map(q=>`<tr><td>${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}　${R.ten[q]?'テンパイ':'ノーテン'}</td><td>${sgn(R.d[q])}</td></tr>`).join('')}</table>`;
+  h=`<h2>流局</h2><p class="sub">${R.ten[S.oya]?'親がテンパイなので親が続きます':'親が交代します'}</p><table>${[...Array(S.n).keys()].map(q=>`<tr><td>${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}　${R.ten[q]?'テンパイ':'ノーテン'}</td><td>${sgn(R.d[q])}</td></tr>`).join('')}</table>`;
  }else{
   const me=R.w==ME,lost=R.from==ME;
   const win=R.tsumo?tile(R.win):tile(R.win);
@@ -839,10 +869,10 @@ function sched(){
  }
  if(S.phase!='turn')return;
  if(!human(S.turn)){if(drv())timer=setTimeout(()=>{if(S.phase=='turn'&&!human(S.turn)){cpuStep(S);go()}},650);return}
- if(S.turn==ME&&S.riichi[ME]){const o=turnOpts(S,ME);if(!o.tsumo&&!o.kan.length)timer=setTimeout(()=>{if(S.turn==ME&&S.phase=='turn'){discard(S,ME,S.drawn,false);go()}},600)}
+ if(S.turn==ME&&S.riichi[ME]){const o=turnOpts(S,ME);if(!o.tsumo&&!o.kan.length&&!o.kita)timer=setTimeout(()=>{if(S.turn==ME&&S.phase=='turn'){discard(S,ME,S.drawn,false);go()}},600)}
 }
 function recv(d,force){
- if(!d){if(drv()){S=newGame(loadLen());S.lv=loadLv();hideRes=0;go()}return}
+ if(!d){if(drv()){S=fresh(ON.t<=2?4:3);hideRes=0;go()}return}
  if(S&&S.v!=null&&d.v<=S.v&&!force)return;
  const prev=S;S=JSON.parse(d.j);S.v=d.v;
  const k=x=>x&&(x.phase=='end'?x.fin&&x.fin.k:x.res&&x.res.k);
@@ -850,9 +880,9 @@ function recv(d,force){
  if(!prev||prev.turn!=S.turn||prev.phase!=S.phase){sel=null;rmode=0;kpick=0}
  render();sched();
 }
-function newSolo(){S=newGame(loadLen());S.lv=loadLv();sel=null;rmode=0;kpick=0;hideRes=0;go()}
+function newSolo(){S=fresh(loadN());sel=null;rmode=0;kpick=0;hideRes=0;go()}
 function nextHand(){
- if(S.phase=='end'){if(ON){S=Object.assign(newGame(loadLen()),{v:S.v,lv:S.lv});hideRes=0;return go()}return newSolo()}
+ if(S.phase=='end'){if(ON){S=Object.assign(fresh(S.n),{v:S.v,lvs:S.lvs});hideRes=0;return go()}return newSolo()}
  if(S.phase!='over')return;
  nextKyoku(S);hideRes=0;sel=null;go();
 }
@@ -868,11 +898,12 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
  if(b.dataset.len){ls('riichi-len',b.dataset.len);return markLen()}
+ if(b.dataset.pn){ls('riichi-n',b.dataset.pn);return markLen()}
  if(b.id=='rules')return $('#dr').showModal();
  if(b.id=='dc')return $('#dr').close();
- if(b.id=='lvb'){for(const x of document.querySelectorAll('[data-lv]'))x.classList.toggle('sel',+x.dataset.lv==(S.lv??1));return $('#dl').showModal()}
+ if(b.id=='lvb'){drawLv();return $('#dl').showModal()}
  if(b.id=='dlc')return $('#dl').close();
- if(b.dataset.lv!=null){S.lv=+b.dataset.lv;ls('riichi-lv',S.lv);$('#dl').close();return go()}
+ if(b.dataset.lq!=null){const q=+b.dataset.lq,v=+b.dataset.lv;S.lvs=S.lvs||Array(S.n).fill(1);S.lvs[q]=v;const a=loadLvs();a[q]=v;ls('riichi-lvs',JSON.stringify(a));drawLv();return go()}
  if(b.id=='lob')return lobby();
  if(b.id=='rst'){if(confirm('この対局をやめて、最初から始めますか？'))newSolo();return}
  if(b.id=='lbc'){saveName();$('#dlb').close();return render()}
@@ -891,6 +922,7 @@ document.addEventListener('click',e=>{
  if(b.id=='kn'){if(o.kan.length==1)return doKan(o.kan[0]);kpick=1;return render()}
  if(b.id=='kx'){kpick=0;return render()}
  if(b.dataset.k!=null){kpick=0;return doKan(o.kan[+b.dataset.k])}
+ if(b.id=='kt'){sel=null;kita(S,ME);return go()}
  if(b.id=='sk'){if(o.tsumo&&S.riichi[ME])S.rf[ME]=1;discard(S,ME,S.drawn,false);return go()} // リーチ中のツモ見逃しはフリテン
 });
 function doKan(x){sel=null;if(x.t=='ankan')ankan(S,ME,x.k);else kakan(S,ME,x.k);go()}
@@ -898,12 +930,13 @@ addEventListener('resize',()=>S&&render());
 
 // ── ロビーと卓（共通の通信 net.js） ──
 const saveName=()=>ls('ddz-nm',$('#nmi').value.trim().slice(0,8));
-const markLen=()=>{for(const x of document.querySelectorAll('[data-len]'))x.classList.toggle('sel',+x.dataset.len==loadLen())};
+const markLen=()=>{for(const x of document.querySelectorAll('[data-len]'))x.classList.toggle('sel',+x.dataset.len==loadLen());for(const x of document.querySelectorAll('[data-pn]'))x.classList.toggle('sel',+x.dataset.pn==loadN())};
+function drawLv(){$('#lvr').innerHTML=[...Array(S.n).keys()].filter(q=>!human(q)).map(q=>`<div class="lr"><b>${nm(q)}</b><div class="lvs">${LV.map((n,v)=>`<button data-lq="${q}" data-lv="${v}" class="${LVOF(S,q)==v?'sel':''}"><b>${n}</b></button>`).join('')}</div></div>`).join('')||'<p>CPUの席はありません。</p>'}
 function drawTables(v,err){
  $('#tbs').innerHTML=[1,2,3,4].map(t=>{
-  const st=v&&v[t]||{},who=[0,1,2,3].map(n=>st[n]?esc(st[n].nm):null),full=who.every(x=>x);
-  const txt=err?err:v===undefined?'つないでいます…':who.some(x=>x)?who.map(x=>x||'CPU').join('・'):'だれもいません（座るとCPU3人と始まります）';
-  return`<button data-t="${t}" ${err||full||v===undefined?'disabled':''}><b>卓${t}${full?'（満席）':''}</b><span>${txt}</span></button>`;
+  const n=t<=2?4:3,st=v&&v[t]||{},who=[...Array(n).keys()].map(i=>st[i]?esc(st[i].nm):null),full=who.every(x=>x);
+  const txt=err?err:v===undefined?'接続中…':who.some(x=>x)?who.map(x=>x||'CPU').join('・'):`空席（着席するとCPU${n-1}人と開始）`;
+  return`<button data-t="${t}" ${err||full||v===undefined?'disabled':''}><b>卓${t}（${n}人打ち）${full?'（満席）':''}</b><span>${txt}</span></button>`;
  }).join('');
 }
 function lobby(){
@@ -920,9 +953,9 @@ async function join(t){
  saveName();
  if(ON&&ON.t==t){$('#dlb').close();return}
  leave();
- const me={t,seats:[null,null,null,null],T:null};ON=me;S=null;
+ const me={t,seats:Array(t<=2?4:3).fill(null),T:null};ON=me;S=null;
  let T=null;
- try{T=await NET.join('riichi',t,4,myName(),{
+ try{T=await NET.join('riichi',t,t<=2?4:3,myName(),{
   seats:s=>{if(ON!==me)return;me.seats=s;if(S){render();sched()}},
   state:(d,f)=>{if(ON===me)recv(d,f)},
   lost:()=>{if(ON!==me)return;leave();alert('席がほかの人に座られました');lobby()}})}catch(e){}
@@ -970,12 +1003,12 @@ const YK=[
  ['四槓子','スーカンツ','役満','カン4つ',''],
  ['天和・地和','テンホウ・チーホウ','役満','親が配られた14枚でアガリ・子が最初のツモでアガリ','']];
 $('#yks').innerHTML=YK.map(([a,r,h,d,ex])=>`<div class="yk"><div><b>${a}</b><em>${r}</em><u>${h}</u></div><span>${d}</span>${ex?`<div class="ex">${P(ex).map(x=>tile(x)).join('')}</div>`:''}</div>`).join('');
-for(const el of document.querySelectorAll('.skr'))el.innerHTML=[['','いつもの'],['cute','かわいい'],['cool','かっこいい']].map(([k,n])=>`<button data-sk="${k}"><i>${tile(-1)}${tile(P('5z')[0])}</i>${n}</button>`).join('');
+for(const el of document.querySelectorAll('.skr'))el.innerHTML=[['','クラシック'],['cute','ローズ'],['cool','ノワール']].map(([k,n])=>`<button data-sk="${k}"><i>${tile(-1)}${tile(P('7z')[0])}</i>${n}</button>`).join('');
 setSkin(ls('ddz-skin')||'');
 // 起動：1人の対局が途中なら続きから（ロビーの「閉じて対局に戻る」）
 {
  let d=null;try{d=JSON.parse(ls('riichi-st'))}catch(e){}
- if(d&&d.hands&&d.phase!='end'){S=d;run=1;render();sched();clearTimeout(timer)}else{S=newGame(loadLen());S.lv=loadLv();render()}
+ if(d&&d.hands&&d.n&&d.phase!='end'){S=d;run=1;render();sched();clearTimeout(timer)}else{S=fresh(loadN());render()}
  lobby();
  $('#dlb').addEventListener('close',()=>{if(S&&!ON)sched()});
 }
