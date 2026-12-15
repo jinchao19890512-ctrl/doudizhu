@@ -25,7 +25,7 @@
 .seat .who{padding:0 2px 0 12px}#o1 .who{padding:0 12px 0 2px}
 .seat .av{width:42px;height:42px;font-size:18px}
 .seat .av .cnt{height:26px;min-width:22px;font-size:13px;right:-10px}#o1 .av .cnt{right:auto;left:-10px}
-.qb{font-size:11px;font-weight:800;padding:1px 6px;border-radius:6px;background:#0008;width:max-content;white-space:nowrap}
+.qb{font-size:11px;font-weight:800;padding:1px 4px;border-radius:6px;background:#0008;width:max-content;white-space:nowrap}
 .qb.q0{background:#c8321a}.qb.q1{background:#1f6fc0}.qb.q2{background:#2a8a45}
 .wn{font-size:11px;font-weight:900;padding:1px 6px;border-radius:6px;background:#ffd34d;color:#3a1d00;width:max-content;max-width:100%}
 /* 牌：Front.svg を下地に図柄の SVG を重ねる */
@@ -632,7 +632,7 @@ function meldH(m){
  const a=m.k=='pon'?[0,0,0]:[0,0,0,0];
  return`<span class="mg">${a.map((_,i)=>m.an&&(i==0||i==3)?back():tt(m.t)).join('')}</span>`;
 }
-const queB=p=>S.que[p]>=0&&(S.phase!='que'||p==ME)?`<span class="qb q${S.que[p]}">欠 ${SUN[S.que[p]]}</span>`:S.phase=='swap'?`<span class="qb">${S.swp[p]?'交換済み':'交換を選択中'}</span>`:S.phase=='que'?`<span class="qb">${S.que[p]>=0?'欠く色を決定':'欠く色を選択中'}</span>`:'';
+const queB=p=>S.que[p]>=0&&(S.phase!='que'||p==ME)?`<span class="qb q${S.que[p]}">欠 ${SUN[S.que[p]]}</span>`:S.phase=='swap'?`<span class="qb">${S.swp[p]?'交換済み':p==ME?'交換を選択中':'選択中'}</span>`:S.phase=='que'?`<span class="qb">${S.que[p]>=0?'決定済み':p==ME?'欠く色を選択中':'選択中'}</span>`:'';
 const wonB=p=>S.won[p]?`<span class="wn">${S.won[p].o}番目に${S.won[p].how=='ts'?'ツモ':'ロン'}</span>`:'';
 function seatH(p){
  const n=S.hands[p].length,show=S.won[p]||S.phase=='over';
