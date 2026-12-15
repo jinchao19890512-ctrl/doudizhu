@@ -101,38 +101,72 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pct=x=>x.n?(100*x.w/x.n).toFixed(1)+'%':'-';
 const sg=v=>(v>0?'+':'')+Math.round(v).toLocaleString();
 let dlg=null,cur={g:'ddz',m:'s'},stopL=()=>{};
+// 並びは定番のランキング画面に合わせる：上に対象の切り替え（ゲームは横に流す1列、一人／オンラインは2択）、自分の順位のカード、
+// 1行＝順位・名前（下に戦数と点）・勝率（大きく）。1〜3位は色の丸。長い名前は「…」で切る
+const CSS=`#rkd{padding:0;width:min(440px,calc(100vw - 20px));height:min(680px,calc(100dvh - 20px));max-height:calc(100dvh - 20px);color:#16222c}
+#rkd .rkh{position:sticky;top:0;z-index:1;background:#fff;padding:12px 12px 6px;border-bottom:1px solid #e3e9ef}
+#rkd .rkt{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
+#rkd .rkt h2{margin:0;font-size:20px}
+#rkd #rkx{flex:none;width:36px;height:36px;min-width:0;max-width:36px;box-shadow:none;margin:0;padding:0;border-radius:50%;border:0;background:#eef3f8;color:#16222c;font-size:20px;line-height:36px;min-height:0}
+#rkd .rkg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px;margin:0 -12px;padding-left:12px;padding-right:12px}
+#rkd .rkg::-webkit-scrollbar{display:none}
+#rkd .rkg button,#rkd .rkm button{flex:none;border:1px solid #c9d4de;background:#fff;color:#16222c;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;min-height:0;box-shadow:none;width:auto;margin:0}
+#rkd .rkg button.sel,#rkd .rkm button.sel{background:#1f5f8b;border-color:#1f5f8b;color:#fff}
+#rkd .rkm{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #c9d4de;border-radius:999px;overflow:hidden}
+#rkd .rkm button{border:0;border-radius:0}
+#rkd .rkb{padding:8px 12px 12px}
+#rkd .mine{display:flex;align-items:center;gap:12px;background:#eef3f8;border-radius:12px;padding:10px 12px;margin:0 0 8px}
+#rkd .mine .rk{font-size:26px;font-weight:800;min-width:3.2em;text-align:center;line-height:1.1}
+#rkd .mine .rk small{display:block;font-size:11px;font-weight:600;color:#5a6a78}
+#rkd .mine .st{font-size:14px;line-height:1.5;min-width:0}
+#rkd .mine .st b{font-size:15px}
+#rkd .cap{display:flex;justify-content:space-between;font-size:12px;color:#5a6a78;padding:4px 4px 2px;border-bottom:1px solid #e3e9ef}
+#rkd ol{list-style:none;margin:0;padding:0}
+#rkd li{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid #eef1f4}
+#rkd li.me{background:#fff4c7}
+#rkd li .no{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#3a4a58}
+#rkd li .no.m1{background:#f2c94c;color:#5a4300}#rkd li .no.m2{background:#cfd6dd;color:#33414d}#rkd li .no.m3{background:#e0a878;color:#5a2e0a}
+#rkd li .nm{flex:1;min-width:0}
+#rkd li .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+#rkd li .nm small{font-size:12px;color:#5a6a78}
+#rkd li .wr{flex:none;font-size:17px;font-weight:800;text-align:right;min-width:4.2em}
+#rkd h3{font-size:14px;margin:14px 0 0;color:#3a4a58}
+#rkd .note{font-size:12px;color:#5a6a78;margin:10px 4px 0;line-height:1.5}
+#rkd .empty{padding:18px 4px;text-align:center;color:#5a6a78}`;
 function show(game,m){
  if(GN[game])cur.g=game;if(m=='s'||m=='o')cur.m=m;
  if(!dlg){
-  const st=document.createElement('style');
-  st.textContent='#rkd .tbs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0}#rkd .tbs button.sel b::after{content:none}#rkd .tbs button{padding:7px 12px}#rkd table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}#rkd th,#rkd td{padding:5px 4px;border-bottom:1px solid #e3e9ef;text-align:right;white-space:nowrap}#rkd th:nth-child(2),#rkd td:nth-child(2){text-align:left;white-space:normal;word-break:break-all}#rkd tr.me td{background:#fff4c7;font-weight:800}#rkd .mine{background:#eef3f8;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:15px}#rkd .note{font-size:12px;color:#5a6a78}';
-  document.head.appendChild(st);
+  const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
   dlg=document.createElement('dialog');dlg.id='rkd';document.body.appendChild(dlg);
-  dlg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-   if(b.dataset.g)show(b.dataset.g);else if(b.dataset.m)show(null,b.dataset.m);else if(b.id=='rkx')dlg.close()});
+  dlg.addEventListener('click',e=>{const b=e.target.closest('button');if(b){
+   if(b.dataset.g)show(b.dataset.g);else if(b.dataset.m)show(null,b.dataset.m);else if(b.id=='rkx')dlg.close()}
+   else if(e.target==dlg)dlg.close()}); // 枠の外を押しても閉じる
   dlg.addEventListener('close',()=>{stopL();stopL=()=>{}});
  }
- const tab=(k,v,lab)=>`<button class="${cur[k]==v?'sel':''}" data-${k}="${v}"><b>${lab}</b></button>`;
- dlg.innerHTML=`<h2>ランキング</h2><div class="lvs tbs">${Object.keys(GN).map(g=>tab('g',g,GN[g])).join('')}</div>
-  <div class="lvs tbs">${tab('m','s','一人')}${tab('m','o','オンライン')}</div>
-  <div id="rkl"><p>読み込んでいます…</p></div>
-  <p class="note">勝ち＝${WIN[cur.g]}。勝率の順位は ${MIN}戦以上の人だけ。名前を付けて遊ぶと数えます（「あなた」のままだと数えません）。</p>
-  <div class="btns"><button id="rkx">閉じる</button></div>`;
+ const tab=(k,v,lab)=>`<button type="button" class="${cur[k]==v?'sel':''}" data-${k}="${v}">${lab}</button>`;
+ dlg.innerHTML=`<div class="rkh"><div class="rkt"><h2>ランキング</h2><button type="button" id="rkx" aria-label="閉じる">×</button></div>
+  <div class="rkg">${Object.keys(GN).map(g=>tab('g',g,GN[g])).join('')}</div>
+  <div class="rkm">${tab('m','s','1人（CPU 相手）')}${tab('m','o','オンライン')}</div></div>
+  <div class="rkb"><div id="rkl"><p class="empty">読み込んでいます…</p></div>
+  <p class="note">勝ち＝${WIN[cur.g]}。順位は勝率の高い順で、${MIN}戦以上の人だけ（少ない戦数の勝率はぶれるため）。名前を付けて遊ぶと数えます。</p></div>`;
  if(!dlg.open)try{dlg.showModal()}catch(e){dlg.show()}
+ const sel=dlg.querySelector('.rkg .sel');if(sel)sel.scrollIntoView({block:'nearest',inline:'center'});
  stopL();const g=cur.g,md=cur.m;
  stopL=list(g,md,a=>{if(!dlg.open||g!=cur.g||md!=cur.m)return;const el=dlg.querySelector('#rkl');
   let me='';try{me=(localStorage.getItem('ddz-nm')||'').trim()}catch(e){}
-  if(!a){el.innerHTML='<p>接続できませんでした（電波のあるところで開いてください）</p>';return}
+  if(!a){el.innerHTML='<p class="empty">接続できませんでした。電波のあるところで開き直してください</p>';return}
   const mine=a.find(x=>x.nm==me);
   const top=a.filter(x=>x.n>=MIN).sort((x,y)=>y.w/y.n-x.w/x.n||y.n-x.n),few=a.filter(x=>x.n<MIN).sort((x,y)=>y.n-x.n);
-  const row=(x,r)=>`<tr class="${x.nm==me?'me':''}"><td>${r}</td><td>${esc(x.nm)}</td><td>${x.n.toLocaleString()}</td><td>${pct(x)}</td><td>${sg(x.p||0)}</td></tr>`;
-  const head='<tr><th>順位</th><th>名前</th><th>戦数</th><th>勝率</th><th>点</th></tr>';
-  el.innerHTML=(!me||me=='あなた'||me=='ゲスト'?'<div class="mine">名前を付けると、あなたの成績も数えます（遊ぶ前の画面の「名前」）</div>'
-    :taken(me)?`<div class="mine">「${esc(me)}」の成績はほかの端末で記録しています。この端末では数えられないので、別の名前にしてください</div>`
-    :`<div class="mine">${esc(me)}：${mine?`${mine.n.toLocaleString()}戦 ${mine.w.toLocaleString()}勝（勝率 ${pct(mine)}）、点 ${sg(mine.p||0)}${mine.n>=MIN?`、${top.indexOf(mine)+1}位／${top.length}人`:`。あと ${MIN-mine.n}戦で順位に入ります`}`:'まだ記録がありません'}</div>`)
-   +(top.length?`<table>${head}${top.map((x,i)=>row(x,i+1)).join('')}</table>`:'')
-   +(few.length?`<h3>${MIN}戦未満</h3><table>${head}${few.map(x=>row(x,'-')).join('')}</table>`:'')
-   +(a.length?'':'<p>まだだれの記録もありません</p>');
+  const row=(x,r)=>`<li class="${x.nm==me?'me':''}"><span class="no${r&&r<=3?' m'+r:''}">${r||'-'}</span><span class="nm"><b>${esc(x.nm)}</b><small>${x.n.toLocaleString()}戦 ${x.w.toLocaleString()}勝・点 ${sg(x.p||0)}</small></span><span class="wr">${pct(x)}</span></li>`;
+  const cap='<div class="cap"><span>順位・名前</span><span>勝率</span></div>';
+  const card=(rk,sub,st)=>`<div class="mine"><div class="rk">${rk}<small>${sub}</small></div><div class="st">${st}</div></div>`;
+  el.innerHTML=(okNm(me)==''?card('?','あなた','名前を付けると、あなたの成績も数えます（トップの⚙か、遊ぶ前の画面の「名前・テーマ」）')
+    :taken(me)?card('-','あなた',`「${esc(me)}」の成績はほかの端末で記録しています。この端末では数えられないので、別の名前にしてください`)
+    :!mine?card('-',esc(me),`まだ記録がありません。${GN[g]}を${md=='s'?'1人で':'オンラインで'}遊ぶと、ここに出ます`)
+    :card(mine.n>=MIN?`${top.indexOf(mine)+1}位`:'-',mine.n>=MIN?`${top.length}人中`:`あと${MIN-mine.n}戦`,`<b>${esc(me)}</b><br>${mine.n.toLocaleString()}戦 ${mine.w.toLocaleString()}勝・勝率 ${pct(mine)}<br>点 ${sg(mine.p||0)}`))
+   +(top.length?cap+`<ol>${top.map((x,i)=>row(x,i+1)).join('')}</ol>`:'')
+   +(few.length?`<h3>${MIN}戦未満（順位はまだ。戦数の多い順）</h3><ol>${few.map(x=>row(x,0)).join('')}</ol>`:'')
+   +(a.length?'':`<p class="empty">まだだれの記録もありません</p>`);
  });
 }
 window.RANK={done,live,list,taken,flush,key,show};
