@@ -390,7 +390,7 @@ function deal(S,rnd=Math.random){
  S.hands=Z(S).map(()=>sortT(S.live.splice(0,13)));
  S.melds=Z(S).map(()=>[]);S.river=Z(S).map(()=>[]);S.kita=Z(S).map(()=>[]);
  S.riichi=Z(S);S.ipp=Z(S);S.tf=Z(S);S.rf=Z(S);S.first=Z(S).map(()=>1);
- S.kans=0;S.kanP=0;S.nDora=1;S.rpend=-1;S.nd=0;S.ask=null;S.ans=null;S.ck=0;S.res=null;S.shout=null;S.last=null;S.kk=null;
+ S.kans=0;S.kanP=0;S.nDora=1;S.rpend=-1;S.nd=0;S.rAt=Z(S).map(()=>-1);S.ask=null;S.ans=null;S.ck=0;S.res=null;S.shout=null;S.last=null;S.kk=null;
  draw(S,S.oya,false);
 }
 function draw(S,p,rin){
@@ -513,6 +513,7 @@ function agari(S,w,from,id,ck){
  const tsumo=from<0,r=score(ctx(S,w,id,tsumo,ck)),d=Z(S),h=S.honba,hr=(S.n==3?200:300)*h;
  if(tsumo){for(let q=0;q<S.n;q++)if(q!=w){const x=(w==S.oya||q==S.oya?r.pay.oya:r.pay.ko)+100*h;d[q]-=x;d[w]+=x}}
  else{const x=r.pay.ron+hr;d[from]-=x;d[w]+=x}
+ if(ck){const m=S.melds[from].find(m=>m.t=='kakan'&&m.ids[3]==id);m.ids.pop();m.t='pon'} // 槍槓：奪われた牌は加槓に残さない（結果のアガリ牌と二重になる）
  S.rpend=-1; // 立直宣言牌でロンされたら、その立直は不成立（供託なし）
  d[w]+=S.kyotaku*1000;const kt=S.kyotaku;S.kyotaku=0;
  d.forEach((x,q)=>S.score[q]+=x);
@@ -782,8 +783,8 @@ function render(){
 }
 function layout(){
  const W=innerWidth,H=innerHeight,land=W>H*1.15;
- const n=S?S.hands[ME].length:14,mt=S?S.melds[ME].reduce((a,m)=>a+(m.ids.length==4?4:3)*.72+.6,0):0;
- const ht=Math.floor(Math.min(land?Math.min(54,H*.13):56,(W-16)/(n+.5+mt)));
+ const n=S?S.hands[ME].length:14,mt=S?S.melds[ME].reduce((a,m)=>a+(m.ids.length==4?4:3)*.72+.6,0)+(S.kita&&S.kita[ME].length?S.kita[ME].length+.6:0):0; // 北は横向き（幅＝高さ .72×1.333、少し余裕）
+ const ht=Math.floor(Math.min(land?Math.min(54,H*.13):56,(W-16-4*(S?S.melds[ME].length+(S.kita&&S.kita[ME].length?1:0):0))/(n+.5+mt))); // 鳴きの組の間は 4px 固定
  const hh=ht*1.333+20,top=land?0:40;
  const t=land?Math.min((H-hh-10)/17.2,(W-250)/17.2):Math.min((W-8)/17.2,(H-top-hh-110)/17.2);
  const R=document.documentElement.style;R.setProperty('--ht',ht+'px');R.setProperty('--t',Math.max(12,Math.floor(t*10)/10)+'px');

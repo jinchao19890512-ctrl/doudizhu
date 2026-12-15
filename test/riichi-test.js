@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(path.join(__dirname,'..','riichi.html'),'utf8');
 const L=src.split('//LOGIC-START')[1].split('//LOGIC-END')[0];
-const R=new Function(L+';return{P,kd,cnt34,shanten,waits,score,newGame,cpuStep,resolve,nextKyoku,turnOpts,callOpts}')();
+const R=new Function(L+';return{P,kd,cnt34,shanten,waits,score,newGame,cpuStep,resolve,nextKyoku,turnOpts,callOpts,kakan}')();
 const {P,kd,cnt34,shanten,waits,score}=R;
 let ok=0,ng=0;
 const eq=(name,got,want)=>{const g=JSON.stringify(got),w=JSON.stringify(want);if(g===w)ok++;else{ng++;console.log('NG',name,'\n  got ',g,'\n  want',w)}};
@@ -96,6 +96,12 @@ eq('向聴 七対子1向聴',shanten(cnt34(P('1122m3344p556s7z'))),1);
 eq('向聴 一般形',shanten(cnt34(P('123m456p789s1z2z3z4z'))),2);
 eq('待ち 九蓮',waits(cnt34(P('1112345678999m')),[]).map(k=>k+1),[1,2,3,4,5,6,7,8,9]);
 eq('待ち 4枚使い（純カラはテンパイにしない）',waits(cnt34(P('1111m234p567s789s')),[]),[]);
+// 槍槓：奪われた牌は加槓に残らない（ポンに戻る）。局が変わると立直の位置 rAt は戻る
+{const S=R.newGame(1,Math.random,4);S.lvs=[1,1,1,1];
+ S.melds[0]=[{t:'pon',ids:[40,41,42],from:2}];S.hands[0]=[43,0,4,8,12,16,20,24,28,32,36,44];
+ S.hands[1]=P('13p456s789s123m55z');S.turn=0;S.phase='turn';R.kakan(S,0,10);S.ans[1]={t:'ron'};R.resolve(S);
+ eq('槍槓のあと加槓はポンに戻る',[S.res.t,S.res.yaku.map(y=>y[0]),S.melds[0][0].t,S.melds[0][0].ids.length],['agari',['槍槓'],'pon',3]);
+ S.rAt=[-1,5,-1,-1];R.nextKyoku(S);eq('局ごとに rAt を戻す',S.rAt,[-1,-1,-1,-1]);}
 console.log(`照合 ${ok}件 一致、${ng}件 不一致`);
 
 // ── 進行の検査：CPU 4人で何局も回して、点と牌の数が合うか ──
