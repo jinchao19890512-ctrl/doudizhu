@@ -143,6 +143,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
  <p>最初は 1,000。10 より少なくなったら、次のハンドで 1,000 に買い直します。1人で対局するときは、持ちチップをこの端末に残します。</p>
  <h3>基本戦略の早見表</h3>
  <p>この表どおりに打つのが、長く遊んだときに一番損の少ない打ち方です（このルールで、賭けた額の約 0.4% の損）。「ヒント」を押すと、この表どおりの手を教えます。</p>
+ <p>CPU の<b>達人</b>は、この表に加えて出た札を数え（ハイロー法）、残りに 10点の札と A が多いときは大きく賭け、表と違う手（16 対 10 で止まるなど）やサレンダーも使います。伏せ札や山の順は見ません。</p>
  <div class="lgd"><span><b style="background:#f2f4f6">引</b>ヒット</span><span><b style="background:#ffe27a">止</b>スタンド</span><span><b style="background:#8fe0a0">倍</b>ダブル（できなければヒット）</span><span><b style="background:#c5efcf">倍止</b>ダブル（できなければスタンド）</span><span><b style="background:#9cc9ff">分</b>スプリット</span><span><b style="background:#ffb0a8">降</b>サレンダー（できなければヒット）</span></div>
  <div id="bsc"></div>
  <h3>テーマ（卓と札）</h3>
@@ -556,7 +557,9 @@ document.addEventListener('click',e=>{
  if(b.id=='rst'){if(confirm('みんなのチップを 1,000 に戻して、最初から始めますか？')){S=newGame(S.lvs,S.nc);startHand(S,actArr());go()}return}
  if(b.id=='lbc'){saveName();closeLobby();return render()}
  if(b.id=='home')return location.href='./';
- if(b.id=='solo'){saveName();closeLobby();leave();if(S.v)S=soloGame();return go()} // 卓から戻ったとき（S.v は卓の版）は1人用の局面を読み直す
+ if(b.id=='solo'){ // 対局中は「最初から1人で対局」：確かめてからチップを 1,000 に戻して配り直す。対局前は1人用の局面から始める
+  const mid=!$('#lbcr').hidden;if(mid&&!confirm('今の対局をやめて、チップを 1,000 に戻して最初から1人で対局しますか？'))return;
+  saveName();closeLobby();leave();if(mid){S=newGame(loadLv(),loadNc());startHand(S,actArr())}else if(S.v)S=soloGame();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='bn')return next();
  if(b.dataset.b){BET=Math.min(MAXB,S.chips[ME],(BET||0)+ +b.dataset.b);BET-=BET%10;return render()}
@@ -593,7 +596,7 @@ function drawTables(v,err){
 function closeLobby(){if(stopLob){stopLob();stopLob=null}$('#dlb').close()}
 function lobby(){
  $('#nmi').value=myName()=='あなた'?'':myName();
- $('#lbcr').hidden=!(run||ON); // 遊んでいる途中だけ閉じて戻れる
+ $('#lbcr').hidden=!(run||ON||S&&(S.hand>1||S.phase!='bet')); // 遊んでいる途中（途中保存から開き直したときも）だけ「続ける」
  if(!$('#dlb').open)$('#dlb').showModal();
  drawTables(undefined);
  if(stopLob)stopLob();stopLob=NET.lobby('blackjack',drawTables);
