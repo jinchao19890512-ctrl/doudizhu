@@ -141,6 +141,7 @@
  <div class="skr"><button data-sk=""><i><img src="hanafuda/01h.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="hanafuda/01h.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="hanafuda/01h.svg" alt=""></i>ノワール</button></div>
  <div class="btns" id="lbcr"><button id="lbc">閉じて対局に戻る</button></div>
  <div class="btns"><button class="sub" id="home">← ほかのゲーム</button><button class="sub" id="solo">1人で対局（CPU戦）</button></div>
+ <div class="btns"><button class="sub" id="rank" onclick="window.RANK&amp;&amp;RANK.show('hanafuda')">成績・ランキング</button></div>
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（対局の途中なら手札を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs tbs" id="tbs"></div>
@@ -655,5 +656,6 @@ lobby(); // 続きは「閉じて対局に戻る」で動き出す
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
+<script src="lobby.js"></script>
 </body>
 </html>
