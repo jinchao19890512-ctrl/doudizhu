@@ -72,7 +72,6 @@ body.land #b0{top:calc(var(--t)*7.9)}body.land #b2{top:calc(var(--t)*4.9)}body.l
 /* 案内とボタン */
 #side{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
 #ms{min-height:36px}
-#clk{font-size:28px;font-weight:900;color:#ff6b4a;line-height:1;font-variant-numeric:tabular-nums}
 #bs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:44px}
 #bs button{min-width:84px}
 @media (max-width:420px){#bs{gap:6px}#bs button{min-width:72px;padding-left:10px;padding-right:10px}} /* 縦の狭い画面：ロン・ポン・チー・スキップを1行に */
@@ -168,7 +167,7 @@ body.land #bs{gap:6px}body.land #bs button{min-width:0;padding-left:10px;padding
    <div class="cor" id="c0"></div><div class="cor" id="c1"></div><div class="cor" id="c2"></div><div class="cor" id="c3"></div>
    <div class="bb bub y" id="b0" hidden></div><div class="bb bub y" id="b1" hidden></div><div class="bb bub y" id="b2" hidden></div><div class="bb bub y" id="b3" hidden></div>
   </div>
-  <div id="side"><div id="ms"></div><div id="clk" hidden></div><div id="bs"></div><button id="auxb" aria-label="補助の切り替え">補助</button><div id="aux"><button id="auxc" aria-label="補助を畳む">◀</button><button data-x="ag"><b>和</b><span>自動和了</span></button><button data-x="nc"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg"><b>切</b><span>ツモ切り</span></button></div></div>
+  <div id="side"><div id="ms"></div><div id="bs"></div><button id="auxb" aria-label="補助の切り替え">補助</button><div id="aux"><button id="auxc" aria-label="補助を畳む">◀</button><button data-x="ag"><b>和</b><span>自動和了</span></button><button data-x="nc"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg"><b>切</b><span>ツモ切り</span></button></div></div>
  </main>
  <section id="me"><div id="hand"></div></section>
  <div id="res" hidden></div>
@@ -895,7 +894,7 @@ function layout(){
  const R0=document.documentElement.style;
  const n=S?S.hands[ME].length:14,nk=S&&S.kita?S.kita[ME].length:0,mt=S?S.melds[ME].reduce((a,m)=>a+(m.t=='ankan'?4*.72:m.t=='kakan'?2*.72+.96:m.ids.length==4?3*.72+.96:2*.72+.96),0)+nk*.96+(S.melds[ME].length||nk?.35:0):0; // 鳴きの牌は .72ht、横向きは .96ht、組の前に .35ht
  const gp=4*(S?S.melds[ME].length+(nk?1:0):0); // 鳴きの組の間は 4px 固定
- let ht=Math.floor(Math.min(land?Math.min(44,H*.105):56,(W-10-gp)/(n+.5+mt))),rows=1;
+ let ht=Math.floor(Math.min(land?Math.min(52,H*.125):56,(W-10-gp)/(n+.5+mt))),rows=1;
  // 縦画面で1列だと押しにくい（40px 未満）ときは2段にする。1段目に手牌の半分、2段目に残り・ツモ牌・鳴き
  if(!land&&ht<40){const m=n%3==2?n-1:n,a=Math.ceil(m/2),w=Math.max(a,m-a+1.35+mt)+.1;ht=Math.floor(Math.min(56,(W-10-gp)/w));rows=2;R0.setProperty('--hw',Math.ceil(w*ht+gp)+'px')}else R0.setProperty('--hw','100%'); // m＝ツモ牌を除いた枚数。2段目はツモ牌（前に .35ht）と鳴き
  const hh=rows*ht*1.333+(rows-1)*ht*.3+20,top=land?0:40;
@@ -947,7 +946,6 @@ function drawMsg(){
   }
  }else if(S.phase=='call'){m=S.ans&&S.ans[ME]!==undefined||!S.ask[ME]?'':'';s='ほかの人を待っています'}
  else if(S.turn>=0){m=`${nm(S.turn)}の番です`}
- if(omk&&ON){m='おまかせ中';s='CPU が代わりに打っています。どこかを押すと戻ります'}
  $('#ms').innerHTML=`<p>${m}<small>${s}</small></p>`;
  $('#bs').innerHTML=b;
 }
@@ -1005,22 +1003,8 @@ function auxStep(){
  if(AUX.tg&&!S.riichi[ME]&&S.drawn!=null&&S.hands[ME].includes(S.drawn)&&!o.tsumo&&!o.kan.length&&!o.kita&&!o.kyuu&&!o.riichi.length&&!(S.kk||[]).includes(kd(S.drawn)))return()=>{sel=null;discard(S,ME,S.drawn,false)};
  return null;
 }
-// オンラインだけ手番の時計：20秒、残り5秒から数字。切れたらツモ切り・鳴きは見送り。2回続けたら「おまかせ中」（CPU が代わりに打つ、何か押せば戻る）
-let clk=null,clkKey='',miss=0,omk=false;
-function myWait(){return S&&(S.phase=='turn'&&S.turn==ME||S.phase=='call'&&S.ask&&S.ask[ME]&&S.ans[ME]===undefined)}
-function clock(){
- const k=S?S.v+':'+S.phase+':'+S.turn:'';if(k==clkKey)return;clkKey=k;clearInterval(clk);$('#clk').hidden=true;
- if(!ON||!myWait())return;
- if(omk)return setTimeout(()=>{if(!myWait()||!omk)return;if(S.phase=='call')S.ans[ME]=null;else cpuStep(S);go()},700);
- const end=Date.now()+20000;
- clk=setInterval(()=>{const r=Math.ceil((end-Date.now())/1000);if(!myWait()){clearInterval(clk);$('#clk').hidden=true;return}
-  if(r<=5){$('#clk').hidden=false;$('#clk').textContent=r}
-  if(r<=0){clearInterval(clk);$('#clk').hidden=true;miss++;if(miss>=2)omk=true;sel=null;rmode=0;kpick=0;
-   if(S.phase=='call')S.ans[ME]=null;else{const d=S.drawn!=null&&S.hands[ME].includes(S.drawn)&&!(S.kk||[]).includes(kd(S.drawn))?S.drawn:null;if(d!=null)discard(S,ME,d,false);else cpuStep(S)}
-   go()}},250);
-}
 function sched(){
- clearTimeout(timer);clock();
+ clearTimeout(timer);
  {const f=S&&auxStep();if(f){timer=setTimeout(()=>{if(auxStep()){f();go()}},450);return}}
  if(S.phase=='call'){
   const wait=Object.keys(S.ask).some(q=>human(+q)&&S.ans[q]===undefined);
@@ -1100,7 +1084,6 @@ function doKan(x){sel=null;mimRec(x.t);if(x.t=='ankan')ankan(S,ME,x.k);else kaka
 addEventListener('resize',()=>S&&render());
 $('#rot').hidden=ls('riichi-rot')=='1';$('#rotx').onclick=()=>{ls('riichi-rot','1');$('#rot').hidden=true};
 // 閉じられる板は、板の外（あいている所）を押しても閉じる（本人の決定）。鳴き・結果など選ばないと進めないものは除く
-document.addEventListener('pointerdown',()=>{if(omk||miss){omk=false;miss=0;clkKey=''}},true);
 document.addEventListener('pointerdown',e=>{if(!$('#rot').hidden&&!e.target.closest('#rot,dialog')){ls('riichi-rot','1');$('#rot').hidden=true}},true);
 for(const id of['#dr','#dl','#dlb'])$(id).addEventListener('click',e=>{const d=e.currentTarget;if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;if(id=='#dlb'&&$('#lbcr').hidden)return;if(id=='#dlb')$('#lbc').click();else d.close()});
 
