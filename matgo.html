@@ -87,7 +87,7 @@
  #oi{top:4px;padding:0 50px 0 0;min-height:0} /* 右上の50px は共通の「≡」のため */#top{left:auto;top:calc(var(--oih,64px) + 10px);display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0}body.ent-L #top{display:none}
  #mine{bottom:calc(var(--cw)*1.64 + 14px)}
  #top h1{display:none}#top button{min-height:40px;padding:0 4px;font-size:12px;min-width:0}
- #mul{display:flex;top:calc(var(--oih,64px) + 8px);align-items:baseline;justify-content:center;gap:6px;padding:2px 10px;border-radius:10px;background:linear-gradient(#ffe9a8,#f2b544);color:#7a2a00;font-weight:900;font-size:20px;line-height:1.15;border:2px solid #fff9;box-shadow:0 2px 6px #0006}#mul small{font-size:11px;font-weight:800}
+ #mul{display:flex;top:calc(var(--oih,64px) + 8px);align-items:baseline;justify-content:center;gap:6px;padding:0;background:none;color:#ffd36a;font-weight:900;font-size:18px;line-height:1.15;text-shadow:0 1px 2px #000a}#mul:empty{display:none!important}#mul small{font-size:11px;font-weight:800}
  #bs{top:calc(var(--oih,64px) + 52px);bottom:calc(var(--cw)*1.64 + 66px);align-content:center;gap:4px}#bs button{flex:1 1 40%;font-size:12px;padding:0 6px;white-space:normal;line-height:1.15}#bgk0,#bgk1{flex-basis:100%!important} /* 국진の2つは長いので1つずつ全幅に */
  .opp .av{width:40px;height:40px;font-size:17px}
  #oi,#mine{flex-wrap:wrap;row-gap:2px;align-content:flex-start}#oi .nm,#mine .nm{max-width:5em}#oi .who,#mine .who{display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline;padding-left:6px;flex:1 1 0;min-width:0;line-height:1.2}#oi .dl,#mine .dl{font-size:16px}
@@ -519,7 +519,7 @@ function render(){
  // 案内：自分の番だけ、1行に収まる短い文（신맞고には案内の文が無い。手ごとの説明は出さない）
  const pk=S.phase=='pick2'||sel!=null&&needPick(sel);
  $('#ms').innerHTML=`<p>${fcWait()||S.phase=='over'||S.turn!=ME?'':S.phase=='go'?'ゴーかストップを選んでください':S.phase=='gk'?'9月の盃の数え方を選んでください':S.phase=='chong'?'上がるか続けるかを選んでください':pk?'あなたの番です。取る札を選んでください':'あなたの番です。札を1枚出してください'}</p>`;
- $('#mul').innerHTML=`<small>この局</small>×${2**(S.shake[0]+S.shake[1]+S.bomb[0]+S.bomb[1])*S.nag}`; // 흔들기・폭탄と流れの持ち越しは、どちらが上がっても掛かる
+ {const m=2**(S.shake[0]+S.shake[1]+S.bomb[0]+S.bomb[1])*S.nag;$('#mul').innerHTML=m>1?`<small>この局の点</small>×${m}`:''} // 흔들기・폭탄と流れの持ち越しは、どちらが上がっても掛かる
  drawAct();drawHand();caps($('#oc'),o);caps($('#mc'),ME);fitFloor();flyFlip();{const g=S.go,s=gseen;if(s&&S.deck.length<=s.dl)for(let q=0;q<2;q++)if(g[q]>s.go[q])banner([`${g[q]}고`,`ゴー${g[q]}回`+(q==ME?'':'（'+nm(q)+'）')]);gseen={go:g.slice(),dl:S.deck.length}}drawRes();
 }
 // 場のマス（行・列）。山の周りから近い順。縦は3行×5列（山は真ん中）、横は2行×7列（山は真ん中の列の2行）
@@ -590,8 +590,8 @@ function drawAct(){
  if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="rb">結果に戻る</button>`:'';return}
  if(S.turn!=ME){a.innerHTML='';return}
  if(S.phase=='chong'){a.innerHTML=`<button class="bl" id="bcn">続ける</button><button class="go" id="bcy">上がる（10点）</button>`;return}
- if(S.phase=='gk'){const t=gkPay(S,0),k=gkPay(S,1);a.innerHTML=`<button class="bl" id="bgk0">タネ（열끗）：<wbr>ストップなら<span class="nw">＋${t}点</span></button><button class="go" id="bgk1">かす2枚（쌍피）：<wbr>ストップなら<span class="nw">＋${k}点</span></button>`;return}
- if(S.phase=='go'){a.innerHTML=`<button class="bl" id="bstop">ストップ<wbr>（스톱）</button><button class="go" id="bgo">ゴー<wbr>（고）</button>`;return}
+ if(S.phase=='gk'){const t=gkPay(S,0),k=gkPay(S,1);a.innerHTML=`<button class="bl" id="bgk0">たねで数える：<wbr>ストップなら<span class="nw">＋${t}点</span></button><button class="go" id="bgk1">かす2枚で数える：<wbr>ストップなら<span class="nw">＋${k}点</span></button>`;return}
+ if(S.phase=='go'){a.innerHTML=`<button class="bl" id="bstop">ストップ</button><button class="go" id="bgo">ゴー</button>`;return}
  if(S.phase!='play'){a.innerHTML='';return}
  const A=myActs(),h=[];
  if(A.some(x=>x.flip))h.push(`<button id="bf">めくるだけ<wbr>（残り${S.dummy[ME]}）</button>`);
@@ -607,7 +607,7 @@ let AK=new Set();const akSet=()=>{if(!S||S.phase=='over'||S.turn<0)return new Se
 function drawHand(){
  const el=$('#hand'),h=S.hands[ME].slice().sort((a,b)=>a-b),W=el.clientWidth||320,land=innerWidth>innerHeight,H=innerHeight;
  const rows=land||h.length<=6?1:2,per=Math.ceil(h.length/rows); // 縦で入らなければ2列
- const cw=Math.round(land?Math.min(72,Math.max(36,H*.17),(W-10)/10.6):Math.min(76,H*(rows>1?.095:.11),(W-8)/Math.max(per,5))); // 縦は幅いっぱいの大きさ（신맞고）
+ const cw=Math.round(land?Math.min(84,Math.max(36,H*.2),(W-10)/10.6):Math.min(76,H*(rows>1?.095:.11),(W-8)/Math.max(per,5))); // 縦は幅いっぱいの大きさ（신맞고）
  const R=document.documentElement.style;
  R.setProperty('--cw',cw+'px');
  R.setProperty('--fw',Math.round(land?Math.min(52,Math.max(30,H*.12)):Math.min(60,Math.max(34,innerWidth*.15),H*.085))+'px'); // 入らなければ fitFloor が小さくする
