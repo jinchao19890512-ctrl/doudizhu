@@ -161,6 +161,7 @@ body.land #h2{left:50%;top:calc(var(--t)*-.75);transform:translateX(-50%)}
 body.land #h1,body.land #h3{flex-direction:column;top:50%;transform:translateY(-50%)}
 body.land #h1 .tl,body.land #h3 .tl{width:calc(var(--t)*.6);height:calc(var(--t)*.45)}
 body.land #h3{left:calc(var(--t)*-.75)}body.land #h1{right:calc(var(--t)*-.75)}
+body.land .oh.op .tl{--w:calc(var(--t)*.6)}body.land #h2.op{top:calc(var(--t)*-1)}body.land #h1.op .tl,body.land #h3.op .tl{width:calc(var(--t)*.6);height:calc(var(--t)*.8);transform:rotate(90deg);margin:calc(var(--t)*-.1) 0}body.land #h3.op{left:calc(var(--t)*-1)}body.land #h1.op{right:calc(var(--t)*-1)}
 #info{display:none}
 body.land #info{display:flex;position:absolute;left:calc(env(safe-area-inset-left,0px) + 4px);top:calc(env(safe-area-inset-top,0px) + 4px);z-index:3;flex-direction:column;align-items:flex-start;gap:2px;background:#0009;border-radius:10px;padding:6px 8px;box-shadow:inset 0 0 0 1px #fff3;font-size:12px;line-height:1.2}
 body.land #info .rd{font-size:16px;font-weight:900}body.land #info small{color:var(--mut)}body.land #info .dr{display:flex;gap:1px;--w:22px}
@@ -871,7 +872,8 @@ function render(){
  for(const r of[1,2,3])$('#h'+r).innerHTML='';
  for(let q=0;q<S.n;q++){
   const r=pos(q),ri=S.river[q];
-  if(r)$('#h'+r).innerHTML=tile(-1).repeat(S.hands[q].length);
+  const op=S.res&&(S.phase=='over'||S.phase=='end')&&(S.res.t=='ryuu'?!S.res.abort&&S.res.ten&&S.res.ten[q]:[S.res,...(S.res.more||[])].some(x=>x.w==q)); // 雀魂：アガった人・流局でテンパイの人の手を卓上で開ける（実況 3:12:53）
+  if(r){$('#h'+r).innerHTML=op?S.hands[q].map(x=>tile(x)).join(''):tile(-1).repeat(S.hands[q].length);$('#h'+r).classList.toggle('op',!!op)}
   const lastI=S.last&&S.last.p==q&&ri.length&&ri[ri.length-1].id==S.last.id&&!ri[ri.length-1].c&&!S.ck?ri.length-1:-1; // 最後の捨て牌は次の打牌まで光らせる（加槓・北・鳴かれた牌は除く）
   $('#r'+r).innerHTML=ri.map((e,i)=>(i==6||i==12?'<i class="br"></i>':'')+tile(e.id,(e.c?'cl ':'')+(i==lastI?'ls':''),e.r)).join('');
   const w=(q-S.oya+S.n)%S.n;
