@@ -54,6 +54,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
 .lvd{font-size:13px;margin:8px 0}.lvd dt{font-weight:700;margin-top:4px}.lvd dd{margin:0 0 0 1em}
 #lbcr[hidden]{display:none}
 .skr i{display:flex;gap:3px;align-items:center;justify-content:center}.skr i .tl{--w:26px;display:block;width:var(--w);height:calc(var(--w)*1.333);border-radius:calc(var(--w)*.12)}.skr i .tl:not(.b){background:url(mahjong/Front.svg) center/100% 100%}
+.rv.many{--w:calc(var(--t)*2/3)} /* 18枚を超えた河：1段9枚 */
 </style>
 </head>
 <body>
@@ -614,7 +615,7 @@ const pos=q=>(q-ME+4)%4; // 0＝自分・1＝右（次）・2＝向かい・3＝
 const queB=p=>S.que[p]>=0&&(S.phase!='que'||p==ME)?`<b class="q${S.que[p]}" title="欠く色">${SUN[S.que[p]]}</b>`:`<b>${S.phase=='swap'&&S.swp[p]||S.phase=='que'&&S.que[p]>=0?'✓':'…'}</b>`;
 const wonB=p=>S.won[p]?`<i class="wn">${S.won[p].how=='ts'?'ツモ':'ロン'}</i>`:'';
 // 河：6・6・残り の3段。最後に捨てた牌に印、鳴かれた・ロンされた牌は元の場所に薄く残す
-const rivH=p=>{const r=S.river[p],l=S.last&&S.last.p==p&&r[r.length-1]==S.last.id,a=r.map((x,i)=>tile(x,l&&i==r.length-1?'ls':''));for(const[i,x]of(S.tk&&S.tk[p])||[])a.splice(i,0,tile(x,'tk'));return a.map((x,i)=>(i==6||i==12?'<i class="br"></i>':'')+x).join('')};
+const rivH=p=>{const r=S.river[p],l=S.last&&S.last.p==p&&r[r.length-1]==S.last.id,a=r.map((x,i)=>tile(x,l&&i==r.length-1?'ls':''));for(const[i,x]of(S.tk&&S.tk[p])||[])a.splice(i,0,tile(x,'tk'));const n=a.length>18?9:6;return a.map((x,i)=>(i&&i%n==0&&i<n*3?'<i class="br"></i>':'')+x).join('')}; // 18枚を超えたら1段9枚（牌は2/3、.rv.many）。3段に収め卓からはみ出さない
 function evTxt(){
  const e=S.ev;if(!e)return'';
  if(e.k=='swap'){const to=(ME+S.dir)%4,fr=(ME-S.dir+4)%4;return`あなた → ${nm(to)}（${DIR[S.dir]}）に3枚、${nm(fr)}（${DIR[4-S.dir]}）→ あなたに3枚（手の中で光っている牌がもらった3枚）`} // 大富豪の交換と同じく、誰が誰に何枚かを書く
@@ -652,7 +653,7 @@ function render(){if(S&&S.river&&S.river.some(x=>x.length))$('#rot').hidden=true
   const r=pos(q),fd=fe<2600&&render.fp.d[q];
   $('#l'+r).className='sl'+(S.turn==q&&play?' tn':'')+(S.won[q]?' wo':'');
   $('#l'+r).innerHTML=`${queB(q)}<em>${nm(q)}</em><span>${S.score[q]}</span>${S.dealer==q?'<i>親</i>':''}${wonB(q)}${fd?`<u class="fpt ${fd>0?'plus':'minus'}" style="animation-delay:-${fe}ms">${sgn(fd)}</u>`:''}`;
-  $('#r'+r).innerHTML=rivH(q);
+  $('#r'+r).innerHTML=rivH(q);$('#r'+r).classList.toggle('many',S.river[q].length+((S.tk&&S.tk[q])||[]).length>18);
   const show=!!S.won[q]||S.phase=='over';
   if(r){$('#h'+r).innerHTML=show?S.hands[q].map(x=>tile(x)).join(''):back().repeat(S.hands[q].length);$('#h'+r).classList.toggle('op',show)}
   const el=$('#c'+r);el.className='cor'+(S.turn==q&&play?' on':'');
@@ -661,7 +662,7 @@ function render(){if(S&&S.river&&S.river.some(x=>x.length))$('#rot').hidden=true
  $('#info').innerHTML=$('#mid').innerHTML=`<div class="rd">血戦到底</div><small>${S.phase=='swap'?'交換：'+DIR[S.dir]+'へ':'アガリ '+S.won.filter(x=>x).length+'人'}</small><small>残り ${S.wall.length}枚</small>`;
  $('#ms').innerHTML=msgTxt();
  drawAct();drawHand();drawRes();fit();
- $('#auxb').hidden=!$('#res').hidden; // 結果の板が出ている間は「補助」を隠す（375幅で板の「やめる」「場を見る」に重なっていた）
+ $('#auxb').hidden=!$('#res').hidden;$('#bs').style.visibility=$('#res').hidden?'':'hidden'; /* 板の間は打つボタンも隠す（アガリの板の「続ける」に「捨てる」が重なっていた） */ // 結果の板が出ている間は「補助」を隠す（375幅で板の「やめる」「場を見る」に重なっていた）
 }
 // 縦画面：案内とボタンが折り返して手牌に掛かるときは、その分だけ卓を縮める（日本麻雀と同じ）
 function fit(){
