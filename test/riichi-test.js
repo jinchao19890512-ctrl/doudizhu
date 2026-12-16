@@ -128,17 +128,21 @@ const shoot=(S,ids,ans)=>{S.turn=0;S.phase='turn';S.drawn=null;S.hands[0][0]=ids
 {const mk=()=>{const S=G();S.oya=3;S.melds[1]=[{t:'pon',ids:P('555z'),from:2},{t:'pon',ids:P('666z'),from:2},{t:'pon',ids:P('777z'),from:2}];S.pao[1]=2;S.hands[1]=P('11m2m2m');S.first=S.first.map(()=>0);S.honba=0;S.kyotaku=0;return S};
  let S=mk();S.hands[1].push(2);R.agari(S,1,-1,2,0);eq('パオはツモの全額',[S.res.d,S.res.pao],[[0,32000,-32000,0],2]);
  S=mk();R.agari(S,1,0,2,0);eq('パオはロンの半分',S.res.d,[-16000,32000,-16000,0]);}
-// R6 三麻：抜いた北でロンできる。北を抜くと一発が消え、槍槓は付かない
+// R6 三麻：抜いた北でロンできる（一発は付く：天鳳は巡消しがロンの打診の後）。槍槓は付かない。通れば一発が消える
 {const S=G(3);S.hands[1]=P('11p22p33p44p55p66p4z');S.riichi[1]=1;S.ipp=[1,1,1];
  S.hands[0][0]=121;S.turn=0;S.phase='turn';S.drawn=121;R.kita(S,0);
- eq('抜いた北でロン',[S.phase,JSON.stringify(S.ask&&S.ask[1]),S.ipp.join()],['call','[{"t":"ron"}]','0,0,0']);
- S.ans={1:{t:'ron'}};for(const q in S.ask)if(q!='1')S.ans[q]=null;R.resolve(S);eq('北のロンに槍槓は付かない',[S.res.t,S.res.yaku.some(y=>y[0]=='槍槓')],['agari',false]);}
+ eq('抜いた北でロン',[S.phase,JSON.stringify(S.ask&&S.ask[1]),S.ipp.join()],['call','[{"t":"ron"}]','1,1,1']);
+ S.ans={1:{t:'ron'}};for(const q in S.ask)if(q!='1')S.ans[q]=null;R.resolve(S);eq('北のロンに一発は付き槍槓は付かない',[S.res.t,S.res.yaku.some(y=>y[0]=='一発'),S.res.yaku.some(y=>y[0]=='槍槓')],['agari',true,false]);}
+{const S=G(3);S.hands[1]=P('11p22p33p44p55p67p4z');S.riichi[1]=1;S.ipp=[1,1,1];
+ S.hands[0][0]=121;S.turn=0;S.phase='turn';S.drawn=121;R.kita(S,0);S.ans={};for(const q in S.ask)S.ans[q]=null;R.resolve(S);eq('北が通ったら一発が消える',S.ipp.join(),'0,0,0');}
 // 三麻：リーチ中は引いた北だけ抜ける（手の中の北を抜くと待ちが変わる）
 {const S=G(3);S.hands[0]=P('11p22p33p44p55p66p4z');S.riichi[0]=1;S.turn=0;S.phase='turn';S.hands[0].push(P('9s')[0]);S.drawn=S.hands[0][13];
  const a=R.turnOpts(S,0).kita;S.hands[0][13]=122;S.drawn=122;eq('リーチ中の北抜き',[a,R.turnOpts(S,0).kita],[false,true]);}
 // R4 延長：東4局でトップが30000未満なら南入、延長中に30000に届いたら終わる。東風は南4まで
 {const S=G();S.kyoku=3;S.score=[28000,26000,24000,22000];S.after={ren:0,draw:0};R.nextKyoku(S);eq('南入',[S.phase,S.kyoku],['turn',4]);
  S.score=[31000,25000,22000,22000];S.after={ren:0,draw:0};R.nextKyoku(S);eq('延長はトップが30000で終わる',S.phase,'end');}
+{const S=G();S.kyoku=4;S.oya=0;S.score=[25000,31000,22000,22000];S.after={ren:1,draw:0};R.nextKyoku(S);eq('延長でも親の連荘が先',[S.phase,S.kyoku],['turn',4]);
+ S.score=[22000,22000,25000,22000];S.score[S.oya]=31000;S.after={ren:1,draw:0};R.nextKyoku(S);eq('延長で親がトップで届けば和了やめ',S.phase,'end');}
 {const S=G();S.kyoku=7;S.score=[28000,26000,24000,22000];S.after={ren:0,draw:0};R.nextKyoku(S);eq('東風の延長は南4まで',S.phase,'end');}
 console.log(`照合 ${ok}件 一致、${ng}件 不一致`);
 

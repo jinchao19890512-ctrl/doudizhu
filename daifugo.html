@@ -306,13 +306,14 @@ function giveBack(R,p,cs){
 
 // ── CPU の頭脳 ──
 // 手札を「出し切るのに何手かかるか＋弱い手の重さ」に分けて量る（小さいほど良い）
-const memo=new Map();
+const memo=[0,1,2,3,4,5].map(()=>new Map()); // [ジョーカーの数*2+革命] ごとに、札0〜51 の52ビットを鍵にする（文字の鍵より速い）
 // ジョーカー2枚の組・6枚の組・ジョーカーを2の上（革命中は3の上）に置いた階段は、誰も返せないので場が流れる（17条）
 const top=k=>!!k.jj||k.t=='grp'&&k.n>=6||k.t=='seq'&&(k.m<0||k.m+k.n>13);
 const wk=(k,rev)=>k.j?0:k.m==5?1:(rev?k.m:12-k.m)*(k.t=='one'?.8:.45);
 function dfs(h,rev){
  if(!h.length)return 0;
- const key=h.join()+'|'+rev,hit=memo.get(key);if(hit!=null)return hit;
+ let key=0,jn=0;for(const y of h)if(y>=JK)jn++;else key+=2**y;
+ const M=memo[jn*2+rev],hit=M.get(key);if(hit!=null)return hit;
  const x=h[0],n=h.length,jc=(h[n-1]>=JK)+(n>1&&h[n-2]>=JK),J=h.slice(n-jc);let best=1e9;
  const tr=(cs,k)=>{const c=10+wk(k,rev)+dfs(h.filter(y=>!cs.includes(y)),rev);if(c<best)best=c};
  if(isJ(x))best=10;
@@ -324,8 +325,8 @@ function dfs(h,rev){
   let cs=[x],used=0;
   for(let q=r+1;q<=12;q++){const y=q*4+su(x);if(h.includes(y))cs=cs.concat(y);else if(used<jc)cs=cs.concat(J[used++]);else break;if(cs.length>=3)tr(cs,{t:'seq',m:r})}
  }
- if(memo.size>300000)memo.clear();
- memo.set(key,best);return best;
+ if(M.size>50000)M.clear(); // 6つ合わせて前と同じ30万件まで（スマホのメモリ）
+ M.set(key,best);return best;
 }
 // 手札の重さ：手数が少なく、弱い1枚が少なく、ジョーカー・最も強い数字・8を持っているほど良い
 function val(h,rev){let c=dfs(h,rev);for(const x of h)c-=isJ(x)?6:rk(x)==(rev?0:12)?3:rk(x)==5?2:0;return c}
@@ -389,13 +390,16 @@ function look(S,p,cands,ex){
  const w=cands.map(()=>0);
  const t0=Date.now(),lim=ex?700:350; // 時間の上限：手札が多い序盤でも待たせない（最低1局面は読む）
  // 打ち切りの1手ごとに時間を見る。上限を超えたら、読みかけの局面は数えずに止める（遅いスマホでも上限＋CPU 1手ぶんで止まる。1局面目は必ず読む）
- for(let n=0;n<(ex?30:10)&&(n<1||Date.now()-t0<lim);n++){
+ // ジョーカー2枚の行き先で結果が大きく振れるので、8局面読んだら上位3手に絞り、残りの時間をその3手の読みに回す
+ let on=cands.map((_,i)=>i);
+ for(let n=0;n<(ex?60:40)&&(n<1||Date.now()-t0<lim);n++){
+  if(n==8&&on.length>3)on=on.sort((a,b)=>w[b]-w[a]||a-b).slice(0,3).sort((a,b)=>a-b);
   const hs=world(),v=[];
-  for(const cs of cands){const r=run(cs,hs.map(x=>x.slice()),n&&t0+lim);if(r<0)break;v.push(r)}
-  if(v.length<cands.length)break;
-  v.forEach((x,i)=>w[i]+=x);
+  for(const i of on){const r=run(cands[i],hs.map(x=>x.slice()),n&&t0+lim);if(r<0)break;v.push(r)}
+  if(v.length<on.length)break;
+  v.forEach((x,j)=>w[on[j]]+=x);
  }
- let b=0;w.forEach((x,i)=>{if(x>w[b])b=i}); // 同じ点なら、よい順で先の手
+ let b=on[0];for(const i of on)if(w[i]>w[b])b=i; // 同じ点なら、よい順で先の手
  return cands[b];
 }
 // 返す札：残した手札が最も良くなる組み合わせ
@@ -441,7 +445,7 @@ const loadSt=()=>{try{const d=JSON.parse(localStorage.getItem('dfg-st'));if(okSt
 const CR=['3','4','5','6','7','8','9','T','J','Q','K','A','2'],CS='SHCD';
 const SKD={'':'cards',cute:'cards-cute',cool:'cards-cool'};let CD='cards';
 function setSkin(k){
- if(!(k in SKD))k='';CD=SKD[k];
+ if(!(k in SKD))k='';CD=SKD[k];if(typeof PRE!='undefined')preCards(CD);
  document.body.classList.remove('sk-cute','sk-cool');if(k)document.body.classList.add('sk-'+k);
  for(const b of document.querySelectorAll('[data-sk]'))b.classList.toggle('sel',b.dataset.sk==k);
  for(const i of document.querySelectorAll('.cd img'))i.src=i.src.replace(/cards(-cute|-cool)?\//,CD+'/');
@@ -449,10 +453,19 @@ function setSkin(k){
  try{localStorage.setItem('ddz-skin',k)}catch(e){}
 }
 try{setSkin(localStorage.getItem('ddz-skin')||'')}catch(e){setSkin('')}
+const cfile=id=>id==JK?'1J':id>JK?'2J':CR[rk(id)]+CS[su(id)];
 function card(id,x=''){
- const f=id==JK?'1J':id>JK?'2J':CR[rk(id)]+CS[su(id)];
- return`<div class="cd ${x}" data-id="${id}"><img src="${CD}/${f}.svg" alt="${cname(id)}" draggable="false"></div>`;
+ return`<div class="cd ${x}" data-id="${id}"><img src="${CD}/${cfile(id)}.svg" alt="${cname(id)}" draggable="false"></div>`;
 }
+// 札の絵54枚を先に読む。画面に出た札だけを読んでいたので、初めて開いたときは配ってから数秒、札が白いままだった
+// 読み終えるまで（遅くても8秒）は配らない。失敗した絵は待たない
+var PRE={}; // var：最初の setSkin のときはまだ無い（typeof で見る）
+function preCards(d){
+ if(!PRE[d]){const im=ALL.map(id=>{const i=new Image();i.src=`${d}/${cfile(id)}.svg`;return i});
+  PRE[d]=Promise.race([Promise.all(im.map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,8000))]).then(()=>{PRE[d+'!']=im})} // im を残して、絵を捨てさせない
+ return PRE[d];
+}
+preCards(CD);
 const sgn=v=>(v>0?'＋':v<0?'−':'±')+Math.abs(v);
 const place=p=>S.phase=='over'?S.fin.indexOf(p):S.ochi==p?3:S.fin.indexOf(p);
 function role(p){
@@ -635,6 +648,7 @@ function hint(){
 document.addEventListener('click',e=>{
  if(!S&&!e.target.closest('dialog,#lob,#rules,#kpb'))return; // 卓に座って最初の状態が届くまで、盤のボタン・札は押せない
  const b=e.target.closest('button');if(!b)return;
+ if((b.id=='solo'||b.id=='lbc'||b.dataset.t)&&!PRE[CD+'!']){if(b.disabled)return;const t=b.innerHTML;b.disabled=true;b.textContent='札の絵を読み込み中…';preCards(CD).then(()=>{b.disabled=false;b.innerHTML=t;b.click()});return} // 絵が揃うまで配らない
  if(b.dataset.sk!=null){setSkin(b.dataset.sk);fkey=null;return S&&render()}
  if(b.id=='rules')return $('#dr').showModal();
  if(b.id=='lvb'){drawLv();return $('#dl').showModal()}

@@ -71,17 +71,19 @@ function done(game,nm,{on,win,p,id},S){
 // 置き場は結果の板 #res（ブラックジャックは案内の #ms）。ゲームが描き直しても消えないよう、変わるたびに付け直す
 let last=null,obs=null;
 function resLine(k){
- const [g,m]=k.split('/'),box=document.getElementById('res')||document.getElementById('ms');if(!box)return;
+ const [g,m]=k.split('/'),R=document.getElementById('res'),M=document.getElementById('ms');if(!R&&!M)return;
+ // 結果の板が出ていればそこ、出ていなければ案内 #ms（BJ・見せ合わずに終わったポーカーのハンド）
  last={g,m,h:''};const me=last,lab=m=='o'?'オンライン':LVS[m[1]-1];
- const put=()=>{if(last!=me||!me.h||box.hidden||box.querySelector('.rkr'))return; const d=document.createElement('div');d.className='rkr';
+ const put=()=>{const box=R&&!R.hidden?R:M;if(last!=me||!me.h||!box)return;const ex=document.querySelector('.rkr');if(ex){if(box.contains(ex))return;ex.remove()} /* 置き場が変わったら移す */const d=document.createElement('div');d.className='rkr';
   d.style.cssText='display:flex;flex-basis:100%;width:100%;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;font-size:14px;font-weight:700';
   d.innerHTML=me.h+'<button type="button" style="border:1px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;min-height:0;width:auto;margin:0;box-shadow:none">ランキングを見る</button>';
   d.querySelector('button').onclick=e=>{e.stopPropagation();show(g,m=='o'?'o':'s',m=='o'?0:+m[1])};
   const b=box.querySelector('.btns');b?box.insertBefore(d,b):(box.id=='ms'&&box.querySelector('p')||box).appendChild(d)}; // #ms は横並びなので文の段落の中へ
  const fill=c=>{const q=ld(Q,{})[k]||{n:0,w:0},n=(c.n||0)+q.n,w=(c.w||0)+q.w; // 送る前の分も足す
   me.h=`<span>${lab}：${n.toLocaleString()}戦 ${w.toLocaleString()}勝（${n?Math.round(100*w/n):0}%）</span>`;put()};
- db().then(({D})=>D.ref('rk/'+k).once('value')).then(s=>fill(s.val()||{}),()=>fill({}));
- if(!obs){obs=new MutationObserver(()=>last&&last.put&&last.put());obs.observe(box,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})}
+ let f1=0;const f=c=>{if(!f1){f1=1;fill(c)}};setTimeout(()=>f({}),1500); // 電波が無いと読み込みが返らないので、1.5秒で手元の分だけ出す（後から届けば出し直さない）
+ db().then(({D})=>D.ref('rk/'+k).once('value')).then(s=>f(s.val()||{}),()=>f({}));
+ if(!obs){obs=new MutationObserver(()=>last&&last.put&&last.put());for(const b of [R,M])if(b)obs.observe(b,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})}
  me.put=put;
 }
 // 12時間たっても結果の来ない一人の局は負け1（閉じたまま戻らなかった局）
@@ -146,6 +148,7 @@ const CSS=`#rkd{padding:0;overflow-x:hidden;width:min(440px,calc(100vw - 20px));
 #rkd #rkx{flex:none;width:36px;height:36px;min-width:0;max-width:36px;box-shadow:none;margin:0;padding:0;border-radius:50%;border:0;background:#eef3f8;color:#16222c;font-size:20px;line-height:36px;min-height:0}
 #rkd .rkg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px;margin:0 -12px;padding-left:12px;padding-right:12px}
 #rkd .rkg::-webkit-scrollbar{display:none}
+#rkd .few{margin-top:6px;font-size:13px;font-weight:700;color:#8a5a00}#rkd .few b{display:block;height:6px;margin-top:4px;border-radius:3px;background:#d3dde6;overflow:hidden}#rkd .few i{display:block;height:100%;background:#f0b429}
 #rkd .rkg button,#rkd .rkm button{flex:none;border:1px solid #c9d4de;background:#fff;color:#16222c;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;min-height:0;box-shadow:none;width:auto;margin:0}
 #rkd .rkg button.sel,#rkd .rkm button.sel{background:#1f5f8b;border-color:#1f5f8b;color:#fff}
 #rkd .rkm{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #c9d4de;border-radius:999px;overflow:hidden}
@@ -156,7 +159,7 @@ const CSS=`#rkd{padding:0;overflow-x:hidden;width:min(440px,calc(100vw - 20px));
 #rkd .mine{display:flex;align-items:center;gap:12px;background:#eef3f8;border-radius:12px;padding:10px 12px;margin:0 0 8px}
 #rkd .mine .rk{font-size:26px;font-weight:800;min-width:3.2em;text-align:center;line-height:1.1}
 #rkd .mine .rk small{display:block;font-size:11px;font-weight:600;color:#5a6a78}
-#rkd .mine .st{font-size:14px;line-height:1.5;min-width:0}
+#rkd .mine .st{flex:1;font-size:14px;line-height:1.5;min-width:0}
 #rkd .mine .st b{font-size:15px}
 #rkd .cap{display:flex;justify-content:space-between;font-size:12px;color:#5a6a78;padding:4px 4px 2px;border-bottom:1px solid #e3e9ef}
 #rkd ol{list-style:none;margin:0;padding:0}
@@ -202,7 +205,7 @@ function show(game,m,lv){
   el.innerHTML=(okNm(me)==''?card('?','あなた','名前を付けると、あなたの成績も数えます（トップの⚙か、遊ぶ前の画面の「名前・テーマ」）')
     :taken(me)?card('-','あなた',`「${esc(me)}」の成績はほかの端末で記録しています。この端末では数えられないので、別の名前にしてください`)
     :!mine?card('-',esc(me),`まだ記録がありません。${GN[g]}を${md=='s'?`1人（CPU ${LVS[lw-1]}）で`:'オンラインで'}遊ぶと、ここに出ます`)
-    :card(mine.n>=MIN?`${top.indexOf(mine)+1}位`:'-',mine.n>=MIN?`${top.length}人中`:`あと${MIN-mine.n}戦`,`<b>${esc(me)}</b><br>${mine.n.toLocaleString()}戦 ${mine.w.toLocaleString()}勝・勝率 ${pct(mine)}<br>点 ${sg(mine.p||0)}`))
+    :card(mine.n>=MIN?`${top.indexOf(mine)+1}位`:'-',mine.n>=MIN?`${top.length}人中`:'順位まだ',`<b>${esc(me)}</b><br>${mine.n.toLocaleString()}戦 ${mine.w.toLocaleString()}勝・勝率 ${pct(mine)}<br>点 ${sg(mine.p||0)}`+(mine.n<MIN?`<div class="few">あと${MIN-mine.n}戦で順位に載ります（${mine.n}/${MIN}）<b><i style="width:${Math.round(100*mine.n/MIN)}%"></i></b></div>`:'')))
    +(top.length?cap+`<ol>${top.map((x,i)=>row(x,i+1)).join('')}</ol>`:'')
    +(few.length?`<h3>${MIN}戦未満（順位はまだ。戦数の多い順）</h3><ol>${few.map(x=>row(x,0)).join('')}</ol>`:'')
    +(a.length?'':`<p class="empty">まだだれの記録もありません</p>`);

@@ -862,7 +862,7 @@ function lobby(){
 }
 let run=0;
 // トップの「今◯人」用：このページを開いている間だけ on/ddz/<uid> に印（閉じたら消える）
-fb().then(db=>{const r=db.ref('on/ddz/'+firebase.auth().currentUser.uid);db.ref('.info/connected').on('value',x=>{if(x.val()){r.onDisconnect().remove();r.set(Date.now())}})}).catch(()=>{});
+// 人数は卓の席から数える（net.js counts）ので、開いただけの印は付けない
 $('#dlb').addEventListener('cancel',e=>{if(run||ON){saveName();setTimeout(render)}else e.preventDefault()});
 function leave(){
  // 席の uid が自分のときだけ消す（つながり直す間に座った人の席を消さない）。.info/connected は自分の見張りだけ外す
