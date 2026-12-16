@@ -100,3 +100,6 @@ window.SND={play,say,menu:ITEMS};
 // net.js が読めなかった時（電波が弱い・読み込みの失敗）でも、ゲームが NET.lobby などを呼ぶ所で止まらないように、「つながらない」形の NET を置く。
 // net.js は sound.js より先に読まれるので、読めていればこの行は何もしない。どのゲームも sound.js を net.js の後に読む（ポーカー担当：卓が「接続中…」のまま押せなかった）
 if(!window.NET){const E='接続できませんでした（1人での対局は可能です）',no=()=>Promise.reject(new Error(E));window.NET={stub:1,fb:no,join:no,here:()=>Promise.resolve(),counts:cb=>{setTimeout(()=>cb(null,E));return()=>{}},lobby:(g,cb)=>{setTimeout(()=>cb(null,E));return()=>{}},GAMES:['ddz','daifugo','poker','hanafuda','matgo','riichi','sichuan','blackjack'],uid:()=>null}}
+// 開いた直後に隠した本体（common.css の body:has(#dlb):not(.hub-ready)）を、lobby.js が読めなくても3秒で必ず出す。
+// CSS の animation だけだと「動きを減らす」の設定や古い写しで効かないことがあるので、JS でも止め綱を張る（点検役・指示役）
+setTimeout(()=>{if(document.body)document.body.classList.add('hub-ready')},3000);
