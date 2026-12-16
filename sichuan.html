@@ -661,6 +661,7 @@ function render(){if(S&&S.river&&S.river.some(x=>x.length))$('#rot').hidden=true
  $('#info').innerHTML=$('#mid').innerHTML=`<div class="rd">血戦到底</div><small>${S.phase=='swap'?'交換：'+DIR[S.dir]+'へ':'アガリ '+S.won.filter(x=>x).length+'人'}</small><small>残り ${S.wall.length}枚</small>`;
  $('#ms').innerHTML=msgTxt();
  drawAct();drawHand();drawRes();fit();
+ $('#auxb').hidden=!$('#res').hidden; // 結果の板が出ている間は「補助」を隠す（375幅で板の「やめる」「場を見る」に重なっていた）
 }
 // 縦画面：案内とボタンが折り返して手牌に掛かるときは、その分だけ卓を縮める（日本麻雀と同じ）
 function fit(){
