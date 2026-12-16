@@ -74,6 +74,7 @@
 #my .bc{box-shadow:0 0 0 5px #0c3b6a,0 0 0 7px #e8c25ab0}.ring{display:inline-block;width:52px;height:52px;border-radius:50%;border:2px dashed #e8c25ab0;margin:6px auto} /* 自分の席の前の賭けの丸 */
 .shoe{display:inline-block;width:22px;height:15px;margin-left:5px;vertical-align:-2px;border-radius:2px 7px 2px 2px;background:linear-gradient(90deg,#2b2f36 0 62%,#fff 62% 66%,#3a6db0 66%);box-shadow:0 1px 2px #0008} /* 札の箱（シュー）の絵。残り枚数は ≡ の中 */
 #ms{word-break:keep-all;overflow-wrap:anywhere} /* 語の途中で切らない */
+#ms.ov p{font-size:21px}#ms.ov small{font-size:15px;font-weight:700;color:#fff} /* 結果は大きく（見直し役：結果の字が小さい） */
 #bh{position:absolute;right:10px;bottom:calc(100% + 6px);max-width:48px;flex:none;z-index:4} /* 見た目は共通の button.ent-hint（lobby.js） */
 :root{--bf:15px} /* 布のルールの字。分けた手・7枚の手でも席にかからない最大 */
 #band{position:absolute;left:50%;top:calc(var(--dw,50px)*1.42 + 44px);transform:translateX(-50%);text-align:center;color:#ffffffc0;font-weight:900;font-size:var(--bf,16px);line-height:1.3;white-space:nowrap;pointer-events:none;border-top:2px solid #e8c25a80;border-bottom:2px solid #e8c25a80;padding:1px 8px}#band small{display:block;font-size:calc(var(--bf,16px)*.75);font-weight:700}
@@ -532,13 +533,13 @@ function render(){
   if(me&&PRAC){const v=pst();sub+='<br>練習：'+(PM||`基本戦略どおり（今日 ${v.ok}／${v.n}）`)}
  }
  const myt=Date.now()>=dealT&&(ph=='ins'&&me&&S.ins[ME]==null||ph=='play'&&S.tp==ME);
- if(PM&&(ph=='play'||ph=='dealer')&&!(S.tp==ME&&HINT&&HINT.k==hkey()))sub='練習：'+(land?PM.replace(/あなた |ディーラー /g,''):PM);$('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;$('#hbx').innerHTML=myt?'<button id="bh" class="ent-hint" aria-label="ヒント">💡</button>':''; // 手本と同じく、ボタンの列の右上に電球
+ if(PM&&(ph=='play'||ph=='dealer')&&!(S.tp==ME&&HINT&&HINT.k==hkey()))sub='練習：'+(land?PM.replace(/あなた |ディーラー /g,''):PM);$('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;$('#ms').classList.toggle('ov',ph=='over');$('#hbx').innerHTML=myt?'<button id="bh" class="ent-hint" aria-label="ヒント">💡</button>':''; // 手本と同じく、ボタンの列の右上に電球
  // 自分
  const net=R&&me?R.net[ME]:0;
  $('#mine').className=(S.tp==ME?'on':'')+(MH.length>2?' nar':''); // 手が3つ以上なら名前をアイコンの下に置き、名前が札に隠れないようにする
  $('#mine').innerHTML=`<div class="av c${ME}">${nm1(ME)}</div><div class="who"><span class="nm">${nmOrAct(ME)}</span><span class="sc">${fmt(S.chips[ME])}</span>${net?`<b class="dl ${net>0?'plus':'minus'}">${sgn(net)}</b>`:''}</div>`;
  // 勝った人へディーラーからチップが飛ぶ（ポーカーと同じ演出。結果が出た1回だけ）
- if(ph=='over'&&R&&R.k!=WK&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=$('#dealer').getBoundingClientRect();ALL.filter(q=>R.win[q]>0).forEach(q=>{const t=$('.av.c'+q);if(!t)return;const tr=t.getBoundingClientRect(),c=document.createElement('div');c.innerHTML=bigChip(R.win[q]);c.style.cssText=`position:fixed;left:${r.left+r.width/2-25}px;top:${r.top+r.height/2-25}px;z-index:6;pointer-events:none;transition:transform .6s ease-in .4s,opacity .3s ease-in .9s`;document.body.appendChild(c);requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform=`translate(${tr.left+tr.width/2-r.left-r.width/2}px,${tr.top+tr.height/2-r.top-r.height/2}px)`;c.style.opacity=0}));setTimeout(()=>c.remove(),1500)})}
+ if(ph=='over'&&R&&R.k!=WK&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=$('#dealer').getBoundingClientRect();ALL.filter(q=>R.win[q]>0).forEach(q=>{const t=$('.av.c'+q);if(!t)return;const tr=t.getBoundingClientRect(),c=document.createElement('div');c.innerHTML=bigChip(R.win[q]);c.style.cssText=`position:fixed;left:${r.left+r.width/2-25}px;top:${r.bottom+6}px;z-index:6;pointer-events:none;transition:transform .6s ease-in .05s,opacity .3s ease-in .55s`;document.body.appendChild(c);requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform=`translate(${tr.left+tr.width/2-r.left-r.width/2}px,${tr.top+tr.height/2-r.bottom-31}px)`;c.style.opacity=0}));setTimeout(()=>c.remove(),1500)})}
  WK=ph=='over'&&R?R.k:null;
  // 自分の手のブラックジャック・バーストは、8ゲーム共通の大きな文字（HUB.big、マッコの形）で1回だけ。配る・引く札の動きの後に
  if(me&&S.hands[ME])S.hands[ME].forEach((h,k)=>{const e=h.bust?'b':isBJ(h.c)&&S.hands[ME].length==1?'j':'';if(!e)return;const key=`${S.hand}-${k}-${e}`;if(BG[key])return;BG[key]=1;HUB.big(e=='b'?'バースト':'ブラックジャック！',e=='b'?tot(h.c).t+'':'3：2',Math.max(400,dealT-Date.now()+200))});
