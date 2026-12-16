@@ -70,11 +70,13 @@ const setLv=nm=>{const dl=document.getElementById('dl'),b=document.getElementByI
  if(dl.open)dl.close()};
 for(const nm of LV){const c=mk('button','ent-card',`<b>${nm}</b>`);c.type='button';c.dataset.elv=nm;c.onclick=()=>{setLv(nm);solo.click()};cards.appendChild(c)}
 lv.classList.add('ent-lv2');solo.hidden=true;
-one.append(lbcr,cards,solo); // lbcr が出ているとき（対局中）は「対局に戻る」が主、「1人で対局」は最初から
+one.insertBefore(cards,one.children[1]||null);one.insertBefore(lbcr,cards);one.append(solo); // 続ける・強さのカードを「1人で」のすぐ下に、ゲームの設定はその下（12-16 指示役） // lbcr が出ているとき（対局中）は「対局に戻る」が主、「1人で対局」は最初から
 const on=mk('section','ent-on');onH.textContent='オンライン対戦';
 // 手本（快速开始）：「オンラインで遊ぶ」1つ。待っている人がいる卓 → 空いている卓 → 途中で入れる卓の順に選ぶ。卓の番号は見せない（12-16 本人）
 const onb=mk('button','go ent-go ent-onb','オンラインで遊ぶ');onb.type='button';
-onb.onclick=()=>{const bs=[...tbs.querySelectorAll('[data-t]')].filter(b=>!b.disabled),wt=b=>WN[b.dataset.t]||0;
+// 人数を選ぶゲーム（日本麻雀の [data-pn].sel）は、その人数の卓だけから選ぶ。卓の人数は空席なら data-n、座っていれば名前の数
+const seatsOf=b=>+b.dataset.n||((b.querySelector('span')||b).textContent.split('・').length);
+onb.onclick=()=>{const pe=document.querySelector('[data-pn].sel'),pn=pe?+pe.dataset.pn:0,bs=[...tbs.querySelectorAll('[data-t]')].filter(b=>!b.disabled&&(!pn||seatsOf(b)==pn)),wt=b=>WN[b.dataset.t]||0;
  const b=bs.filter(b=>b.dataset.n&&wt(b)).sort((x,y)=>wt(y)-wt(x))[0]||bs.find(b=>b.dataset.n)||bs[0];
  if(!b)return HUB.why('いま入れる卓がありません。少し待ってからもう一度押してください');b.click()};
 on.append(onH,onP,onb,tbs);
@@ -109,14 +111,14 @@ function quit(){if(!W)return;const w=W;W=null;w.ref.off();w.mr.onDisconnect().ca
 function draw(m){
  const ps=Object.entries(m||{}).filter(([,x])=>x&&x.at).sort((a,b)=>a[1].at-b[1].at),host=ps.length&&ps[0][0]==W.me,rest=Math.max(0,W.n-ps.length);
  W.host=host;
- wv.innerHTML=`<b>卓${W.t}で待っています</b><ul>${ps.map(([u,x],i)=>`<li>${x.nm.replace(/[<>&"]/g,'')}${i==0?'（主催）':''}${u==W.me?'（あなた）':''}</li>`).join('')}</ul>`+
+ wv.innerHTML=`<b>人がそろうのを待っています</b><ul>${ps.map(([u,x],i)=>`<li>${x.nm.replace(/[<>&"]/g,'')}${i==0?'（主催）':''}${u==W.me?'（あなた）':''}</li>`).join('')}</ul>`+
   `<p>${rest?`あと${rest}人そろうと始まります。`:'そろいました。始めます…'}${host?'':'主催の方が CPU を入れて始めることもできます。'}</p>`;
  const row=mk('div','ent-wb');
  if(host&&rest){const b=mk('button','go','CPU を入れて始める');b.type='button';b.onclick=()=>W.ref.child('go').set(firebase.database.ServerValue.TIMESTAMP);row.appendChild(b)}
  const s=mk('button','','待つ間 CPU と1人で遊ぶ');s.type='button';s.onclick=()=>{(lbcr.hidden?solo:lbcr.querySelector('button')).click()}; // 1人の局が途中なら続ける（最初からにしない）
  const x=mk('button','','卓を出る');x.type='button';x.onclick=quit;
  row.append(s,x);wv.appendChild(row);
- lobS(`卓${W.t} ${ps.length}/${W.n}`);
+ lobS(`待ち ${ps.length}/${W.n}`);
  if(host&&!rest)W.ref.child('go').set(firebase.database.ServerValue.TIMESTAMP);
 }
 async function wait(t,n){
@@ -128,7 +130,7 @@ async function wait(t,n){
  W={t,n,ref,mr,me,at};wv.hidden=false;tbs.hidden=true;
  ref.on('value',s=>{
   if(!W||W.ref!==ref)return;const v=s.val()||{};
-  if(v.go&&v.go>=at){const host=W.host;quit();if(d.open)d.close();else N0(`卓${t}が始まります`);setTimeout(()=>realJoin(t),host?0:1500);return} // 主催が先に座って配る
+  if(v.go&&v.go>=at){const host=W.host;quit();if(d.open)d.close();else N0(`人がそろいました。始まります`);setTimeout(()=>realJoin(t),host?0:1500);return} // 主催が先に座って配る
   draw(v.m);
  });
 }
