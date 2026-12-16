@@ -79,6 +79,9 @@ body #top button,body #top button.sm{min-height:44px}
 .mons{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mons button{min-width:0;border-radius:14px;background:#eef3f8;color:#14212c;box-shadow:none;border:2px solid transparent}
 .mons button.sel{border-color:#1f5f9a;background:#fff}
+#res .rh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}#res .rh .av{width:30px;height:30px;font-size:14px}
+#res .yc{display:inline-flex;gap:2px;margin-right:6px;vertical-align:middle}#res .yc .hf{--w:18px;font-size:6px}#res .x2{color:#d23}
+#res .mh{margin:6px auto 0;font-size:12px}#res .mh td{padding:1px 5px;text-align:center}
 #res .fin{margin-top:8px;padding-top:6px;border-top:2px solid #3a240833;text-align:center;font-weight:800}
 /* 横画面：左に相手と取った札、右に場、下いっぱいに手札 */
 @media (orientation:landscape) and (max-height:560px){
@@ -449,7 +452,7 @@ function nextMonth(){
  S.sel=-1;S.kmsg='';S.hideRes=0;newRound(S);go();
 }
 // 月の終わり：点を足すのは一度だけ
-function settle(){if(S.phase=='over'&&S.res&&!S.res.k){S.res.k=Date.now();if(S.res.w>=0)S.score[S.res.w]+=S.res.tot;S.hideRes=0}}
+function settle(){if(S.phase=='over'&&S.res&&!S.res.k){S.res.k=Date.now();if(S.res.w>=0)S.score[S.res.w]+=S.res.tot;S.hideRes=0;(S.hist=S.hist||[]).push([S.res.w,S.res.w<0?0:S.res.tot])}} // hist：月ごとの点（最後の表）
 function go(){run=1;clearTimeout(timer);settle();push();render();sched()}
 function push(){if(ON&&ON.T)ON.T.push(S);else if(!ON)save()}
 function sched(){
@@ -579,11 +582,12 @@ function drawRes(){
  el.hidden=false;
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;
  const w=R.w,win=w==ME,d=w<0?0:win?R.tot:-R.tot;
- const rows=w<0?[]:R.y.map(([n,v])=>[n,v+'点']);
- if(R.m7)rows.push(['7点以上','×2']);if(R.kk)rows.push(['こいこい返し（相手がこいこいしていた）','×2']);
+ const C=w<0?[]:S.caps[w],ofT=t=>C.filter(x=>typ(x)==t||t=='k'&&x==SAKE),Y={'五光':ofT('h'),'四光':ofT('h'),'雨四光':ofT('h'),'三光':ofT('h'),'赤短・青短':[1,5,9,21,33,37],'たね':ofT('t'),'たん':ofT('r'),'かす':ofT('k')};for(const[n,c]of SETS)Y[n]=c;
+ const rows=w<0?[]:R.y.map(([n,v])=>[`<span class="yc">${(Y[n]||[]).filter(x=>C.includes(x)).map(x=>card(x)).join('')}</span>${n}`,v+'点']); // 手本：1役1行に役の札・役名・点
+ if(R.m7)rows.push(['7点以上','<b class="x2">×2</b>']);if(R.kk)rows.push(['こいこい返し（相手がこいこいしていた）','<b class="x2">×2</b>']);
  let fin='';
- if(S.mon>=S.months){const a=S.score[ME],b=S.score[1-ME];fin=`<div class="fin">${S.months}か月の結果：あなた ${a}点・${nm(1-ME)} ${b}点<br>${a>b?'あなたの勝ち！':a<b?nm(1-ME)+'の勝ち':'引き分け'}</div>`}
- el.innerHTML=`<h2 class="${w<0?'':win?'win':'lose'}">${w<0?'流れ':win?'勝利！':'敗北…'}</h2>
+ if(S.mon>=S.months){const a=S.score[ME],b=S.score[1-ME],H=S.hist||[],pt=(h,p)=>h[0]==p?h[1]:0;fin=`<div class="fin">${S.months}か月の結果：あなた ${a}点・${nm(1-ME)} ${b}点<br>${a>b?'あなたの勝ち！':a<b?nm(1-ME)+'の勝ち':'引き分け'}${H.length==S.months?`<table class="mh"><tr><td></td>${H.map((h,i)=>`<td>${i+1}</td>`).join('')}<td>計</td></tr>${[ME,1-ME].map(p=>`<tr><td>${p==ME?'あなた':esc(nm(p))}</td>${H.map(h=>`<td>${pt(h,p)||'・'}</td>`).join('')}<td><b>${S.score[p]}</b></td></tr>`).join('')}</table>`:''}</div>`} // 手本：最後に月ごとの点の表
+ el.innerHTML=`<div class="rh">${w<0?'':`<div class="av c${w}">${nm(w)[0]}</div>`}<span>${S.mon}月目／全${S.months}か月</span></div><h2 class="${w<0?'':win?'win':'lose'}">${w<0?'流れ':win?'勝利！':'敗北…'}</h2>
  <p class="sub">${S.mon}月目：${w<0?'誰も上がりませんでした'+(S.mon<S.months?'（次の月は親が交代）':''):`${nm(w)}が${R.inst?'配られた手札で':''}上がりました`}</p>
  <table>${rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
  <tr class="tot"><td>あなたの点</td><td style="color:${d>0?'#d9661f':'#2554b8'}">${sgn(d)}</td></tr></table>${fin}
