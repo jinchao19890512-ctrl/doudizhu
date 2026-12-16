@@ -74,7 +74,7 @@
 #bs .cp{display:inline-flex;align-items:center;gap:6px}
 /* 手牌 */
 #me{padding:0 4px calc(6px + env(safe-area-inset-bottom,0));display:flex;justify-content:center}
-#hand{display:flex;align-items:flex-end;padding-top:10px;touch-action:manipulation;max-width:100%}
+#hand{display:flex;flex-wrap:wrap;justify-content:center;row-gap:calc(var(--ht)*.3);align-items:flex-end;padding-top:10px;touch-action:manipulation;max-width:min(100%,var(--hw,100%))} /* 縦の狭い画面では --hw で2段に折る */
 #hand>.tl{--w:var(--ht);cursor:pointer;transition:transform .1s}
 #hand>.tl.up{transform:translateY(calc(var(--ht)*-.25));box-shadow:0 0 0 3px var(--acc),0 6px 10px #0007}
 #hand>.tl.dim{filter:brightness(.55)}
@@ -99,6 +99,13 @@ dialog table{border-collapse:collapse;font-size:13px;margin:4px 0}dialog td,dial
 .sk-cool .tl.b{background:repeating-linear-gradient(45deg,#d9ad4f22 0 2px,transparent 2px 5px),#121722;box-shadow:inset 0 0 0 1px #d9ad4f,inset 0 0 0 2px #121722,inset 0 0 0 3px #3fd2ff66,0 1px 2px #0008}
 /* 縦の狭い画面：上のボタン列を1行に収める */
 @media (max-width:420px){#top{gap:3px;padding:6px 5px 0;flex-wrap:nowrap}#top h1{font-size:15px;margin:0;white-space:nowrap}button.sm{padding:0 7px;font-size:12px;white-space:nowrap}}
+/* 押す所は 44px 以上（lobby.js の 40px より強く当てる） */
+body #top>button.sm{min-height:44px;min-width:44px}
+body #res .btns button,body #res>button.ent-top{min-height:46px}
+/* 縦画面のときだけ、横向きを勧める一言（閉じたら出さない） */
+#rot{position:absolute;left:50%;top:46px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;background:#000a;border-radius:16px;padding:0 0 0 12px}
+#rot button{min-width:44px;min-height:44px;padding:0;background:none;box-shadow:none;color:#fff;font-size:18px}
+@media (orientation:landscape){#rot{display:none}}
 /* 横画面：左に卓、右に案内とボタン、下に手牌 */
 @media (orientation:landscape){
  #top{position:absolute;right:6px;top:0;z-index:3;justify-content:flex-end;max-width:40%}
@@ -110,6 +117,7 @@ dialog table{border-collapse:collapse;font-size:13px;margin:4px 0}dialog td,dial
 </head>
 <body>
 <div id="felt">
+ <div id="rot" hidden>横向きにすると、卓が広く見えます<button id="rotx" aria-label="閉じる">×</button></div>
  <div id="top"><h1>日本麻雀</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">ルール</button></div>
  <main id="tb">
   <div id="sq">
@@ -827,9 +835,13 @@ function render(){
 }
 function layout(){
  const W=innerWidth,H=innerHeight,land=W>H*1.15;
+ const R0=document.documentElement.style;
  const n=S?S.hands[ME].length:14,nk=S&&S.kita?S.kita[ME].length:0,mt=S?S.melds[ME].reduce((a,m)=>a+(m.t=='ankan'?4*.72:m.t=='kakan'?2*.72+.96:m.ids.length==4?3*.72+.96:2*.72+.96),0)+nk*.96+(S.melds[ME].length||nk?.35:0):0; // 鳴きの牌は .72ht、横向きは .96ht、組の前に .35ht
- const ht=Math.floor(Math.min(land?Math.min(54,H*.13):56,(W-10-4*(S?S.melds[ME].length+(S.kita&&S.kita[ME].length?1:0):0))/(n+.5+mt))); // 鳴きの組の間は 4px 固定
- const hh=ht*1.333+20,top=land?0:40;
+ const gp=4*(S?S.melds[ME].length+(nk?1:0):0); // 鳴きの組の間は 4px 固定
+ let ht=Math.floor(Math.min(land?Math.min(54,H*.13):56,(W-10-gp)/(n+.5+mt))),rows=1;
+ // 縦画面で1列だと押しにくい（40px 未満）ときは2段にする。1段目に手牌の半分、2段目に残り・ツモ牌・鳴き
+ if(!land&&ht<40){const m=n%3==2?n-1:n,a=Math.ceil(m/2),w=Math.max(a,m-a+1.35+mt)+.1;ht=Math.floor(Math.min(56,(W-10-gp)/w));rows=2;R0.setProperty('--hw',Math.ceil(w*ht+gp)+'px')}else R0.setProperty('--hw','100%'); // m＝ツモ牌を除いた枚数。2段目はツモ牌（前に .35ht）と鳴き
+ const hh=rows*ht*1.333+(rows-1)*ht*.3+20,top=land?0:40;
  const t=land?Math.min((H-hh-10)/17.2,(W-250)/17.2):Math.min((W-8)/17.2,(H-top-hh-110)/17.2);
  const R=document.documentElement.style;R.setProperty('--ht',ht+'px');R.setProperty('--t',Math.max(12,Math.floor(t*10)/10)+'px');
 }
@@ -988,6 +1000,7 @@ document.addEventListener('click',e=>{
 });
 function doKan(x){sel=null;mimRec(x.t);if(x.t=='ankan')ankan(S,ME,x.k);else kakan(S,ME,x.k);go()}
 addEventListener('resize',()=>S&&render());
+$('#rot').hidden=ls('riichi-rot')=='1';$('#rotx').onclick=()=>{ls('riichi-rot','1');$('#rot').hidden=true};
 
 // ── ロビーと卓（共通の通信 net.js） ──
 const saveName=()=>ls('ddz-nm',$('#nmi').value.trim().slice(0,8));
