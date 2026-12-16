@@ -188,7 +188,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
 </head>
 <body>
 <div id="felt">
- <div id="top"><h1>闘地主</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">ルール</button></div>
+ <div id="top"><h1>闘地主</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst" data-ask="この対局をやめて、点数も0に戻して最初から配り直しますか？">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">ルール</button></div>
  <main id="table">
   <section class="opp" id="o2"></section>
   <section id="bt"><div id="bot"></div><div class="chip" id="info"></div></section>
@@ -830,7 +830,7 @@ document.addEventListener('click',e=>{
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='reset'){if(ON)return;S.score=[0,0,0];$('#dr').close();return go()}
  if(b.id=='lob')return lobby();
- if(b.id=='rst'){HUB.ask('この対局をやめて、点数も0に戻して最初から配り直しますか？','配り直す','続ける').then(ok=>{if(ok){S.score=[0,0,0];next()}else if(!run)go()});return} // 続けるのとき：lobby.js が入口の板を先に閉じるので、読み込み直した後の局はここで動かす // confirm はアプリの中で出ないので共通の板
+ if(b.id=='rst'){HUB.ask(b.dataset.ask,'配り直す','このまま続ける').then(ok=>{if(ok){S.score=[0,0,0];next()}else if(!run)go()});return} // 続けるのとき：lobby.js が入口の板を先に閉じるので、読み込み直した後の局はここで動かす // confirm はアプリの中で出ないので共通の板
  if(b.id=='lbc'){saveName();$('#dlb').close();const o=!run&&!ON&&loadSt();if(o&&o.phase!='over'){S=o;S.score=loadScore();return go()}render();return sched()} // 戻した局が CPU の番でも止まらない
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){const st=()=>{saveName();$('#dlb').close();leave();deal();go()};if(canGo())HUB.ask('今の対局をやめて、最初から配り直しますか？（点数はそのまま）','配り直す','続ける').then(ok=>{if(ok)st()});else st();return}
