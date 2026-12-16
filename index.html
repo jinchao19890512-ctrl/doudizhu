@@ -40,7 +40,10 @@ footer{text-align:center;font-size:11px;color:var(--mut);opacity:.7;padding:0 16
 @media(max-width:759px){#gs{grid-template-columns:1fr;gap:8px}.g{flex-direction:row;align-items:center;position:relative;border-radius:16px}
  .th{position:static;flex:none;width:72px;margin:5px;border-radius:10px;overflow:hidden}.th img{position:static;display:block}
  .th .live{top:6px;right:8px;font-size:11px;padding:2px 8px}.g div.tx{padding:8px 8px 8px 4px}
- .g div.tx{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:8px}.g span.p{order:3;flex-basis:100%}.g span.d{order:2;flex-basis:100%;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}}
+ .g div.tx{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:8px}.g span.p{order:1}.g span.d{order:2;flex-basis:100%;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+ /* 2行（名前と人数／説明）に詰め、「今 遊んでいる人」の札は行の右下。最近遊んだの帯があっても 375×667 で8つが1画面 */
+ .th{width:58px;margin:4px}.g div.tx{padding:6px 8px 6px 2px;row-gap:2px}.g b{font-size:17px}.g span.d{font-size:12px;padding-right:118px}
+ .th .live{top:auto;bottom:6px;right:8px;font-size:11px;padding:2px 8px}#gs{gap:6px}}
 header{display:flex;align-items:center;gap:8px;text-align:left}header h1{flex:1;margin:0}
 #cfg{min-width:44px;width:44px;padding:0;border-radius:50%;background:#0008;color:var(--ink);box-shadow:none;font-size:20px}
 #last{display:flex;align-items:center;gap:10px;margin:6px 12px 0;padding:8px 10px;border:2px solid #ffd34d;border-radius:16px;background:#ffffff14}

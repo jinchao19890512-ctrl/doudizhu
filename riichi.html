@@ -107,13 +107,30 @@ body #res .btns button,body #res>button.ent-top{min-height:46px}
 #rot{position:absolute;left:50%;top:46px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;background:#000a;border-radius:16px;padding:0 0 0 12px}
 #rot button{min-width:44px;min-height:44px;padding:0;background:none;box-shadow:none;color:#fff;font-size:18px}
 @media (orientation:landscape){#rot{display:none}}
-/* 横画面：左に卓、右に案内とボタン、下に手牌 */
-@media (orientation:landscape){
- #top{position:absolute;right:6px;top:0;z-index:3;justify-content:flex-end;max-width:40%}
- #top h1{display:none}
- #tb{flex-direction:row;justify-content:center;gap:10px}
- #side{width:auto;flex:1;max-width:300px;padding-top:40px}
-}
+/* 横画面（layout() が body に .land を付ける）：卓は真ん中で横長（河を3段にして高さを詰め、牌を大きく）、
+   左の列に上のボタン、右の列（手牌の右上）に案内とボタン、下に手牌。単位は t。
+   卓 16.8×12.8：河の奥行き 4.1（3段）、真ん中 8.6×4.6、四隅 5.3×3.3 */
+.rv .br{display:none}
+body.land #top{position:absolute;left:calc(env(safe-area-inset-left,0px) + 4px);top:calc(env(safe-area-inset-top,0px) + 4px);z-index:3;flex-direction:column;align-items:stretch;flex-wrap:nowrap;width:var(--sw);gap:4px;padding:0}
+body.land #top h1{display:none}
+body.land #tb{flex-direction:row;justify-content:center;padding:4px 0 0}
+body.land #sq{width:calc(var(--t)*16.8);height:calc(var(--t)*12.8)}
+body.land .rv{left:calc(var(--t)*5.4);top:calc(var(--t)*8.7);width:calc(var(--t)*12);height:calc(var(--t)*4.1);transform-origin:calc(var(--t)*3) calc(var(--t)*-2.3);pointer-events:none}
+body.land #r1,body.land #r3{top:calc(var(--t)*10.7);transform-origin:calc(var(--t)*3) calc(var(--t)*-4.3)}
+body.land .rv .br{display:block;flex-basis:100%;height:0;margin:0}
+body.land #cn{left:calc(var(--t)*4.1);top:calc(var(--t)*4.1);width:calc(var(--t)*8.6);height:calc(var(--t)*4.6)}
+body.land .sl{width:calc(var(--t)*8.6);top:calc(var(--t)*3.5);transform-origin:calc(var(--t)*4.3) calc(var(--t)*-1.2)}
+body.land #l1,body.land #l3{width:calc(var(--t)*4.6);left:calc(var(--t)*2);top:calc(var(--t)*5.5);transform-origin:calc(var(--t)*2.3) calc(var(--t)*-3.2)}
+body.land #mid{width:calc(var(--t)*6.4);height:calc(var(--t)*2.4);display:grid;grid-template-columns:auto auto;column-gap:calc(var(--t)*.4);row-gap:0;align-content:center;justify-content:center;align-items:center}
+body.land #mid>.rd,body.land #mid>small:nth-of-type(1),body.land #mid>small:nth-of-type(2){grid-column:1}
+body.land #mid>.dr{grid-column:2;grid-row:1/3}body.land #mid>small:nth-of-type(3){grid-column:2;grid-row:3}
+body.land .cor{width:calc(var(--t)*5.3);height:calc(var(--t)*3.3)}
+body.land .cor .bub{left:auto;right:auto;top:auto;bottom:auto}
+body.land #c3 .bub,body.land #c0 .bub{left:calc(var(--t)*1.7)}body.land #c2 .bub,body.land #c1 .bub{right:calc(var(--t)*1.7)} /* 札は名前の上に出す（河と鳴きに掛けない） */
+body.land #c3 .bub,body.land #c2 .bub{top:calc(var(--t)*.1)}body.land #c0 .bub,body.land #c1 .bub{bottom:calc(var(--t)*.1)}
+body.land #side{position:absolute;right:0;bottom:2px;width:var(--sw);z-index:2}
+body.land #ms{font-size:14px}
+body.land #bs{gap:6px}body.land #bs button{min-width:0;padding-left:10px;padding-right:10px}
 </style>
 </head>
 <body>
@@ -170,7 +187,7 @@ body #res .btns button,body #res>button.ent-top{min-height:46px}
  <div class="skr"></div>
  <h3>操作</h3>
  <p>捨てる牌をタップすると少し浮きます。もう一度タップすると捨てます。ポン・チー・カン・ロン・ツモ・リーチのボタンは、できるときだけ出ます。テンパイすると、左下に待ちの牌が出ます。</p>
- <p style="font-size:13px">牌の絵：FluffyStuff「riichi-mahjong-tiles」（CC0）</p>
+ <p style="font-size:13px">牌の絵：みんなの卓（自作）</p>
  <p style="opacity:.6;font-size:12px">版 2</p>
  <div class="btns"><button id="dc">閉じる</button></div>
 </dialog>
@@ -816,7 +833,7 @@ function render(){
  for(let q=0;q<S.n;q++){
   const r=pos(q),ri=S.river[q];
   const lastI=S.last&&S.last.p==q&&ri.length&&ri[ri.length-1].id==S.last.id&&!ri[ri.length-1].c&&!S.ck?ri.length-1:-1; // 最後の捨て牌は次の打牌まで光らせる（加槓・北・鳴かれた牌は除く）
-  $('#r'+r).innerHTML=ri.map((e,i)=>tile(e.id,(e.c?'cl ':'')+(i==lastI?'ls':''),e.r)).join('');
+  $('#r'+r).innerHTML=ri.map((e,i)=>(i==6||i==12?'<i class="br"></i>':'')+tile(e.id,(e.c?'cl ':'')+(i==lastI?'ls':''),e.r)).join('');
   const w=(q-S.oya+S.n)%S.n;
   $('#l'+r).className='sl'+(w==0?' oy':'')+(S.turn==q&&live?' tn':'');
   $('#l'+r).innerHTML=`<b>${WN[w]}</b><span>${S.score[q]}</span>${S.riichi[q]?'<i>リーチ</i>':''}`;
@@ -847,16 +864,17 @@ function fit(){
  }
 }
 function layout(){
- const W=innerWidth,H=innerHeight,land=W>H*1.15;
+ const fs=getComputedStyle($('#felt')),W=innerWidth-parseFloat(fs.paddingLeft)-parseFloat(fs.paddingRight),H=innerHeight-parseFloat(fs.paddingTop)-parseFloat(fs.paddingBottom),land=innerWidth>innerHeight*1.15;
+ document.body.classList.toggle('land',land);
  const R0=document.documentElement.style;
  const n=S?S.hands[ME].length:14,nk=S&&S.kita?S.kita[ME].length:0,mt=S?S.melds[ME].reduce((a,m)=>a+(m.t=='ankan'?4*.72:m.t=='kakan'?2*.72+.96:m.ids.length==4?3*.72+.96:2*.72+.96),0)+nk*.96+(S.melds[ME].length||nk?.35:0):0; // 鳴きの牌は .72ht、横向きは .96ht、組の前に .35ht
  const gp=4*(S?S.melds[ME].length+(nk?1:0):0); // 鳴きの組の間は 4px 固定
- let ht=Math.floor(Math.min(land?Math.min(54,H*.13):56,(W-10-gp)/(n+.5+mt))),rows=1;
+ let ht=Math.floor(Math.min(land?Math.min(44,H*.105):56,(W-10-gp)/(n+.5+mt))),rows=1;
  // 縦画面で1列だと押しにくい（40px 未満）ときは2段にする。1段目に手牌の半分、2段目に残り・ツモ牌・鳴き
  if(!land&&ht<40){const m=n%3==2?n-1:n,a=Math.ceil(m/2),w=Math.max(a,m-a+1.35+mt)+.1;ht=Math.floor(Math.min(56,(W-10-gp)/w));rows=2;R0.setProperty('--hw',Math.ceil(w*ht+gp)+'px')}else R0.setProperty('--hw','100%'); // m＝ツモ牌を除いた枚数。2段目はツモ牌（前に .35ht）と鳴き
  const hh=rows*ht*1.333+(rows-1)*ht*.3+20,top=land?0:40;
- const t=land?Math.min((H-hh-10)/17.2,(W-250)/17.2):Math.min((W-8)/17.2,(H-top-hh-110)/17.2);
- const R=document.documentElement.style;R.setProperty('--ht',ht+'px');R.setProperty('--t',Math.max(12,Math.floor(t*10)/10)+'px');
+ const t=land?Math.min((H-hh-8)/12.8,(W-2*130)/16.8):Math.min((W-8)/17.2,(H-top-hh-110)/17.2);
+ const R=document.documentElement.style;R.setProperty('--ht',ht+'px');if(land)R.setProperty('--sw',Math.floor((W-16.8*Math.max(12,Math.floor(t*10)/10))/2)-6+'px');R.setProperty('--t',Math.max(12,Math.floor(t*10)/10)+'px');
 }
 function drawHand(){
  const h=S.hands[ME],el=$('#hand'),my=S.turn==ME&&S.phase=='turn';
