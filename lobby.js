@@ -21,7 +21,7 @@ button.ent-go{width:100%;min-height:56px;font-size:19px;border-radius:16px;margi
 .ent-me summary{font-weight:800;color:#1f5f9a;min-height:44px;display:flex;align-items:center;cursor:pointer}
 button.ent-home{display:block;border:0;width:100%;margin-top:8px;background:none;box-shadow:none;color:#1f5f9a}
 .ent-foot{display:flex;gap:8px}.ent-foot button{flex:1}
-#res button.ent-top{display:block;margin:8px auto 0;min-height:40px;background:none;box-shadow:none;color:#7a5a2a;font-size:14px;text-decoration:underline}
+#res button.ent-top{display:block;margin:8px auto 0;min-height:40px;background:none;box-shadow:none;border:0;color:#7a5a2a;font-size:14px;text-decoration:underline}
 #top button.sm{min-height:40px;border-radius:20px}`));
 // 1人で：ゲームの設定（名前とテーマの間にある h3＋.lvs）をそのまま移す
 const one=mk('section','ent-1','<h3>1人で（CPU戦）</h3>');

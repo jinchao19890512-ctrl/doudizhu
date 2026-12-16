@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="common.css">
 <style>
 #top{flex-wrap:nowrap}
+body #top button,body #top button.sm{min-height:44px}
 #table{flex:1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"o" "oc" "fd" "mc" "ms";padding:4px 8px;gap:4px;position:relative;min-height:0}
 #o{grid-area:o;display:flex;align-items:center;gap:8px}
 #o .who{padding-left:14px}
@@ -26,13 +27,15 @@
 .cd.hf img{position:absolute;inset:0}
 .cd.hf.can{box-shadow:0 0 0 3px #ffd34d,0 0 16px #ffd34d;cursor:pointer}
 .cd.hf.nw{box-shadow:0 0 0 2px #ffffffcc,0 2px 4px #0007}
+.pr{display:flex;pointer-events:none}.pr .cd+.cd{margin-left:calc(var(--fw)*-.5)}.cd.hf.tk{box-shadow:0 0 0 3px #ffd34d,0 0 18px #ffd34dcc}
+.dk.can .bk{box-shadow:0 0 0 3px #ffd34d,0 0 16px #ffd34d;cursor:pointer}
 .cd.hf.up{box-shadow:0 0 0 3px var(--acc),0 8px 14px #0006}
 .cd.hf.mt::after{content:"";position:absolute;left:25%;right:25%;bottom:-7px;height:4px;border-radius:2px;background:#ffd34d}
 .bk.hb{width:var(--w);height:calc(var(--w)*1.64)}
 #fd .hf,#fd .dk{--w:var(--fw)}
 .dk{position:relative;display:flex;gap:5px;align-items:center}
 .dk .cnt{position:absolute;left:calc(var(--w)*.5 - 14px);bottom:-6px;min-width:28px;border-radius:9px;background:#000c;font-size:13px;font-weight:800;text-align:center;padding:0 4px}
-#hand{display:flex;justify-content:center;gap:4px;padding:12px 4px 10px;min-height:calc(var(--cw)*1.64 + 22px)}
+#hand{display:flex;justify-content:center;gap:2px;padding:12px 4px 10px;min-height:calc(var(--cw)*1.64 + 22px)}
 #hand .hf{cursor:pointer}
 #me{padding:0 6px 4px;display:flex;flex-direction:column}
 #act{display:flex;align-items:center;gap:8px;min-height:48px}
@@ -104,7 +107,7 @@
  <p>一人に8枚ずつ配り、場に8枚を表向きに並べます。残りは山です。親から始めます（最初の月は1枚ずつ札をめくり、月の早い方が親。次の月からは前の月に上がった人が親）。</p>
  <h3>自分の番</h3>
  <p>① 手札から1枚出します。場に同じ月の札があればその札と一緒に取ります。同じ月が2枚あるときは、どちらを取るか選びます。3枚あるときは4枚全部取ります。同じ月がなければ、その札を場に置きます。</p>
- <p>② 続けて山から1枚めくり、同じように取るか場に置きます。</p>
+ <p>② 続けて山から1枚めくり（光っている山を押します）、同じように取るか場に置きます。</p>
  <p>手札の下に黄色い線がある札は、場の札と合わせて取れる札です。</p>
  <h3>こいこいと勝負</h3>
  <p>役ができたら（または役の点が増えたら）、どちらかを選びます。</p>
@@ -376,11 +379,11 @@ function cpuChoices(R,p){
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['ケン','ハナ'],G='hanafuda';
-let S,timer,ME=0,ON=null,run=0; // ME＝自分の席、ON＝卓に座っているときの通信
+let S,timer,ME=0,ON=null,run=0,hold=0,holdK='';const HOLD=1100; // hold：めくって取った組を見せ終える時刻 // ME＝自分の席、ON＝卓に座っているときの通信
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
 const human=p=>ON?!!ON.seats[p]:p==0;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); // 名前は他人が付けるので HTML として扱わない
-const nm=p=>esc(ON?(ON.seats[p]?(p!=ME&&ON.seats[p].nm=='あなた'?'相手':ON.seats[p].nm):CPU[p]):p==0?myName():CPU[p]); // 名前が空の相手は既定の「あなた」で届くので「相手」と出す
+const nm=p=>esc(ON?(ON.seats[p]?(p!=ME&&(ON.seats[p].nm||'あなた')=='あなた'?'ゲスト'+(p+1):ON.seats[p].nm):CPU[p]):p==0?myName():CPU[p]); // 名前の無い人は既定の「あなた」で届く。自分の画面だけ「あなた」、ほかの人は「ゲスト＋席番号」（全ゲーム共通の決定）
 // CPU の手番・山をめくるのは、座っている人のうち一番若い席の端末
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
 const LV=['初級','中級','上級','達人'];
@@ -432,8 +435,8 @@ function push(){if(ON&&ON.T)ON.T.push(S);else if(!ON)save()}
 function sched(){
  clearTimeout(timer);
  if(S.phase=='over')return;
- if(S.phase=='draw'){if(drv())timer=setTimeout(()=>{if(S.phase=='draw'){draw(S,S.turn);go()}},650);return}
- if(!human(S.turn)&&drv())timer=setTimeout(cpu,S.phase=='play'?(S.mon==1&&S.od&&S.deck.length==24?2500:800):600);
+ if(S.phase=='draw'){if(!human(S.turn)&&drv())timer=setTimeout(()=>{if(S.phase=='draw'){draw(S,S.turn);go()}},900);return} // 人は山を押してめくる
+ if(!human(S.turn)&&drv())timer=setTimeout(cpu,Math.max(0,hold-Date.now())+(S.phase=='play'?(S.mon==1&&S.od&&S.deck.length==24?2500:800):600));
 }
 function cpu(){
  const p=S.turn;if(human(p)||S.phase=='over')return;
@@ -446,11 +449,17 @@ function cpu(){
 // ── 画面 ──
 function sizes(){
  const W=innerWidth,H=innerHeight,land=W>H&&H<=560,r=document.documentElement.style;
- r.setProperty('--cw',Math.floor(land?Math.min(74,H*.19,(W-200)/8.6):Math.min(72,(W-16)/8.5,H*.1))+'px');
+ r.setProperty('--cw',Math.floor(land?Math.min(74,H*.19,(W-200)/8.6):Math.min(72,(W-22)/8,H*.1))+'px');
  r.setProperty('--pw',Math.floor(land?Math.min(26,H*.065):Math.min(30,W*.075,H*.042))+'px');
 }
+// 取った組を場に重ねて見せる：手札で取った組は山をめくるまで、めくって取った組はそのあと HOLD ms。見せている間は取り札に入れて描かない（二重に見せない）
+function shown(){
+ const a=S.act;if(!a)return[];
+ const ak=JSON.stringify(a);if(a.dc>=0&&ak!=holdK){holdK=ak;hold=Date.now()+HOLD;setTimeout(()=>{render();sched()},HOLD+20)}
+ return S.phase=='draw'||S.phase=='pick'||Date.now()<hold?[[a.hc,a.hg],[a.dc,a.dg]].filter(([c,g])=>c>=0&&g.length):[];
+}
 function caps(p){
- const A=S.caps[p],o=tally(A),B=S.caps[1-p],g={h:[],t:[],r:[],k:[]};
+ const hid=S.act&&S.act.p==p?shown().flat(2):[],A=S.caps[p].filter(x=>!hid.includes(x)),o=tally(A),B=S.caps[1-p],g={h:[],t:[],r:[],k:[]};
  for(const x of sortC(A.slice()))g[typ(x)].push(x);
  const L={h:'光',t:'たね',r:'たん',k:'かす'};
  let h='';for(const t of'htrk')if(g[t].length)h+=`<div class="grp"><b>${L[t]} ${o[t]}</b><div>${g[t].map(x=>card(x)).join('')}</div></div>`;
@@ -494,10 +503,11 @@ function canTake(){ // 今タップで取れる場の札
 }
 function drawField(){
  const el=$('#fd'),ct=canTake(),a=S.act,nw=a?[a.hc,a.dc].filter(x=>S.field.includes(x)):[];
- const n=S.field.length+1+(S.drawn>=0?1:0),Wf=el.clientWidth||300,cs=getComputedStyle(el),Hf=(el.clientHeight||200)-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-4;
+ const sh=shown();
+ const n=S.field.length+1+(S.drawn>=0?1:0)+sh.reduce((k,[c,g])=>k+(g.length+1)/2,0),Wf=el.clientWidth||300,cs=getComputedStyle(el),Hf=(el.clientHeight||200)-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-4;
  let fw=72;for(;fw>26;fw-=2){const per=Math.max(1,Math.floor((Wf+5)/(fw+5))),rows=Math.ceil(n/per);if(rows*(fw*1.64+5)<=Hf)break}
  el.style.setProperty('--fw',fw+'px');
- el.innerHTML=`<div class="dk"><div class="bk hb"></div><span class="cnt">${S.deck.length}</span></div>`+(S.drawn>=0?card(S.drawn,'up'):'')+S.field.map(x=>card(x,ct.includes(x)?'can':nw.includes(x)?'nw':'')).join('');
+ el.innerHTML=`<div class="dk${S.phase=='draw'&&S.turn==ME?' can':''}"><div class="bk hb"></div><span class="cnt">${S.deck.length}</span></div>`+(S.drawn>=0?card(S.drawn,'up'):'')+sh.map(([c,g])=>`<div class="pr">${[...g,c].map(x=>card(x,'tk')).join('')}</div>`).join('')+S.field.map(x=>card(x,ct.includes(x)?'can':nw.includes(x)?'nw':'')).join('');
 }
 function drawHand(){
  const h=S.hands[ME],my=S.turn==ME&&S.phase=='play';
@@ -514,7 +524,7 @@ function drawAct(){
 function actText(a){
  if(!a)return'';
  const t=(c,g)=>g.length?`${cname(c)}で ${g.map(cname).join('・')} を取りました`:`${cname(c)}を場に置きました`;
- return`${nm(a.p)}：${t(a.hc,a.hg)}${a.dc>=0?'<br>山から '+t(a.dc,a.dg):''}`;
+ return`${nm(a.p)}：${t(a.hc,a.hg)}${a.dc>=0?'<br>山から'+cname(a.dc)+'をめくって、'+(a.dg.length?a.dg.map(cname).join('・')+'を取りました':'場に置きました'):''}`;
 }
 function drawMsg(){
  let p=S.kmsg||actText(S.act),s='';
@@ -523,18 +533,19 @@ function drawMsg(){
  if(S.phase=='over'&&S.res){const w=S.res.w;p=w<0?'流れ（誰も上がりませんでした）':w==ME?'あなたの上がり！':`${nm(w)}の上がり`}
  else if(S.turn==ME){
   if(S.phase=='koi'){const y=yaku(S.caps[ME]);p=`役ができました！ ${y.map(x=>x[0]).join('・')}（${total(S.caps[ME])}点）`;s='こいこい（続ける）か、勝負（ここで上がる）を選んでください'}
+  else if(S.phase=='draw')s='山を押して、1枚めくってください（光っている山）';
   else if(S.phase=='pick')s=`山から ${cname(S.drawn)}。取る札を場から選んでください（光っている2枚）`;
   else if(S.phase=='play'){
    if(S.sel<0)s='あなたの番です。手札を1枚選んでください';
    else{const k=matches(S,S.sel).length;s=k==2?'取る札を場から選んでください（光っている2枚）':k?'「出す」かもう一度押すと、光っている札を取ります':'合う札が場にありません。「出す」かもう一度押すと場に置きます'}
   }
- }else if(S.phase!='draw')s=`${nm(S.turn)}が考えています…`;
+ }else s=S.phase=='draw'?`${nm(S.turn)}が山をめくります…`:`${nm(S.turn)}が考えています…`;
  $('#ms').innerHTML=`<p>${p}<small>${s}</small></p>`;
 }
 function drawRes(){
  const el=$('#res'),R=S.res;
  if(S.phase=='over'&&R)window.RANK&&RANK.done('hanafuda',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.w==ME,p:R.w<0?0:R.w==ME?R.tot:-R.tot,id:R.k},S);else if(S.phase!='over') window.RANK&&RANK.live('hanafuda',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。1局＝1か月
- if(S.phase!='over'||!R||S.hideRes){el.hidden=true;return}
+ if(S.phase!='over'||!R||S.hideRes||Date.now()<hold){el.hidden=true;return} // 最後に取った組を見せ終えてから出す
  el.hidden=false;
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;
  const w=R.w,win=w==ME,d=w<0?0:win?R.tot:-R.tot;
@@ -557,6 +568,7 @@ function tryPlay(t=-1){
  const c=S.sel;S.sel=-1;S.kmsg='';mimRec({c,t});playHand(S,ME,c,t);go();
 }
 document.addEventListener('click',e=>{
+ if(e.target.closest('#fd .dk')&&S&&S.turn==ME&&S.phase=='draw'){draw(S,ME);return go()}
  const cd=e.target.closest('.cd');
  if(cd&&S&&cd.closest('#hand')){const id=+cd.dataset.id;if(S.turn==ME&&S.phase=='play'){if(S.sel==id)return tryPlay();S.sel=id;return render()}return}
  if(cd&&S&&cd.closest('#fd')){const id=+cd.dataset.id;if(!canTake().includes(id))return;
