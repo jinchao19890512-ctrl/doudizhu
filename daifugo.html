@@ -22,6 +22,7 @@
 #info{grid-area:in;justify-self:center}
 #info .rv{color:#ff8a7a}
 .bz{min-height:30px;display:flex;align-items:center;justify-content:center}
+body .bz .bub{background:#ffd34d;color:#3a1d00;border-radius:3px;font-size:13px;padding:2px 12px;letter-spacing:.1em;box-shadow:0 1px 0 #a8801f} /* 手本：名前の近くの黄色の「PASS」札（字は日本向けに「パス」） */
 #fz{grid-area:fz;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0}
 #fc{display:flex;min-height:calc(var(--fw,56px)*1.42);position:relative;isolation:isolate}
 /* 手本（大富豪マスター）：前に出た札は左上にずらして下に重ね、出たばかりの札は黄色の枠で少し光る。空の場は丸い印 */
@@ -50,7 +51,7 @@
 /* 縦画面：左右の相手の裏の札は、手本（大富豪マスター）と同じく画面の左右の端の真ん中に縦に */
 @media (orientation:portrait){#o1 .fan,#o3 .fan{position:absolute;top:44%;transform:rotate(90deg);z-index:0}#o3 .fan{left:-19px}#o1 .fan{right:-19px;transform:rotate(-90deg)}#o2 .fan{align-self:center}#o1,#o3{padding-top:30px}} /* 向かいの人だけ裏の札のぶん下がらないように */
 /* 革命中は卓のふちを赤く光らせ、出た瞬間に短く「革命！」 */
-.revon #felt{box-shadow:inset 0 0 0 3px #ff5a4a,inset 0 0 90px #ff2a1acc}
+.revon #felt{background:radial-gradient(ellipse at 50% 45%,#c8321e,#8a1a10 75%)} /* 手本（大富豪マスター）：革命中は卓の布が赤くなる */
 .revon #info{background:#b3261e;color:#fff}.revon #info .rv{color:#fff}
 #fx{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
 #fx b{width:100%;text-align:center;font-size:24px;font-weight:800;letter-spacing:.12em;color:#fff;background:linear-gradient(90deg,#3a0c0800,#5a1410f0 12%,#7a2018 50%,#5a1410f0 88%,#3a0c0800);border-top:1px solid #d9a06699;border-bottom:1px solid #d9a06699;padding:10px 0;animation:bin .2s ease-out,fxo .3s ease-in .8s forwards} /* 手本：場を横切る暗い赤の帯の文字 */
@@ -534,7 +535,7 @@ function render(){
  $('#mine').className=S.turn==ME&&S.phase!='over'?'on':'';
  document.body.classList.toggle('revon',!!S.rev&&S.phase!='over');
  {if(revSeen&&revSeen.r==S.rnd&&revSeen.v!=S.rev&&S.out.length)fx(S.rev?'革命':'革命返し');revSeen={r:S.rnd,v:S.rev}} // 卓の相手の手でも出るように、描くときに変わったかで見る
- if(msgSeen!==undefined&&S.msg!==msgSeen&&!/革命/.test(S.msg||'')){const m=(S.msg||'').match(/8切り|しばり/);if(m)fx(m[0])} msgSeen=S.msg; // 手本（大富豪マスター）はローカルルールが起きると大きな文字を出す
+ if(msgSeen!==undefined&&S.msg!==msgSeen&&!/革命/.test(S.msg||'')){const m=(S.msg||'').match(/8切り|しばり|都落ち/);if(m)fx(m[0])} msgSeen=S.msg; // 手本（大富豪マスター）はローカルルールが起きると大きな文字を出す
  $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span>${role(ME)}<span class="sc">${S.score[ME]}点</span>${dl(ME)}</div>${S.shown[ME]?bub(ME):''}`;
  $('#info').innerHTML=`第${S.rnd}ゲーム／4${S.rev?'　<b class="rv">革命中（強さが逆）</b>':''}`; // しばりは手本どおり場の右下（#lk）だけに出す
  drawField();
@@ -557,7 +558,7 @@ function drawField(){
  const F=S.fld,el=$('#fz'),key=F?F.cs.join()+(F.dead?'d':''):'';
  el.classList.toggle('dead',!!(F&&F.dead));
  $('#fl').innerHTML=F?nm(F.p)+(F.dead?'の札（流れました）':'の札'):'場に札はありません';
- $('#lk').textContent=S.last&&S.last.k.b?S.last.k.b.split(',').map(i=>SU[i]).join('')+'縛り':''; // 手本：縛りの間は場の右下に小さく残す
+ $('#lk').textContent=[S.rev?'革命':'',S.last&&S.last.k.b?S.last.k.b.split(',').map(i=>SU[i]).join('')+'縛り':''].filter(Boolean).join('・'); // 手本：革命・縛りの間は場の下に小さく残す // 手本：縛りの間は場の右下に小さく残す
  if(fkey===key)return;fkey=key;
  const fc=$('#fc'),nw=key!==fseen;fseen=key;
  if(F&&F.dead){fpv=null;if(!nw)return fc.innerHTML='';const a=fc.animate([{transform:'none',opacity:1},{transform:'translateX(-60%)',opacity:0}],{duration:380,easing:'ease-in',fill:'forwards'});a.onfinish=()=>{if(fkey===key){fc.innerHTML='';a.cancel()}};return} // 手本：流れたら札が横へ滑って消え、空の場を見せる
@@ -632,7 +633,7 @@ function backStep(p,cs){
 }
 function playStep(p,cs,auto){
  const E=step(S,p,cs);
- if(E.pass){S.shown[p]={txt:auto?'パス（出せる札なし）':'パス'};S.msg=`${nm(p)}：パス${auto?'（出せる札がありません）':''}。この場はもう出せません`;if(E.flow){S.shown=[null,null,null,null];S.msg=`場が流れました。${nm(S.turn)}から出します`}}
+ if(E.pass){S.shown[p]={txt:'パス'};S.msg=`${nm(p)}：パス${auto?'（出せる札がありません）':''}。この場はもう出せません`;if(E.flow){S.shown=[null,null,null,null];S.msg=`場が流れました。${nm(S.turn)}から出します`}}
  else{
   const k=E.k,t=[];
   S.shown=S.shown.map((z,q)=>q!=p&&z&&z.txt=='パス'?z:null); // 手本は出した札を場にだけ見せ、席の吹き出しは出さない（パスは流れるまで残す）
