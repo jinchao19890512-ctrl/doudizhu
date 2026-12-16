@@ -119,5 +119,5 @@ dialog .btns[hidden]{display:none}
 .hub-nt.v .av:has(.cnt){margin-right:0}
 .hub-nt.v .role{left:calc(50% - 34px)}.hub-nt.v .cp{left:calc(50% + 4px)}
 .hub-nt .sc{font-size:13px}
-.hub-nt .role{position:absolute;top:-7px;left:-4px;z-index:2;font-size:10px;padding:0 5px;line-height:16px}
+.hub-nt .role{position:absolute;top:-9px;left:-6px;z-index:2;font-size:12px;padding:0 5px;line-height:16px}
 .hub-nt.on .av{box-shadow:0 0 0 3px #ffd34d,0 0 18px #ffd34dcc;animation:pulse 1.1s ease-in-out infinite}
