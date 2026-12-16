@@ -35,6 +35,7 @@ body #top button,body #top button.sm{min-height:44px}
 .bk.hb{width:var(--w);height:calc(var(--w)*1.64)}
 #o .who{flex:none}.ohd{display:flex;flex:1 1 0;justify-content:center;min-width:0;overflow:hidden}.ohd .bk{--w:calc(var(--pw)*.8);flex:none}.ohd .bk+.bk{margin-left:calc(var(--pw)*-.35)} /* 手本：相手の手札は上の端に裏向きで1列 */
 #fd .hf,#fd .dk{--w:var(--fw)}
+#fd .mg{display:flex}#fd .mg .cd+.cd{margin-left:calc(var(--fw)*-.45)}#fd .mg.op .cd+.cd{margin-left:6px} /* 取る札を2枚から選ぶときは束を開く */
 #kob{position:fixed;inset:0;z-index:20;background:#000a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px}
 #kob[hidden]{display:none}
 .kn1{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 18px;animation:kpop .35s ease-out}
@@ -79,6 +80,7 @@ body #top button,body #top button.sm{min-height:44px}
 .mons{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mons button{min-width:0;border-radius:14px;background:#eef3f8;color:#14212c;box-shadow:none;border:2px solid transparent}
 .mons button.sel{border-color:#1f5f9a;background:#fff}
+#res .amt{font-size:34px;font-weight:900;text-align:center;margin:4px 0}#res details{margin:4px 0}#res summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#6b4a1f}
 #res .rh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}#res .rh .av{width:30px;height:30px;font-size:14px}
 #res .yc{display:inline-flex;gap:2px;margin-right:6px;vertical-align:middle}#res .yc .hf{--w:18px;font-size:6px}#res .x2{color:#d23}
 #res .mh{margin:6px auto 0;font-size:12px}#res .mh td{padding:1px 5px;text-align:center}
@@ -90,7 +92,6 @@ body #top button,body #top button.sm{min-height:44px}
  #top h1{display:none}
  #table{grid-template-columns:minmax(0,.75fr) minmax(0,2fr) minmax(0,.75fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"o o o" "oc fd mc" "oc ms mc";padding:4px 12px 0} /* 手本（アソビ大全）：相手の取り札は左、場は中央、自分の取り札は右の縦の区画 */
  #o{padding-right:var(--tw,300px)}
- #bo{display:none} /* 手本に「出す」ボタンは無い。札をもう一度押して出す */
  #oc,#mc{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px} /* 手本：取り札は縦の区画に種類ごとの段 */
  #oc .grp,#mc .grp{flex-direction:row;align-items:center;gap:4px}#oc .grp b,#mc .grp b{width:3.2em;flex:none} /* 段の名前は左に置き、高さを札だけにする */
  #oc .grp .hf,#mc .grp .hf{--w:var(--cpw,var(--pw))}
@@ -98,10 +99,11 @@ body #top button,body #top button.sm{min-height:44px}
  #o .chip{margin-left:8px}
  #o .ohd{order:-1;justify-content:flex-end;padding-right:2px}#o .ohd .bk+.bk{margin-left:calc(var(--pw)*-.55)} /* 手本：相手の手札は上の端の中央〜右寄り、その右に相手の顔・点・月 */
  #ms{min-height:auto;align-self:end}
- #hand{padding:8px 4px 4px}
+ #ms p{display:flex;align-items:center;gap:10px;white-space:nowrap;overflow:hidden;max-width:none;font-size:13px}#ms p::after{content:"";margin-right:auto}#ms small{order:-1;flex:none;margin-left:auto;color:#fff;font-size:13px;font-weight:700} /* 次にすることを先に。直前の手は後ろで、入らない分は切れる */#ms img{height:1.3em!important} /* 横：案内は1行 */
+ #hand{padding:calc(var(--cw)*.2 + 6px) 4px 4px} /* 持ち上げた札が案内に掛からない */
  #me{flex-direction:row;align-items:center} /* 手本：自分の顔は手札の左 */
- #act{flex-direction:column;min-width:150px}
- #hand{flex:1}
+ #act{flex-direction:column;min-width:0}
+ #hand{flex:1;justify-content:flex-start} /* 手本：手札は顔のすぐ右から */
 }
 </style>
 </head>
@@ -473,7 +475,7 @@ function cpu(){
 // ── 画面 ──
 function sizes(){
  const f=$('#felt'),c=getComputedStyle(f),W=f.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight),H=f.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom),land=W>H&&H<=560,r=document.documentElement.style; // 安全域（ノッチ・ホームバー）を引いた幅で測る
- r.setProperty('--cw',Math.floor(land?Math.min(74,H*.16,(W-190)/8.6):Math.min(72,(W-22)/8,H*.1))+'px');
+ r.setProperty('--cw',Math.floor(land?Math.max(44,Math.min(74,H*.13,(W-190)/8.6)):Math.min(72,(W-22)/8,H*.1))+'px');
  r.setProperty('--tw',$('#top').offsetWidth+'px'); // 横画面で右の列を上のボタンの列より広くし、場の札がボタンの下に入らないようにする
  r.setProperty('--pw',Math.floor(land?Math.min(26,H*.065):Math.min(30,W*.075,H*.042))+'px');
 }
@@ -537,10 +539,11 @@ function canTake(){ // 今タップで取れる場の札
 function drawField(){
  const el=$('#fd'),ct=canTake(),a=S.act,nw=a?[a.hc,a.dc].filter(x=>S.field.includes(x)):[];
  const sh=shown();
- const n=S.field.length+1+(S.drawn>=0?1:0)+sh.reduce((k,[c,g])=>k+(g.length+1)/2,0),Wf=el.clientWidth||300,cs=getComputedStyle(el),Hf=(el.clientHeight||200)-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-4;
+ const G=[];for(const x of S.field){const g=G.find(g=>mon(g[0])==mon(x));g?g.push(x):G.push([x])} // マッコと同じく同じ月の札は重ねて1つの束
+ const n=G.reduce((k,g)=>k+1+(g.length-1)*.55,0)+1+(S.drawn>=0?1:0)+sh.reduce((k,[c,g])=>k+(g.length+1)/2,0),Wf=el.clientWidth||300,cs=getComputedStyle(el),Hf=(el.clientHeight||200)-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-4;
  let fw=72;for(;fw>26;fw-=2){const per=Math.max(1,Math.floor((Wf+5)/(fw+5))),rows=Math.ceil(n/per);if(rows*(fw*1.64+5)<=Hf)break}
  el.style.setProperty('--fw',fw+'px');
- el.innerHTML=`<div class="dk"><div class="bk hb"></div><span class="cnt">${S.deck.length}</span></div>`+(S.drawn>=0?card(S.drawn,'up'):'')+sh.map(([c,g])=>`<div class="pr">${[...g,c].map(x=>card(x,'tk')).join('')}</div>`).join('')+S.field.map(x=>card(x,ct.includes(x)?'can':nw.includes(x)?'nw':'')).join('')+(S.turn==ME&&S.phase=='play'&&S.sel>=0&&!ct.length?'<div class="slot" aria-label="ここに出す"></div>':'');
+ el.innerHTML=`<div class="dk"><div class="bk hb"></div><span class="cnt">${S.deck.length}</span></div>`+(S.drawn>=0?card(S.drawn,'up'):'')+sh.map(([c,g])=>`<div class="pr">${[...g,c].map(x=>card(x,'tk')).join('')}</div>`).join('')+G.map(g=>{const h=g.map(x=>card(x,ct.includes(x)?'can':nw.includes(x)?'nw':'')).join('');return g.length>1?`<div class="mg${g.some(x=>ct.includes(x))?' op':''}">${h}</div>`:h}).join('')+(S.turn==ME&&S.phase=='play'&&S.sel>=0&&!ct.length?'<div class="slot" aria-label="ここに出す"></div>':'');
  while(fw>26&&el.scrollHeight>el.clientHeight+1){fw-=2;el.style.setProperty('--fw',fw+'px')} // 見積もりより段が増えた（山・重ねた組は札1枚より広い）ら、収まるまで小さくする
 }
 function drawHand(){
@@ -559,7 +562,7 @@ function drawAct(){
  if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="rn">${S.mon>=S.months?'もう一度':'次の月へ'}</button>`:'';return}
  if(S.turn!=ME){a.innerHTML='';return}
  if(S.phase=='koi'){a.innerHTML='';return}
- if(S.phase=='play'){a.innerHTML=`<button class="go" id="bo" ${S.sel<0?'style="opacity:.45"':''}>出す</button>`;return}
+ 
  a.innerHTML='';
 }
 function actText(a){
@@ -577,8 +580,8 @@ function drawMsg(){
   else if(S.phase=='draw')s='山をめくります…';
   else if(S.phase=='pick')s=`山から ${cname(S.drawn)}。取る札を場から選んでください（光っている2枚）`;
   else if(S.phase=='play'){
-   if(S.sel<0)s='あなたの番です。手札を1枚選んでください';
-   else{const k=matches(S,S.sel).length;s=k==2?'取る札を場から選んでください（光っている2枚）':k?'「出す」かもう一度押すと、光っている札を取ります':'合う札が場にありません。「出す」かもう一度押すと場に置きます'}
+   if(S.sel<0||matches(S,S.sel).length<2)s='あなたの番です。札を押すと出します（下に金の線がある札は場の札と合います）';
+   else s='取る札を場から選んでください（光っている2枚）';
   }
  }else s=S.phase=='draw'?`${nm(S.turn)}が山をめくります…`:`${nm(S.turn)}が考えています…`;
  $('#ms').innerHTML=`<p>${p}<small>${s}</small></p>`;
@@ -595,11 +598,14 @@ function drawRes(){
  if(R.m7)rows.push(['7点以上','<b class="x2">×2</b>']);if(R.kk)rows.push(['こいこい返し（相手がこいこいしていた）','<b class="x2">×2</b>']);
  let fin='';
  if(S.mon>=S.months){const a=S.score[ME],b=S.score[1-ME],H=S.hist||[],pt=(h,p)=>h[0]==p?h[1]:0;fin=`<div class="fin">${S.months}か月の結果：あなた ${a}点・${nm(1-ME)} ${b}点<br>${a>b?'あなたの勝利！':a<b?nm(1-ME)+'の勝ち':'引き分け'}${H.length==S.months?`<table class="mh"><tr><td></td>${H.map((h,i)=>`<td>${i+1}</td>`).join('')}<td>計</td></tr>${[ME,1-ME].map(p=>`<tr><td>${p==ME?'あなた':esc(nm(p))}</td>${H.map(h=>`<td>${pt(h,p)||'・'}</td>`).join('')}<td><b>${S.score[p]}</b></td></tr>`).join('')}</table>`:''}</div>`} // 手本：最後に月ごとの点の表
- el.innerHTML=`<div class="rh">${w<0?'':`<div class="av c${w}">${nm(w)[0]}</div>`}<span>${S.mon}月目／全${S.months}か月</span></div><h2 class="${w<0?'':win?'win':'lose'}">${w<0?'流れ':win?'勝利！':'敗北…'}</h2>
- <p class="sub">${S.mon}月目：${w<0?'誰も上がりませんでした'+(S.mon<S.months?'（次の月は親が交代）':''):`${nm(w)}が${R.inst?'配られた手札で':''}上がりました`}</p>
+ const col=d>0?'#d9661f':d<0?'#2554b8':'inherit';
+ el.innerHTML=`<h2 class="${w<0?'':win?'win':'lose'}">${w<0?'流れ':win?'勝利！':'敗北…'}</h2>
+ <p class="sub">${S.mon}月目／全${S.months}か月：${w<0?'誰も上がりませんでした'+(S.mon<S.months?'（次の月は親が交代）':''):`${nm(w)}が${R.inst?'配られた手札で':''}上がりました`}</p>
+ ${w<0?'':`<p class="amt" style="color:${col}">${sgn(d)}点</p>
+ <details><summary>くわしく（役と点）</summary><div class="rh"><div class="av c${w}">${nm(w)[0]}</div><span>${nm(w)}の役</span></div>
  <table>${rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
- <tr class="tot"><td>あなたの点</td><td style="color:${d>0?'#d9661f':'#2554b8'}">${sgn(d)}</td></tr></table>${fin}
- <div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">${S.mon>=S.months?'もう一度':'次の月へ'}</button></div>`;
+ <tr class="tot"><td>あなたの点</td><td style="color:${col}">${sgn(d)}</td></tr></table></details>`}${fin}
+ <div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">${S.mon>=S.months?'もう一度':'次の月へ'}</button></div>`; // マッコと同じく、大きな点数1つ＋「くわしく」で内訳
 }
 
 // ── 操作 ──
@@ -625,8 +631,8 @@ function tryPlay(t=-1){
 document.addEventListener('click',e=>{
  const cd=e.target.closest('.cd');
  if(e.target.closest('#fd .slot'))return tryPlay();
- if(cd&&S&&cd.closest('#hand')){const id=+cd.dataset.id;if(S.turn==ME&&S.phase=='play'){if(S.sel==id)return tryPlay();S.sel=id;return render()}return S.phase!='over'&&tip(why())}
- if(cd&&S&&cd.closest('#fd')){const id=+cd.dataset.id;if(!canTake().includes(id))return S.phase!='over'&&!cd.closest('.pr')&&tip(why()||(S.sel<0?'先に手札を1枚選んでください':'選んだ手札と月が合わない札です（光っている札を押します）'));
+ if(cd&&S&&cd.closest('#hand')){const id=+cd.dataset.id;if(S.turn==ME&&S.phase=='play'){S.sel=id;return matches(S,id).length==2?render():tryPlay()}return S.phase!='over'&&tip(why())} // マッコと同じく1タップで出す。場に同じ月が2枚ある時だけ選んで止め、取る札を場から押す
+ if(cd&&S&&cd.closest('#fd')){const id=+cd.dataset.id;if(!canTake().includes(id))return S.phase!='over'&&!cd.closest('.pr')&&tip(why()||(S.sel<0?'手札を押すと出します。場の札は、取る札を2枚から選ぶときに押します':'選んだ手札と月が合わない札です（光っている札を押します）'));
   if(S.phase=='pick'){S.kmsg='';mimRec(id);finishDraw(S,ME,id);return go()}return tryPlay(id)}
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
@@ -646,7 +652,6 @@ document.addEventListener('click',e=>{
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rn')return nextMonth();
  if(S.turn!=ME)return;
- if(b.id=='bo')return S.sel<0?tip('先に手札を1枚選んでください'):tryPlay();
  if((b.id=='ky'||b.id=='kn')&&S.phase=='koi'){S.kmsg=b.id=='ky'?'あなた：こいこい！':'';mimRec(b.id=='ky');koi(S,ME,b.id=='ky');return go()}
 });
 addEventListener('resize',()=>{if(S)render()});
