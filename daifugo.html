@@ -68,6 +68,8 @@ body #res .rw b{font-size:15px}body #res .rw span{overflow:hidden;text-overflow:
 body #res .rw em{font-style:normal;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}body #res .rw em small{display:block;font-size:12px;opacity:.75}
 body #res .btns{margin-top:12px}
 #bs button.dim{opacity:.4;box-shadow:none}
+#bs button.glow{animation:glow .9s ease-in-out infinite alternate} /* ヒントのあとは「出す」を光らせる */
+@keyframes glow{from{box-shadow:0 0 0 2px #fff8}to{box-shadow:0 0 0 3px #fff,0 0 16px 5px #ffd34d}}
 /* 指が触れている札は、離す前に少し浮かせて見せる（隣を押したら離す前に気づける） */
 #hand .cd.hv:not(.up){transform:translateY(calc(var(--w)*-.12));filter:brightness(.85)} /* 押せる物は44px以上（lobby.js の40pxより後に効かせる） */
 .lvrow{display:flex;align-items:center;gap:8px;margin:6px 0}.lvrow>b{flex:none;width:4.5em}
@@ -533,6 +535,8 @@ function render(){
  else if(S.phase=='play')turnTxt=S.bad&&S.bad.includes(me)?'あなたは反則上がりです。ほかの人を待っています':S.fin.includes(me)||S.ochi==me?`あなたは${TT[place(me)]}です。ほかの人を待っています`:S.turn==me?(S.last?'あなたの番です。'+need(S.last.k,S.last.cs):'あなたの番です。好きな形で出せます'):`${nm(S.turn)}が考えています…`;
  // 交換でやりとりした札（自分の分だけ）
  const gx=S.out.length?'':S.gv.filter(g=>g.f==me||g.t==me).map(g=>g.f==me?`${nm(g.t)}に ${g.cs.map(cname).join('・')} を渡しました`:`${nm(g.f)}から ${g.cs.map(cname).join('・')} をもらいました`).join('。');
+ // 最初の3ゲームだけ、今出ているボタンの意味を1行ずつ
+ if(S.turn==me&&S.phase!='over'&&(+localStorage.getItem('dfg-games')||0)<3)turnTxt+=S.phase=='xchg'?'<br>札を押して選ぶ／「返す」：選んだ札を相手に渡す':S.sel.length?'<br>「キャンセル」：選んだ札を外す<br>「出す」：選んだ札を場に出す':'<br>「パス」：この場では出さずに次の人へ<br>「ヒント」：出せる札を選んでくれる';
  const msg=S.phase=='over'&&S.res?`あなたは${TT[place(me)]}${place(me)<=1?'！':'です'}`:S.msg||gx;
  const xc=S.phase=='xchg';$('#xb').hidden=!xc;
  if(xc){$('#xb').innerHTML=`<b>カード交換</b><p>${turnTxt}</p>${S.turn==me?`<p class="n">${S.sel.length}/${nBack(S,me)}</p>`:''}`;turnTxt=''} // 交換の知らせは帯に出し、下の文と二重にしない
@@ -555,9 +559,9 @@ function drawAct(){
  // 相手の番もボタンは同じ場所に薄く残し、押したら理由を出す（消すと、押しても何も起きないように見える）
  // ボタンは手本どおり：札を選んでいなければ「パス」（＋ヒント）、選んだら「キャンセル」「出す」
  if(S.turn!=ME){a.innerHTML=S.phase=='play'&&!gone(S,ME)?(S.sel.length?`<button id="bc">キャンセル</button><button class="dim" data-why="1">出す</button>`:['パス','ヒント'].map(t=>`<button class="dim" data-why="1">${t}</button>`).join('')):'';return}
- if(S.phase=='xchg'){const k=nBack(S,ME);a.innerHTML=`<button class="go" id="bx" ${S.sel.length==k?'':'disabled'}>${k}枚を返す</button>`;return}
+ if(S.phase=='xchg'){const k=nBack(S,ME);a.innerHTML=`<button class="go${S.sel.length==k?'':' dim'}" id="bx">${k}枚を返す</button>`;return}
  const can=!S.last||gen(S.hands[ME],S.last.k,S.rev).length;
- a.innerHTML=S.sel.length?`<button id="bc">キャンセル</button>${hintI>=0?'<button id="bh" class="bl">次のヒント</button>':''}<button class="go" id="bo">出す</button>`:`<button id="bp" ${S.last?'':'disabled'} class="${can?'':'go'}">パス</button><button id="bh" class="bl" ${can?'':'disabled'}>ヒント</button>`;
+ a.innerHTML=S.sel.length?`<button id="bc">キャンセル</button>${hintI>=0?'<button id="bh" class="bl">次のヒント</button>':''}<button class="go${hintI>=0?' glow':''}" id="bo">出す</button>`:`<button id="bp" ${S.last?'':'disabled'} class="${can?'':'go'}">パス</button><button id="bh" class="bl" ${can?'':'disabled'}>ヒント</button>`;
 }
 function drawHand(){
  const el=$('#hand'),h=S.hands[ME],W=el.clientWidth||320,land=innerWidth>innerHeight;
@@ -633,6 +637,7 @@ function end(){
  const d=[0,0,0,0],nt=[0,0,0,0];
  const last=S.rnd>=4; // セットの最後のゲームは大富豪に2点を足す（公式ルールブック79条の2）
  S.fin.forEach((q,i)=>{d[q]=PTS[i]+(last&&!i?2:0);nt[q]=i;S.score[q]+=d[q]});
+ try{localStorage.setItem('dfg-games',(+localStorage.getItem('dfg-games')||0)+1)}catch(e){} // 最初の3ゲームの説明用
  S.nt=nt;S.turn=-1;S.hideRes=0;S.res={k:Date.now(),d,set:last?[0,1,2,3].sort((a,b)=>S.score[b]-S.score[a]||nt[a]-nt[b]):null}; // セットの順位：合計の高い順、同点は最後のゲームの順位
  go();
 }
@@ -679,7 +684,7 @@ function hint(){
  const sc=o=>{const k=pick(o,tg,S.rev);return val(h.filter(x=>!o.includes(x)),S.rev^(isRev(k)?1:0))+str(k,S.rev)*.9+(o.some(isJ)?20:0)};
  const ss=new Map(opts.map(o=>[o,sc(o)]));opts.sort((a,b)=>ss.get(a)-ss.get(b));
  hintI=(hintI+1)%opts.length;S.sel=opts[hintI].slice();
- S.msg=`ヒント ${hintI+1}／${opts.length}：${kname(pick(S.sel,tg,S.rev),S.sel)}`;render();
+ S.msg=`ヒント ${hintI+1}／${opts.length}：${kname(pick(S.sel,tg,S.rev),S.sel)}（${hintI?`${hintI+1}番目によい出し方`:'出したあとの手札が一番よくなる出し方'}${tg?'':'。場が空なので何でも出せます'}）`;render();
 }
 document.addEventListener('click',e=>{
  if(!S&&!e.target.closest('dialog,#lob,#rules,#kpb'))return; // 卓に座って最初の状態が届くまで、盤のボタン・札は押せない
@@ -704,7 +709,7 @@ document.addEventListener('click',e=>{
  if(b.id=='bc'){S.sel=[];hintI=-1;if(/の番です。自分/.test(S.msg))S.msg='';return render()} // 選んだ札を全部外す（定番の大富豪マスターと同じ。相手の番でも）
  if(b.dataset.why){S.msg=why();return render()} // 相手の番に押したら理由を出す
  if(S.turn!=ME)return;
- if(b.id=='bx'){if(S.phase=='xchg'&&S.sel.length==nBack(S,ME))backStep(ME,S.sel.slice());return}
+ if(b.id=='bx'){if(S.phase!='xchg')return;const k=nBack(S,ME),n=S.sel.length;if(n==k)return backStep(ME,S.sel.slice());const t=n<k?`返す札をあと${k-n}枚選んでください（今${n}枚）`:`選びすぎです。${k}枚にしてください（今${n}枚）`;if(window.HUB&&HUB.why)return HUB.why(t);S.msg=t;return render()} // 押せないときも理由を出す
  if(S.phase!='play')return;
  if(b.id=='bp'){if(!S.last)return;S.sel=[];rec(null);return playStep(ME,null)}
  if(b.id=='bh')return hint();
