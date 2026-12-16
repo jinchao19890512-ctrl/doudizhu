@@ -523,9 +523,9 @@ function render(){
  $('#mine').className=S.turn==ME&&S.phase!='over'?'on':'';
  document.body.classList.toggle('revon',!!S.rev&&S.phase!='over');
  {if(revSeen&&revSeen.r==S.rnd&&revSeen.v!=S.rev&&S.out.length)fx(S.rev?'革命':'革命返し');revSeen={r:S.rnd,v:S.rev}} // 卓の相手の手でも出るように、描くときに変わったかで見る
- if(msgSeen!==undefined&&S.msg!==msgSeen&&!/革命/.test(S.msg||'')){const m=(S.msg||'').match(/8切り|スペ3返し|しばり|都落ち/);if(m)fx(m[0])} msgSeen=S.msg; // 手本（大富豪マスター）はローカルルールが起きると大きな文字を出す
+ if(msgSeen!==undefined&&S.msg!==msgSeen&&!/革命/.test(S.msg||'')){const m=(S.msg||'').match(/8切り|しばり/);if(m)fx(m[0])} msgSeen=S.msg; // 手本（大富豪マスター）はローカルルールが起きると大きな文字を出す
  $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span>${role(ME)}<span class="sc">${S.score[ME]}点</span>${dl(ME)}</div>${S.shown[ME]?bub(ME):''}`;
- $('#info').innerHTML=`第${S.rnd}ゲーム／4${S.rev?'　<b class="rv">革命中（強さが逆）</b>':''}${S.last&&S.last.k.b?`　<b class="rv">${S.last.k.b.split(',').map(x=>SU[x]).join('')}しばり</b>`:''}`;
+ $('#info').innerHTML=`第${S.rnd}ゲーム／4${S.rev?'　<b class="rv">革命中（強さが逆）</b>':''}`; // しばりは手本どおり場の右下（#lk）だけに出す
  drawField();
  const me=ME;
  let turnTxt='';
@@ -624,14 +624,14 @@ function playStep(p,cs,auto){
  if(E.pass){S.shown[p]={txt:auto?'パス（出せる札なし）':'パス'};S.msg=`${nm(p)}：パス${auto?'（出せる札がありません）':''}。この場はもう出せません`;if(E.flow){S.shown=[null,null,null,null];S.msg=`場が流れました。${nm(S.turn)}から出します`}}
  else{
   const k=E.k,t=[];
-  S.shown=S.shown.map((z,q)=>q==p?{txt:kname(k,cs),y:1}:z&&z.txt=='パス'?z:null);
+  S.shown=S.shown.map((z,q)=>q!=p&&z&&z.txt=='パス'?z:null); // 手本は出した札を場にだけ見せ、席の吹き出しは出さない（パスは流れるまで残す）
   if(E.rev)t.push(E.rev==1?'革命！ 強さが逆になります':'革命返し！ 強さが元に戻ります');
   if(E.lock)t.push(`${E.lock.split(',').map(x=>SU[x]).join('')}しばり！ 場が流れるまで同じマークだけ`);
   if(E.cut)t.push(E.cut=='8'?'8切り！ 8を出すと場が流れます':E.cut=='s3'?'スペ3返し！ ジョーカー1枚には♠3で勝ち、場が流れます':'返せる札が無いので場が流れます'); // 初めての人にも意味が分かるように、名前に短い説明を添える
   if(E.fin)t.push(`${nm(p)}が上がり！`);
   if(E.foul)t.push(`${nm(p)}は反則上がり（最後に 2・ジョーカー・8切り・♠3 を出した）`);
   if(E.ochi!=null)t.push(`${nm(E.ochi)}は都落ち…（前の大富豪が1番に上がれず、大貧民に）`);
-  if(E.cut&&!E.over){S.shown=[null,null,null,null];S.shown[p]={txt:kname(k,cs),y:1};t.push(`${nm(S.turn)}から出し直します`)}
+  if(E.cut&&!E.over){S.shown=[null,null,null,null];t.push(`${nm(S.turn)}から出し直します`)}
   S.msg=`${nm(p)}：${kname(k,cs)}${t.length?'。'+t.join(' '):''}`;
  }
  hintI=-1;
