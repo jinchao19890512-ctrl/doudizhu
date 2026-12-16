@@ -784,13 +784,17 @@ function render(){
 // 横：左の縁の補助（#aux）は縦の真ん中。低い画面では左上の局の箱（#info）に掛かるので、その下まで下げる（ui-check：667×375 で 104×14px 重なっていた）
 function placeAux(){const a=$('#aux');a.style.top='';a.style.transform='';if(!document.body.classList.contains('land'))return;const ib=$('#info').getBoundingClientRect().bottom+6,r=a.getBoundingClientRect();if(r.top<ib){a.style.top=ib+'px';a.style.transform='none'}}
 // 縦画面：案内とボタンが折り返して手牌に掛かるときは、その分だけ卓を縮める
+let fitK='',fitT=''; // 前回の fit の入力と結果。同じなら配置を測らずに使い回す（配置の計算は CPU 4倍遅くで1回 100ms を超えていた）
 function fit(){
  if(innerWidth>innerHeight)return;
  const R=document.documentElement.style;
+ const k=[innerWidth,innerHeight,R.getPropertyValue('--t'),R.getPropertyValue('--ht'),R.getPropertyValue('--hw')].join('|'); // 画面の大きさと layout() の値が同じなら、前回縮めた大きさから始める（たいてい1回測るだけで済む。案内が増えた時だけさらに縮める）
+ if(k==fitK&&fitT)R.setProperty('--t',fitT);else{fitK=k;fitT=''}
  for(let i=0;i<5;i++){ // 卓は上下の真ん中に寄るので、1回では縮めきれない
   const o=Math.max($('#side').getBoundingClientRect().bottom-$('#hand').getBoundingClientRect().top+4,$('#tb').getBoundingClientRect().top-$('#sq').getBoundingClientRect().top),t=parseFloat(R.getPropertyValue('--t'));
   if(o<=0||t<=12)break;R.setProperty('--t',Math.max(12,Math.floor((t-o/14.6)*10)/10)+'px');
  }
+ fitT=R.getPropertyValue('--t');
 }
 function layout(){
  const fs=getComputedStyle($('#felt')),W=innerWidth-parseFloat(fs.paddingLeft)-parseFloat(fs.paddingRight),H=innerHeight-parseFloat(fs.paddingTop)-parseFloat(fs.paddingBottom),land=innerWidth>innerHeight*1.15;
