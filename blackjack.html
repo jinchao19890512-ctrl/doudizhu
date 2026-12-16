@@ -501,7 +501,7 @@ function render(){
  // 案内
  let msg='',sub='';
  const me=S.act[ME];
- if(me&&ph!='bet'&&ph!='over')window.RANK&&RANK.live('blackjack',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）：配ったら始まった局
+ if(me&&ph!='bet'&&ph!='over')window.RANK&&RANK.live('blackjack',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S,S.act[ME]?(S.hands[ME].reduce((a,h)=>a+h.b,0)||S.bet[ME]||0)+(S.ins&&S.ins[ME]?S.bet[ME]/2:0):0); // 人の成績（rank.js）：配ったら始まった局
  if(ph=='bet'){
   msg=S.rebuy.includes(ME)?'チップを 1,000 に買い直しました':S.shuf&&S.hand>1?'札を混ぜ直しました':'賭けてください';
   sub=!me?'次のハンドから加わります':S.bet[ME]?'ほかの人を待っています':(S.hand>1&&BET>=MINB?`前回と同じ ${fmt(Math.min(BET,MAXB,S.chips[ME]))} が入っています<br>チップ・クリア・2倍で変更`:(S.hand<=3?(land?'ディーラーより 21 に近ければ勝ち<br>21 を超えたら負け<br>':'札の合計を 21 に近づけ、ディーラーより大きければ勝ち<br>（21 を超えたら負け。絵札は 10、A は 1 か 11）<br>'):'')+`チップを押すと賭けに足します<br>決まったら「配る」`)+`<br>賭けは ${MINB}〜${MAXB}`;
