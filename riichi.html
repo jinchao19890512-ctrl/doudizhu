@@ -48,6 +48,8 @@
 .bb{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-50%);font-size:16px;padding:3px 14px}
 #b0,#b1,#b2,#b3{font-size:calc(var(--t)*1.6);font-weight:900;color:#ff4a3a;background:none!important;border:0!important;box-shadow:none!important;padding:0;letter-spacing:.05em;white-space:nowrap;-webkit-text-stroke:2px #fff;paint-order:stroke;text-shadow:0 3px 8px #0009} /* 雀魂：鳴き・ロンの声は打った人の席の近くに大きな文字で約1秒（実況 3:12:52） */
 #b0{left:50%;top:calc(var(--t)*9.4)}#b2{left:50%;top:calc(var(--t)*5.2)}#b1{left:calc(var(--t)*9.4);top:50%}#b3{left:calc(var(--t)*5.2);top:50%}
+#rkx{left:50%;top:50%;z-index:4;font-size:calc(var(--t)*1.7);font-weight:900;color:#efe6ff;-webkit-text-stroke:2px #5b3c8c;paint-order:stroke;text-shadow:0 3px 10px #000a;white-space:nowrap;letter-spacing:.1em}
+#b0.ten,#b1.ten,#b2.ten,#b3.ten{font-size:13px;-webkit-text-stroke:0;color:#fff;text-shadow:none;text-align:center}#b0.ten b,#b1.ten b,#b2.ten b,#b3.ten b{display:block;background:#e5683a;padding:2px 14px;margin-bottom:3px;border-radius:3px}#b0.ten .w,#b1.ten .w,#b2.ten .w,#b3.ten .w{display:inline-flex;gap:2px;background:#0b1830e6;border:1px solid #fff6;padding:3px;border-radius:3px} /* 雀魂の流局：真ん中に「荒牌流局」、テンパイの人に「聴牌」と待ち牌（実況 2:47:15） */
 body.land #b0{top:calc(var(--t)*7.9)}body.land #b2{top:calc(var(--t)*4.9)}body.land #b1{left:calc(var(--t)*11.9)}body.land #b3{left:calc(var(--t)*4.9)}
 /* 雀魂：声は真ん中の板でなく、その人の河の上（席の側）に出す */#b0{top:calc(var(--t)*12.4)}#b2{top:calc(var(--t)*2.2)}#b1{left:calc(var(--t)*12.4)}#b3{left:calc(var(--t)*2.2)}body.land #b0{top:calc(var(--t)*10.6)}body.land #b2{top:calc(var(--t)*2.2)}body.land #b1{left:calc(var(--t)*14.6)}body.land #b3{left:calc(var(--t)*2.2)}
 .sl.tn{background:linear-gradient(#ffd34d00,#ffd34d55);border-radius:0 0 8px 8px}
@@ -183,7 +185,7 @@ body.land #bs{gap:6px}body.land #bs button{min-width:0;padding-left:10px;padding
    <div id="cn"><div class="sl" id="l0"></div><div class="sl" id="l1"></div><div class="sl" id="l2"></div><div class="sl" id="l3"></div><div id="mid"></div></div>
    <div class="cor" id="c0"></div><div class="cor" id="c1"></div><div class="cor" id="c2"></div><div class="cor" id="c3"></div>
    <div class="oh" id="h1"></div><div class="oh" id="h2"></div><div class="oh" id="h3"></div>
-   <div class="bb bub y" id="b0" hidden></div><div class="bb bub y" id="b1" hidden></div><div class="bb bub y" id="b2" hidden></div><div class="bb bub y" id="b3" hidden></div>
+   <div class="bb" id="rkx" hidden>荒牌流局</div><div class="bb bub y" id="b0" hidden></div><div class="bb bub y" id="b1" hidden></div><div class="bb bub y" id="b2" hidden></div><div class="bb bub y" id="b3" hidden></div>
   </div>
   <div id="side"><div id="ms"></div><div id="bs"></div><button id="auxb" aria-label="補助の切り替え">補助</button><div id="aux"><button id="auxc" aria-label="補助を畳む">◀</button><button data-x="ag"><b>和</b><span>自動和了</span></button><button data-x="nc"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg"><b>切</b><span>ツモ切り</span></button></div></div>
  </main>
@@ -865,6 +867,9 @@ const meldsHTML=q=>{const M=S.melds[q],j=S.last&&M.length&&M[M.length-1].ids[0]=
 const kitaHTML=q=>S.kita&&S.kita[q].length?`<span class="mld">${S.kita[q].map(x=>tile(x,'',1)).join('')}</span>`:'';
 const sgn=v=>(v>0?'＋':v<0?'−':'±')+Math.abs(v);
 
+let ryT={k:0,t:0};
+// 雀魂の流局：結果の前に約3秒、卓の上で「荒牌流局」とテンパイの人の手・待ちを見せる（実況 2:47:14〜17）
+function ryHold(){const R=S&&S.phase=='over'&&S.res;if(!R||R.t!='ryuu'||R.abort)return 0;if(ryT.k!=R.k){ryT={k:R.k,t:Date.now()};setTimeout(()=>S&&render(),3050)}return Date.now()-ryT.t<3000}
 function render(){
  if(!S)return;
  layout();
@@ -875,14 +880,16 @@ function render(){
  for(const r of[1,2,3])$('#h'+r).innerHTML='';
  for(let q=0;q<S.n;q++){
   const r=pos(q),ri=S.river[q];
-  const op=S.res&&(S.phase=='over'||S.phase=='end')&&(S.res.t=='ryuu'?false:[S.res,...(S.res.more||[])].some(x=>x.w==q)); // 雀魂：アガった人・流局でテンパイの人の手を卓上で開ける（実況 3:12:53）
+  const op=S.res&&(S.phase=='over'||S.phase=='end')&&(S.res.t=='ryuu'?!S.res.abort&&!!S.res.ten[q]:[S.res,...(S.res.more||[])].some(x=>x.w==q)); // 雀魂：アガった人・流局でテンパイの人の手を卓上で開ける（実況 3:12:53）
   if(r){$('#h'+r).innerHTML=op?S.hands[q].map(x=>tile(x)).join(''):tile(-1).repeat(S.hands[q].length);$('#h'+r).classList.toggle('op',!!op)}
   const lastI=S.last&&S.last.p==q&&ri.length&&ri[ri.length-1].id==S.last.id&&!ri[ri.length-1].c&&!S.ck?ri.length-1:-1; // 最後の捨て牌は次の打牌まで光らせる（加槓・北・鳴かれた牌は除く）
   $('#r'+r).innerHTML=ri.map((e,i)=>(i==6||i==12?'<i class="br"></i>':'')+tile(e.id,(e.c?'cl ':'')+(i==lastI?'ls':''),e.r)).join('');
   const w=(q-S.oya+S.n)%S.n;
   $('#l'+r).className='sl'+(w==0?' oy':'')+(S.turn==q&&live?' tn':'')+(S.phase=='end'?' fin':'');
   $('#l'+r).innerHTML=`<b>${WN[w]}</b><em>${nm(q)}</em><span>${S.score[q]}</span>${S.riichi[q]?'<i class="st" title="リーチ"></i>':''}${S.phase=='end'&&S.fin?`<i class="pl p${S.fin.rank.indexOf(q)+1}">${S.fin.rank.indexOf(q)+1}位</i>`:''}`;
-  $('#b'+r).hidden=!(S.shout&&S.shout.p==q);if(S.shout&&S.shout.p==q)$('#b'+r).textContent=S.shout.txt;
+  const rh=ryHold(),tn=rh&&S.res.ten[q];$('#b'+r).classList.toggle('ten',!!tn);
+  if(tn){$('#b'+r).hidden=false;$('#b'+r).innerHTML='<b>聴牌</b><span class="w">'+waits(cnt34(S.hands[q]),S.melds[q]).map(k=>tile(k*4+1)).join('')+'</span>'}
+  else{$('#b'+r).hidden=!(S.shout&&S.shout.p==q&&!rh);if(!$('#b'+r).hidden)$('#b'+r).textContent=S.shout.txt}
   const sh='';
   const ml=`<div class="ml">${meldsHTML(q)}${kitaHTML(q)}</div>`;
   const hd='';
@@ -982,7 +989,8 @@ function drawRes(){
  const R=S.phase=='end'?S.fin:S.phase=='over'?S.res:null;
  if(S.phase=='end'&&S.fin)window.RANK&&RANK.done(S.n==3?'riichi3':'riichi',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),place:S.fin.rank.indexOf(ME)+1,win:S.fin.rank[0]==ME,p:S.fin.score[ME]-(S.n==3?35000:25000),id:S.fin.k},S); // 成績は半荘（東風戦）の終わりに1回、順位で（本人「麻雀は半荘で1戦、順位で」）
  else if(S.phase=='turn'||S.phase=='call') window.RANK&&RANK.live(S.n==3?'riichi3':'riichi',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）：局の間は live（途中でやめたら抜け）、終局で done
- if(!R||hideRes){el.hidden=true;return}
+ $('#rkx').hidden=!ryHold();
+ if(!R||hideRes||ryHold()){el.hidden=true;return}
  el.hidden=false;if(el.dataset.k==R.k)return;el.dataset.k=R.k;
  const pl=d=>[...Array(S.n).keys()].map(q=>`<tr><td>${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}</td><td class="${d[q]>0?'plus':d[q]<0?'minus':''}">${sgn(d[q])}</td></tr>`).join('');
  let h='',btn='次の局';const myd=d=>`<p class="myd">あなた <b class="${d>0?'plus':d<0?'minus':''}">${sgn(d)}点</b></p>`; // 共通の結果の板：見出し＋理由1行＋点＋ボタン
