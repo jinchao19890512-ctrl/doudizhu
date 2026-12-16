@@ -571,14 +571,14 @@ function tileVal(S,p,k,c,path){
  return v;
 }
 // 13枚の1向聴：引いてテンパイになる牌ごとに、一番広い待ちの残り枚数を足す
-function tq(c,melds,left){
- const nm=melds.length;let q=0;
+function tq(c,melds,left,M=new Map()){ // M：同じ牌の並びの向聴数を覚える（1回の打牌の判断の間だけ。手の選び方は変わらない、速さのため）
+ const nm=melds.length;let q=0;const sh=()=>{const key=c.join('');let v=M.get(key);if(v===undefined){v=shanten(c,nm);M.set(key,v)}return v};
  for(let k=0;k<34;k++){
   if(!near(c,k)||left[k]<=0)continue;
   c[k]++;
-  if(shanten(c,nm)==0){
+  if(sh()==0){
    let b=0;
-   for(let j=0;j<34;j++){if(!c[j])continue;c[j]--;if(shanten(c,nm)==0){const w=waits(c,melds).reduce((a,x)=>a+Math.max(0,left[x]-(x==k?1:0)),0);if(w>b)b=w}c[j]++}
+   for(let j=0;j<34;j++){if(!c[j])continue;c[j]--;if(sh()==0){const wk='w'+c.join('');let wt=M.get(wk);if(!wt){wt=waits(c,melds);M.set(wk,wt)}const w=wt.reduce((a,x)=>a+Math.max(0,left[x]-(x==k?1:0)),0);if(w>b)b=w}c[j]++}
    q+=left[k]*b;
   }
   c[k]--;
@@ -609,7 +609,7 @@ function aiDiscard(S,p){
  // むずかしい：1向聴なら、テンパイしたときの待ちの広さ（好形になりやすさ）まで見る
  if(lv>=2&&cand[0].sh==1){
   const top=cand.filter(x=>x.sh==1).slice(0,5);
-  for(const x of top){c[x.k]--;x.q=tq(c,S.melds[p],left);c[x.k]++}
+  const M=new Map();for(const x of top){c[x.k]--;x.q=tq(c,S.melds[p],left,M);c[x.k]++}
   top.sort((a,b)=>b.q-a.q||a.v-b.v);
   cand.splice(0,top.length,...top);
  }
@@ -917,16 +917,29 @@ function auxStep(){
  if(AUX.tg&&!S.riichi[ME]&&S.drawn!=null&&S.hands[ME].includes(S.drawn)&&!o.tsumo&&!o.kan.length&&!o.kita&&!o.kyuu&&!o.riichi.length&&!(S.kk||[]).includes(kd(S.drawn)))return()=>{sel=null;discard(S,ME,S.drawn,false)};
  return null;
 }
+// 裏の計算：このページの LOGIC を Worker で動かし、CPU の打牌・鳴きの判断で画面を止めない（闘地主と同じ形。手の選び方は同じ処理）。
+// 人まねの段（'p:名前'）は mimic.js の PICK が要るので画面側で計算する。Worker が無い・例外が出た時も画面側
+const mkW=(tail,on)=>{try{const M='//LOGIC-',t=[...document.scripts].map(x=>x.text).find(x=>x.includes(M+'END'));
+ const w=new Worker(URL.createObjectURL(new Blob([t.split(M+'START')[1].split(M+'END')[0]+';onmessage=e=>{'+tail+'}'],{type:'text/javascript'})));
+ w.onmessage=on;return w}catch(e){return null}};
+let cwJob=0;const cwKey=()=>S.phase+'|'+S.turn+'|'+S.river.map(r=>r.length).join()+'|'+S.live.length+'|'+JSON.stringify(S.ans||{}); // 返ってきた時に局面が変わっていれば捨てる
+let CW=mkW('const{S0,kind,id,k}=e.data;if(kind=="turn")cpuStep(S0);else resolve(S0);postMessage({id,k,S1:S0})',e=>{const{id,k,S1}=e.data;if(id==cwJob&&S&&k==cwKey()){S=S1;go()}});
+if(CW)CW.onerror=e=>{e.preventDefault();CW.terminate();CW=null;if(S)sched()};
+function aiRun(kind){
+ const qs=kind=='turn'?[S.turn]:Object.keys(S.ask||{}).map(Number);
+ if(!CW||qs.some(q=>typeof(S.lvs?S.lvs[q]:1)!='number')){if(kind=='turn')cpuStep(S);else resolve(S);return go()}
+ CW.postMessage({S0:S,kind,id:++cwJob,k:cwKey()});
+}
 function sched(){
  clearTimeout(timer);
  {const f=S&&auxStep();if(f){timer=setTimeout(()=>{if(S&&auxStep()){f();go()}},450);return}}
  if(S.phase=='call'){
   const wait=Object.keys(S.ask).some(q=>human(+q)&&S.ans[q]===undefined);
-  if(!wait&&drv())timer=setTimeout(()=>{if(S&&S.phase=='call'){resolve(S);go()}},500);
+  if(!wait&&drv())timer=setTimeout(()=>{if(S&&S.phase=='call')aiRun('call')},500);
   return;
  }
  if(S.phase!='turn')return;
- if(!human(S.turn)){if(drv())timer=setTimeout(()=>{if(S&&S.phase=='turn'&&!human(S.turn)){cpuStep(S);go()}},700);return}
+ if(!human(S.turn)){if(drv())timer=setTimeout(()=>{if(S&&S.phase=='turn'&&!human(S.turn))aiRun('turn')},700);return}
  if(S.turn==ME&&S.riichi[ME]){const o=turnOpts(S,ME);if(!o.tsumo&&!o.kan.length&&!o.kita)timer=setTimeout(()=>{if(S&&S.turn==ME&&S.phase=='turn'){discard(S,ME,S.drawn,false);go()}},600)}
 }
 function recv(d,force){
