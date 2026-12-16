@@ -934,12 +934,12 @@ function drawMsg(){
   if(hideRes)b=`<button class="go" id="rsh">結果を見る</button>`;
  }else if(ask){
   const t=S.last.id;
-  m=`${nm(S.last.p)}の <b>${TNM(kd(t))}</b>`;s=ask.some(a=>a.t=='ron')?(S.ck==1?'槍槓でロンできます（アガリ）':S.ck==2?'抜いた北でロンできます（アガリ）':'ロンできます（アガリ）'):'鳴きますか？';
+  m=`${nm(S.last.p)}の <b>${TNM(kd(t))}</b>`;s=ask.some(a=>a.t=='ron')?(S.ck==1?'槍槓でロンできます（アガリ）':S.ck==2?'抜いた北でロンできます（アガリ）':'ロンできます（アガリ）'):[...new Set(ask.map(a=>({pon:'ポン',chi:'チー',kan:'カン'})[a.t]))].join('・')+'できます（鳴かないならスキップ）'; // 四川と同じく、できることを下の行に
   const B=[];
   for(const[i,a]of ask.entries()){
    if(a.t=='ron')B.push(`<button class="go" data-a="${i}">ロン</button>`);
-   if(a.t=='pon')B.push(`<button data-a="${i}">ポン</button>`);
-   if(a.t=='kan')B.push(`<button data-a="${i}">カン</button>`);
+   if(a.t=='pon')B.push(`<button data-a="${i}" class="cp">ポン ${tile(t)}</button>`); // 四川と同じく牌の絵つき
+   if(a.t=='kan')B.push(`<button data-a="${i}" class="cp">カン ${tile(t)}</button>`);
    if(a.t=='chi')B.push(`<button data-a="${i}" class="cp">チー ${a.u.map(x=>tile(x)).join('')}</button>`);
   }
   B.push(`<button class="bl" data-a="-1">スキップ</button>`);b=B.join('');
