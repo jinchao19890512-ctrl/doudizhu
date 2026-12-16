@@ -228,7 +228,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <h3>操作</h3>
  <p>札をタップするか、指でなぞって選びます。「ヒント」を押すたびに、出せる札を順に選びます（1枚は要らない札から。階段は長さ違いも出ます）。</p>
- <p style="opacity:.6;font-size:12px">版 37</p>
+ <p style="opacity:.6;font-size:12px">版 38</p>
  <div class="btns"><button class="sub" id="reset">点数を0に戻す</button><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
@@ -254,7 +254,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（対局の途中なら手札を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs" id="tbs"></div>
- <p style="opacity:.6;font-size:12px">版 37</p>
+ <p style="opacity:.6;font-size:12px">版 38</p>
 </dialog>
 
 <script src="sound.js"></script>
@@ -590,7 +590,12 @@ const BIDV={'地主になる！':'jiao','ならない':'bujiao','奪う！':'qia
 let BK=null;function bomb(){const n=S.bombs||0,t=S.last&&S.last.k&&S.last.k.t;
  if(BK!=null&&n>BK&&(t=='bomb'||t=='rocket')){const d=document.createElement('div');d.className='bx';d.textContent=t=='rocket'?'ロケット':'爆弾';document.body.appendChild(d);
   setTimeout(()=>{d.textContent='×2';d.className='bx x2'},1500);setTimeout(()=>d.remove(),2500)}
- BK=n}
+ BK=n;
+ // 春天：手本（YouTube 4UdpHVmzXRQ 262〜265秒）＝上がった直後、卓の真ん中に大きな「春天」約2.5秒→結果の板。ここでは結果の板が出る 1.8秒まで
+ const rk=S.res&&S.res.k,sp=rk&&S.res.rows.find(r=>/完封/.test(r[0]));
+ if(RK!==-1&&rk&&rk!=RK&&sp){const d=document.createElement('div');d.className='bx';d.textContent=sp[0]=='完封'?'春天':'反春';document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+ RK=rk}
+let RK=-1; // -1＝まだ描いていない（読み込み時に終わった局の春天は出さない）
 let SK=null;function sfx(){const o=SK,k=SK={h:S.bottom.join(),n:S.out.length,b:S.bombs,ps:S.passes,t:S.turn,ph:S.phase,r:S.res&&S.res.k,sh:S.shown.map(x=>x&&x.txt||'')};if(!o)return;
  if(k.h!=o.h)return SND.play('deal');
  if(k.r&&k.r!=o.r){const sp=S.res.rows.some(r=>/完封/.test(r[0]));if(sp)SND.say('chuntian','zh',S.res.w);return setTimeout(()=>SND.play(S.res.d[ME]>0?'win':'lose'),sp?900:0)}
