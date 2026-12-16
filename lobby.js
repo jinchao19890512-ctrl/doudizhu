@@ -214,7 +214,7 @@ window.HUB=Object.assign(window.HUB||{},{hint(t){setTimeout(()=>{ // 同じ文�
  if(![...document.querySelectorAll('body *')].some(e=>!e.closest('.ent-why')&&[...e.childNodes].some(c=>c.nodeType==3&&c.data.includes(t))&&e.checkVisibility&&e.checkVisibility({opacityProperty:true,visibilityProperty:true})))HUB.why('💡 '+t)},50)}});
 // ── 確かめの板（共通部品）。confirm() はアプリの中では出ずに自動でいいえになるので、ページの中の板で聞く（12-16 指示役）
 // 使い方：HUB.ask('文', 'はい の言葉', 'いいえ の言葉').then(ok=>{if(ok)…})。HUB._yes が真の間は聞かずに はい（二重の確かめを出さない）
-window.HUB=Object.assign(window.HUB||{},{ask(t,y='はい',n='戻る'){if(HUB._yes)return Promise.resolve(true);return new Promise(ok=>{
+window.HUB=Object.assign(window.HUB||{},{ask(t,y='はい',n='戻る'){if(HUB._yes)return Promise.resolve(true);if(/トップへ/.test(y)){y='やめてトップへ';if(n=='続ける')n='このまま続ける'} /* やめてトップへの確かめは8ゲームで同じ言葉に（四川・マッコは「トップへ／続ける」だった：見直し役） */return new Promise(ok=>{
  const d=mk('dialog','ent-ask','<p></p><div class="btns"><button type="button" class="ent-no"></button><button type="button" class="go ent-yes"></button></div>');
  d.querySelector('p').textContent=t;const by=d.querySelector('.ent-yes'),bn=d.querySelector('.ent-no');by.textContent=y;bn.textContent=n;
  const done=v=>{if(d.open)d.close();d.remove();ok(v)};by.onclick=()=>done(true);bn.onclick=()=>done(false);
