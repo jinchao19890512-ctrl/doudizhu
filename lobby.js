@@ -1,3 +1,4 @@
+setTimeout(()=>document.body.classList.add('hub-ready')); // 隠していた本体を出す（common.css の body:has(#dlb):not(.hub-ready)）。この下を読み終えた後に走るので板は作り直し済み。途中で例外が出ても必ず出る（点検役）
 // 全ゲーム共通の入口の板（案A）。各ゲームの #dlb を同じ並びに組み直すだけで、lobby()・join()・保存のキーはゲームのまま使う
 // 並び：ゲーム名 → 1人で（ゲームの設定・CPU の強さ・主ボタン）→ オンライン（卓）→ 名前・テーマ（たたむ）→ ‹ ほかのゲーム
 // 結果の板には「やめてトップへ」を足す。トップの「最近遊んだ」のため、開いたゲームを hub-last に残す
@@ -265,5 +266,3 @@ if(res){const back=mk('button','ent-back','結果に戻る');back.type='button';
 if(res){new MutationObserver(addTop).observe(res,{childList:true,attributes:true,attributeFilter:['hidden']});addTop()} // 読み直しで lobby.js より先に結果の板が出ている時も付ける
 })();
 
-// 入口の板を作り直し終えたら、隠していた本体を出す（common.css の body:has(#dlb):not(.hub-ready)）
-document.body.classList.add('hub-ready');
