@@ -665,9 +665,9 @@ function sched(){
  if(S.phase=='over'||S.turn<0)return;
  if(!human(S.turn)){if(drv())timer=setTimeout(cpu,S.phase=='xchg'?700:S.fin.includes(ME)||S.ochi==ME?450:900);return}
  // 出せる札がなければ、すぐ自動でパス（席に「パス」の吹き出しが出る）
- if(S.turn==ME&&S.phase=='play'&&S.last&&!gen(S.hands[ME],S.last.k,S.rev).length)timer=setTimeout(()=>{if(S.turn==ME&&S.phase=='play'&&S.last){S.sel=[];playStep(ME,null,1)}},300);
+ if(S.turn==ME&&S.phase=='play'&&S.last&&!gen(S.hands[ME],S.last.k,S.rev).length)timer=setTimeout(()=>{if(S&&S.turn==ME&&S.phase=='play'&&S.last){S.sel=[];playStep(ME,null,1)}},300);
 }
-function cpu(){const p=S.turn;if(p<0||human(p)||S.phase=='over')return;if(S.phase=='xchg')backStep(p,aiBack(S,p));else playStep(p,aiPlay(S,p))}
+function cpu(){if(!S)return;const p=S.turn;if(p<0||human(p)||S.phase=='over')return;if(S.phase=='xchg')backStep(p,aiBack(S,p));else playStep(p,aiPlay(S,p))}
 function push(){if(!ON)return save();if(ON.T)ON.T.push(S)}
 // 卓の状態が届いた（force＝自分の送信が負けたので届いた方に合わせる）
 function recv(d,force){
@@ -809,7 +809,7 @@ async function join(t){
  catch(e){if(ON===o)ON=null;HUB.why('接続できませんでした');return lobby()}
  if(ON!==o)return T.me!=null&&T.leave();
  if(T.me==null){ON=null;HUB.why('満席です');return lobby()}
- o.T=T;ME=T.me;S=null;
+ o.T=T;ME=T.me;clearTimeout(timer);S=null; // 1人の対局の CPU・自動パスのタイマーを止める（止めないと cpu() が S=null を読んで落ちうる。点検役）
  $('#dlb').close();
  if(o.pd)recv(...o.pd);
 }
