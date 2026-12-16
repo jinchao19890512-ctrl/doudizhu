@@ -49,6 +49,7 @@ body .bz .bub{background:#ffd34d;color:#3a1d00;border-radius:3px;font-size:13px;
 .opp,#mine{position:relative}
 .rkn{position:absolute;left:50%;top:100%;transform:translateX(-50%);z-index:4;white-space:nowrap;font-size:22px;font-weight:900;color:#ffe27a;text-shadow:0 2px 0 #6b3d00,0 0 8px #000;letter-spacing:.06em;pointer-events:none}
 #mine .rkn{top:-32px;left:0;transform:none}
+body:not(:has(#res.late)) .rkn{display:none} /* 身分の大きな字は板が出るまでの1.2秒だけ（場を見る中に札・ボタンに重なった） */
 @media (orientation:landscape) and (max-height:560px){#mine .rkn{display:none}#fc{top:calc(var(--fw,56px)*.1)}} /* 横は文の行の「あなたは○○」で足りる（左の相手の身分と重なった） */
 body #res.late{visibility:hidden}
 #fl{position:absolute;left:calc(50% - var(--fw,56px)*.55);transform:translateX(-100%);bottom:2px;font-size:12px;font-weight:700;color:#fff;background:#0006;border-radius:8px;padding:1px 8px;white-space:nowrap;z-index:2}#fl:empty{display:none} /* 場の札を誰が出したか（見直し役：誰の札か分からない） */ /* 手本（大富豪マスター）は場に名札を出さない。誰の札かは下の文に出る（名札が札に75〜79%重なっていた） */
@@ -534,8 +535,8 @@ const bub=p=>{const z=S.shown[p];return`<div class="bz">${z?`<span class="bub ${
 const need=(k,cs)=>(k.b&&!k.j?`${k.b.split(',').map(x=>SU[x]).join('')}しばり中。`:'')+(k.j?'ジョーカーに勝てるのは♠3だけ。出すか、パス':k.t=='one'?`${cname(cs[0])}より強い1枚を出すか、パス`:k.t=='grp'?`${RN[k.m]}の${k.n}枚組より強い${k.n}枚組を出すか、パス`:`より強い${k.n}枚の階段（同じマーク）を出すか、パス`);
 const kname=(k,cs)=>k.jj?'ジョーカー2枚':k.t=='one'?cname(cs[0]):k.t=='grp'?`${RN[k.m]}が${k.n}枚`:`${SU[k.s]}の階段（${k.n}枚）`;
 let revSeen=null;
-let msgSeen;const fx=t=>{if(window.HUB&&HUB.big)return HUB.big(t,'',450); // 共通の大きな文字（マッコの形）。札が場へ飛ぶ 0.45秒を待つ
- const e=$('#fx');e.innerHTML=`<b>${t}</b>`;e.hidden=false;clearTimeout(fx.t);fx.t=setTimeout(()=>e.hidden=true,1300)};
+let msgSeen;const fx=t=>{ // 手本どおり、卓の幅いっぱいの暗い赤の帯に字（共通の大きな金の字は場の札にかぶった。指示役：手本との差）
+ const e=$('#fx'),r=$('#fz').getBoundingClientRect();e.innerHTML=`<b>${t}</b>`;e.style.placeItems='start stretch';e.style.paddingTop=Math.max(0,r.top+r.height/2-24)+'px';e.hidden=false;clearTimeout(fx.t);fx.t=setTimeout(()=>e.hidden=true,1300)}; // 帯は場の真ん中の高さに（画面の真ん中だと横で場の下にずれた）
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
 let SK=null;function sfx(){const o=SK,k=SK={h:S.rnd+'|'+S.bl,n:S.out.length,rv:S.rev,pd:(S.pd||[]).length,t:S.turn,ph:S.phase,r:S.res&&S.res.k,lk:S.last&&S.last.k.b||'',fin:S.fin.length,och:S.ochi};if(!o)return;
  if(k.h!=o.h)return SND.play('deal');
@@ -827,7 +828,8 @@ for(const id of['dr','dl','dlb'])$('#'+id).addEventListener('click',e=>{
  d.close();
 });
 // 結果の板も、外を押したら「場を見る」と同じに閉じる（下の「次のゲーム」で進む）
-document.addEventListener('click',e=>{if(S&&S.phase=='over'&&S.res&&!S.hideRes&&!$('#res').hidden&&!e.target.closest('#res,dialog,button')){S.hideRes=1;render()}});
+document.addEventListener('click',e=>{if(S&&S.phase=='over'&&S.res&&!S.hideRes&&!$('#res').hidden&&!$('#res').classList.contains('late')&&!e.target.closest('#res,dialog,button')){ // 身分を見せる1.2秒（板はまだ見えない）に押しても場を見るにしない（hub-automate：板が隠れたまま始まった）
+ S.hideRes=1;render()}});
 $('#dlb').addEventListener('close',()=>{stopLob();stopLob=()=>{}});
 function leave(){
  if(ON){ON.T&&ON.T.leave();ON=null}
