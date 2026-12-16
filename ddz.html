@@ -598,11 +598,12 @@ let BK=null;function bomb(){const n=S.bombs||0,t=S.last&&S.last.k&&S.last.k.t;
  RK=rk}
 let RK=-1; // -1＝まだ描いていない（読み込み時に終わった局の春天は出さない）
 let SK=null;function sfx(){const o=SK,k=SK={h:S.bottom.join(),n:S.out.length,b:S.bombs,ps:S.passes,t:S.turn,ph:S.phase,r:S.res&&S.res.k,sh:S.shown.map(x=>x&&x.txt||'')};if(!o)return;
+ if(k.t==ME&&(o.t!=ME||k.ph!=o.ph)&&TIP[k.ph]&&window.HUB&&HUB.tip)HUB.tip('ddz-'+k.ph,TIP[k.ph]); // 配った直後・自分が地主で出す番に変わった時も（最初の3回）
  if(k.h!=o.h)return SND.play('deal');
  if(k.r&&k.r!=o.r){const sp=S.res.rows.some(r=>/完封/.test(r[0]));if(sp)SND.say('chuntian','zh',S.res.w);const wl=S.res.d[ME]>0?'win':'lose';return setTimeout(()=>SND.play(wl),sp?900:0)} // 先に決める（すぐ次の局を押すと S.res が null）
  const bp=[0,1,2].find(p=>k.sh[p]&&k.sh[p]!=o.sh[p]&&BIDV[k.sh[p]]);if(bp!=null)SND.say(BIDV[k.sh[bp]],'zh',bp);
  if(k.n>o.n){const v=S.last&&PLAYV[S.last.k.t];if(v)SND.say(v,'zh',S.last.p);SND.play(k.b>o.b?'bomb':'play')}else if(k.ps>o.ps&&bp==null)SND.play('pass');
- if(k.t==ME&&o.t!=ME&&k.ph!='over'){setTimeout(()=>SND.play('turn'),250);if(TIP[k.ph])HUB.tip('ddz-'+k.ph,TIP[k.ph])}}
+ if(k.t==ME&&o.t!=ME&&k.ph!='over'){setTimeout(()=>SND.play('turn'),250);}}
 function render(){
  sfx();bomb();
  {const v=[0,1,2].filter(p=>p!=ME&&!human(p)).map(p=>lvNm(S.lvs?S.lvs[p]:S.lv));$('#lvb').textContent='CPU：'+(v.length&&v.every(x=>x==v[0])?v[0]:v.length?'席ごと':'なし')}
@@ -627,7 +628,7 @@ function render(){
  $('#ms').innerHTML=`<p>${msg}<small>${turnTxt}</small></p>`;
  drawAct();drawHand();drawRes();
 }
-// 最初の3局だけ、操作の意味を1行で出す（終えた局の数を ddz-n に数える）
+// 操作の意味（HUB.tip で場面ごとに最初の3回）
 
 const TIP={call:'地主になる＝残りの3枚をもらい、1人で2人と戦う（点が大きく動く）',rob:'奪う＝ほかの人の地主を横取りする（この局の倍率×2）',dbl:'倍にする＝自分の勝ち負けの点を2倍にする',play:'パス＝今回は出さない／💡＝出せる札を選ぶ／出す＝選んだ札を出す'}; // 最初の3回だけ HUB.tip で（自分の番になったとき）
 function drawAct(){
@@ -659,7 +660,6 @@ function drawRes(){
  if(!R||S.hideRes){el.hidden=true;return}
  el.hidden=false;
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;
- try{if(localStorage.getItem('ddz-nk')!=R.k){localStorage.setItem('ddz-nk',R.k);localStorage.setItem('ddz-n',+(localStorage.getItem('ddz-n')||0)+1)}}catch(e){} // 終えた局を数える（卓でも各自の端末で）
  const win=R.d[ME]>0;
  el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利！':'敗北…'}</h2>
  <div class="pt">${sgn(R.d[ME])}</div>
