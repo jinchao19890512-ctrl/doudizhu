@@ -45,9 +45,13 @@ button.ent-go{width:100%;min-height:56px;font-size:19px;border-radius:16px;margi
 .ent-me{margin-top:16px;border-top:1px solid #dde6ee;padding-top:8px}
 .ent-me summary{font-weight:800;color:#1f5f9a;min-height:44px;display:flex;align-items:center;cursor:pointer}
 #res button.ent-top{min-height:44px}
+.ent-big{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:60;pointer-events:none;text-align:center;animation:entbig 1.2s ease-out both}.ent-big b{display:block;font-size:56px;line-height:1.1;color:#ffd34d;-webkit-text-stroke:2px #5a2a00;text-shadow:0 4px 10px #000a;white-space:nowrap}.ent-big small{display:block;font-size:16px;color:#fff;text-shadow:0 1px 4px #000}.ent-big small:empty{display:none}
+@keyframes entbig{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
+.ent-say{position:fixed;z-index:55;pointer-events:none;background:#fff;color:#16222c;font-weight:800;font-size:15px;padding:4px 12px;border-radius:14px;box-shadow:0 2px 6px #0006;white-space:nowrap;animation:entbig 1.2s ease-out both;transform:none}
+@keyframes entsay{0%{opacity:0}15%{opacity:1}85%{opacity:1}100%{opacity:0}}.ent-say{animation-name:entsay}
 .ent-ask{max-width:min(340px,calc(100vw - 32px));border:0;border-radius:18px;padding:18px 16px 14px;color:#16222c;background:#fff}.ent-ask::backdrop{background:#0008}.ent-ask p{margin:0 0 14px;font-size:16px;line-height:1.5}.ent-ask .btns{display:flex;gap:8px}.ent-ask .btns button{flex:1;min-height:48px}
 /* 結果の板の共通の型（12-16 夕 指示役）：左「やめる」（副）・右「次の局」（主）、その下の左に小さく「場を見る」。見ている間は左下に「結果に戻る」 */
-body.ent-peek #res{display:none!important}#res button{min-height:44px!important}#res .btns{flex-wrap:wrap;row-gap:2px}#res .btns>.ent-top{order:1;flex:1 1 0}#res .btns>#rn{order:2;flex:2 1 0}
+body.ent-peek #res{display:none!important}#res>.btns{position:sticky;bottom:0;z-index:1;background:inherit;padding-top:6px} /* 巻かなくてもボタンが見える */#res button{min-height:44px!important}#res .btns{flex-wrap:wrap;row-gap:2px}#res .btns>.ent-top{order:1;flex:1 1 0}#res .btns>#rn{order:2;flex:2 1 0}
 #res .btns::after{content:'';order:3;flex-basis:100%;height:0}
 #res .btns>#rv{order:4;flex:0 0 auto;margin-right:auto;min-height:44px;padding:0 10px;background:none;box-shadow:none;border:0;color:inherit;opacity:.8;font-size:14px;text-decoration:underline}
 .ent-back{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:30;min-height:44px;padding:0 16px;border-radius:22px;background:#0d2a44ee;color:#fff;border:1px solid #ffffff55;font-size:15px}
@@ -186,6 +190,14 @@ document.head.appendChild(mk('style','',`.ent-wait{background:#eef3f8;border-rad
 // 使い方：const {rows,per,step}=HUB.handRows(枚数, 手札の幅, 札の幅); 各段 h.slice(i*per,(i+1)*per) を margin-left:(step-札の幅)px で重ねる
 window.HUB=Object.assign(window.HUB||{},{handRows(n,W,cw,min=30){const maxPer=Math.max(1,Math.floor((W-cw-8)/min)+1),rows=Math.max(1,Math.ceil(n/maxPer)),per=Math.max(1,Math.ceil(n/rows));return{rows,per,step:Math.min(cw*.62,per>1?(W-cw-8)/(per-1):cw)}}});
 console.assert(HUB.handRows(13,355,71).rows==2&&HUB.handRows(5,355,71).rows==1,'handRows'); // 375幅の大富豪13枚は2段
+// ── 大きな文字（役・特別な出来事。マッコの形：真ん中に56px・1.2秒・続く時は順に）と席の吹き出し（パス・チェック・ポン）
+// 使い方：HUB.big('爆弾','2倍') ／ 札の動きの後なら HUB.big('猪鹿蝶','',600)（600ms 待ってから）。HUB.say(席の要素,'パス')
+{let bq=Promise.resolve();window.HUB=Object.assign(window.HUB||{},{
+ big(t,sub='',wait=0){bq=bq.then(()=>new Promise(ok=>setTimeout(()=>{const e=mk('div','ent-big','<b></b><small></small>');e.firstChild.textContent=t;e.lastChild.textContent=sub;document.body.appendChild(e);setTimeout(()=>{e.remove();ok()},1200)},wait)));return bq},
+ say(el,t){if(!el)return;const r=el.getBoundingClientRect(),e=mk('div','ent-say');e.textContent=t;document.body.appendChild(e);
+  e.style.left=Math.max(4,Math.min(innerWidth-e.offsetWidth-4,r.left+r.width/2-e.offsetWidth/2))+'px';e.style.top=Math.max(4,r.top-e.offsetHeight-6)+'px';setTimeout(()=>e.remove(),1200)}})}
+// 最初の3回だけボタンの意味を1行（HUB.why で）。使い方：HUB.tip('ddz-pass','パス：この回は出さずに次の人へ')
+window.HUB=Object.assign(window.HUB||{},{tip(k,t){try{const n=+localStorage['tip-'+k]||0;if(n>=3)return;localStorage['tip-'+k]=n+1}catch(e){}HUB.why(t)}});
 // ── 確かめの板（共通部品）。confirm() はアプリの中では出ずに自動でいいえになるので、ページの中の板で聞く（12-16 指示役）
 // 使い方：HUB.ask('文', 'はい の言葉', 'いいえ の言葉').then(ok=>{if(ok)…})。HUB._yes が真の間は聞かずに はい（二重の確かめを出さない）
 window.HUB=Object.assign(window.HUB||{},{ask(t,y='はい',n='いいえ'){if(HUB._yes)return Promise.resolve(true);return new Promise(ok=>{
@@ -213,7 +225,7 @@ const addTop=()=>{const bs=res.querySelector('.btns');if(!res.hidden&&bs&&!res.q
 // 「場を見る」は lobby.js が受け持つ（ゲームの状態は { } の中で触れないので、板を class で隠すだけ。ゲームは結果の画面のまま）
 if(res){const back=mk('button','ent-back','結果に戻る');back.type='button';back.hidden=true;document.body.appendChild(back);
  const peek=on=>{document.body.classList.toggle('ent-peek',on);back.hidden=!on};
- document.addEventListener('click',e=>{if(e.target.closest('#res #rv')){e.stopImmediatePropagation();e.preventDefault();peek(true)}},true);
+ document.addEventListener('click',e=>{if(e.target.closest('#res #rv')||(e.target===res&&res.querySelector('#rv'))){e.stopImmediatePropagation();e.preventDefault();peek(true)}},true);
  back.onclick=()=>peek(false);
  new MutationObserver(ms=>{if(res.hidden||ms.some(m=>m.type=='childList'&&m.target===res))peek(false)}).observe(res,{childList:true,attributes:true,attributeFilter:['hidden']})} // 次の局で板が消えた・中身が次の結果に替わったら元に
 if(res){new MutationObserver(addTop).observe(res,{childList:true,attributes:true,attributeFilter:['hidden']});addTop()} // 読み直しで lobby.js より先に結果の板が出ている時も付ける
