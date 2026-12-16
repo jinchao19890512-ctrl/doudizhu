@@ -80,6 +80,7 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 .zone .cd:first-child{margin-left:0}.zone.two{flex-direction:column;justify-content:center}.zr{display:flex}.zone.two .cd{--w:calc(var(--sw)*.7)}.zr+.zr{margin-top:calc(var(--sw)*-.55)} /* 2段は札を小さくして間を広げ、字を読めるように */
 
 @keyframes in{from{transform:translateY(24px) scale(.85);opacity:0}}
+#res.hub-bd{animation-name:inbd}@keyframes inbd{from{transform:translate(-50%,-50%) translateY(24px) scale(.85);opacity:0}} /* 共通の板は translate(-50%,-50%) で真ん中に置くので、出方にも入れる（無いと出る間だけ右下にずれる） */
 .fp{position:fixed;z-index:40;transform:translate(-50%,-10%);font-size:22px;font-weight:900;-webkit-text-stroke:1px #0008;pointer-events:none;animation:fpu 1.8s ease-out forwards}
 @keyframes fpu{0%{opacity:0;transform:translate(-50%,10%)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}
 /* 手本（欢乐斗地主 App Store 01）：パスは吹き出しでなく、席の横に大きな飾り文字「不出」 */
@@ -208,7 +209,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
   <div id="act"><div id="mine"></div><div id="bs"></div><div class="zone" id="mz"></div></div>
   <div id="hand"></div>
  </section>
- <div id="res" hidden></div>
+ <div id="res" class="hub-bd" hidden></div>
 </div>
 
 <dialog id="dr">
