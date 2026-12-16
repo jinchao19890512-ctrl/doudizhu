@@ -56,7 +56,7 @@
 #mine .av{width:40px;height:40px;font-size:17px}
 #mine .who{padding-left:2px}
 #ting{display:flex;margin-left:auto;gap:6px;align-items:center;padding:3px 8px;border-radius:10px;background:#fff8e6;color:#5a3a10;font-size:11px;line-height:1.15}#ting[hidden]{display:none}#ting>b{font-size:18px;color:#c33}#ting span{display:flex;gap:3px;align-items:center}#ting .tl{--w:20px}
-#bs{flex:1;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#bs{flex:1 0 auto;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 #bs button{min-width:0;padding:0 12px}#bs .cp{display:flex;align-items:center;gap:4px}#bs .cp .tl{--w:22px}
 #mm{display:flex;justify-content:center}
 #mm:empty{display:none}
@@ -66,7 +66,7 @@
 #felt #top button.sm{min-height:44px;min-width:44px;border-radius:22px}
 #rot{display:none}
 #tip{position:absolute;left:50%;bottom:calc(var(--tw)*1.4 + 70px);transform:translateX(-50%);z-index:6;max-width:90%;padding:8px 14px;border-radius:12px;background:#000d;color:#fff;font-size:14px;font-weight:700;text-align:center;pointer-events:none}#tip[hidden]{display:none}
-@media (orientation:portrait){#rot:not([hidden]){display:flex;align-items:center;justify-content:center;position:fixed;left:58px;right:58px;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:4;min-height:44px;padding:0 10px;border-radius:12px;background:#000c;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;animation:in .3s ease-out}}
+@media (orientation:portrait){#rot:not([hidden]){display:flex;align-items:center;justify-content:center;position:fixed;left:58px;right:58px;top:calc(env(safe-area-inset-top,0px) + 150px);z-index:4;min-height:44px;padding:0 10px;border-radius:12px;background:#000c;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;animation:in .3s ease-out}}
 #res .yk{display:flex;flex-wrap:wrap;justify-content:center;margin:2px 0 6px}
 #res .yk .tl{--w:20px}
 #res td.n{white-space:nowrap}
@@ -889,7 +889,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rh'){seenHu++;if(!ON)save();render();return sched()}
  if(b.id=='rv'){hideRes=1;return render()}
  if(b.id=='rb'){hideRes=0;return render()}
- if(b.id=='rq'){if(confirm('この局をやめてトップへ戻りますか？'))location.href='./';return}
+ if(b.id=='rq'){if(confirm('この局をやめてトップへ戻りますか？（1人対局は途中から続けられます／オンラインは席を離れます）'))location.href='./';return}
  if(b.id=='rn'||b.id=='bn')return next();
  if(b.id=='bauto'){sel=aiSwap({...S,lvs:[3,3,3,3]},ME);return render()}
  if(b.id=='bsw'){if(okSwap(S,ME,sel))mimRec(mvKey({k:'swap',ids:sel}));if(doSwap(S,ME,sel)){sel=[];go()}return}
