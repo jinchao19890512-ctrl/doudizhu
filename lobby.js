@@ -22,7 +22,7 @@ button.ent-go{width:100%;min-height:56px;font-size:19px;border-radius:16px;margi
 button.ent-home{display:block;border:0;width:100%;margin-top:8px;background:none;box-shadow:none;color:#1f5f9a}
 .ent-foot{display:flex;gap:8px}.ent-foot button{flex:1}
 #res button.ent-top{display:block;margin:8px auto 0;min-height:40px;background:none;box-shadow:none;border:0;color:#7a5a2a;font-size:14px;text-decoration:underline}
-#top button.sm{min-height:40px;border-radius:20px}`));
+#top button.sm{min-height:44px;min-width:44px;border-radius:22px}`));
 // 1人で：ゲームの設定（名前とテーマの間にある h3＋.lvs）をそのまま移す
 const one=mk('section','ent-1','<h3>1人で（CPU戦）</h3>');
 for(let e=nmr.nextElementSibling;e&&e!==skH;){const n=e.nextElementSibling;one.appendChild(e);e=n}
@@ -43,6 +43,66 @@ for(const e of rest)if(!e.textContent.trim())e.remove();else d.appendChild(e);
 // 強さの表示は上の列の「CPU：○○」と同じにする（開くたびに写す）
 const sync=()=>{const b=document.getElementById('lvb');solo.textContent=lbcr.hidden?'1人で対局':'最初から1人で対局';lv.innerHTML=`CPU の強さ<b>${b?b.textContent.replace(/^CPU：/,''):''}</b>`;lv.hidden=!b};
 new MutationObserver(sync).observe(d,{attributes:true,attributeFilter:['open']});document.addEventListener('close',sync,true);sync(); // 強さの板を閉じたら写し直す
+// 麻雀は横向きを勧める（強制しない。12-16 台帳「縦でも最低限遊べる」）。縦のときだけ入口の板に1行
+if(/^(riichi|sichuan)\.html$/.test(location.pathname.split('/').pop())){const p=mk('p','ent-rot','横向きにすると牌が大きくなります');one.insertBefore(p,one.children[1]);const mq=matchMedia('(orientation:portrait)'),f=()=>p.hidden=!mq.matches;mq.addEventListener('change',f);f();
+ document.head.appendChild(mk('style','','.ent-rot{margin:4px 0 0;padding:8px 10px;border-radius:10px;background:#fff6dc;color:#5a4200;font-size:14px}'))}
+// ── オンラインの待ち合わせ（12-16 本人「自動で CPU と始めるな、人を待て、待つ間 CPU は選べてよい」）──
+// 空席の卓を押したら、すぐ座らずに待つ画面。人数がそろうか、最初に来た人（主催）が「CPU を入れて始める」を押したら、
+// 全員がゲームのもとの卓のボタンを押し直す（座る・配るはゲームの join のまま）。ゲームの中は触らない
+// 置き場：w/<ゲーム>/<卓>/m/<uid>={nm,at}、w/<ゲーム>/<卓>/go=始めた時刻。ルールが無くて書けないときは、今までどおりすぐ座る
+const G=(location.pathname.split('/').pop()||'').replace('.html','');
+let W=null,pass=0; // W＝待っている卓 {t,n,ref,mr,me,at,host}
+const nmOf=()=>{const v=(document.getElementById('nmi')||{}).value;return (v&&v.trim()||localStorage.getItem('ddz-nm')||'ゲスト').slice(0,8)};
+const ld=()=>window.NET?Promise.resolve(NET):new Promise((ok,ng)=>{const s=document.createElement('script');s.src='net.js';s.onload=()=>ok(window.NET);s.onerror=ng;document.head.appendChild(s)});
+const wv=mk('div','ent-wait');wv.hidden=true;on.insertBefore(wv,tbs);
+const lob=document.getElementById('lob'),lobT=lob&&lob.textContent,lobS=t=>{if(lob){lob.textContent=t||lobT;lob.classList.toggle('ent-wt',!!t)}}; // 待つ間 1人で遊んでいるときは、上の「ロビー」に待ちの人数を出す（画面を覆わない）
+const realJoin=t=>{const b=tbs.querySelector(`[data-t="${t}"]`);if(!b)return;pass=1;try{b.disabled=false;b.click()}finally{pass=0}};
+function quit(){if(!W)return;const w=W;W=null;w.ref.off();w.mr.onDisconnect().cancel();w.mr.remove().catch(()=>{});wv.hidden=true;tbs.hidden=false;lobS()}
+function draw(m){
+ const ps=Object.entries(m||{}).filter(([,x])=>x&&x.at).sort((a,b)=>a[1].at-b[1].at),host=ps.length&&ps[0][0]==W.me,rest=Math.max(0,W.n-ps.length);
+ W.host=host;
+ wv.innerHTML=`<b>卓${W.t}で待っています</b><ul>${ps.map(([u,x],i)=>`<li>${x.nm.replace(/[<>&"]/g,'')}${i==0?'（主催）':''}${u==W.me?'（あなた）':''}</li>`).join('')}</ul>`+
+  `<p>${rest?`あと${rest}人そろうと始まります。`:'そろいました。始めます…'}${host?'':'主催の方が CPU を入れて始めることもできます。'}</p>`;
+ const row=mk('div','ent-wb');
+ if(host&&rest){const b=mk('button','go','CPU を入れて始める');b.type='button';b.onclick=()=>W.ref.child('go').set(firebase.database.ServerValue.TIMESTAMP);row.appendChild(b)}
+ const s=mk('button','','待つ間 CPU と1人で遊ぶ');s.type='button';s.onclick=()=>{solo.click()};
+ const x=mk('button','','卓を出る');x.type='button';x.onclick=quit;
+ row.append(s,x);wv.appendChild(row);
+ lobS(`卓${W.t} ${ps.length}/${W.n}`);
+ if(host&&!rest)W.ref.child('go').set(firebase.database.ServerValue.TIMESTAMP);
+}
+async function wait(t,n){
+ quit();
+ const N=await ld(),db=await N.fb(),me=N.uid(),ref=db.ref(`w/${G}/${t}`),mr=ref.child('m/'+me);
+ await mr.set({nm:nmOf(),at:firebase.database.ServerValue.TIMESTAMP}); // ルールが無ければここで失敗して catch へ
+ mr.onDisconnect().remove();
+ const at=(await mr.child('at').once('value')).val();
+ W={t,n,ref,mr,me,at};wv.hidden=false;tbs.hidden=true;
+ ref.on('value',s=>{
+  if(!W||W.ref!==ref)return;const v=s.val()||{};
+  if(v.go&&v.go>=at){const host=W.host;quit();if(d.open)d.close();else N0(`卓${t}が始まります`);setTimeout(()=>realJoin(t),host?0:1500);return} // 主催が先に座って配る
+  draw(v.m);
+ });
+}
+tbs.addEventListener('click',e=>{
+ const b=e.target.closest('[data-t]');if(!b||pass)return;
+ if(!wOK||!b.dataset.n)return; // 人がいる卓・待ち合わせのルールが無い版は、今までどおりすぐ座る
+ e.stopPropagation();e.preventDefault();
+ wait(+b.dataset.t,+b.dataset.n).catch(()=>{quit();N0('この版では待ち合わせが使えないため、CPU と始めます');realJoin(+b.dataset.t)});
+},true);
+const N0=t=>{try{const e=mk('div','ent-bar',t);document.body.appendChild(e);setTimeout(()=>e.remove(),4000)}catch(x){}};
+// 卓のボタンの「着席するとCPU◯人と開始」を、待ち合わせの言い方に直す（人数は data-n に残す）
+const relabel=()=>{for(const b of tbs.querySelectorAll('[data-t]')){const s=b.querySelector('span'),c=s&&s.textContent.match(/^空席（着席するとCPU(\d)人と開始）$/);if(c)b.dataset.n=+c[1]+1;if(wOK&&s&&b.dataset.n&&s.textContent.startsWith('空席')){const k=WN[b.dataset.t]||0,x=k?`空席・${k}人が待っています（押すと参加）`:`空席（押すと${b.dataset.n}人そろうまで待ちます）`;if(s.textContent!=x)s.textContent=x}}};
+let WN={},wOK=0; // 卓ごとの待っている人数（ほかの人にも見せて、同じ卓に集まれるように）
+new MutationObserver(relabel).observe(tbs,{childList:true,subtree:true});relabel();
+ld().then(N=>N.fb()).then(db=>db.ref('w/'+G).on('value',x=>{const v=x.val()||{};wOK=1;WN={};for(const t in v){const m=v[t]&&v[t].m||{},g=v[t]&&v[t].go||0;WN[t]=Object.values(m).filter(y=>y&&y.at>g).length}relabel()},()=>{wOK=0;relabel()})).catch(()=>{});
+// 待ったまま1人で遊ぶ：板を閉じたら上に知らせを出す。もう一度入口の板を開くと待つ画面に戻る
+document.head.appendChild(mk('style','',`.ent-wait{background:#eef3f8;border-radius:14px;padding:12px 14px;margin-top:8px}
+.ent-wait ul{margin:6px 0;padding-left:1.2em}.ent-wait p{margin:6px 0;font-size:14px}
+.ent-wb{display:flex;flex-direction:column;gap:8px;margin-top:8px}.ent-wb button{width:100%;min-height:44px}
+.ent-wb button:not(.go){background:#fff;color:#1f5f9a;box-shadow:none;border:1px solid #c9d6e2}
+.ent-wt{background:#ffc24a!important;color:#3a1d00!important}
+.ent-bar{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);z-index:50;background:rgba(20,30,45,.92);color:#fff;border-radius:20px;padding:8px 16px;font-size:14px;cursor:pointer;white-space:nowrap}`));
 // 結果の板：やめてトップへ
 const res=document.getElementById('res');
 if(res)new MutationObserver(()=>{if(!res.hidden&&res.querySelector('.btns')&&!res.querySelector('.ent-top')){const b=mk('button','ent-top','やめてトップへ');b.type='button';b.onclick=()=>location.href='./';res.appendChild(b)}})

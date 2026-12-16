@@ -40,7 +40,7 @@ footer{text-align:center;font-size:11px;color:var(--mut);opacity:.7;padding:0 16
 @media(max-width:759px){#gs{grid-template-columns:1fr;gap:8px}.g{flex-direction:row;align-items:center;position:relative;border-radius:16px}
  .th{position:static;flex:none;width:72px;margin:5px;border-radius:10px;overflow:hidden}.th img{position:static;display:block}
  .th .live{top:6px;right:8px;font-size:11px;padding:2px 8px}.g div.tx{padding:8px 8px 8px 4px}
- .g div.tx{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:8px}.g span.p{order:1}.g span.d{order:2;flex-basis:100%;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}}
+ .g div.tx{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:8px}.g span.p{order:3;flex-basis:100%}.g span.d{order:2;flex-basis:100%;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}}
 header{display:flex;align-items:center;gap:8px;text-align:left}header h1{flex:1;margin:0}
 #cfg{min-width:44px;width:44px;padding:0;border-radius:50%;background:#0008;color:var(--ink);box-shadow:none;font-size:20px}
 #last{display:flex;align-items:center;gap:10px;margin:6px 12px 0;padding:8px 10px;border:2px solid #ffd34d;border-radius:16px;background:#ffffff14}
@@ -58,7 +58,7 @@ header{display:flex;align-items:center;gap:8px;text-align:left}header h1{flex:1;
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <p>この端末の表示だけが変わります。同じ卓の相手には反映されません。</p>
  <div class="btns"><button id="cfc">閉じる</button></div></dialog>
- <footer>札の絵：トランプ Adrian Kennard（CC0）／花札 Louie Mantia・すけじょ（CC BY-SA 4.0、Wikimedia Commons）／麻雀牌 FluffyStuff（CC0）</footer>
+ <footer>札の絵：トランプ Adrian Kennard（CC0）／花札 Louie Mantia・すけじょ（CC BY-SA 4.0、Wikimedia Commons）／麻雀牌 みんなの卓（自作）</footer>
 </div>
 <script src="net.js"></script>
 <script src="rank.js"></script>
@@ -77,11 +77,11 @@ const G=[
 try{const k=localStorage.getItem('ddz-skin');if(k=='cute'||k=='cool')document.body.classList.add('sk-'+k)}catch(e){}
 document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--bg').trim();
 document.getElementById('gs').innerHTML=G.map(g=>`<button class="g" ${g.ready?`data-u="${g.url}"`:'disabled'}><div class="th"><img src="thumbs/${g.id}.svg" alt="" onerror="this.remove()"><span class="live" id="n-${g.id}"><i></i>${g.ready?'…':'準備中'}</span></div>
- <div class="tx"><b>${g.nm}</b><span class="d">${g.d}</span><span class="p">${g.p}</span></div></button>`).join('');
+ <div class="tx"><b>${g.nm}</b><span class="d">${g.d}</span><span class="p">${g.p}で遊ぶ</span></div></button>`).join('');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)location.href=b.dataset.u});
-// 今そのゲームのページを開いている人数（1人で遊んでいる人も含む）
+// 今オンラインの卓に座っている人数（1人用の対局・開いただけの人は数えない）
 NET.counts(c=>{for(const g of G){const el=document.getElementById('n-'+g.id),n=c?c[g.id]:null;
- el.className='live'+(n?' on':'');el.lastChild.textContent=!g.ready?'準備中':n==null?'人数を出せません':n?`今 ${n}人`:'今 0人'}});
+ el.className='live'+(n?' on':'');el.lastChild.textContent=!g.ready?'準備中':n==null?'人数を出せません':`今 遊んでいる人 ${n||0}`}});
 // 最近遊んだゲーム（lobby.js が hub-last に残す）と、名前・テーマ（全ゲーム共通の ddz-nm・ddz-skin）
 const ls=(k,v)=>{try{return v==null?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){}};
 {const g=G.find(x=>x.url==ls('hub-last')),el=document.getElementById('last');if(g){el.hidden=false;el.querySelector('b').textContent=g.nm;el.querySelector('button').dataset.u=g.url}}

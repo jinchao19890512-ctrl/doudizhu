@@ -26,10 +26,11 @@ body #top button,body #top button.sm{min-height:44px}
  display:grid;place-items:center;font-size:calc(var(--w)*.28);font-weight:800;writing-mode:vertical-rl}
 .cd.hf img{position:absolute;inset:0}
 .cd.hf.can{box-shadow:0 0 0 3px #ffd34d,0 0 16px #ffd34d;cursor:pointer}
+.cd.hf.can::before{content:"";position:absolute;inset:-6px} /* 場の札が小さいとき（横画面で枚数が多い）も、取れる札は押す所を44px以上に */
 .cd.hf.nw{box-shadow:0 0 0 2px #ffffffcc,0 2px 4px #0007}
+#tip{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:30;background:#000d;color:#fff;font-weight:800;font-size:15px;padding:10px 16px;border-radius:14px;pointer-events:none;max-width:86vw;text-align:center;transition:opacity .3s}#tip.off{opacity:0}
 .pr{display:flex;pointer-events:none}.pr .cd+.cd{margin-left:calc(var(--fw)*-.5)}.cd.hf.tk{box-shadow:0 0 0 3px #ffd34d,0 0 18px #ffd34dcc}
-.dk.can .bk{box-shadow:0 0 0 3px #ffd34d,0 0 16px #ffd34d;cursor:pointer}
-.cd.hf.up{box-shadow:0 0 0 3px var(--acc),0 8px 14px #0006}
+.cd.hf.up{box-shadow:0 0 0 3px var(--acc),0 8px 14px #0006}#fd .cd.up{transform:none} /* 場は overflow:hidden。めくった札を持ち上げると上の段で切れるので、枠だけで示す */
 .cd.hf.mt::after{content:"";position:absolute;left:25%;right:25%;bottom:-7px;height:4px;border-radius:2px;background:#ffd34d}
 .bk.hb{width:var(--w);height:calc(var(--w)*1.64)}
 #fd .hf,#fd .dk{--w:var(--fw)}
@@ -70,12 +71,12 @@ body #top button,body #top button.sm{min-height:44px}
 /* 横画面：左に相手と取った札、右に場、下いっぱいに手札 */
 @media (orientation:landscape) and (max-height:560px){
  .yk{flex-basis:auto;align-self:center}
- #top{position:absolute;top:0;right:0;padding:4px 8px 0}
+ #top{position:absolute;top:env(safe-area-inset-top,0);right:env(safe-area-inset-right,0);padding:4px 8px 0}
  #top h1{display:none}
- #table{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"o fd" "oc fd" ". fd" "mc fd" "ms ms";padding:4px 12px 0}
- #fd{padding-top:40px}
+ #table{grid-template-columns:minmax(0,1fr) max(calc(var(--tw,300px) - 16px),33%);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"fd o" "fd oc" "fd mc" "ms mc";padding:4px 12px 0} /* 案内は場の下（左の列）。右の列が高くても案内が削られない */
+ #o{padding-top:44px} /* 右上のボタンの列の下から。場は左の広い列を上から下まで使う */
  #o .chip{margin-left:8px}
- #ms{min-height:0}
+ #ms{min-height:auto;align-self:end}
  #hand{padding:8px 4px 4px}
  #me{flex-direction:row-reverse;align-items:center}
  #act{flex-direction:column;min-width:150px}
@@ -107,7 +108,7 @@ body #top button,body #top button.sm{min-height:44px}
  <p>一人に8枚ずつ配り、場に8枚を表向きに並べます。残りは山です。親から始めます（最初の月は1枚ずつ札をめくり、月の早い方が親。次の月からは前の月に上がった人が親）。</p>
  <h3>自分の番</h3>
  <p>① 手札から1枚出します。場に同じ月の札があればその札と一緒に取ります。同じ月が2枚あるときは、どちらを取るか選びます。3枚あるときは4枚全部取ります。同じ月がなければ、その札を場に置きます。</p>
- <p>② 続けて山から1枚めくり（光っている山を押します）、同じように取るか場に置きます。</p>
+ <p>② 続けて山から1枚めくり（自動）、同じように取るか場に置きます。</p>
  <p>手札の下に黄色い線がある札は、場の札と合わせて取れる札です。</p>
  <h3>こいこいと勝負</h3>
  <p>役ができたら（または役の点が増えたら）、どちらかを選びます。</p>
@@ -435,7 +436,7 @@ function push(){if(ON&&ON.T)ON.T.push(S);else if(!ON)save()}
 function sched(){
  clearTimeout(timer);
  if(S.phase=='over')return;
- if(S.phase=='draw'){if(!human(S.turn)&&drv())timer=setTimeout(()=>{if(S.phase=='draw'){draw(S,S.turn);go()}},900);return} // 人は山を押してめくる
+ if(S.phase=='draw'){if(drv())timer=setTimeout(()=>{if(S.phase=='draw'){draw(S,S.turn);go()}},900);return} // 出した組を見せてから、山は自動でめくる（手本どおり。人もCPUも同じ間）
  if(!human(S.turn)&&drv())timer=setTimeout(cpu,Math.max(0,hold-Date.now())+(S.phase=='play'?(S.mon==1&&S.od&&S.deck.length==24?2500:800):600));
 }
 function cpu(){
@@ -448,8 +449,9 @@ function cpu(){
 
 // ── 画面 ──
 function sizes(){
- const W=innerWidth,H=innerHeight,land=W>H&&H<=560,r=document.documentElement.style;
- r.setProperty('--cw',Math.floor(land?Math.min(74,H*.19,(W-200)/8.6):Math.min(72,(W-22)/8,H*.1))+'px');
+ const f=$('#felt'),c=getComputedStyle(f),W=f.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight),H=f.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom),land=W>H&&H<=560,r=document.documentElement.style; // 安全域（ノッチ・ホームバー）を引いた幅で測る
+ r.setProperty('--cw',Math.floor(land?Math.min(74,H*.16,(W-190)/8.6):Math.min(72,(W-22)/8,H*.1))+'px');
+ r.setProperty('--tw',$('#top').offsetWidth+'px'); // 横画面で右の列を上のボタンの列より広くし、場の札がボタンの下に入らないようにする
  r.setProperty('--pw',Math.floor(land?Math.min(26,H*.065):Math.min(30,W*.075,H*.042))+'px');
 }
 // 取った組を場に重ねて見せる：手札で取った組は山をめくるまで、めくって取った組はそのあと HOLD ms。見せている間は取り札に入れて描かない（二重に見せない）
@@ -493,7 +495,7 @@ function render(){
  $('#mine').className=me?'on':'';
  $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div>${who(ME)}`;
  for(const[el,p]of[[$('#oc'),o],[$('#mc'),ME]]){el.innerHTML=caps(p);fitCaps(el,S.caps[p].length)}
- drawField();drawHand();drawAct();drawMsg();drawRes();
+ drawHand();drawAct();drawMsg();drawField();drawRes(); // 案内の行数で場の箱の高さが変わるので、案内を先に書いてから場の札の大きさを決める
 }
 function canTake(){ // 今タップで取れる場の札
  if(S.turn!=ME)return[];
@@ -507,7 +509,8 @@ function drawField(){
  const n=S.field.length+1+(S.drawn>=0?1:0)+sh.reduce((k,[c,g])=>k+(g.length+1)/2,0),Wf=el.clientWidth||300,cs=getComputedStyle(el),Hf=(el.clientHeight||200)-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-4;
  let fw=72;for(;fw>26;fw-=2){const per=Math.max(1,Math.floor((Wf+5)/(fw+5))),rows=Math.ceil(n/per);if(rows*(fw*1.64+5)<=Hf)break}
  el.style.setProperty('--fw',fw+'px');
- el.innerHTML=`<div class="dk${S.phase=='draw'&&S.turn==ME?' can':''}"><div class="bk hb"></div><span class="cnt">${S.deck.length}</span></div>`+(S.drawn>=0?card(S.drawn,'up'):'')+sh.map(([c,g])=>`<div class="pr">${[...g,c].map(x=>card(x,'tk')).join('')}</div>`).join('')+S.field.map(x=>card(x,ct.includes(x)?'can':nw.includes(x)?'nw':'')).join('');
+ el.innerHTML=`<div class="dk"><div class="bk hb"></div><span class="cnt">${S.deck.length}</span></div>`+(S.drawn>=0?card(S.drawn,'up'):'')+sh.map(([c,g])=>`<div class="pr">${[...g,c].map(x=>card(x,'tk')).join('')}</div>`).join('')+S.field.map(x=>card(x,ct.includes(x)?'can':nw.includes(x)?'nw':'')).join('');
+ while(fw>26&&el.scrollHeight>el.clientHeight+1){fw-=2;el.style.setProperty('--fw',fw+'px')} // 見積もりより段が増えた（山・重ねた組は札1枚より広い）ら、収まるまで小さくする
 }
 function drawHand(){
  const h=S.hands[ME],my=S.turn==ME&&S.phase=='play';
@@ -518,7 +521,7 @@ function drawAct(){
  if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="rn">${S.mon>=S.months?'もう一度':'次の月へ'}</button>`:'';return}
  if(S.turn!=ME){a.innerHTML='';return}
  if(S.phase=='koi'){a.innerHTML=`<button id="kn">勝負</button><button class="go" id="ky">こいこい</button>`;return}
- if(S.phase=='play'){a.innerHTML=`<button class="go" id="bo" ${S.sel<0?'disabled':''}>出す</button>`;return}
+ if(S.phase=='play'){a.innerHTML=`<button class="go" id="bo" ${S.sel<0?'style="opacity:.45"':''}>出す</button>`;return}
  a.innerHTML='';
 }
 function actText(a){
@@ -532,8 +535,10 @@ function drawMsg(){
   p=`親決め：${nm(0)}${im(S.od[0])}${mon(S.od[0])+1}月・${nm(1)}${im(S.od[1])}${mon(S.od[1])+1}月 → 月の早い${nm(S.oya)}が親（先に打つ）`}
  if(S.phase=='over'&&S.res){const w=S.res.w;p=w<0?'流れ（誰も上がりませんでした）':w==ME?'あなたの上がり！':`${nm(w)}の上がり`}
  else if(S.turn==ME){
-  if(S.phase=='koi'){const y=yaku(S.caps[ME]);p=`役ができました！ ${y.map(x=>x[0]).join('・')}（${total(S.caps[ME])}点）`;s='こいこい（続ける）か、勝負（ここで上がる）を選んでください'}
-  else if(S.phase=='draw')s='山を押して、1枚めくってください（光っている山）';
+  if(S.phase=='koi'){const y=yaku(S.caps[ME]),t=total(S.caps[ME]),o=1-ME,m7=t>=7,kk=S.koi[o]>0,g=t*(m7?2:1)*(kk?2:1);
+   p=`役ができました！ ${y.map(x=>x[0]+' '+x[1]+'点').join('・')}`;
+   s=`<b>勝負</b>：ここで上がり <b>${g}点</b>${m7||kk?`（${t}点${m7?'×2（7点以上）':''}${kk?`×2（${nm(o)}がこいこい中）`:''}）`:''}<br><b>こいこい</b>：続けて役を増やせます。ただし${nm(o)}が先に上がると、${nm(o)}の点が2倍`}
+  else if(S.phase=='draw')s='山をめくります…';
   else if(S.phase=='pick')s=`山から ${cname(S.drawn)}。取る札を場から選んでください（光っている2枚）`;
   else if(S.phase=='play'){
    if(S.sel<0)s='あなたの番です。手札を1枚選んでください';
@@ -561,6 +566,18 @@ function drawRes(){
 }
 
 // ── 操作 ──
+// 押しても進まないときの理由（相手の番・山をめくっている間・選ぶ番）。共通の部品が来るまで花札の中で出す
+function why(){
+ if(S.turn!=ME)return`${nm(S.turn)}の番です。少しお待ちください`;
+ if(S.phase=='draw')return'山をめくっています。少しお待ちください';
+ if(S.phase=='pick')return'取る札を、場の光っている2枚から選んでください';
+ if(S.phase=='koi')return'「こいこい」か「勝負」を選んでください';
+ return'';
+}
+function tip(t){
+ if(!t)return;let el=$('#tip');if(!el){el=document.createElement('div');el.id='tip';document.body.appendChild(el)}
+ el.textContent=t;el.className='';clearTimeout(tip.t);tip.t=setTimeout(()=>el.className='off',1600);
+}
 function tryPlay(t=-1){
  if(S.turn!=ME||S.phase!='play'||S.sel<0)return;
  const ms=matches(S,S.sel);
@@ -568,10 +585,9 @@ function tryPlay(t=-1){
  const c=S.sel;S.sel=-1;S.kmsg='';mimRec({c,t});playHand(S,ME,c,t);go();
 }
 document.addEventListener('click',e=>{
- if(e.target.closest('#fd .dk')&&S&&S.turn==ME&&S.phase=='draw'){draw(S,ME);return go()}
  const cd=e.target.closest('.cd');
- if(cd&&S&&cd.closest('#hand')){const id=+cd.dataset.id;if(S.turn==ME&&S.phase=='play'){if(S.sel==id)return tryPlay();S.sel=id;return render()}return}
- if(cd&&S&&cd.closest('#fd')){const id=+cd.dataset.id;if(!canTake().includes(id))return;
+ if(cd&&S&&cd.closest('#hand')){const id=+cd.dataset.id;if(S.turn==ME&&S.phase=='play'){if(S.sel==id)return tryPlay();S.sel=id;return render()}return S.phase!='over'&&tip(why())}
+ if(cd&&S&&cd.closest('#fd')){const id=+cd.dataset.id;if(!canTake().includes(id))return S.phase!='over'&&!cd.closest('.pr')&&tip(why()||(S.sel<0?'先に手札を1枚選んでください':'選んだ手札と月が合わない札です（光っている札を押します）'));
   if(S.phase=='pick'){S.kmsg='';mimRec(id);finishDraw(S,ME,id);return go()}return tryPlay(id)}
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
@@ -591,7 +607,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rn')return nextMonth();
  if(S.turn!=ME)return;
- if(b.id=='bo')return tryPlay();
+ if(b.id=='bo')return S.sel<0?tip('先に手札を1枚選んでください'):tryPlay();
  if((b.id=='ky'||b.id=='kn')&&S.phase=='koi'){S.kmsg=b.id=='ky'?'あなた：こいこい！':'';mimRec(b.id=='ky');koi(S,ME,b.id=='ky');return go()}
 });
 addEventListener('resize',()=>{if(S)render()});
@@ -633,6 +649,8 @@ function lobby(){
  if(stopLob)stopLob();
  stopLob=NET.lobby(G,(v,err)=>drawTables(v||null,err));
 }
+// 閉じられる板は、板の外（暗い所）を押しても閉じる。入口の板は対局中だけ（Esc と同じ）。こいこい・2枚選び・結果の板は dialog ではないので当たらない
+document.addEventListener('click',e=>{const d=e.target;if(d.tagName!='DIALOG'||!d.open)return;const r=d.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;if(d.id!='dlb')return d.close();if(run||ON)$('#lbc').click()});
 $('#dlb').addEventListener('cancel',e=>{if(run||ON){saveName();setTimeout(()=>{render();sched()})}else e.preventDefault()});
 $('#dlb').addEventListener('close',()=>{if(stopLob){stopLob();stopLob=null}});
 // 卓を抜けたら1人用の局に戻す（オンラインの局を1人用として続けると、相手の手札が見え、hf-st も上書きされる）
