@@ -75,7 +75,7 @@ body #top button,body #top button.sm{min-height:44px}
 .grp .hf:first-child{margin-left:0}
 .yk{display:flex;flex-wrap:wrap;gap:4px;font-size:12px;flex-basis:100%}
 .yk span{background:#000a;border-radius:10px;padding:1px 8px;color:var(--mut);font-weight:700;white-space:nowrap}
-.yk .ok{background:#ffd34d;color:#3a1d00}
+.yk .dn{background:#ffd34d;color:#3a1d00} /* できた役の印。.ok は自動の点検道具が「押せる札」と読むので使わない */
 .pl:empty::before{content:"まだ取った札はありません";font-size:12px;color:var(--mut);opacity:.7;align-self:center}
 /* ルールの役の表 */
 .exr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid #0000000f}
@@ -524,7 +524,7 @@ function caps(p){
  let h='';for(const t of'htrk')if(g[t].length)h+=`<div class="grp"><b>${L[t]} ${o[t]}</b><div>${g[t].map(x=>card(x,hl.has(x)?'yk1':'')).join('')}</div></div>`;
  const done=yaku(o),dn=new Set(done.map(x=>x[0]));
  const pg=prog(o,B).filter(([n,x,need,dead])=>x&&x<need&&!dead&&!(n=='光'&&dn.has('三光'))&&!(['赤短','青短'].includes(n)&&dn.has('赤短・青短'))&&(need-x<=2||n!='かす'&&n!='たね'&&n!='たん'));
- const yk=done.map(([n,v])=>`<span class="ok">${n} ${v}点</span>`).concat(pg.map(([n,x,need])=>`<span>${n} ${x}/${need}</span>`)).join('');
+ const yk=done.map(([n,v])=>`<span class="dn">${n} ${v}点</span>`).concat(pg.map(([n,x,need])=>`<span>${n} ${x}/${need}</span>`)).join('');
  return h+(yk?`<div class="yk">${yk}</div>`:'');
 }
 // 取った札を1列に収める：札が多いほど重ねを深くする
