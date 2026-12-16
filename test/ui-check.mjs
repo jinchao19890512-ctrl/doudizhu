@@ -63,7 +63,7 @@ const T = WK ? await tabWebkit() : await tab(); let total = 0; const rows = [], 
 for (const g of (GAMES.length ? GAMES : ALL)) for (const [w, h] of SIZES) {
   await T.call('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true });
   await T.call('Page.navigate', { url: `${BASE}/${g}.html` }); await sl(1800);
-  await T.ev(`localStorage.removeItem('FAKEFB');1`);
+  await T.ev(`localStorage.removeItem('FAKEFB');window.FAKEFB&&FAKEFB.clear();1`);
   for (let i = 0; i < 100 && !(await T.ev(`!!document.querySelector('.ent-head')`)); i++) await sl(200); // lobby.js が板を作り終えるまで待つ
   const shot = async st => { let r = await T.ev(MEASURE); if (!Array.isArray(r)) r = [['測れない', r && r.err || '結果なし', '']]; seen[g + ' ' + st] = (seen[g + ' ' + st] || 0) + 1; for (const x of r) rows.push([g, w + '×' + h, st, ...x]); total += r.length };
   const q = s => `document.querySelector(${JSON.stringify(s)})`;
@@ -109,7 +109,7 @@ for (const g of (GAMES.length ? GAMES : ALL).filter(g => g != 'blackjack')) {
     await T.ev(`(()=>{const r=document.getElementById('res');r.scrollIntoView&&r.scrollIntoView();return 1})()`);
     // 結果の板は dialog ではないので、板の中だけを測る（MEASURE は dialog が無ければ画面全体）
     await one('結果の板');
-    const lay = await T.ev(`(()=>{const q=s=>document.querySelector(s),r=e=>e&&e.getBoundingClientRect(),t=r(q('#res .ent-top')),n=r(q('#res #rn')),v=r(q('#res #rv'));return !t||!n||!v?'ボタンが無い '+[!!t,!!n,!!v]:(t.left<n.left&&v.top>=n.bottom-1?'':'並びが違う（やめる左・次右・場を見る下）')})()`);
+    const lay = await T.ev(`(()=>{const q=s=>document.querySelector(s),r=e=>e&&e.getBoundingClientRect(),t=r(q('#res .ent-top')),n=r([q('#res #rn'),q('#res #rf')].find(e=>e&&e.checkVisibility())) /* 大富豪の4ゲーム目は「次へ」の代わりに「最終結果へ」#rf（統合役） */,v=r(q('#res #rv'));return !t||!n||!v?'ボタンが無い '+[!!t,!!n,!!v]:(t.left<n.left&&v.top>=n.bottom-1?'':'並びが違う（やめる左・次右・場を見る下）')})()`);
     if (lay) { rows.push([g, w + '×' + h, '結果の板', '並び', lay, '']); total++ }
     await T.ev(`document.querySelector('#res #rv').click();1`); await sl(700);
     await one('場を見る中');
