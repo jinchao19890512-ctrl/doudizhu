@@ -2,6 +2,10 @@
 // 並び：ゲーム名 → 1人で（ゲームの設定・CPU の強さ・主ボタン）→ オンライン（卓）→ 名前・テーマ（たたむ）→ ‹ ほかのゲーム
 // 結果の板には「やめてトップへ」を足す。トップの「最近遊んだ」のため、開いたゲームを hub-last に残す
 (()=>{
+// ── 板の外（あいている所）を押したら閉じる（12-16 本人）。閉じてよいかはゲームの cancel に聞く（入口の板は対局前は閉じない）──
+document.addEventListener('click',e=>{const g=e.target;if(!(g instanceof HTMLDialogElement)||!g.open)return;const r=g.getBoundingClientRect();
+ if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;
+ if(g.dispatchEvent(new Event('cancel',{cancelable:true})))g.close()});
 const d=document.getElementById('dlb');if(!d)return;
 try{localStorage.setItem('hub-last',location.pathname.split('/').pop()||'')}catch(e){}
 const q=s=>d.querySelector(s),mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
@@ -19,9 +23,7 @@ button.ent-go{width:100%;min-height:56px;font-size:19px;border-radius:16px;margi
 .ent #lbcr:not([hidden])~.ent-go{background:#e8eff6;color:#1f5f9a;box-shadow:none;min-height:44px;font-size:16px;border-radius:14px}
 .ent-me{margin-top:16px;border-top:1px solid #dde6ee;padding-top:8px}
 .ent-me summary{font-weight:800;color:#1f5f9a;min-height:44px;display:flex;align-items:center;cursor:pointer}
-button.ent-home{display:block;border:0;width:100%;margin-top:8px;background:none;box-shadow:none;color:#1f5f9a}
-.ent-foot{display:flex;gap:8px}.ent-foot button{flex:1}
-#res button.ent-top{display:block;margin:8px auto 0;min-height:40px;background:none;box-shadow:none;border:0;color:#7a5a2a;font-size:14px;text-decoration:underline}
+#res button.ent-top{display:block;margin:8px auto 0;min-height:44px;background:none;box-shadow:none;border:0;color:#7a5a2a;font-size:14px;text-decoration:underline}
 #top button.sm{min-height:44px;min-width:44px;border-radius:22px}`));
 // 1人で：ゲームの設定（名前とテーマの間にある h3＋.lvs）をそのまま移す
 const one=mk('section','ent-1','<h3>1人で（CPU戦）</h3>');
@@ -29,16 +31,19 @@ for(let e=nmr.nextElementSibling;e&&e!==skH;){const n=e.nextElementSibling;one.a
 const lv=mk('button','ent-lv');lv.type='button';
 lv.onclick=()=>{const b=document.getElementById('lvb');if(b)b.click()};
 one.appendChild(lv);
-lbcr.querySelector('button').textContent='対局に戻る';
+lbcr.querySelector('button').textContent='続ける'; // 12-16 指示役の決定：対局中は主「続ける」／副「最初から1人で対局」
 solo.textContent='1人で対局';solo.className='go ent-go';
 one.append(lbcr,solo); // lbcr が出ているとき（対局中）は「対局に戻る」が主、「1人で対局」は最初から
 const on=mk('section','ent-on');onH.textContent='オンライン対戦';on.append(onH,onP,tbs);
 const me=mk('details','ent-me','<summary>名前・テーマ</summary>');me.append(nmr,skH,skr);
-home.className='ent-home';home.textContent='‹ ほかのゲーム';
+home.textContent='‹ ほかのゲーム';
 const rest=[...d.children].filter(e=>e.tagName!='H2'); // 残りは空になった .btns と版の表示だけ
-d.append(one,on,me,home);
-const rk=q('#rank'); // 成績・ランキング（rank.js）は「‹ ほかのゲーム」の横
-if(rk){const f=mk('div','ent-foot');home.replaceWith(f);rk.className='ent-home';f.append(home,rk)}
+d.append(one,on,me);
+// 「‹ ほかのゲーム」「成績」「名前・テーマ」は板のいちばん上の1行（667の高さでもスクロールせずに押せる。戻るは左上が定番）
+const head=mk('div','ent-head'),rk=q('#rank'),nb=mk('button','ent-hb','名前・テーマ');nb.type='button';
+nb.onclick=()=>{me.open=!me.open;if(me.open)me.scrollIntoView({behavior:'smooth',block:'end'})};
+home.className='ent-hb';if(rk){rk.className='ent-hb';rk.textContent='成績'}
+head.append(home,...(rk?[rk]:[]),nb);d.insertBefore(head,d.firstChild);
 for(const e of rest)if(!e.textContent.trim())e.remove();else d.appendChild(e);
 // 強さの表示は上の列の「CPU：○○」と同じにする（開くたびに写す）
 const sync=()=>{const b=document.getElementById('lvb');solo.textContent=lbcr.hidden?'1人で対局':'最初から1人で対局';lv.innerHTML=`CPU の強さ<b>${b?b.textContent.replace(/^CPU：/,''):''}</b>`;lv.hidden=!b};
@@ -92,7 +97,8 @@ tbs.addEventListener('click',e=>{
 },true);
 const N0=t=>{try{const e=mk('div','ent-bar',t);document.body.appendChild(e);setTimeout(()=>e.remove(),4000)}catch(x){}};
 // 卓のボタンの「着席するとCPU◯人と開始」を、待ち合わせの言い方に直す（人数は data-n に残す）
-const relabel=()=>{for(const b of tbs.querySelectorAll('[data-t]')){const s=b.querySelector('span'),c=s&&s.textContent.match(/^空席（着席するとCPU(\d)人と開始）$/);if(c)b.dataset.n=+c[1]+1;if(wOK&&s&&b.dataset.n&&s.textContent.startsWith('空席')){const k=WN[b.dataset.t]||0,x=k?`空席・${k}人が待っています（押すと参加）`:`空席（押すと${b.dataset.n}人そろうまで待ちます）`;if(s.textContent!=x)s.textContent=x}}};
+const onP0=onP.textContent;
+const relabel=()=>{const pt=wOK?onP0.split('空席')[0]+'空いている卓を押すと、人がそろうまで待ちます（主催は CPU を入れて始められます。待つ間は1人で遊べます）。対局中の卓に入ると、CPU の席と交代します。アプリを閉じると、その席は CPU に戻ります。':onP0;if(onP.textContent!=pt)onP.textContent=pt;for(const b of tbs.querySelectorAll('[data-t]')){const s=b.querySelector('span'),c=s&&s.textContent.match(/^空席（着席するとCPU(\d)人と開始）$/);if(c)b.dataset.n=+c[1]+1;if(wOK&&s&&b.dataset.n&&s.textContent.startsWith('空席')){const k=WN[b.dataset.t]||0,x=k?`空席・${k}人が待っています（押すと参加）`:`空席（押すと${b.dataset.n}人そろうまで待ちます）`;if(s.textContent!=x)s.textContent=x}}};
 let WN={},wOK=0; // 卓ごとの待っている人数（ほかの人にも見せて、同じ卓に集まれるように）
 new MutationObserver(relabel).observe(tbs,{childList:true,subtree:true});relabel();
 ld().then(N=>N.fb()).then(db=>db.ref('w/'+G).on('value',x=>{const v=x.val()||{};wOK=1;WN={};for(const t in v){const m=v[t]&&v[t].m||{},g=v[t]&&v[t].go||0;WN[t]=Object.values(m).filter(y=>y&&y.at>g).length}relabel()},()=>{wOK=0;relabel()})).catch(()=>{});
@@ -103,8 +109,21 @@ document.head.appendChild(mk('style','',`.ent-wait{background:#eef3f8;border-rad
 .ent-wb button:not(.go){background:#fff;color:#1f5f9a;box-shadow:none;border:1px solid #c9d6e2}
 .ent-wt{background:#ffc24a!important;color:#3a1d00!important}
 .ent-bar{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);z-index:50;background:rgba(20,30,45,.92);color:#fff;border-radius:20px;padding:8px 16px;font-size:14px;cursor:pointer;white-space:nowrap}`));
+// ── 対局中の確かめ ──
+const QT='この局をやめてトップへ戻りますか？（1人対局は途中から続けられます／オンラインは席を離れます）';
+home.addEventListener('click',e=>{if(!lbcr.hidden&&!confirm(QT)){e.stopImmediatePropagation();e.preventDefault()}},true);
+// 副「最初から1人で対局」：1人対局中はゲームの「最初から」（確かめの一言つきで配り直す）、オンライン中はゲームの 1人で対局（席を離れる）
+solo.addEventListener('click',e=>{const r=document.getElementById('rst');if(lbcr.hidden||!r||r.hidden)return;e.stopImmediatePropagation();e.preventDefault();d.close();r.click()},true);
+// ── 押しても何も起きないときの理由（各ゲームの tap の頭で HUB.why('相手の番です') のように呼ぶ）──
+let whyT=0,whyE=null;
+window.HUB=Object.assign(window.HUB||{},{why(t){if(!whyE){whyE=mk('div','ent-why');whyE.setAttribute('role','status');document.body.appendChild(whyE)}
+ whyE.textContent=t;whyE.classList.add('on');clearTimeout(whyT);whyT=setTimeout(()=>whyE.classList.remove('on'),1400);return false}});
+document.head.appendChild(mk('style','',`.ent-head{display:flex;gap:6px;margin:-4px 0 4px}.ent-head button{flex:1;min-height:44px;padding:0 6px;background:#eef3f8;color:#1f5f9a;box-shadow:none;border:0;border-radius:22px;font-size:14px;white-space:nowrap}
+.ent-head button:first-child{flex:1.3}
+.ent-why{position:fixed;left:50%;bottom:calc(30% + env(safe-area-inset-bottom));transform:translate(-50%,8px);opacity:0;pointer-events:none;z-index:60;background:rgba(20,30,45,.9);color:#fff;border-radius:18px;padding:8px 16px;font-size:15px;font-weight:700;transition:opacity .15s,transform .15s;white-space:nowrap}
+.ent-why.on{opacity:1;transform:translate(-50%,0)}`));
 // 結果の板：やめてトップへ
 const res=document.getElementById('res');
-if(res)new MutationObserver(()=>{if(!res.hidden&&res.querySelector('.btns')&&!res.querySelector('.ent-top')){const b=mk('button','ent-top','やめてトップへ');b.type='button';b.onclick=()=>location.href='./';res.appendChild(b)}})
+if(res)new MutationObserver(()=>{if(!res.hidden&&res.querySelector('.btns')&&!res.querySelector('.ent-top')){const b=mk('button','ent-top','やめてトップへ');b.type='button';b.onclick=()=>{if(confirm(QT))location.href='./'};res.appendChild(b)}})
  .observe(res,{childList:true,attributes:true,attributeFilter:['hidden']});
 })();
