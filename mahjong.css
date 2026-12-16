@@ -131,11 +131,11 @@ body.land #aux.fold button[data-x]{display:none}
 /* D4（雀魂の写し）：相手の手牌は裏向きで、卓の外側の各辺（上家＝左・対面＝上・下家＝右） */
 .oh{display:none}
 body.land .oh{display:flex;position:absolute;pointer-events:none;gap:1px}
-body.land .oh .tl{--w:calc(var(--t)*.45)}
-body.land #h2{left:50%;top:calc(var(--t)*-.75);transform:translateX(-50%)}
+body.land .oh .tl{--w:calc(var(--t)*.62)}body.land .oh .tl.b{border-bottom:calc(var(--t)*.12) solid #dfe6f0;border-radius:3px} /* 相手の裏の手牌：細い枠に見えたので大きく、牌の厚み（白い底）を付けて立てて見せる（欢乐麻将・雀魂と同じ） */
+body.land #h2{left:50%;top:calc(var(--t)*-1.05);transform:translateX(-50%)}
 body.land #h1,body.land #h3{flex-direction:column;top:50%;transform:translateY(-50%)}
-body.land #h1 .tl,body.land #h3 .tl{width:calc(var(--t)*.6);height:calc(var(--t)*.45)}
-body.land #h3{left:calc(var(--t)*-.75)}body.land #h1{right:calc(var(--t)*-.75)}
+body.land #h1 .tl,body.land #h3 .tl{width:calc(var(--t)*.85);height:calc(var(--t)*.6);border-bottom:0;border-right:calc(var(--t)*.12) solid #dfe6f0}body.land #h1 .tl{border-right:0;border-left:calc(var(--t)*.12) solid #dfe6f0}
+body.land #h3{left:calc(var(--t)*-1.1)}body.land #h1{right:calc(var(--t)*-1.1)}
 body.land .oh.op .tl{--w:calc(var(--t)*.6)}body.land #h2.op{top:calc(var(--t)*-1)}body.land #h1.op .tl,body.land #h3.op .tl{width:calc(var(--t)*.6);height:calc(var(--t)*.8);transform:rotate(90deg);margin:calc(var(--t)*-.1) 0}body.land #h3.op{left:calc(var(--t)*-1)}body.land #h1.op{right:calc(var(--t)*-1)}
 #info{display:none}
 /* 横：左上の「‹」（lobby.js、6〜50px）に局の箱が掛かっていたので、その右へ */
