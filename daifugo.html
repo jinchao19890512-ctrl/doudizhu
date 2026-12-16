@@ -510,6 +510,7 @@ let SK=null;function sfx(){const o=SK,k=SK={h:S.rnd+'|'+S.bl,n:S.out.length,rv:S
  if(k.r&&k.r!=o.r)return SND.play(place(ME)<=1?'win':'lose');
  // 革命は bomb。8切り・スペ3返し（出したのに場が空）・しばり・上がり・都落ちは yaku（12-16 大富豪担当の提案、手本の大きな文字の場面）
  if(k.n>o.n)SND.play(k.rv!=o.rv?'bomb':!S.last||k.lk&&k.lk!=o.lk||k.fin>o.fin||k.och!=o.och?'yaku':'play');else if(k.pd>o.pd)SND.play('pass');
+ if(k.n>o.n){const m=(S.msg||'').replace(/（[^）]*）/g,'').match(/8切り|スペ3返し|都落ち|しばり/),v=k.rv!=o.rv?(k.rv?'kakumei':'kakumeigaeshi'):m?{'8切り':'yagiri','スペ3返し':'supe3','都落ち':'miyakoochi','しばり':'shibari'}[m[0]]:k.fin>o.fin?'agari':'';if(v)SND.say(v,'ja',o.t)} // 掛け声（12-16 本人「大富豪は革命・8切り」）。出したのは前の手番の人
  if(o.ph=='xchg'&&k.ph=='play')SND.play('draw'); // 交換で札を受け取る
  if(k.t==ME&&o.t!=ME&&k.ph!='over')setTimeout(()=>SND.play('turn'),250)}
 function render(){
