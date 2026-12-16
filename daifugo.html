@@ -22,6 +22,7 @@
 #info{grid-area:in;justify-self:center}
 #info .rv{color:#ff8a7a}
 .bz{min-height:30px;display:flex;align-items:center;justify-content:center}
+body .bz .bub{background:#ffd34d;color:#3a1d00;border-radius:3px;font-size:13px;padding:2px 12px;letter-spacing:.1em;box-shadow:0 1px 0 #a8801f} /* 手本：名前の近くの黄色の「PASS」札（字は日本向けに「パス」） */
 #fz{grid-area:fz;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0}
 #fc{display:flex;min-height:calc(var(--fw,56px)*1.42);position:relative;isolation:isolate}
 /* 手本（大富豪マスター）：前に出た札は左上にずらして下に重ね、出たばかりの札は黄色の枠で少し光る。空の場は丸い印 */
@@ -621,7 +622,7 @@ function backStep(p,cs){
 }
 function playStep(p,cs,auto){
  const E=step(S,p,cs);
- if(E.pass){S.shown[p]={txt:auto?'パス（出せる札なし）':'パス'};S.msg=`${nm(p)}：パス${auto?'（出せる札がありません）':''}。この場はもう出せません`;if(E.flow){S.shown=[null,null,null,null];S.msg=`場が流れました。${nm(S.turn)}から出します`}}
+ if(E.pass){S.shown[p]={txt:'パス'};S.msg=`${nm(p)}：パス${auto?'（出せる札がありません）':''}。この場はもう出せません`;if(E.flow){S.shown=[null,null,null,null];S.msg=`場が流れました。${nm(S.turn)}から出します`}}
  else{
   const k=E.k,t=[];
   S.shown=S.shown.map((z,q)=>q!=p&&z&&z.txt=='パス'?z:null); // 手本は出した札を場にだけ見せ、席の吹き出しは出さない（パスは流れるまで残す）
