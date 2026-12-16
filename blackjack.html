@@ -107,6 +107,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
 }
 button.off{opacity:.35;box-shadow:none}
 @media (orientation:landscape) and (max-height:560px) and (max-width:719px){.st .cd{--w:30px}#ms{width:min(460px,68%)}.st.sp2 .cd{--w:20px}.st.sp3 .cd{--w:15px}.st .hd.many .cd+.cd{margin-left:calc(var(--w)*-.82)}} /* 幅の狭い横（667×375）：CPU の札を小さく、席は POS.n */
+/* HUB.why は1行（nowrap）。BJ の理由は長いので狭い画面では折り返す */.ent-why{white-space:normal!important;max-width:calc(100vw - 24px);text-align:center}
 #dask p{margin:0 0 14px;font-weight:700;line-height:1.5}#dask .btns{display:flex;gap:8px}#dask .btns button{flex:1;min-height:44px}
 </style>
 </head>
@@ -381,7 +382,7 @@ const lvMoves=(S,p,kind)=>[0,1,2,3].map(l=>kind=='bet'?cpuBet(S,p,l):kind=='ins'
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['タロウ','ケン','リュウ','ハナ','ミキ'];
-let S,timer,ME=0,ON=null,run=0,stopLob=null,HINT=null,WHY=null,PM=null;
+let S,timer,ME=0,ON=null,run=0,stopLob=null,HINT=null,PM=null;
 // 練習モード（基本戦略からずれたら知らせる・今日の正答）とカウントの表示（1人対局だけ）。≡ で切り替え、既定は切
 let PRAC=localStorage.getItem('bj-prac')=='1',CNT=localStorage.getItem('bj-cnt')=='1';
 const today=()=>new Date().toLocaleDateString('ja-JP'),pst=()=>{try{const v=JSON.parse(localStorage.getItem('bj-prac-st'));if(v&&v.d==today())return v}catch(e){}return{d:today(),ok:0,n:0}};
@@ -528,7 +529,7 @@ function render(){
   if(me&&PRAC){const v=pst();sub+='<br>練習：'+(PM||`基本戦略どおり（今日 ${v.ok}／${v.n}）`)}
  }
  const myt=Date.now()>=dealT&&(ph=='ins'&&me&&S.ins[ME]==null||ph=='play'&&S.tp==ME);
- if(PM&&(ph=='play'||ph=='dealer')&&!(S.tp==ME&&HINT&&HINT.k==hkey()))sub='練習：'+(land?PM.replace(/あなた |ディーラー /g,''):PM);if(WHY)sub=WHY;$('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;$('#hbx').innerHTML=myt?'<button id="bh" aria-label="ヒント">💡</button>':''; // 手本と同じく、ボタンの列の右上に電球
+ if(PM&&(ph=='play'||ph=='dealer')&&!(S.tp==ME&&HINT&&HINT.k==hkey()))sub='練習：'+(land?PM.replace(/あなた |ディーラー /g,''):PM);$('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;$('#hbx').innerHTML=myt?'<button id="bh" aria-label="ヒント">💡</button>':''; // 手本と同じく、ボタンの列の右上に電球
  // 自分
  const net=R&&me?R.net[ME]:0;
  $('#mine').className=(S.tp==ME?'on':'')+(MH.length>2?' nar':''); // 手が3つ以上なら名前をアイコンの下に置き、名前が札に隠れないようにする
@@ -604,7 +605,7 @@ function drawLv(){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.classList.contains('off')){WHY=b.dataset.why;return render()}WHY=null; // 押せない理由を案内に出す（闘地主・大富豪の「出す」と同じ）
+ if(b.classList.contains('off'))return HUB.why(b.dataset.why); // 押せない理由は8ゲーム共通の HUB.why（lobby.js）
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
  if(b.id=='rules')return $('#dr').showModal();
  if(b.id=='lvb'){
@@ -695,7 +696,7 @@ const start=d=>{if(d&&d.hands){S=d;go()}else{resume();render();sched();lobby()}}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 // ≡ に「練習モード」「カウントを表示」（hub-ui の HUB.menu、音と同じ置き場）。押すと切り替えて新しい名前を返す
-addEventListener('DOMContentLoaded',()=>{const T=[['練習モード','bj-prac',()=>PRAC=!PRAC,()=>PRAC],['カウントを表示（1人対局）','bj-cnt',()=>CNT=!CNT,()=>CNT]],nm=t=>t[0]+'：'+(t[3]()?'入':'切');
+addEventListener('DOMContentLoaded',()=>{const T=[['練習モード','bj-prac',()=>PRAC=!PRAC,()=>PRAC],['カウントを表示（1人対局）','bj-cnt',()=>CNT=!CNT,()=>CNT]],nm=t=>t[0]+'：'+(t[3]()?'オン':'オフ');
  for(const t of T){const fn=()=>{const v=t[2]();try{localStorage.setItem(t[1],v?'1':'0')}catch(e){}if(S)render();return nm(t)};
   if(window.HUB&&HUB.menu)HUB.menu(nm(t),fn);
   else{const b=document.createElement('button');b.className='sm';b.textContent=nm(t);b.onclick=()=>b.textContent=fn();$('#dr').appendChild(b)} // shortcut: HUB.menu（hub-ui 3dbf2bb）が無い版ではルールの画面に置く。入ったら消す
