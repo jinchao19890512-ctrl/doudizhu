@@ -63,7 +63,7 @@ function synth(c,out){
 }
 function bgOn(){
  if(bg||!on('bgm'))return;const c=ctx();if(!c)return;
- const out=c.createGain();out.gain.value=BGF=='card'?.5:.15;out.connect(c.destination);const me=bg={out}; // 2曲の大きさをそろえる（山の高さ .28 と .95）
+ const out=c.createGain();out.gain.value=BGF=='card'?.5:.1;out.connect(c.destination);const me=bg={out}; // 2曲の大きさをそろえる（平均 card −25.6dB×.5、wa −11.6dB×.1 でどちらも約 −31.6dB。効果音のファイル×.7 の約 −24.5dB より 7dB 小さい）
  load('bgm-'+BGF,'mp3').then(b=>{if(bg!==me)return;if(!b)return synth(c,out);const s=c.createBufferSource();s.buffer=b;s.loop=true;s.connect(out);s.start();me.src=s});
 }
 function bgOff(){if(!bg)return;clearInterval(bg.iv);if(bg.src)bg.src.stop();bg.out.disconnect();bg=null}
