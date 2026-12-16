@@ -407,7 +407,7 @@ function cpuChoices(R,p){
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['ケン','ハナ'],G='hanafuda';
-let S,timer,ME=0,ON=null,run=0,hold=0,holdK='';const HOLD=700; // hold：めくって取った組を見せ終える時刻 // ME＝自分の席、ON＝卓に座っているときの通信
+let S,timer,ME=0,ON=null,run=0,hold=0,holdK='';const HOLD=700,CHOLD=1400; // CHOLD：相手の組は飛ぶ0.4秒＋約1秒止めて見せる（指示役：相手が何を取ったか分かるように） // hold：めくって取った組を見せ終える時刻 // ME＝自分の席、ON＝卓に座っているときの通信
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
 const human=p=>ON?!!ON.seats[p]:p==0;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); // 名前は他人が付けるので HTML として扱わない
@@ -463,7 +463,7 @@ function push(){if(ON&&ON.T)ON.T.push(S);else if(!ON)save()}
 function sched(){
  clearTimeout(timer);
  if(S.phase=='over')return;
- if(S.phase=='draw'){if(drv())timer=setTimeout(()=>{if(S.phase=='draw'){draw(S,S.turn);go()}},900);return} // 出した組を見せてから、山は自動でめくる（手本どおり。人もCPUも同じ間）
+ if(S.phase=='draw'){if(drv())timer=setTimeout(()=>{if(S.phase=='draw'){draw(S,S.turn);go()}},human(S.turn)?900:CHOLD);return} // 出した組を見せてから、山は自動でめくる（手本どおり。人もCPUも同じ間）
  if(!human(S.turn)&&drv())timer=setTimeout(cpu,Math.max(0,hold-Date.now())+(S.phase=='play'?(S.mon==1&&S.od&&S.deck.length==24?2500:300):600));
 }
 // 上級・達人の読みは別の糸（Worker）で時間を切らずに最後まで読む（画面は止めない）。Worker が使えない環境では今までどおり時間を切って読む
@@ -499,7 +499,7 @@ function sizes(){
 // 取った組を、取った場の札の位置で重ねて見せる（手本どおり）：手札で取った組は山をめくるまで、めくって取った組はそのあと HOLD ms。見せている間は取り札に入れて描かない（二重に見せない）
 function shown(){
  const a=S.act;if(!a)return[];
- const ak=JSON.stringify(a);if(a.dc>=0&&ak!=holdK){holdK=ak;hold=Date.now()+HOLD;setTimeout(()=>{render();sched()},HOLD+20)}
+ const ak=JSON.stringify(a);if(a.dc>=0&&ak!=holdK){holdK=ak;const h=human(a.p)?HOLD:CHOLD;hold=Date.now()+h;setTimeout(()=>{render();sched()},h+20)}
  const o=[];if(S.phase=='draw'&&a.hg.length)o.push(Object.assign([a.hc,a.hg],{i:a.hi}));if(a.dc>=0&&a.dg.length&&Date.now()<hold)o.push(Object.assign([a.dc,a.dg],{i:a.di}));
  return o; // 手本：手札で取った組はめくる前に取り札へ
 }
@@ -613,23 +613,16 @@ function drawAct(){
  
  a.innerHTML='';
 }
-function actText(a){
- if(!a)return'';
- const t=(c,g)=>g.length?`${cname(c)}で ${g.map(cname).join('・')} を取りました`:`${cname(c)}を場に置きました`;
- return`${nm(a.p)}：${t(a.hc,a.hg)}${a.dc>=0?'<br>山から'+cname(a.dc)+'をめくって、'+(a.dg.length?a.dg.map(cname).join('・')+'を取りました':'場に置きました'):''}`;
-}
 function drawMsg(){
- let p=S.kmsg||actText(S.act),s='';
+ let p=S.kmsg||'',s=''; // 相手が何をしたかは札の動きで見せる（手本に文の案内は無い）
  if(!p&&S.mon==1&&S.od&&S.deck.length==24){const im=c=>`<img src="hanafuda/${cfile(c)}.svg" alt="${cname(c)}" style="height:2.6em;vertical-align:middle;margin:0 3px">`;
   p=`親決め：${nm(0)}${im(S.od[0])}${mon(S.od[0])+1}月・${nm(1)}${im(S.od[1])}${mon(S.od[1])+1}月 → 月の早い${nm(S.oya)}が親（先に打つ）`}
  if(S.phase=='over'&&S.res){const w=S.res.w;p=w<0?'流れ（誰も上がりませんでした）':w==ME?'あなたの上がり！':`${nm(w)}の上がり`}
  else if(S.turn==ME){
   if(S.phase=='koi'){p='';s=''} // こいこいの選び方は中央の板（drawAct の koiBoard）
-  else if(S.phase=='draw')s='山をめくります…';
   else if(S.phase=='pick')s=`山から ${cname(S.drawn)}。取る札を場から選んでください（光っている2枚）`;
   else if(S.phase=='play'){
-   if(S.sel<0||matches(S,S.sel).length<2)s='あなたの番です。札を押すと出します（下に金の線がある札は場の札と合います）';
-   else s='取る札を場から選んでください（光っている2枚）';
+   if(S.sel>=0&&matches(S,S.sel).length>=2)s='取る札を場から選んでください（光っている2枚）';
   }
  }else if(S.phase!='over'){p=S.kmsg||'';s=''} // 手本：相手の番は文字の案内を出さない
  $('#ms').innerHTML=`<p>${p}<small>${s}</small></p>`;
