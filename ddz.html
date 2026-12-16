@@ -248,6 +248,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <p style="opacity:.6;font-size:12px">版 28</p>
 </dialog>
 
+<script src="sound.js"></script>
 <script src="mimic.js"></script>
 <script src="rank.js"></script>
 <script>
@@ -573,7 +574,14 @@ function setZone(el,p,i){
  const sw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sw'))||44,n=z&&z.cs?z.cs.length:0;
  el.style.setProperty('--ov',n>1?Math.min(-sw*.5,(el.clientWidth-8-sw)/(n-1)-sw)+'px':'');
 }
+// 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
+let SK=null;function sfx(){const o=SK,k=SK={h:S.bottom.join(),n:S.out.length,b:S.bombs,ps:S.passes,t:S.turn,ph:S.phase,r:S.res&&S.res.k};if(!o)return;
+ if(k.h!=o.h)return SND.play('deal');
+ if(k.r&&k.r!=o.r)return SND.play(S.res.d[ME]>0?'win':'lose');
+ if(k.n>o.n)SND.play(k.b>o.b?'bomb':'play');else if(k.ps>o.ps)SND.play('pass');
+ if(k.t==ME&&o.t!=ME&&k.ph!='over')setTimeout(()=>SND.play('turn'),250)}
 function render(){
+ sfx();
  {const v=[0,1,2].filter(p=>p!=ME&&!human(p)).map(p=>lvNm(S.lvs?S.lvs[p]:S.lv));$('#lvb').textContent='CPU：'+(v.length&&v.every(x=>x==v[0])?v[0]:v.length?'席ごと':'なし')}
  $('#top h1').textContent=ON?'卓'+ON.t:'闘地主';$('#rst').hidden=!!ON; // 卓では全員の対局なので出さない
  for(const i of[1,2]){
