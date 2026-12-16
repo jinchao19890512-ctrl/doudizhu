@@ -833,7 +833,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rst'){HUB.ask(b.dataset.ask,'配り直す','このまま続ける').then(ok=>{if(ok){S.score=[0,0,0];next()}else if(!run)go()});return} // 続けるのとき：lobby.js が入口の板を先に閉じるので、読み込み直した後の局はここで動かす // confirm はアプリの中で出ないので共通の板
  if(b.id=='lbc'){saveName();$('#dlb').close();const o=!run&&!ON&&loadSt();if(o&&o.phase!='over'){S=o;S.score=loadScore();return go()}render();return sched()} // 戻した局が CPU の番でも止まらない
  if(b.id=='home')return location.href='./';
- if(b.id=='solo'){const st=()=>{saveName();$('#dlb').close();leave();deal();go()};if(canGo())HUB.ask('今の対局をやめて、最初から配り直しますか？（点数はそのまま）','配り直す','続ける').then(ok=>{if(ok)st()});else st();return}
+ if(b.id=='solo'){const st=()=>{saveName();$('#dlb').close();leave();deal();go()};if(canGo())HUB.ask('今の対局をやめて、最初から配り直しますか？（点数はそのまま）','配り直す','このまま続ける').then(ok=>{if(ok)st()});else st();return}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rn'||b.id=='bn')return next();
