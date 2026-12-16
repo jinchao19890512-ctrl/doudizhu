@@ -13,17 +13,23 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="common.css">
 <style>
-#top{flex-wrap:nowrap}
+/* 신맞고の並び（マッコ matgo.html と同じ。縦）：上から 相手の名札→相手の取り札→場→自分の番の1行→自分の取り札→自分の名札→手札。‹ と ≡ は相手の名札と同じ行に重ねる */
+#top{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0);pointer-events:none;flex-wrap:nowrap}#top>*{pointer-events:auto}
 body #top button,body #top button.sm{min-height:44px}
 #table{flex:1;display:flex;flex-direction:column;gap:4px;padding:4px 8px;min-height:0;position:relative}
-.pl{display:flex;flex-direction:column;gap:3px}
+.pl{display:flex;flex-direction:column;gap:4px}
 .opp{display:flex;align-items:center;gap:8px}
+#oi{padding:6px 56px 0 60px;min-height:56px}
 .who{padding:0 6px 0 14px}
-#ms{min-height:36px}
-#fd{flex:1;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:5px;min-height:0;overflow:hidden;padding:4px 0}
-/* 花札（.cd.hf）：絵は縦長 976×1600。絵が読めないときは月の名前を出す */
-.cd.hf{--w:var(--cw);height:calc(var(--w)*1.64);background:#f3ead8;border-radius:calc(var(--w)*.07);box-shadow:0 2px 4px #0007;color:#7a1f1f;
- display:grid;place-items:center;font-size:calc(var(--w)*.28);font-weight:800;writing-mode:vertical-rl}
+.who .pt{font-size:12px;font-weight:700;white-space:nowrap}.who .pt b{font-size:16px;color:#ffe27a;margin-right:1px}.who .pt small,.who .wm{font-size:12px;color:var(--mut);white-space:nowrap}
+#ms{min-height:0;text-align:center}#ms p{margin:0;white-space:nowrap;font-size:14px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000a}#ms p:empty{display:none} /* 自分の番の短い1行だけ（箱なし） */
+#ms p b{display:block;font-size:22px;color:#ffe27a}#ms p small{display:block;font-size:12px;font-weight:700;color:#ffe9a8;white-space:normal;word-break:keep-all;overflow-wrap:anywhere} /* 親決め：「◯◯が親」を大きく、理由は小さく1行 */
+#fd{flex:1;position:relative;min-height:0} /* 場（マッコの #mid と同じ）：山を真ん中に、月の束を周りの決まった枠に置く（place）。入らなければ fitFloor が札を小さくする */
+#fd .dk{position:absolute;left:50%;top:50%;transform:translate(calc(var(--fw)*-.5),-50%)}#fd .mg{position:absolute;transform:translate(-50%,-50%)}
+/* 花札（.cd.hf）：絵は縦長 976×1600。絵が読めないときだけ月の名前（span）を出す。取り札の小さな札では出さない */
+.cd.hf{--w:var(--cw);height:calc(var(--w)*1.64);background:#f3ead8;border-radius:calc(var(--w)*.07);box-shadow:0 2px 4px #0007}
+.cd.hf span{visibility:hidden;position:absolute;inset:0;display:grid;place-items:center;font-size:max(12px,calc(var(--w)*.28));font-weight:800;color:#7a1f1f;writing-mode:vertical-rl}
+.grp .cd span,#res .yc .cd span,.ex .cd span{display:none!important}
 .cd.hf img{position:absolute;inset:0}
 .cd.hf.can{box-shadow:0 0 0 3px #ffd34d,0 0 16px #ffd34d;cursor:pointer}
 .cd.hf.can::before{content:"";position:absolute;inset:-6px} /* 場の札が小さいとき（横画面で枚数が多い）も、取れる札は押す所を44px以上に */
@@ -31,11 +37,11 @@ body #top button,body #top button.sm{min-height:44px}
 #tip{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:#000d;color:#fff;font-weight:800;font-size:15px;padding:10px 16px;border-radius:14px;pointer-events:none;max-width:86vw;text-align:center;transition:opacity .3s}#tip.off{opacity:0}
 .cd.hf.up{box-shadow:0 0 0 3px var(--acc),0 8px 14px #0006}#fd .cd.up{transform:none;--w:calc(var(--fw)*1.15)} /* 場は overflow:hidden。めくった札を持ち上げると上の段で切れるので、枠と一回り大きく（手本）で示す */
 .cd.hf.rec{box-shadow:0 0 0 3px #fff,0 0 0 6px #ffd34d,0 0 18px #ffd34d} /* おすすめ（ヒント・2枚から選ぶ場面） */
-.cd.hf.ak::after{content:"役";position:absolute;top:2px;right:2px;z-index:2;min-width:18px;height:18px;border-radius:9px;background:#e8433a;color:#fff;font:800 11px/18px sans-serif;text-align:center;box-shadow:0 0 0 2px #fff} /* あと1枚で役になる札（akSet） */
+.cd.hf.ak::after{content:"役";position:absolute;top:2px;right:2px;z-index:2;min-width:18px;height:18px;border-radius:9px;background:#e8433a;color:#fff;font:800 12px/18px sans-serif;text-align:center;box-shadow:0 0 0 2px #fff} /* あと1枚で役になる札（akSet） */
 .cd.hf.mt:not(.up):not(.rec){box-shadow:0 0 0 3px #ffd34d} /* 手札のうち場の札と同じ月（出せば取れる）。マッコと同じ金の枠 */
 .bk.hb{width:var(--w);height:calc(var(--w)*1.64)}
 #fd .hf,#fd .dk{--w:var(--fw)}
-#fd .br{flex-basis:100%;height:0}#fd .cd.yk1,.cap .cd.yk1{position:relative;z-index:21;box-shadow:0 0 0 2px #ffd34d,0 0 14px #ffd34d}
+#fd .cd.yk1,.cap .cd.yk1{position:relative;z-index:21;box-shadow:0 0 0 2px #ffd34d,0 0 14px #ffd34d}
 #fd .mg{display:flex}#fd .mg .cd+.cd{margin-left:calc(var(--fw)*-.45)}#fd .mg.op .cd+.cd{margin-left:6px} /* 取る札を2枚から選ぶときは束を開く */
 .who .dl{font-size:16px} /* マッコと同じ */
 .bnr{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;text-align:center;animation:bnr 1.2s ease-out both}
@@ -52,30 +58,26 @@ body #top button,body #top button.sm{min-height:44px}
 .kbt{display:flex;justify-content:center;gap:16px;margin-top:6px}.kbt button{min-width:120px;min-height:44px}
 @keyframes kpop{from{transform:scale(.6);opacity:0}}
 @keyframes kin{from{opacity:0}} /* 動きが止まっていても板は見える */
-#fd .slot{width:var(--fw);height:calc(var(--fw)*1.64);border:2px dashed #fff;border-radius:5px;box-sizing:border-box;opacity:.85;cursor:pointer;position:relative}#fd .slot::before{content:"";position:absolute;inset:-6px} /* 手本：合う札が無いときは場の空き場所に空の枠。押すと出す */
+#fd .slot{width:var(--fw);height:calc(var(--fw)*1.64);border:2px dashed #fff;border-radius:5px;box-sizing:border-box;opacity:.85;cursor:pointer;position:relative;flex:none}#fd .slot::before{content:"";position:absolute;inset:-6px} /* 手本：合う札が無いときは場の空き場所に空の枠。押すと出す */
 .dk{position:relative;display:flex;gap:5px;align-items:center}
 .dk .cnt{position:absolute;left:calc(var(--w)*.5 - 14px);bottom:-6px;min-width:28px;border-radius:9px;background:#000c;font-size:13px;font-weight:800;text-align:center;padding:0 4px}
 #hand{padding-top:12px}
 .row{display:flex;justify-content:center}
-.row+.row{margin-top:calc(var(--cw)*-.3)}
+.row+.row{margin-top:4px} /* 2列でも重ねない（マッコと同じ） */
 #hand .hf{cursor:pointer}
 #me{padding:0 6px 6px;display:flex;flex-direction:column;gap:4px}
 #act{display:flex;align-items:center;gap:8px;min-height:48px;flex-wrap:wrap}
-#mine{display:flex;align-items:center;gap:4px;flex:0 1 auto;min-width:0}#mine .who{flex:0 0 auto}#mine .bdg{min-width:0}
+#mine{display:flex;align-items:center;gap:4px;flex:0 1 auto;min-width:0}#mine .who{flex:0 0 auto}
 #mine .nm,#oi .nm{display:inline-block;max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 #mine .av{width:40px;height:40px;font-size:17px}
 #bs{flex:1 1 auto;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-/* 名前の横の小さな札（今の点・親・こいこい・月）。マッコの badges と同じ形 */
-.bdg{display:flex;gap:4px;flex-wrap:wrap}
-.bdg .chip{padding:1px 8px}
-.chip.pt b{font-size:18px}
-/* 取った札：光・たね・たん・かすの束を横に並べ、束の右に枚数、その後ろに役の進み（マッコの .cap と同じ） */
-.cap{display:flex;flex-wrap:wrap;gap:2px 10px;min-height:calc(var(--kw)*1.64 + 2px);align-items:flex-end}
-.grp{display:flex;align-items:flex-end;position:relative}
+/* 取った札（マッコと同じ）：光・たね・たん・かすの束を横1列に。束の右下に枚数（かすは 7/10）。右端に役の進み（押すと役の意味） */
+.cap{display:flex;flex-wrap:nowrap;gap:0 8px;min-height:calc(var(--kw)*1.64 + 2px);align-items:flex-end}
+.grp{display:flex;align-items:flex-end;position:relative;flex:none}
 .grp .cd{--w:var(--kw);margin-left:var(--ov);box-shadow:-1px 0 1px #0005}
 .grp i+.cd{margin-left:0}
-.grp i{order:1;margin-left:3px;font-style:normal;font-size:11px;font-weight:800;background:#000a;color:#ffe27a;border-radius:8px;padding:0 5px;white-space:nowrap}
-.ykp{display:flex;gap:4px;flex-wrap:wrap;align-items:center;font-size:11px}.ykp span{background:#0007;color:#fff;border-radius:8px;padding:1px 6px;white-space:nowrap}.ykp .dn{background:#ffd34d;color:#5a3a00;font-weight:800} /* できた役の印。.ok は自動の点検道具が「押せる札」と読むので使わない */
+.grp i{position:absolute;right:-4px;bottom:-3px;z-index:6;font-style:normal;font-size:12px;line-height:15px;font-weight:800;background:#000c;color:#fff;border-radius:4px;padding:0 3px;white-space:nowrap;box-shadow:0 0 0 1px #fff8}
+.cap .ykp{margin-left:6px;flex:none;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;gap:2px;font-size:12px}.ykp span{cursor:pointer;background:#0007;color:#fff;border-radius:8px;padding:0 6px;line-height:16px;white-space:nowrap}.ykp .dn{background:#ffd34d;color:#5a3a00;font-weight:800} /* できた役の印。.ok は自動の点検道具が「押せる札」と読むので使わない */
 /* ルールの役の表 */
 .exr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid #0000000f}
 .exr b{font-size:15px}.exr span{display:block;font-size:13px;color:#4a5a64}
@@ -89,26 +91,31 @@ body #top button,body #top button.sm{min-height:44px}
 .mons button.sel{border-color:#1f5f9a;background:#fff}
 #res .why{text-align:center;font-weight:800;font-size:14px;margin:2px 0}
 #res .amt{font-size:34px;font-weight:900;text-align:center;margin:4px 0}#res details{margin:4px 0}#res summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#6b4a1f}
-#res .rh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}#res .rh .av{width:30px;height:30px;font-size:14px}
-#res .yc{display:inline-flex;gap:2px;margin-right:6px;vertical-align:middle}#res .yc .hf{--w:18px;font-size:6px}#res .x2{color:#d23}
+/* 結果の板：上がった役を1行1役で（役名・役の札・点） */
+#res .yl{margin:2px auto 4px;max-width:22em;font-size:14px;text-align:left}#res .yl div{display:grid;grid-template-columns:5.6em 1fr auto;align-items:center;gap:8px;padding:2px 0;white-space:nowrap}#res .yl b{font-size:14px}
+#res .yl .tot{border-top:1px solid #3a240833;font-weight:800;padding-top:4px}#res .yc{display:flex}#res .yc .cd{--w:22px;flex:none}#res .yc .cd+.cd{margin-left:var(--o,-4px)}
 #res .mh{margin:6px auto 0;font-size:12px}#res .mh td{padding:1px 5px;text-align:center}
 #res .fin{margin-top:8px;padding-top:6px;border-top:2px solid #3a240833;text-align:center;font-weight:800}
-/* 横画面：マッコ（matgo.html）と同じ並び。上の帯に相手の取り札、真ん中に場、その下に案内と自分の取り札、下いっぱいに手札。右の帯（26%）に相手と自分 */
+#res{z-index:25} /* 取り札の枚数の印（6）より上 */
+#res,#res td{word-break:keep-all;overflow-wrap:anywhere}
+/* 横画面：マッコ（matgo.html）と同じ並び。上の帯に相手の取り札、真ん中に場、その下に自分の番の1行と自分の取り札、下いっぱいに手札。右の帯（26%）に相手・ボタン・自分 */
 @media (orientation:landscape) and (max-height:560px){
- #felt{display:grid;grid-template-columns:minmax(0,1fr) auto 26%;grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-areas:"oc oc ." "mid mid ." "ms bs ." "mc mc ." "hand hand hand"}
+ #felt{display:grid;grid-template-columns:minmax(0,1fr) 26%;grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-areas:"oc ." "mid ." "ms ." "mc ." "hand hand"}#ms{grid-area:ms}
  #table,#opp,#me,#act{display:contents}
- #oc{grid-area:oc;padding:2px 0 0 54px} /* 左上の50px は共通の「‹」のために空ける（hub-ui） */#fd{grid-area:mid;padding:0 4px}#ms{grid-area:ms;padding-left:8px;align-self:center}#mc{grid-area:mc;padding-left:8px;align-self:end}
- #bs{grid-area:bs;justify-content:flex-end;padding-right:6px;align-self:center}
+ #oc{grid-area:oc;padding:4px 8px 0 54px} /* 左上の50px は共通の「‹」のために空ける（hub-ui） */#fd{grid-area:mid;min-height:0}#mc{grid-area:mc;padding:0 8px 2px}
  #hand{grid-area:hand;padding:4px 6px 4px}
- #oi,#top,#mine{position:absolute;right:6px;width:calc(26% - 10px);z-index:2}
- #oi{top:4px;padding-right:50px} /* 右上の50px は共通の「≡」のため */#top{top:calc(var(--oih,64px) + 10px);display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0}
+ #oi,#top,#mine,#bs{position:absolute;right:6px;width:calc(26% - 10px);z-index:2}
+ #oi{top:4px;padding:0 50px 0 0;min-height:0} /* 右上の50px は共通の「≡」のため */#top{left:auto;top:calc(var(--oih,64px) + 10px);display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0}body.ent-L #top{display:none}
  #mine{bottom:calc(var(--cw)*1.64 + 14px)}
  #top h1{display:none}#top button{min-height:40px;padding:0 4px;font-size:12px;min-width:0}
- #ms p{font-size:13px;margin:0}
- #ms{justify-self:center;background:#0009;border-radius:14px;padding:6px 14px;text-align:center;max-width:100%;min-height:0}#ms:has(p:empty){background:none}
- .cap{gap:1px 8px}.opp .av{width:40px;height:40px;font-size:17px}
- #oi,#mine{flex-wrap:wrap;row-gap:2px;align-content:flex-start}#oi .bdg,#mine .bdg{flex:1 1 100%}#oi .bdg .chip,#mine .bdg .chip{font-size:11px}#oi .nm,#mine .nm{max-width:5em}#oi .who,#mine .who{display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline;padding-left:6px;flex:1 1 0;min-width:0;line-height:1.2}#oi .dl,#mine .dl{font-size:16px}
- #felt::before{top:12%;bottom:34%;left:2%;right:26%}
+ #bs{top:calc(var(--oih,64px) + 52px);bottom:calc(var(--cw)*1.64 + 66px);align-content:center;gap:4px}
+ .opp .av{width:40px;height:40px;font-size:17px}
+ #oi,#mine{flex-wrap:wrap;row-gap:2px;align-content:flex-start}#oi .nm,#mine .nm{max-width:5em}#oi .who,#mine .who{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;padding-left:16px;flex:1 1 0;min-width:0;line-height:1.2}#oi .dl,#mine .dl{font-size:16px}
+ #felt::before{top:12%;bottom:30%;left:2%;right:26%}
+ #res h2{font-size:22px}#res td{padding:2px}#res .yl{max-width:26em}
+ /* 入口の板（lobby.js の共通部品）：月数の見出しを行の頭に入れて、横の3つの大きさで縦に巻かずに収める */
+ #dlb .ent-1>h3:has(+.mons){display:none}#dlb .mons{grid-template-columns:auto repeat(3,1fr);align-items:center}#dlb .mons button{white-space:nowrap;padding:0 4px}#dlb .ent-1>h3:first-child{margin-top:2px}#dlb .mons::before{content:"月数";font-size:13px;font-weight:800;color:#1f4f7a}
+ #dlb .ent-1{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}#dlb .ent-1>*{flex:1 1 100%}#dlb .ent-1>.ent-adv:not([open]){flex:0 0 auto}#dlb .ent-1>#solo{flex:1 1 0;margin-top:0} /* 「くわしい設定」と「1人で始める」を1行に */
 }
 </style>
 </head>
@@ -118,8 +125,8 @@ body #top button,body #top button.sm{min-height:44px}
  <main id="table">
   <section class="pl" id="opp"><div class="opp" id="oi"></div><div class="cap" id="oc"></div></section>
   <section id="fd"></section>
-  <section class="cap" id="mc"></section>
   <div id="ms"></div>
+  <section class="cap" id="mc"></section>
  </main>
  <section id="me">
   <div id="act"><div id="mine"></div><div id="bs"></div></div>
@@ -444,10 +451,11 @@ function setSkin(k){
  try{localStorage.setItem('ddz-skin',k)}catch(e){}
 }
 setSkin(ls('ddz-skin',''));
-const card=(id,x='')=>`<div class="cd hf ${x}" data-id="${id}">${MN[mon(id)]}<img src="hanafuda/${cfile(id)}.svg" alt="${cname(id)}" draggable="false" onerror="this.remove()"></div>`;
+const card=(id,x='')=>`<div class="cd hf ${x}" data-id="${id}"><span>${MN[mon(id)]}</span><img src="hanafuda/${cfile(id)}.svg" alt="${cname(id)}" draggable="false" onerror="this.previousElementSibling.style.visibility='visible';this.remove()"></div>`; // 絵が読めないときだけ月の名前（マッコと同じ）
 const sgn=v=>(v>0?'＋':v<0?'−':'±')+Math.abs(v);
 
-function newSeries(){
+let GOLD=+ls('hf-gold',0)||0;const gold=()=>{GOLD++;try{localStorage.setItem('hf-gold',GOLD)}catch(e){}}; // 金の枠の意味は最初の3局だけ出す（マッコと同じ）
+function newSeries(){gold();
  // 親決め（任天堂）：1枚ずつめくり、月の早い方が親。同じ月ならめくり直す
  let od;do od=[Math.floor(Math.random()*48),Math.floor(Math.random()*48)];while(mon(od[0])==mon(od[1]));
  S={v:S&&S.v||0,score:[0,0],months:loadMo(),mon:1,oya:mon(od[0])<mon(od[1])?0:1,od,lvs:loadLvs(),sel:-1};
@@ -456,7 +464,7 @@ function newSeries(){
 function nextMonth(){
  if(S.mon>=S.months)return newSeries(),go();
  S.mon++;if(S.res)S.oya=S.res.w>=0?S.res.w:1-S.oya; // 上がった人が親、流れたら親を交代
- S.sel=-1;S.kmsg='';S.hideRes=0;newRound(S);go();
+ S.sel=-1;S.kmsg='';S.hideRes=0;gold();newRound(S);go();
 }
 // 月の終わり：点を足すのは一度だけ
 function settle(){if(S.phase=='over'&&S.res&&!S.res.k){S.res.k=Date.now();if(S.res.w>=0)S.score[S.res.w]+=S.res.tot;S.hideRes=0;(S.hist=S.hist||[]).push([S.res.w,S.res.w<0?0:S.res.tot])}} // hist：月ごとの点（最後の表）
@@ -466,7 +474,7 @@ function sched(){
  clearTimeout(timer);
  if(S.phase=='over')return;
  if(S.phase=='draw'){if(drv())timer=setTimeout(()=>{if(S&&S.phase=='draw'){mark();draw(S,S.turn);go()}});return} // 保険：出した手の中でめくる（playDraw）ので、ふつうはここに来ない
- if(!human(S.turn)&&drv())timer=setTimeout(cpu,Math.max(0,animUntil-Date.now(),bEnd-Date.now())+(S.phase=='play'?(S.mon==1&&S.od&&S.deck.length==24?2500:400):S.phase=='koi'?900:400)); // 前の手の動きを見終わってから（マッコと同じ間）
+ if(!human(S.turn)&&drv())timer=setTimeout(cpu,Math.max(0,animUntil-Date.now(),bEnd-Date.now())+(S.phase=='play'?400:S.phase=='koi'?900:400)); // 前の手の動きを見終わってから（マッコと同じ間）
 }
 // 上級・達人の読みは別の糸（Worker）で時間を切らずに最後まで読む（画面は止めない）。Worker が使えない環境では今までどおり時間を切って読む
 let AIW,aiTok=0;
@@ -494,9 +502,10 @@ function cpu(){if(!S)return;
 // ── 画面 ──
 function sizes(){ // マッコ（matgo.html の drawHand）と同じ決め方：--cw 手札、--fw 場の札（の上限。drawField で収まるまで縮める）、--kw 取り札
  const f=$('#felt'),c=getComputedStyle(f),W=f.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight),H=f.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom),land=W>H&&H<=560,r=document.documentElement.style; // 安全域（ノッチ・ホームバー）を引いた幅で測る
- r.setProperty('--cw',Math.round(land?Math.min(64,Math.max(36,H*.15),(W-22)/8.6):Math.min(72,Math.max(40,W*.18),H*.09))+'px');
- r.setProperty('--fw',Math.round(land?Math.min(52,Math.max(30,H*.12)):Math.min(60,Math.max(34,W*.14),H*.07))+'px');
- r.setProperty('--kw',Math.round(land?Math.min(26,Math.max(16,H*.05)):Math.min(30,Math.max(20,W*.065),H*.034))+'px');
+ const n=S.hands[ME].length,rows=land||n<=6?1:2,per=Math.max(1,Math.ceil(n/rows)); // 縦で7枚以上なら2列（重ねない）
+ r.setProperty('--cw',Math.round(land?Math.min(84,Math.max(36,H*.2),(W-10)/10.6):Math.min(76,H*(rows>1?.095:.11),(W-20)/Math.max(per,5)))+'px'); // 縦は幅いっぱいの大きさ（신맞고）
+ r.setProperty('--fw',Math.round(land?Math.min(52,Math.max(30,H*.12)):Math.min(60,Math.max(34,W*.15),H*.085))+'px');
+ r.setProperty('--kw',Math.round(land?Math.min(32,Math.max(20,H*.07)):Math.min(34,Math.max(24,innerWidth*.08),H*.042))+'px');
 }
 // 出して、出した手の中で山をめくる（マッコと同じく1手を1つの流れに）。めくった札で2枚から選ぶときだけ pick で止まる
 function playDraw(p,c,t){mark();playHand(S,p,c,t);if(S.phase=='draw')draw(S,p)}
@@ -509,23 +518,18 @@ function caps(el,p){
  const A=S.caps[p],o=tally(A),B=S.caps[1-p],g={h:[],t:[],r:[],k:[]};
  for(const x of sortC(A.slice()))g[typ(x)].push(x);
  const hl=new Set(S.phase=='koi'&&S.turn==p||S.res&&S.res.w==p&&ykOn()?yaku(S.caps[p]).flatMap(([n])=>ykCards(S.caps[p],n)):[]); // 手本：役名を出している間は役の札だけ明るく
- const L={h:'光',t:'たね',r:'たん',k:'かす'},kw=parseFloat(document.documentElement.style.getPropertyValue('--kw'))||24;
- let h='';for(const t of'htrk')if(g[t].length)h+=`<div class="grp" style="--ov:${g[t].length>7?-kw*.72:-kw*.5}px"><i>${L[t]}${o[t]}</i>${g[t].map(x=>card(x,hl.has(x)?'yk1':'')).join('')}</div>`;
+ const L={h:'光',t:'たね',r:'たん',k:'かす'},kw=parseFloat(document.documentElement.style.getPropertyValue('--kw'))||24,gs=[...'htrk'].filter(t=>g[t].length);
  const done=yaku(o),dn=new Set(done.map(x=>x[0]));
- const pg=prog(o,B).filter(([n,x,need,dead])=>x&&x<need&&!dead&&!(n=='光'&&dn.has('三光'))&&!(['赤短','青短'].includes(n)&&dn.has('赤短・青短'))&&(need-x<=2||n!='かす'&&n!='たね'&&n!='たん'));
- const yk=done.map(([n,v])=>`<span class="dn">${n} ${v}点</span>`).concat(pg.map(([n,x,need])=>`<span>${n} ${x}/${need}</span>`)).join('');
- el.innerHTML=h+(yk?`<div class="ykp">${yk}</div>`:'');
+ const pg=prog(o,B).filter(([n,x,need,dead])=>x&&x<need&&!dead&&!(n=='光'&&dn.has('三光'))&&!(['赤短','青短'].includes(n)&&dn.has('赤短・青短'))&&(need-x<=2||n!='かす'&&n!='たね'&&n!='たん')).sort((a,b)=>(a[2]-a[1])-(b[2]-b[1]));
+ const yk=done.map(([n])=>`<span class="dn" data-y="${n}">${n}</span>`).concat(pg.map(([n,x,need])=>`<span data-y="${n}">${n} ${x}/${need}</span>`)).slice(0,2).join(''); // 帯の右端に縦2つまで（できた役が先、次にあと少しの役）
+ const cs=getComputedStyle(el),n=A.length,room=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-(yk?80:0)-gs.length*(kw+8);
+ const st=Math.max(kw*.15,Math.min(kw*.6,n>gs.length?room/(n-gs.length):kw));
+ el.innerHTML=gs.map(t=>`<div class="grp" style="--ov:${st-kw}px" title="${L[t]}"><i>${t=='k'&&o.k<10?o.k+'/10':o[t]}</i>${g[t].map(x=>card(x,hl.has(x)?'yk1':'')).join('')}</div>`).join('')+(yk?`<div class="ykp">${yk}</div>`:'');
+ const ov=el.scrollWidth-el.clientWidth;if(ov>0&&n>gs.length)for(const e of el.querySelectorAll('.grp'))e.style.setProperty('--ov',(Math.max(2,st-ov/(n-gs.length)-1)-kw)+'px'); // 見積もりより広ければ束の重なりを深くして帯に収める
 }
 function who(p){
- return`<div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span><span class="sc">通算 ${S.score[p]}</span>${S.phase=='over'&&S.res&&S.res.w>=0&&S.res.k?`<b class="dl ${S.res.w==p?'plus':'minus'}">${sgn(S.res.w==p?S.res.tot:-S.res.tot)}</b>`:''}</div>`; // 結果の後、点の増減を顔の横にも（マッコの .dl と同じ）
-}
-// 名前の横の小さな札（マッコの badges と同じ形）：今の役の点・親・こいこい。相手の側には何月目か
-function badges(p){
- const b=[`<span class="chip pt">今<b>${total(S.caps[p])}</b>点</span>`];
- if(S.oya==p)b.push('<span class="chip"><b>親</b></span>');
- if(S.koi[p])b.push(`<span class="chip">こいこい${S.koi[p]>1?`<b>×${S.koi[p]}</b>`:''}</span>`);
- if(p!=ME)b.push(`<span class="chip"><b>${S.mon}</b>月目／${S.months}か月</span>`);
- return`<div class="bdg">${b.join('')}</div>`;
+ const x=[];if(S.oya==p)x.push('親');if(S.koi[p])x.push('こいこい'+(S.koi[p]>1?'×'+S.koi[p]:''));
+ return`<div class="who"><span class="nm">${nm(p)}</span><span class="pt"><b>${total(S.caps[p])}</b>点${x.length?` <small>${x.join(' ')}</small>`:''}</span><span class="sc">合計 ${S.score[p]}</span>${p!=ME?`<small class="wm">${S.mon}月目／${S.months}か月</small>`:''}${S.phase=='over'&&S.res&&S.res.w>=0&&S.res.k?`<b class="dl ${S.res.w==p?'plus':'minus'}">${sgn(S.res.w==p?S.res.tot:-S.res.tot)}</b>`:''}</div>`; // マッコの名札と同じ（名前・点・合計）。結果の後は点の増減も
 }
 const cpus=()=>[0,1].filter(p=>!human(p));
 const lvName=v=>typeof v=='string'?v.slice(2)+'（CPU）':LV[v]??LV[1];
@@ -575,10 +579,10 @@ function render(){
  const cs=cpus();$('#lvb').textContent='CPU：'+(cs.length?cs.map(p=>lvName(S.lvs[p])).join('・'):'なし');
  $('#top h1').textContent=ON?'卓'+ON.t:'花札';$('#rst').hidden=!!ON;
  $('#oi').className='opp'+(S.turn==o&&S.phase!='over'?' on':'');
- $('#oi').innerHTML=`<div class="av c${o}">${nm(o)[0]}<span class="cnt">${S.hands[o].length}</span></div>${who(o)}${badges(o)}`; // マッコと同じく、相手の手札は顔の右下の枚数で
+ $('#oi').innerHTML=`<div class="av c${o}">${nm(o)[0]}<span class="cnt">${S.hands[o].length}</span></div>${who(o)}`; // マッコと同じく、相手の手札は顔の右下の枚数で
  document.documentElement.style.setProperty('--oih',$('#oi').offsetHeight+'px');
  $('#mine').className=me?'on':'';
- $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div>${who(ME)}${badges(ME)}`;
+ $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div>${who(ME)}`;
  caps($('#oc'),o);caps($('#mc'),ME);
  drawHand();drawAct();drawMsg();drawField();drawRes();flyFlip(); // 案内の行数で場の箱の高さが変わるので、案内を先に書いてから場の札の大きさを決める
 }
@@ -600,15 +604,37 @@ function recPick(){if(!S||S.turn!=ME)return-1;
  if(S.phase=='play'&&S.sel>=0&&matches(S,S.sel).length==2){const hid=hidden(S,ME);let b=-1,bs=-1e9;for(const m of moves(S,ME))if(m.c==S.sel){const v=score1(S,ME,m.c,m.t,hid);if(v>bs){bs=v;b=m.t}}return b}
  if(hintM&&S.phase=='play')return hintM.t>=0?hintM.t:(matches(S,hintM.c)[0]??-1);return-1}
 function hintWhy(m){const g=trial(S,m.c,m.t).got;return g.length?`${cname(m.c)}を出すと ${g.filter(x=>x!=m.c).map(cname).join('・')} を取れます`:`取れる札が無いので、${cname(m.c)}を場に置くのがよさそうです`}
+// 場の枠（マッコ 25b0847 と同じ）：山を真ん中に、周りに8つ（신맞고と同じく山を円く囲む）。埋まる順は左右→斜め→上下。9つ目からは上下の横
+// 3×3（角の4つは少し内側に寄せて丸く見せる）か、真上・真下を避けた上下2段の楕円か。場の欄に札が大きく入る方を fitFloor が選ぶ
+let RM='P';
+const RP=[[-1,0],[1,0],[-.78,-1],[.78,1],[.78,-1],[-.78,1],[0,-1],[0,1],[-.4,-1],[.4,1],[.4,-1],[-.4,1]];
+const RL=[202.5,337.5,157.5,22.5,247.5,67.5,292.5,112.5,180,0,270,90].map(d=>[Math.cos(d*Math.PI/180),Math.sin(d*Math.PI/180)]);
+let SL={};
+function slots(ms){ // 場にある間は同じ枠（取られた月の枠だけ空く。手本と同じく、残った札は動かない）
+ for(const m in SL)if(!ms.includes(+m))delete SL[m];
+ const used=new Set(Object.values(SL));for(const m of ms.sort((a,b)=>a-b))if(SL[m]==null){const i=RP.findIndex((_,j)=>!used.has(j));SL[m]=i;used.add(i)}
+ return m=>SL[m];
+}
+function place(){ // 枠の位置を場の欄の大きさと札の大きさから決める
+ const m=$('#fd'),W=m.clientWidth,H=m.clientHeight,fw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fw')),ch=fw*1.64,L=RM=='L';
+ const rx=Math.max(fw*1.2,W/2-fw*1.25),ry=Math.max(ch*.2,H/2-ch*.5-(L?10:4)); /* 上下は取り札の帯との境 */
+ for(const e of m.querySelectorAll('.mg')){const [x,y0]=(L?RL:RP)[+e.dataset.s],y=ry*y0;e.style.left=W/2+rx*x+'px';e.style.top=H/2+(!L||Math.abs(y)<1?y:Math.sign(y)*Math.max(Math.abs(y),ch/2+4))+'px'} /* 横の低い欄では上下の2段に（同じ側の2つが縦に重ならない） */
+}
+// 場の枠が場の欄に入りきらない・重なるときは、場の札を小さくする
+function fitFloor(){
+ const D=document.documentElement,m=$('#fd'),fw0=parseFloat(getComputedStyle(D).getPropertyValue('--fw'));
+ const hit=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
+ const over=()=>{place();const r=m.getBoundingClientRect(),bs=[...m.querySelectorAll('.dk,.mg')].map(e=>e.getBoundingClientRect());return bs.some((b,i)=>b.top<r.top-1||b.bottom>r.bottom+1||b.left<r.left-1||b.right>r.right+1||bs.some((c,j)=>j>i&&hit(b,c)))};
+ const fit=k=>{RM=k;let fw=fw0;D.style.setProperty('--fw',fw+'px');for(let i=0;i<24&&fw>22&&over();i++){fw-=2;D.style.setProperty('--fw',fw+'px')}return fw};
+ const a=fit('P'),b=fit('L');if(a>=b){fit('P')} // 同じなら3×3（丸く見える）
+}
 function drawField(){
  const el=$('#fd'),ct=canTake(),ak=akSet(),rp=recPick(),a=S.act,nw=a?[a.hc,a.dc].filter(x=>S.field.includes(x)):[];
- const G=[];for(const x of S.field){const g=G.find(g=>mon(g[0])==mon(x));g?g.push(x):G.push([x])} // マッコと同じく同じ月の札は重ねて1つの束
- const n=G.reduce((k,g)=>k+1+(g.length-1)*.55,0)+1+(S.drawn>=0?1:0),Wf=el.clientWidth||300,cs=getComputedStyle(el),Hf=(el.clientHeight||200)-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-4;
- let fw=parseFloat(document.documentElement.style.getPropertyValue('--fw'))||60;for(;fw>26;fw-=2){const per=Math.max(1,Math.floor((Wf+5)/(fw+5))),rows=Math.ceil(n/per);if(rows*(fw*1.64+5)<=Hf)break}
- el.style.setProperty('--fw',fw+'px');
- const per=Math.max(1,Math.floor((Wf+5)/(fw+5))),half=Math.ceil(n/per)==2?n/2:0;let acc=1+(S.drawn>=0?1:0),brk=!half||acc>=half; // 2段なら上下が同じくらいになる所で折り返す
- el.innerHTML=`<div class="dk"><div class="bk hb"></div><span class="cnt">${S.deck.length}</span>${S.drawn>=0?card(S.drawn,'up'):''}</div>`+G.map(g=>{const b=!brk&&(acc+=1+(g.length-1)*.55)>half+.3?(brk=1,'<i class="br"></i>'):'';const h=g.map(x=>card(x,(ct.includes(x)?'can':nw.includes(x)?'nw':'')+(ak.has(x)?' ak':'')+(x==rp?' rec':''))).join('');return b+(g.length>1?`<div class="mg${g.some(x=>ct.includes(x))?' op':''}">${h}</div>`:h)}).join('')+(S.turn==ME&&S.phase=='play'&&S.sel>=0&&!ct.length?'<div class="slot" aria-label="ここに出す"></div>':'');
- while(fw>26&&el.scrollHeight>el.clientHeight+1){fw-=2;el.style.setProperty('--fw',fw+'px')} // 見積もりより段が増えた（山・重ねた組は札1枚より広い）ら、収まるまで小さくする
+ const by={};for(const x of S.field)(by[mon(x)]=by[mon(x)]||[]).push(x); // マッコと同じく同じ月の札は重ねて1つの束
+ const ms=Object.keys(by).map(Number),at=slots(ms),free=RP.findIndex((_,j)=>!Object.values(SL).includes(j));
+ el.innerHTML=`<div class="dk"><div class="bk hb"></div><span class="cnt">${S.deck.length}</span>${S.drawn>=0?card(S.drawn,'up'):''}</div>`+ms.sort((a,b)=>a-b).map(m=>{const g=by[m];return`<div class="mg${g.length>1&&g.some(x=>ct.includes(x))?' op':''}" data-s="${at(m)}">${g.map(x=>card(x,(ct.includes(x)?'can':nw.includes(x)?'nw':'')+(ak.has(x)?' ak':'')+(x==rp?' rec':''))).join('')}</div>`}).join('')
+  +(S.turn==ME&&S.phase=='play'&&S.sel>=0&&!ct.length&&free>=0?`<div class="mg" data-s="${free}"><div class="slot" aria-label="ここに出す"></div></div>`:'');
+ fitFloor();
 }
 function drawHand(){ // マッコの drawHand と同じ：幅いっぱいに大きく、縦画面で7枚以上なら2段
  const el=$('#hand'),h=S.hands[ME],my=S.turn==ME&&S.phase=='play',W=el.clientWidth||320,cw=parseFloat(document.documentElement.style.getPropertyValue('--cw'))||60,land=innerWidth>innerHeight;
@@ -632,19 +658,12 @@ function drawAct(){
  if(S.phase=='koi'){a.innerHTML='';return}
  a.innerHTML=S.phase=='play'?'<button id="bh" class="ent-hint" aria-label="ヒント" title="ヒント">💡</button>':'';
 }
-function drawMsg(){
- let p=S.kmsg||'',s=''; // 相手が何をしたかは札の動きで見せる（手本に文の案内は無い）
- if(!p&&S.mon==1&&S.od&&S.deck.length==24){const im=c=>`<img src="hanafuda/${cfile(c)}.svg" alt="${cname(c)}" style="height:2.6em;vertical-align:middle;margin:0 3px">`;
-  p=`親決め：${nm(0)}${im(S.od[0])}${mon(S.od[0])+1}月・${nm(1)}${im(S.od[1])}${mon(S.od[1])+1}月 → 月の早い${nm(S.oya)}が親（先に打つ）`}
- if(S.phase=='over'&&S.res){const w=S.res.w;p=w<0?'流れ（誰も上がりませんでした）':w==ME?'あなたの上がり！':`${nm(w)}の上がり`}
- else if(S.turn==ME){
-  if(S.phase=='koi'){p='';s=''} // こいこいの選び方は中央の板（drawAct の koiBoard）
-  else if(S.phase=='pick')s=`山から ${cname(S.drawn)}。取る札を場から選んでください（光っている2枚）`;
-  else if(S.phase=='play'){
-   if(S.sel>=0&&matches(S,S.sel).length>=2)s='取る札を場から選んでください（光っている2枚）';
-  }
- }else if(S.phase!='over'){p=S.kmsg||'';s=''} // 手本：相手の番は文字の案内を出さない
- $('#ms').innerHTML=p||s?`<p>${p}<small>${s}</small></p>`:'<p></p>';
+function drawMsg(){ // マッコと同じく、自分の番だけ短い1行（相手が何をしたかは札の動きで見せる）
+ let h='';
+ if(S.mon==1&&S.od&&S.hands[ME].length==8&&S.phase!='over')h=`<b>${S.oya==ME?'あなた':nm(S.oya)}が親</b><small>${nm(0)} ${mon(S.od[0])+1}月・${nm(1)} ${mon(S.od[1])+1}月（月の早い方が親）</small>`; // 親決め：自分が1枚出すまで
+ else if(S.turn==ME&&S.phase=='pick'||S.turn==ME&&S.phase=='play'&&S.sel>=0&&matches(S,S.sel).length==2)h='あなたの番です。取る札を選んでください';
+ else if(S.turn==ME&&S.phase=='play')h='あなたの番です。札を1枚出してください'+(GOLD<=3&&S.hands[ME].some(c=>matches(S,c).length)?'<br><small>金の枠の札は、出すと場の札を取れます</small>':'');
+ $('#ms').innerHTML=`<p>${h}</p>`;
 }
 // 手本：上がったら役名を中央に大きく（役の札だけ明るく）約1.5秒、それから結果の板。自分が「勝負」を押した上がりは板で見たので出さない
 function banner(k,j=''){ // マッコと同じ：前の文字が消えてから1つずつ1.2秒。CPU と結果の板はこれを待つ（bEnd）
@@ -662,18 +681,17 @@ function drawRes(){
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;
  const w=R.w,win=w==ME,d=w<0?0:win?R.tot:-R.tot;
  const C=w<0?[]:S.caps[w];
- const rows=w<0?[]:R.y.map(([n,v])=>[`<span class="yc">${ykCards(C,n).map(x=>card(x)).join('')}</span>${n}`,v+'点']); // 手本：1役1行に役の札・役名・点
- if(R.m7)rows.push(['7点以上','<b class="x2">×2</b>']);if(R.kk)rows.push(['こいこい返し（相手がこいこいしていた）','<b class="x2">×2</b>']);
+ const rows=w<0?[]:R.y.map(([n,v])=>{const c=ykCards(C,n),k=c.length;return[n,`<span class="yc" style="--o:${k>1?Math.min(-4,Math.max(-16,(150-22*k)/(k-1))):0}px">${c.map(x=>card(x)).join('')}</span>`,v+'点']}); // 1行1役（役名・役の札・点）。札が多い役（かす等）は重ねて1行に
+ if(R.m7)rows.push(['7点以上','','<b class="x2">×2</b>']);if(R.kk)rows.push(['こいこい返し','','<b class="x2">×2</b>']);
  let fin='';
  if(S.mon>=S.months){const a=S.score[ME],b=S.score[1-ME],H=S.hist||[],pt=(h,p)=>h[0]==p?h[1]:0;fin=`<div class="fin">${S.months}か月の結果：あなた ${a}点・${nm(1-ME)} ${b}点<br>${a>b?'あなたの勝利！':a<b?nm(1-ME)+'の勝ち':'引き分け'}${H.length==S.months?`<table class="mh"><tr><td></td>${H.map((h,i)=>`<td>${i+1}</td>`).join('')}<td>計</td></tr>${[ME,1-ME].map(p=>`<tr><td>${p==ME?'あなた':esc(nm(p))}</td>${H.map(h=>`<td>${pt(h,p)||'・'}</td>`).join('')}<td><b>${S.score[p]}</b></td></tr>`).join('')}</table>`:''}</div>`} // 手本：最後に月ごとの点の表
  const col=d>0?'#d9661f':d<0?'#2554b8':'inherit';
  el.innerHTML=`<h2 class="${w<0?'':win?'win':'lose'}">${w<0?'流れ':win?'勝利！':'敗北…'}</h2>
  <p class="sub">${S.mon}月目／全${S.months}か月</p>
- <p class="why">${w<0?'誰も上がらず流れ'+(S.mon<S.months?'（次の月は親が交代）':''):`${w==ME?'あなた':nm(w)}の${R.y.map(x=>x[0]).join('・')}で${R.inst?'配られた手札で':''}上がり${R.kk?'・こいこい返し':''}${R.m7?'・7点以上で2倍':''}`}</p>
+ <p class="why">${w<0?'誰も上がらず流れ'+(S.mon<S.months?'（次の月は親が交代）':''):`${w==ME?'あなた':nm(w)}が${R.inst?'配られた手札で':''}上がり`}</p>
  <p class="amt" style="color:${col}">${sgn(d)}点</p>${w<0?'':`
- <details><summary>くわしく（役と点）</summary><div class="rh"><div class="av c${w}">${nm(w)[0]}</div><span>${nm(w)}の役</span></div>
- <table>${rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
- <tr class="tot"><td>あなたの点</td><td style="color:${col}">${sgn(d)}</td></tr></table></details>`}${fin}
+ <details open><summary>点の内訳</summary><div class="yl">${rows.map(([a,c,b])=>`<div><span>${a}</span>${c||'<span></span>'}<b>${b}</b></div>`).join('')}
+ <div class="tot"><span>あなたの点</span><span></span><b style="color:${col}">${sgn(d)}</b></div></div></details>`}${fin}
  <div class="btns"><button class="go" id="rn">${S.mon>=S.months?'もう一度':'次の月'}</button><button id="rv">場を見る</button></div>`; // 場を見る：8ゲーム共通の部品（lobby.js）が下の行の左に置き、押すと「結果に戻る」を出す // 8ゲーム共通の型：見出し・理由の1行・点・下に「やめる」（hub-ui が足す）と「次の月」。マッコと同じく、大きな点数1つ＋「くわしく」で内訳
 }
 
@@ -698,6 +716,7 @@ function tryPlay(t=-1){
  const c=S.sel;S.sel=-1;S.kmsg='';mimRec({c,t});playDraw(ME,c,t);go();
 }
 document.addEventListener('click',e=>{
+ const yp=e.target.closest('.ykp span');if(yp){const r=EX.find(x=>x[0]==(yp.dataset.y=='光'?'三光':yp.dataset.y));return r&&tip(`${r[0]}（${r[1]}）：${r[2]}`)} // 役の進みを押すと役の意味
  const cd=e.target.closest('.cd');
  if(e.target.closest('#fd .slot'))return tryPlay();
  if(cd&&S&&cd.closest('#hand')){const id=+cd.dataset.id;if(S.turn==ME&&S.phase=='play'){S.sel=id;return matches(S,id).length==2?render():tryPlay()}return S.phase!='over'&&tip(why())} // マッコと同じく1タップで出す。場に同じ月が2枚ある時だけ選んで止め、取る札を場から押す
