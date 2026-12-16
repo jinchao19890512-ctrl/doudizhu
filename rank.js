@@ -73,7 +73,8 @@ const seen={};
 function done(game,nm,{on,win,p,id,place,nc},S){
  try{
  if(!(nm=okNm(nm))||id==null)return; // id の無い結果は数えない（何度届いても1回にできないため）
- const ids=ld(IDS,[]),u=game+'/'+id;if(ids.includes(u))return;ids.push(u);sv(IDS,ids.slice(-100));
+ const ids=ld(IDS,[]),u=game+'/'+id;if(ids.includes(u)){if(on)try{resLine(game+'/o/'+key(nm))}catch(e){}return} // 同じ端末のほかのタブが数えた局：数えるのは1回のまま、成績の1行は出す（点検役の指摘）
+ ids.push(u);sv(IDS,ids.slice(-100));
  const o=ld(OP,{}),r=o[game],me=r&&S&&r.id==S.rk;
  if(me)delete o[game];else if(r)lose(o,game); // 違う局の覚えは、その局が終局せずに終わった印
  const ob=o[game+'#o'];if(ob&&ob.ses==ME&&(on||me&&!r.ch)){delete o[game+'#o'];if(ob.c){sv(OP,o);if(S)delete S.rk;return}} // 抜けたとして負けにした局の結果は数えない
