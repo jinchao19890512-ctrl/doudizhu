@@ -507,7 +507,7 @@ function render(){
   sub=!me?'次のハンドから加わります':S.bet[ME]?'ほかの人を待っています':(S.hand>1&&BET>=MINB?`前回と同じ ${fmt(Math.min(BET,MAXB,S.chips[ME]))} が入っています<br>チップ・クリア・2倍で変更`:(S.hand<=3?(land?'ディーラーより 21 に近ければ勝ち<br>21 を超えたら負け<br>':'札の合計を 21 に近づけ、ディーラーより大きければ勝ち<br>（21 を超えたら負け。絵札は 10、A は 1 か 11）<br>'):'')+`チップを押すと賭けに足します<br>決まったら「配る」`)+`<br>賭けは ${MINB}〜${MAXB}`;
  }else if(ph=='ins'){msg='ディーラーの表が A です';sub=!(me&&S.ins[ME]==null)?'ほかの人を待っています':isBJ(S.hands[ME][0].c)?'イーブンマネー：今 1：1 で勝ちを確定できます（しなければ 3：2、ディーラーも BJ なら引き分け）':(land?`インシュランス：半分（${fmt(S.bet[ME]/2)}）を出す<br>ディーラーが BJ なら 2：1`:`インシュランス：賭けの半分（${fmt(S.bet[ME]/2)}）を出し、ディーラーがブラックジャックなら 2：1 で払われます`)}
  else if(ph=='play'){
-  msg=S.tp==ME?'あなたの番です':`${nm(S.tp)}が考えています…`;
+  msg=S.tp==ME?'あなたの番です'+(S.hands[ME].length>1?`（手${S.th+1}／${S.hands[ME].length}）`:''):`${nm(S.tp)}が考えています…`; // スプリットした時は、いまどの手かを書く（初めての人が迷う）
   if(S.ins[ME]&&!S.la)sub='インシュランスは外れました（ディーラーはブラックジャックではありません）';
   else if(S.tp==ME&&S.hand<=3)sub='合計を 21 に近づける。迷ったら 💡'; // 初めての人向け（ボタンの意味は押した時に HUB.tip）
  if(PRAC&&S.tp==ME&&!(HINT&&HINT.k==hkey())){const bt=bustTx(S.hands[ME][S.th].c);if(bt)sub=(sub?sub+'<br>':'')+'練習：'+bt}
