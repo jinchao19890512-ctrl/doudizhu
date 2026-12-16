@@ -769,7 +769,7 @@ function render(){
   else{$('#b'+r).hidden=!(S.shout&&S.shout.p==q&&!rh);if(!$('#b'+r).hidden)$('#b'+r).textContent=S.shout.txt=='リーチ'?'立直':S.shout.txt} // 字は雀魂（日本語版）の「立直」。txt は音の場面名なので変えない
   const sh='';
   const ml=`<div class="ml">${meldsHTML(q)}${kitaHTML(q)}</div>`;
-  const hd=`<div class="hd"><div class="av c${q}">${nm(q)[0]}</div><div class="who"><span class="nm">${nm(q)}</span><span class="sc">${S.score[q]}</span></div></div>`; // 名札：四隅に丸い顔＋名前＋点（ほかのゲームと同じ部品。真ん中の板は風・リーチ棒・順位だけ）
+  const hd=`<div class="hd"><div class="av c${q}">${nm(q)[0]}</div><div class="who"><span class="nm"><b class="wd${w==0?' oy':''}">${WN[w]}</b>${nm(q)}</span><span class="sc">${S.score[q]}</span></div></div>`; // 名札：四隅に丸い顔＋名前＋点（ほかのゲームと同じ部品。真ん中の板は風・リーチ棒・順位だけ）
   const el=$('#c'+r);el.className='cor'+(S.turn==q&&live?' on':'');
   if(r==0){
    // 自分：テンパイなら待ちを出す

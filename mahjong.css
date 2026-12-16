@@ -153,3 +153,6 @@ body.land #aux{display:none;position:fixed;left:calc(env(safe-area-inset-left,0p
 body.land #aux.op{display:flex}
 body.land #auxc{display:none!important}
 body.land #res .rh,body.land #res .rdr{margin-top:2px;margin-bottom:2px} /* 667×375 のアガリの板が 4px はみ出してスクロールが出ていた */
+/* 名札に風（真ん中の板の東西南北と同じ字。親は橙）。縦は名札を河の外側へ：自分は卓の下（手牌の上の左）、対面は上の真ん中、左右の相手は上の左右の角（指示役 12-17 案B） */
+.cor .wd{display:inline-grid;place-items:center;width:16px;height:16px;margin-right:3px;border-radius:3px;background:#fff3;font-size:11px;vertical-align:1px}.cor .wd.oy{background:#d9661f}
+@media (orientation:portrait){#auxb{left:auto;right:4px}#c2{left:50%;right:auto;transform:translateX(-50%);align-items:center}#c1{top:0;bottom:auto;justify-content:flex-start}#c0{bottom:auto;top:calc(100% + 2px);justify-content:flex-start}}
