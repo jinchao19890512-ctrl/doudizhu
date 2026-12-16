@@ -70,7 +70,7 @@ function draw(m){
   `<p>${rest?`あと${rest}人そろうと始まります。`:'そろいました。始めます…'}${host?'':'主催の方が CPU を入れて始めることもできます。'}</p>`;
  const row=mk('div','ent-wb');
  if(host&&rest){const b=mk('button','go','CPU を入れて始める');b.type='button';b.onclick=()=>W.ref.child('go').set(firebase.database.ServerValue.TIMESTAMP);row.appendChild(b)}
- const s=mk('button','','待つ間 CPU と1人で遊ぶ');s.type='button';s.onclick=()=>{solo.click()};
+ const s=mk('button','','待つ間 CPU と1人で遊ぶ');s.type='button';s.onclick=()=>{(lbcr.hidden?solo:lbcr.querySelector('button')).click()}; // 1人の局が途中なら続ける（最初からにしない）
  const x=mk('button','','卓を出る');x.type='button';x.onclick=quit;
  row.append(s,x);wv.appendChild(row);
  lobS(`卓${W.t} ${ps.length}/${W.n}`);
