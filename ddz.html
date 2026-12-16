@@ -51,7 +51,7 @@ button.sm{white-space:nowrap;min-height:44px;min-width:44px;padding:0 12px;font-
 #o1 .av .cnt{right:auto;left:-14px}
 .cnt.warn{background:linear-gradient(#ff6b4a,#c8321a)}
 .on .av{box-shadow:0 0 0 3px #ffd34d,0 0 18px #ffd34dcc;animation:pulse 1.1s ease-in-out infinite}
-#bh{white-space:nowrap}
+#bh,#bc{white-space:nowrap}
 #bo.hl{animation:pulse 1.1s ease-in-out infinite;box-shadow:0 0 0 3px #ffd34d}
 #ms small.tip{color:var(--ink);opacity:.8}
 @keyframes pulse{50%{box-shadow:0 0 0 3px #ffd34d,0 0 2px #ffd34d00}}
@@ -228,7 +228,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <h3>操作</h3>
  <p>札をタップするか、指でなぞって選びます。「ヒント」を押すたびに、出せる札を順に選びます（1枚は要らない札から。階段は長さ違いも出ます）。</p>
- <p style="opacity:.6;font-size:12px">版 38</p>
+ <p style="opacity:.6;font-size:12px">版 39</p>
  <div class="btns"><button class="sub" id="reset">点数を0に戻す</button><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
@@ -254,7 +254,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（対局の途中なら手札を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs" id="tbs"></div>
- <p style="opacity:.6;font-size:12px">版 38</p>
+ <p style="opacity:.6;font-size:12px">版 39</p>
 </dialog>
 
 <script src="sound.js"></script>
@@ -623,7 +623,7 @@ function render(){
  const Q={call:'地主になりますか？',rob:'地主を奪いますか？（倍率×2）',dbl:'倍にしますか？'};
  const turnTxt=S.phase=='over'?'':S.turn==ME?(Q[S.phase]||(S.last?(gen(S.hands[ME],S.last.k).length?`${want()}を出すか、パス`:'出せる札がありません。パスしてください'):'あなたの番です（自由に出せます）')):S.turn>=0?`${nm(S.turn)}が考え中…`:'';
  const msg=S.phase=='over'&&S.res?(S.res.d[ME]>0?'あなたの勝利！':'あなたの敗北…'):S.phase=='dbl'&&S.land==ME&&S.msg==nm(ME)+'が地主になりました'?'あなたが地主です（もらった3枚を浮かせています）':S.msg||'';
- const tip=S.turn==ME&&S.phase!='over'&&newbie()?TIP[S.phase]:'';
+ const tip=S.turn==ME&&S.phase!='over'&&newbie()?(S.phase=='play'&&S.sel.length?'キャンセル＝選んだ札を全部外す／出す＝選んだ札を出す':TIP[S.phase]):'';
  $('#ms').innerHTML=`<p>${msg}<small>${turnTxt}</small>${tip?`<small class="tip">${tip}</small>`:''}</p>`;
  drawAct();drawHand();drawRes();
 }
@@ -633,11 +633,12 @@ const TIP={call:'地主になる＝残りの3枚をもらい、1人で2人と戦
 function drawAct(){
  const a=$('#bs');
  if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="bn">次の局</button>`:'';return}
- if(S.turn!=ME){a.innerHTML='';return}
+ // 札を選んでいれば「キャンセル」（大富豪と同じ。相手の番でも選んだ札を全部外せる）
+ if(S.turn!=ME){a.innerHTML=S.phase=='play'&&S.sel.length?'<button id="bc">キャンセル</button>':'';return}
  const B={call:['地主になる','ならない'],rob:['奪う','奪わない'],dbl:['倍にする','しない']}[S.phase];
  if(B){a.innerHTML=`<button data-bid="0">${B[1]}</button><button class="go" data-bid="1">${B[0]}</button>`;return}
  const can=!S.last||gen(S.hands[ME],S.last.k).length;
- a.innerHTML=`<button id="bp" ${S.last?'':'disabled'} class="${can?'':'go'}">パス</button><button id="bh" class="bl" ${can?'':'disabled'}>${hintI<0?'ヒント':'次のヒント'}</button><button class="go${hintI<0?'':' hl'}" id="bo" ${can?'':'disabled'}>出す</button>`;
+ a.innerHTML=`${S.sel.length?'<button id="bc">キャンセル</button>':`<button id="bp" ${S.last?'':'disabled'} class="${can?'':'go'}">パス</button>`}<button id="bh" class="bl" ${can?'':'disabled'}>${hintI<0?'ヒント':'次のヒント'}</button><button class="go${hintI<0?'':' hl'}" id="bo" ${can?'':'disabled'}>出す</button>`;
 }
 function drawHand(){
  const el=$('#hand'),h=S.hands[ME],W=el.clientWidth||320,land=innerWidth>innerHeight;
@@ -838,6 +839,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rn'||b.id=='bn')return next();
+ if(b.id=='bc'){S.sel=[];hintI=-1;if(/ヒント|選んで|出せません|強い|浮かせて|組み|形/.test(S.msg))S.msg='';return render()}
  if(S.turn!=ME)return;
  if(b.dataset.bid!=null){if(S.phase=='dbl')S.sel=[];return bidStep(ME,+b.dataset.bid)}
  if(b.id=='bp'){S.sel=[];return playStep(ME,null)}
