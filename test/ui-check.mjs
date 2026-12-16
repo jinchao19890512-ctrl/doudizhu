@@ -101,6 +101,7 @@ for (const g of (GAMES.length ? GAMES : ALL).filter(g => g != 'blackjack')) {
   await sl(2500); // 板の出る動き（闘地主は 1.8秒待って縮んだ所から大きくなる）が終わってから測る
   for (const [w, h] of SIZES) {
     await T.call('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true }); await sl(600);
+    await T.ev(`(document.getElementById('res')?.getAnimations({subtree:true})||[]).forEach(a=>{try{a.finish()}catch(e){}});1`); // 大きさを替えると闘地主は板を描き直し、出る動き（1.8秒待って 0.85 倍から）がまた始まる
     const one = async st => { let r = await T.ev(MEASURE); if (!Array.isArray(r)) r = [['測れない', r && r.err || '結果なし', '']]; seen[g + ' ' + st] = (seen[g + ' ' + st] || 0) + 1; for (const x of r) rows.push([g, w + '×' + h, st, ...x]); total += r.length };
     await T.ev(`(()=>{const r=document.getElementById('res');r.scrollIntoView&&r.scrollIntoView();return 1})()`);
     // 結果の板は dialog ではないので、板の中だけを測る（MEASURE は dialog が無ければ画面全体）
