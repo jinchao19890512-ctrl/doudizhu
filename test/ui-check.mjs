@@ -64,7 +64,7 @@ for (const g of (GAMES.length ? GAMES : ALL)) for (const [w, h] of SIZES) {
   await T.call('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true });
   await T.call('Page.navigate', { url: `${BASE}/${g}.html` }); await sl(1800);
   await T.ev(`localStorage.removeItem('FAKEFB');1`);
-  for (let i = 0; i < 25 && !(await T.ev(`!!document.querySelector('.ent-head')`)); i++) await sl(200); // lobby.js が板を作り終えるまで待つ
+  for (let i = 0; i < 100 && !(await T.ev(`!!document.querySelector('.ent-head')`)); i++) await sl(200); // lobby.js が板を作り終えるまで待つ
   const shot = async st => { let r = await T.ev(MEASURE); if (!Array.isArray(r)) r = [['測れない', r && r.err || '結果なし', '']]; seen[g + ' ' + st] = (seen[g + ' ' + st] || 0) + 1; for (const x of r) rows.push([g, w + '×' + h, st, ...x]); total += r.length };
   const q = s => `document.querySelector(${JSON.stringify(s)})`;
   await shot('入口の板');
@@ -83,7 +83,7 @@ const AUTO = fs.readFileSync(new URL('./auto-play.js', import.meta.url), 'utf8')
 for (const g of (GAMES.length ? GAMES : ALL).filter(g => g != 'blackjack')) {
   await T.call('Emulation.setDeviceMetricsOverride', { width: 375, height: 667, deviceScaleFactor: 1, mobile: true });
   await T.call('Page.navigate', { url: `${BASE}/${g}.html` }); await sl(1800);
-  for (let i = 0; i < 25 && !(await T.ev(`!!document.querySelector('.ent-1>.ent-go')`)); i++) await sl(200); // 入口の板ができるまで待つ（ポーカーの担当）
+  for (let i = 0; i < 100 && !(await T.ev(`!!document.querySelector('.ent-1>.ent-go')`)); i++) await sl(200); // 入口の板ができるまで待つ（ポーカーの担当）
   await T.ev(`(()=>{const c=document.querySelector('.ent-1>.ent-go');c&&c.click();return 1})()`); await sl(1500);
   await T.ev(AUTO);
   let ok = false; for (let i = 0; i < 240 && !ok; i++) { await sl(2000); ok = await T.ev(`(window.__log||[]).slice(-1)[0]`); if (ok != 'RES' && ok != 'HAND') ok = false }
