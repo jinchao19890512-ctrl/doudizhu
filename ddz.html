@@ -30,7 +30,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button:disabled{opacity:.35;box-shadow:none}
 button.go{background:linear-gradient(#ffc24a,var(--acc));color:#3a1d00}
 button.bl{background:linear-gradient(#7fd3ff,#2f8fd8);color:#fff}
-button.sm{white-space:nowrap;min-height:32px;min-width:0;padding:0 12px;font-size:13px;background:#0008;color:var(--ink);box-shadow:none;border-radius:16px}
+body #top button.sm,body #res button.ent-top{min-height:44px} /* 押せる大きさ 44px（lobby.js の 40px より強く） */
+button.sm{white-space:nowrap;min-height:44px;min-width:44px;padding:0 12px;font-size:13px;background:#0008;color:var(--ink);box-shadow:none;border-radius:16px}
 #table{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto minmax(0,1fr);
  grid-template-areas:"o2 bt o1" "kp kp kp" ". . ." "z2 z2 z2" "z1 z1 z1" "ms ms ms" ". . .";padding:4px 10px;gap:4px;position:relative;min-height:0}
 #o1{grid-area:o1;justify-self:end}#o2{grid-area:o2;justify-self:start}
@@ -131,7 +132,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
 .lvs button span{font-weight:500;font-size:14px}
 .lvs button.sel{border-color:#1f5f9a;background:#fff}
 #lvr label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin:6px 0;border-radius:12px;background:#eef3f8;font-weight:700}
-#lvr select{font:inherit;font-size:16px;padding:4px 8px;border-radius:8px}
+#lvr select{font:inherit;font-size:16px;padding:4px 8px;border-radius:8px;min-height:44px}
 .lvd{font-size:13px;margin:8px 0}.lvd dt{font-weight:700;margin-top:4px}.lvd dd{margin:0 0 0 1em}
 .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
 .nmr{display:flex;align-items:center;gap:10px;font-weight:700;margin:4px 0}
@@ -218,7 +219,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <h3>操作</h3>
  <p>札をタップするか、指でなぞって選びます。「ヒント」を押すたびに、出せる札を順に選びます（1枚は要らない札から。階段は長さ違いも出ます）。</p>
- <p style="opacity:.6;font-size:12px">版 25</p>
+ <p style="opacity:.6;font-size:12px">版 26</p>
  <div class="btns"><button class="sub" id="reset">点数を0に戻す</button><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
@@ -244,7 +245,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（対局の途中なら手札を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs" id="tbs"></div>
- <p style="opacity:.6;font-size:12px">版 25</p>
+ <p style="opacity:.6;font-size:12px">版 26</p>
 </dialog>
 
 <script src="mimic.js"></script>
@@ -680,7 +681,9 @@ const mkW=(tail,on)=>{try{const M='//LOGIC-',t=[...document.scripts].map(x=>x.te
 const MW=mkW('const{S0,me,rec}=e.data;postMessage({...rec,lv:[0,1,2,3].map(l=>aiPlay(S0,me,l))})',e=>{const{nm,...r}=e.data;MIMIC.record('ddz',nm,r)});
 let cwJob=0; // 最後に出した計算の番号
 const cwKey=p=>S.bottom.join()+'|'+S.out.length+'|'+p; // 返ってきた時に局面（配り・出た枚数・手番）が変わっていれば捨てる
-const CW=mkW('const{S0,p,lv,id,k}=e.data;postMessage({id,k,cs:aiPlay(S0,p,lv)})',e=>{const{id,k,cs}=e.data,p=S.turn;if(id==cwJob&&S.phase=='play'&&!human(p)&&k==cwKey(p))playStep(p,cs)});
+let CW=mkW('const{S0,p,lv,id,k}=e.data;postMessage({id,k,cs:aiPlay(S0,p,lv)})',e=>{const{id,k,cs}=e.data,p=S.turn;if(id==cwJob&&S.phase=='play'&&!human(p)&&k==cwKey(p))playStep(p,cs)});
+// Worker の中で例外が出たら、CPU の番のまま止まらないよう画面側の計算に切り替えて打ち直す
+if(CW)CW.onerror=e=>{e.preventDefault();CW.terminate();CW=null;if(S)cpu()};
 function playStep(p,cs){
  // 人のまね用：人が選べた手だけ、打つ前の局面で各段の CPU が選ぶ手と比べて数える
  if(p==ME&&human(ME)&&S.phase=='play'&&(!S.last||gen(S.hands[ME],S.last.k).length)){const k=cs&&cls(cs,S.last&&S.last.k),nm0=myName();
@@ -773,6 +776,10 @@ document.addEventListener('change',e=>{
  if(!ON)try{localStorage.setItem('ddz-lvs',JSON.stringify(S.lvs))}catch(e){}
  go();
 });
+// 板の外（暗いところ）を押しても閉じる。入口の板は「対局に戻る」が出ているときだけ（それと同じ動き）
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{const r=d.getBoundingClientRect();
+ if(e.target!=d||e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;
+ if(d.id!='dlb')d.close();else if(!$('#lbcr').hidden)$('#lbc').click()}));
 document.addEventListener('click',e=>{
  if(!S&&!e.target.closest('dialog,#lob,#rules,#kpb'))return; // 卓に座って最初の状態が届くまで、盤のボタン・札は押せない
  const b=e.target.closest('button');if(!b)return;
