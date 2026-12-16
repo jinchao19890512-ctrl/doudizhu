@@ -593,6 +593,8 @@ function akSet(){if(!S||S.phase=='over')return new Set();const C=S.caps[ME],had=
  for(const x of[...S.hands[ME],...S.field])if(yaku(C.concat(x)).some(y=>!had.has(y[0])))r.add(x);return r}
 // おすすめ（中級の読み。隠れた札は見ない）：ヒントの手 hintM と、2枚から選ぶ場面の場の札 recPick()
 let hintM=null;
+// 確かめ・知らせは共通部品（hub-ui の HUB.ask／HUB.why。アプリの中では confirm が出ない）。無い版では今までどおり
+const ask=(t,y,n)=>window.HUB&&HUB.ask?HUB.ask(t,y,n):Promise.resolve(confirm(t)),note=t=>window.HUB&&HUB.why?HUB.why(t):alert(t);
 function recPick(){if(!S||S.turn!=ME)return-1;
  if(S.phase=='pick')return aiPick(S,ME,1);
  if(S.phase=='play'&&S.sel>=0&&matches(S,S.sel).length==2){const hid=hidden(S,ME);let b=-1,bs=-1e9;for(const m of moves(S,ME))if(m.c==S.sel){const v=score1(S,ME,m.c,m.t,hid);if(v>bs){bs=v;b=m.t}}return b}
@@ -709,10 +711,10 @@ document.addEventListener('click',e=>{
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='reset'){S.score=[0,0];$('#dr').close();return go()}
  if(b.id=='lob')return lobby();
- if(b.id=='rst'){if(confirm('この勝負をやめて、最初から始めますか？')){newSeries();go()}return}
+ if(b.id=='rst'){ask('今の勝負をやめて、点数を0に戻して最初から配り直しますか？','最初から','続ける').then(ok=>{if(ok){newSeries();go()}});return}
  if(b.id=='lbc'){saveName();$('#dlb').close();render();return sched()}
  if(b.id=='home')return location.href='./';
- if(b.id=='solo'){if(!$('#lbcr').hidden&&!confirm('今の対局をやめて、最初から1人で対局しますか？'))return;saveName();$('#dlb').close();leave();newSeries();return go()}
+ if(b.id=='solo'){(!$('#lbcr').hidden?ask('今の対局をやめて、点数を0に戻して最初から1人で対局しますか？','1人で始める','戻る'):Promise.resolve(true)).then(ok=>{if(!ok)return;saveName();$('#dlb').close();leave();newSeries();go()});return}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rn')return nextMonth();
@@ -777,10 +779,10 @@ async function join(t){
  try{T=await NET.join(G,t,2,myName(),{
   seats:s=>{if(ON!==me)return;me.seats=s;if(S&&me.T){render();sched()}},
   state:(d,force)=>{if(ON!==me)return;if(!me.T){me.pend=[d,force];return}recv(d,force)},
-  lost:()=>{if(ON!==me)return;leave();alert('席がほかの人に座られました');lobby()}})}
- catch(e){if(ON===me)ON=null;alert('接続できませんでした');return}
+  lost:()=>{if(ON!==me)return;leave();note('席がほかの人に座られました');lobby()}})}
+ catch(e){if(ON===me)ON=null;note('接続できませんでした');return}
  if(ON!==me){T.me!=null&&T.leave();return}
- if(T.me==null){ON=null;alert('満席です');return lobby()}
+ if(T.me==null){ON=null;note('満席です');return lobby()}
  me.T=T;ME=T.me;S=null;$('#dlb').close();
  if(me.pend)recv(...me.pend);
 }
