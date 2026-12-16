@@ -408,7 +408,8 @@ function cpuChoices(R,p){
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['ケン','ハナ'],G='hanafuda';
-let S,timer,ME=0,ON=null,run=0,hold=0,holdK='';const HOLD=700,CHOLD=1400; // CHOLD：相手の組は飛ぶ0.4秒＋約1秒止めて見せる（指示役：相手が何を取ったか分かるように） // hold：めくって取った組を見せ終える時刻 // ME＝自分の席、ON＝卓に座っているときの通信
+let S,timer,ME=0,ON=null,run=0,hold=0,holdK='';let ykK=0,ykT=0,kbSeen=-1; // 上がりの役名を見せ終える時刻（ykOn）
+const HOLD=700,CHOLD=1400; // CHOLD：相手の組は飛ぶ0.4秒＋約1秒止めて見せる（指示役：相手が何を取ったか分かるように） // hold：めくって取った組を見せ終える時刻 // ME＝自分の席、ON＝卓に座っているときの通信
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
 const human=p=>ON?!!ON.seats[p]:p==0;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); // 名前は他人が付けるので HTML として扱わない
@@ -512,7 +513,7 @@ function ykCards(C,n){
 function caps(p){
  const hid=S.act&&S.act.p==p?shown().flat(2):[],A=S.caps[p].filter(x=>!hid.includes(x)),o=tally(A),B=S.caps[1-p],g={h:[],t:[],r:[],k:[]};
  for(const x of sortC(A.slice()))g[typ(x)].push(x);
- const hl=new Set(S.phase=='koi'&&S.turn==p?yaku(S.caps[p]).flatMap(([n])=>ykCards(S.caps[p],n)):[]); // 手本：役名を出している間は役の札だけ明るく
+ const hl=new Set(S.phase=='koi'&&S.turn==p||S.res&&S.res.w==p&&ykOn()?yaku(S.caps[p]).flatMap(([n])=>ykCards(S.caps[p],n)):[]); // 手本：役名を出している間は役の札だけ明るく
  const L={h:'光',t:'たね',r:'たん',k:'かす'};
  let h='';for(const t of'htrk')if(g[t].length)h+=`<div class="grp"><b>${L[t]} ${o[t]}</b><div>${g[t].map(x=>card(x,hl.has(x)?'yk1':'')).join('')}</div></div>`;
  const done=yaku(o),dn=new Set(done.map(x=>x[0]));
@@ -599,10 +600,10 @@ function drawHand(){
 }
 // 手本：役ができたら画面を暗くして中央に大きく役名、続けて板に「勝負」（左）と「こいこい」（右）
 function koiBoard(){
- const el=$('#kob'),on=S.phase=='koi'&&S.turn==ME;el.hidden=$('#kcv').hidden=!on;if(!on)return el.dataset.k='';
+ const el=$('#kob'),on=S.phase=='koi'&&S.turn==ME;el.hidden=$('#kcv').hidden=!on;if(!on)return el.dataset.k='';kbSeen=S.mon;
  const y=yaku(S.caps[ME]),t=total(S.caps[ME]),o=1-ME,m7=t>=7,kk=S.koi[o]>0,g=t*(m7?2:1)*(kk?2:1),k=y.map(x=>x[0]).join()+S.koi[ME];
  if(el.dataset.k==k)return;el.dataset.k=k; // 描き直しで出方の動きを繰り返さない
- el.innerHTML=`<div class="kn1">${y.map(x=>`<b>${x[0]}</b>`).join('')}<span>${t}点</span></div><div class="kb"><p>続けて「こいこい」しますか？</p><p class="ks"><b>勝負</b>：ここで上がり <b>${g}点</b>${m7||kk?`（${t}点${m7?'×2（7点以上）':''}${kk?`×2（${nm(o)}がこいこい中）`:''}）`:''}<br><b>こいこい</b>：続けて役を増やせます。ただし${nm(o)}が先に上がると、${nm(o)}の点が2倍</p><div class="kbt"><button id="kn">勝負</button><button class="go" id="ky">こいこい</button></div></div>`;
+ el.innerHTML=`<div class="kn1">${y.map(x=>`<b>${x[0]}</b>`).join('')}</div><div class="kb"><p>続けて「こいこい」しますか？</p><p class="ks"><b>勝負</b>：ここで上がり <b>${g}点</b>${m7||kk?`（${t}点${m7?'×2（7点以上）':''}${kk?`×2（${nm(o)}がこいこい中）`:''}）`:''}<br><b>こいこい</b>：続けて役を増やせます。ただし${nm(o)}が先に上がると、${nm(o)}の点が2倍</p><div class="kbt"><button id="kn">勝負</button><button class="go" id="ky">こいこい</button></div></div>`;
 }
 function drawAct(){
  const a=$('#bs');koiBoard();
@@ -626,10 +627,14 @@ function drawMsg(){
  }else if(S.phase!='over'){p=S.kmsg||'';s=''} // 手本：相手の番は文字の案内を出さない
  $('#ms').innerHTML=`<p>${p}<small>${s}</small></p>`;
 }
+// 手本：上がったら役名を中央に大きく（役の札だけ明るく）約1.5秒、それから結果の板。自分が「勝負」を押した上がりは板で見たので出さない
+function ykOn(){const R=S.res;if(S.phase!='over'||!R||!(R.w>=0)||!R.k||S.hideRes)return false;
+ if(ykK!=R.k){ykK=R.k;ykT=R.w==ME&&kbSeen==S.mon?0:Math.max(Date.now(),hold)+1500;if(ykT)setTimeout(render,ykT-Date.now()+20)}
+ return Date.now()<ykT&&Date.now()>=hold}
 function drawRes(){
  const el=$('#res'),R=S.res;
  if(S.phase=='over'&&R&&S.mon>=S.months)window.RANK&&RANK.done('hanafuda',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),place:S.score[ME]>=S.score[1-ME]?1:2,p:S.score[ME]-S.score[1-ME],id:R.k},S);else if(S.phase!='over') window.RANK&&RANK.live('hanafuda',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。決めた月数の終わりに1戦、順位で（引き分けは両方1位）
- if(S.phase!='over'||!R||S.hideRes||Date.now()<hold){el.hidden=true;return} // 最後に取った組を見せ終えてから出す
+ if(S.phase!='over'||!R||S.hideRes||Date.now()<hold||Date.now()<ykT){el.hidden=true;if(ykOn()){const kb=$('#kob');$('#kcv').hidden=kb.hidden=false;kb.innerHTML=`<div class="kn1">${R.y.map(([n])=>`<b>${n}</b>`).join('')}</div>`}return} // 最後に取った組を見せ終えてから、役名を見せてから出す
  el.hidden=false;
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;
  const w=R.w,win=w==ME,d=w<0?0:win?R.tot:-R.tot;
