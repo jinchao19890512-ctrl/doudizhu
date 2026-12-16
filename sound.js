@@ -5,12 +5,12 @@
 const K={se:'snd-se',bgm:'snd-bgm'},on=k=>localStorage.getItem(K[k])=='1';
 const FILE={deal:'fan',play:'place',draw:'slide',chip:'chip'}; // 名前→snd/<ファイル>.wav
 let ac=null,buf={},bg=null;
-const ctx=()=>{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}if(ac.state=='suspended')ac.resume();return ac};
+const ctx=()=>{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}if(ac.state!='running'&&ac.state!='closed')ac.resume().catch(()=>{});return ac}; // iPhone は電話・画面ロックのあと 'interrupted' になる。次のタップで開け直す
 // iPhone Safari は人のタップの中で鳴らし始めるまで音が出ないので、最初のタップで空の音を鳴らして開ける
 const unlock=()=>{if(!on('se')&&!on('bgm'))return;const c=ctx();if(!c)return;const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start();if(on('bgm'))bgOn();if(on('se')&&SY&&!unlock.sy){unlock.sy=1;SY.speak(new SpeechSynthesisUtterance(''))}}; // 読み上げも最初のタップで開ける
 addEventListener('pointerdown',unlock,true);addEventListener('touchend',unlock,true);
 addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled&&b.id!='sndm'&&!b.closest('#sndp'))play('tap')},true); // 押したボタンの音（音の切り替え自体は鳴らさない）
-document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(on('se')||on('bgm'))ac.resume()});
+const vis=()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(on('se')||on('bgm'))ac.resume().catch(()=>{})};document.addEventListener('visibilitychange',vis);addEventListener('pageshow',vis); // 戻るで復元されたときも開け直す。消音スイッチ中は鳴らさない（iPhone の既定に従う）
 const load=(n,x='wav')=>buf[n]||(buf[n]=fetch('snd/'+n+'.'+x).then(r=>{if(!r.ok)throw r;return r.arrayBuffer()}).then(a=>new Promise((ok,ng)=>ctx().decodeAudioData(a,ok,ng))).catch(()=>{delete buf[n]}));
 const tone=(c,t,f,d,v,type='sine',f2)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)};
