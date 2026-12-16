@@ -66,14 +66,21 @@
 #res .amt{font-size:34px;font-weight:900;text-align:center;margin:4px 0}#res details{margin:4px 0;max-height:calc(100dvh - 230px);overflow:auto}#res summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#6b4a1f} /* 신맞고と同じく、結果は勝敗と点だけ。役の内訳は「くわしく」で開く */
 /* 横画面：左に相手と自分の取り札、右に場、下に手札 */
 @media (orientation:landscape) and (max-height:560px){
- #top{position:absolute;top:0;right:8px;padding-top:4px}
- #top h1{display:none}
- #table{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"opp mid" "mc mid" "ms mid";padding:4px 12px 0}
- #opp{grid-area:opp}#mid{grid-area:mid;padding-top:36px}#mc{grid-area:mc;align-self:end}#ms{grid-area:ms}
- #ms p{font-size:13px}
- #table{gap:2px}.cap{gap:1px 8px}.opp .av{width:40px;height:40px;font-size:17px}
- #felt::before{top:4%;bottom:24%}
- #hand{padding-top:8px}
+ /* 신맞고（スマホ版・横）の並びを写す：上の帯に相手の取り札、真ん中左に場、その下に案内と自分の取り札、下いっぱいに手札。右の帯（約24%）に相手・上のボタン・操作ボタン・自分 */
+ #felt{display:grid;grid-template-columns:minmax(0,1fr) auto 26%;grid-template-rows:auto minmax(0,1fr) auto auto auto;grid-template-areas:"oc oc ." "mid mid ." "ms bs ." "mc mc ." "hand hand hand"}
+ #table,#opp,#me,#act{display:contents}
+ #oc{grid-area:oc;padding:2px 0 0 8px}#mid{grid-area:mid;padding:0 4px}#ms{grid-area:ms;padding-left:8px;align-self:center}#mc{grid-area:mc;padding-left:8px;align-self:end}
+ #bs{grid-area:bs;justify-content:flex-end;padding-right:6px;align-self:center}
+ #hand{grid-area:hand;padding:4px 6px 4px}
+ /* 右の帯は行の高さに関わらせない（相手・上のボタンは上から、自分は手札の上に置く） */
+ #oi,#top,#mine{position:absolute;right:6px;width:calc(26% - 10px);z-index:2}
+ #oi{top:4px}#top{top:calc(var(--oih,64px) + 10px);display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0}
+ #mine{bottom:calc(var(--cw)*1.64 + 14px)}
+ #top h1{display:none}#top button{min-height:40px;padding:0 4px;font-size:12px;min-width:0}
+ #ms p{font-size:13px;margin:0}
+ .cap{gap:1px 8px}.opp .av{width:40px;height:40px;font-size:17px}
+ #oi,#mine{flex-wrap:wrap;row-gap:2px;align-content:flex-start}#oi .bdg,#mine .bdg{flex:1 1 100%}#oi .bdg .chip,#mine .bdg .chip{font-size:11px}#oi .nm,#mine .nm{max-width:5em}#oi .who,#mine .who{display:flex;flex-wrap:wrap;gap:0 6px;align-items:baseline;padding-left:6px;flex:1 1 0;min-width:0;line-height:1.2}#oi .dl,#mine .dl{font-size:16px}
+ #felt::before{top:12%;bottom:34%;left:2%;right:26%}
  /* 結果の板が画面の下にはみ出して「次の局」「やめてトップへ」が押せなかった：高さを画面に収め、ボタンの段を板の下に貼りつける */
  #res{max-height:calc(100dvh - 16px);overflow:auto;padding-top:8px}#res h2{font-size:22px}#res td{padding:2px}
  #res .btns{position:sticky;bottom:-14px;margin:8px -16px -14px;padding:8px 16px 14px;background:#ffe9c2;z-index:1}
@@ -588,7 +595,7 @@ function drawHand(){
  R.setProperty('--cw',cw+'px');
  R.setProperty('--fw',Math.round(land?Math.min(52,Math.max(30,H*.12)):Math.min(60,Math.max(34,innerWidth*.14),H*.07))+'px');
  R.setProperty('--kw',Math.round(land?Math.min(26,Math.max(16,H*.05)):Math.min(30,Math.max(20,innerWidth*.065),H*.034))+'px');
- R.setProperty('--sw','40px');
+ R.setProperty('--sw','40px');if(land)R.setProperty('--oih',$('#oi').offsetHeight+'px'); // 横：右の帯で、上のボタンを相手の欄のすぐ下に置く
  if(!h.length){el.innerHTML='';return}
  const rows=land||h.length<=6?1:2,per=Math.ceil(h.length/rows),step=Math.min(cw*1.04,per>1?(W-cw-8)/(per-1):cw);
  let html='';
