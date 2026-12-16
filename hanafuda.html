@@ -599,7 +599,7 @@ function recPick(){if(!S||S.turn!=ME)return-1;
  if(S.phase=='pick')return aiPick(S,ME,1);
  if(S.phase=='play'&&S.sel>=0&&matches(S,S.sel).length==2){const hid=hidden(S,ME);let b=-1,bs=-1e9;for(const m of moves(S,ME))if(m.c==S.sel){const v=score1(S,ME,m.c,m.t,hid);if(v>bs){bs=v;b=m.t}}return b}
  if(hintM&&S.phase=='play')return hintM.t>=0?hintM.t:(matches(S,hintM.c)[0]??-1);return-1}
-function hintWhy(m){const g=trial(S,m.c,m.t).got;return g.length?`ヒント：${cname(m.c)}を出すと ${g.filter(x=>x!=m.c).map(cname).join('・')} を取れます`:`ヒント：取れる札が無いので、${cname(m.c)}を場に置くのがよさそうです`}
+function hintWhy(m){const g=trial(S,m.c,m.t).got;return g.length?`${cname(m.c)}を出すと ${g.filter(x=>x!=m.c).map(cname).join('・')} を取れます`:`取れる札が無いので、${cname(m.c)}を場に置くのがよさそうです`}
 function drawField(){
  const el=$('#fd'),ct=canTake(),ak=akSet(),rp=recPick(),a=S.act,nw=a?[a.hc,a.dc].filter(x=>S.field.includes(x)):[];
  const sh=shown();
@@ -628,7 +628,7 @@ function drawAct(){
  if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="rn">${S.mon>=S.months?'もう一度':'次の月'}</button>`:'';return}
  if(S.turn!=ME){a.innerHTML='';return}
  if(S.phase=='koi'){a.innerHTML='';return}
- a.innerHTML=S.phase=='play'?'<button id="bh" class="bl">💡 ヒント</button>':'';
+ a.innerHTML=S.phase=='play'?'<button id="bh" class="ent-hint" aria-label="ヒント" title="ヒント">💡</button>':'';
 }
 function drawMsg(){
  let p=S.kmsg||'',s=''; // 相手が何をしたかは札の動きで見せる（手本に文の案内は無い）
@@ -719,7 +719,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rn')return nextMonth();
  if(S.turn!=ME)return;
- if(b.id=='bh'&&S.phase=='play'){hintM=aiMove(S,ME,1);S.sel=-1;render();$('#ms').innerHTML=`<p><small>${hintWhy(hintM)}</small></p>`;return}
+ if(b.id=='bh'&&S.phase=='play'){hintM=aiMove(S,ME,1);S.sel=-1;render();const t=hintWhy(hintM);window.HUB&&HUB.hint?HUB.hint(t):$('#ms').innerHTML=`<p><small>💡 ${t}</small></p>`;return}
  if((b.id=='ky'||b.id=='kn')&&S.phase=='koi'){S.kmsg=b.id=='ky'?'あなた：こいこい！':'';if(b.id=='ky')banner('こいこい','あなた');mimRec(b.id=='ky');koi(S,ME,b.id=='ky');return go()}
 });
 addEventListener('resize',()=>{if(S)render()});
