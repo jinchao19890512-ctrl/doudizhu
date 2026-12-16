@@ -218,7 +218,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <h3>操作</h3>
  <p>札をタップするか、指でなぞって選びます。「ヒント」を押すたびに、出せる札を順に選びます（1枚は要らない札から。階段は長さ違いも出ます）。</p>
- <p style="opacity:.6;font-size:12px">版 22</p>
+ <p style="opacity:.6;font-size:12px">版 24</p>
  <div class="btns"><button class="sub" id="reset">点数を0に戻す</button><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
@@ -244,7 +244,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（対局の途中なら手札を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs" id="tbs"></div>
- <p style="opacity:.6;font-size:12px">版 22</p>
+ <p style="opacity:.6;font-size:12px">版 24</p>
 </dialog>
 
 <script src="mimic.js"></script>
@@ -465,6 +465,8 @@ function endg(hands,land,last,q,passes,memo,bud){
 // 候補の手ごとに最後まで打ち切ってみて、自分の側が一番多く勝つ手を選ぶ（本当の手札は見ない）
 // 達人（pro）：読む局面を2倍、候補を10手にし、打ち切りの途中で残りが20枚以下になったら endg で読み切る
 // （1000手で読み切れなければ、その打ち切りは最後までふつうに打つ）
+// node（測定）では CPU 時間で数え、PC の混み具合で読みの量が変わらないようにする
+let LT=250;const clk=typeof process=='object'&&process.cpuUsage?()=>{const u=process.cpuUsage();return(u.user+u.system)/1e3}:()=>Date.now();
 function look(S,p,cands,pro){
  const me=p==S.land,h=S.hands[p],out=S.out||[];
  const bot=p==S.land?[]:(S.bottom||[]).filter(x=>!out.includes(x)); // 地主に渡った底札はみんな見ている
@@ -488,7 +490,9 @@ function look(S,p,cands,pro){
  };
  const w=cands.map(()=>0),memo=new Map();
  // 農民は味方の手札も分からないので多めに読む
- for(let n=0;n<(me?12:24)*(pro?2:1);n++){const hs=world();cands.forEach((cs,i)=>{if(run(cs,hs.map(x=>x.slice())))w[i]++})}
+ // 達人は考える時間に上限（PC で 250ms、iPhone で1手0.5秒以内の目安）。少なくとも2通りは読み、過ぎたら読みかけは数えない
+ const t0=clk(),cut=()=>pro&&clk()-t0>LT;
+ for(let n=0;n<(me?12:24)*(pro?2:1);n++){const hs=world(),v=[];for(const cs of cands){if(n>=2&&cut())break;v.push(run(cs,hs.map(x=>x.slice())))}if(v.length<cands.length)break;v.forEach((x,i)=>{if(x)w[i]++})}
  let b=0;w.forEach((x,i)=>{if(x>w[b])b=i});  // 同じ勝ち数なら、よい順で先の手
  return cands[b];
 }
@@ -666,10 +670,14 @@ function bidStep(p,v){
  S.msg=`${nm(S.land)}が地主になりました`;
  go();
 }
-// 人のまね用の裏の計算：このページの LOGIC の部分をそのまま Worker で動かす
-const MW=(()=>{try{const M='//LOGIC-',t=[...document.scripts].map(x=>x.text).find(x=>x.includes(M+'END'));
- const w=new Worker(URL.createObjectURL(new Blob([t.split(M+'START')[1].split(M+'END')[0]+';onmessage=e=>{const{S0,me,rec}=e.data;postMessage({...rec,lv:[0,1,2,3].map(l=>aiPlay(S0,me,l))})}'],{type:'text/javascript'})));
- w.onmessage=e=>{const{nm,...r}=e.data;MIMIC.record('ddz',nm,r)};return w}catch(e){return null}})();
+// 裏の計算：このページの LOGIC の部分をそのまま Worker で動かす。MW＝人のまね用、CW＝CPU の手番（画面を止めない）
+const mkW=(tail,on)=>{try{const M='//LOGIC-',t=[...document.scripts].map(x=>x.text).find(x=>x.includes(M+'END'));
+ const w=new Worker(URL.createObjectURL(new Blob([t.split(M+'START')[1].split(M+'END')[0]+';onmessage=e=>{'+tail+'}'],{type:'text/javascript'})));
+ w.onmessage=on;return w}catch(e){return null}};
+const MW=mkW('const{S0,me,rec}=e.data;postMessage({...rec,lv:[0,1,2,3].map(l=>aiPlay(S0,me,l))})',e=>{const{nm,...r}=e.data;MIMIC.record('ddz',nm,r)});
+let cwJob=0; // 最後に出した計算の番号
+const cwKey=p=>S.bottom.join()+'|'+S.out.length+'|'+p; // 返ってきた時に局面（配り・出た枚数・手番）が変わっていれば捨てる
+const CW=mkW('const{S0,p,lv,id,k}=e.data;postMessage({id,k,cs:aiPlay(S0,p,lv)})',e=>{const{id,k,cs}=e.data,p=S.turn;if(id==cwJob&&S.phase=='play'&&!human(p)&&k==cwKey(p))playStep(p,cs)});
 function playStep(p,cs){
  // 人のまね用：人が選べた手だけ、打つ前の局面で各段の CPU が選ぶ手と比べて数える
  if(p==ME&&human(ME)&&S.phase=='play'&&(!S.last||gen(S.hands[ME],S.last.k).length)){const k=cs&&cls(cs,S.last&&S.last.k),nm0=myName();
@@ -720,7 +728,7 @@ function sched(){
  // 出せる札がなければ、すぐ自動でパス（席に「パス」の吹き出しが出る）
  if(S.turn==ME&&S.phase=='play'&&S.last&&!gen(S.hands[ME],S.last.k).length)timer=setTimeout(()=>{if(S.turn==ME&&S.phase=='play'){S.sel=[];playStep(ME,null)}},300);
 }
-function cpu(){const p=S.turn;if(p<0||human(p)||S.phase=='over')return;if(S.phase=='play')playStep(p,aiPlay(S,p,lvOf(p)));else bidStep(p,aiBid(S,p,lvOf(p)))}
+function cpu(){const p=S.turn;if(p<0||human(p)||S.phase=='over')return;if(S.phase=='play'){if(CW)CW.postMessage({S0:{...S,sel:[]},p,lv:lvOf(p),id:++cwJob,k:cwKey(p)});else playStep(p,aiPlay(S,p,lvOf(p)))}else bidStep(p,aiBid(S,p,lvOf(p)))}
 // 卓の状態を送る。版 v が手元と同じときだけ書く（同時に動いたら先の人が勝ち、負けた側は届いた状態に合わせる）
 function push(){
  if(!ON)return save();
@@ -774,9 +782,9 @@ document.addEventListener('click',e=>{
  if(b.id=='reset'){if(ON)return;S.score=[0,0,0];$('#dr').close();return go()}
  if(b.id=='lob')return lobby();
  if(b.id=='rst'){if(confirm('この対局をやめて、点数も0に戻して最初から配り直しますか？')){S.score=[0,0,0];next()};return}
- if(b.id=='lbc'){saveName();$('#dlb').close();render();return sched()} // 戻した局が CPU の番でも止まらない
+ if(b.id=='lbc'){saveName();$('#dlb').close();const o=!run&&!ON&&loadSt();if(o&&o.phase!='over'){S=o;S.score=loadScore();return go()}render();return sched()} // 戻した局が CPU の番でも止まらない
  if(b.id=='home')return location.href='./';
- if(b.id=='solo'){saveName();$('#dlb').close();leave();const o=loadSt();if(o&&o.phase!='over'){S=o;S.score=loadScore()}else deal();return go()}
+ if(b.id=='solo'){if(canGo()&&!confirm('今の対局をやめて、最初から配り直しますか？（点数はそのまま）'))return;saveName();$('#dlb').close();leave();deal();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rn'||b.id=='bn')return next();
@@ -842,9 +850,11 @@ function drawTables(v,err){
   return`<button data-t="${t}" ${err||full||v===undefined?'disabled':''}><b>卓${t}${full?'（満席）':''}</b><span>${txt}</span></button>`;
  }).join('');
 }
+const canGo=()=>{if(run||ON)return true;const o=loadSt();return!!o&&o.phase!='over'};
 function lobby(){
  $('#nmi').value=myName()=='あなた'?'':myName();
- $('#lbcr').hidden=!(run||ON);// 対局が動いているときだけ閉じて戻れる（起動直後は配っただけで CPU が動かないので閉じさせない）
+ // 続けられる局（動いている局・オンライン・保存した途中の局）があれば主「続ける」を出す。そのとき「1人で対局」は確かめてから最初から配り直す（文字は lobby.js）
+ $('#lbcr').hidden=!canGo();
  if(!$('#dlb').open)$('#dlb').showModal();
  drawTables(undefined);
  fb().then(db=>{lobRef=db.ref('seat');lobRef.on('value',s=>drawTables(s.val()),()=>drawTables(null,'接続できませんでした'))})
