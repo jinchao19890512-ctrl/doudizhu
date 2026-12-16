@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="common.css">
 <style>
 #felt::before{left:6%;right:6%;top:12%;bottom:26%}
-#top .chip{margin-left:auto}
+#top .chip{margin-left:auto}#top button.sm{min-height:44px;min-width:44px} /* lobby.js が ‹ ≡ に作り替える前でも押す所は44px（38回目の門：390×844 で 32px だった） */
 #table{flex:1;position:relative;min-height:0;margin:0 4px}
 /* 幅の狭い iPhone：上の列がボタンで埋まるので、ブラインドは列の下（卓の右上の空き）に重ねる */
 @media(max-width:420px) and (orientation:portrait){#top .chip{position:absolute;right:10px;top:100%;margin-top:4px}#table{margin-top:32px}}
@@ -84,7 +84,7 @@
 .chl .ch{--chw:22px}
 /* 横画面：上のボタンを左上に寄せ、自分の欄を1列に */
 @media (orientation:landscape) and (max-height:560px){
- #top{padding:3px 8px 0}#top button.sm{min-height:28px}#top button.ent-fx,button.ent-fx{min-width:44px;min-height:44px} /* hub-ui の ‹ ≡ は 44px のまま（ui-check で 33×32 だった） */#top .chip{margin-right:52px} /* 右上の「≡」（hub-ui、横は固定）の 50px を空ける */
+ #top{padding:3px 8px 0}#top button.ent-fx,button.ent-fx{min-width:44px;min-height:44px} /* hub-ui の ‹ ≡ は 44px のまま（ui-check で 33×32 だった） */#top .chip{margin-right:52px} /* 右上の「≡」（hub-ui、横は固定）の 50px を空ける */
  #top h1{font-size:15px}
  .rzr{flex:2 1 260px} #rz>button.sm{min-width:44px} /* 横は早押しと額の行を1行に */
  .st .hc{right:auto;left:-12px}
