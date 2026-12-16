@@ -63,14 +63,14 @@
 .exr b{font-size:15px}.exr span{display:block;font-size:13px;color:#4a5a64}
 #mon .exr{grid-template-columns:4.5em auto minmax(0,1fr)}#mon .ex .cd{margin-left:2px}
 @media(max-width:420px){.exr{grid-template-columns:1fr}}
-#res table td:first-child{font-size:13px}#res .yl{margin:0 auto 4px;max-width:15em;font-size:14px}#res .yl div{display:flex;justify-content:space-between;gap:12px;white-space:nowrap}#res td+td,#res .nw{white-space:nowrap}#res,#bs button{word-break:keep-all;overflow-wrap:anywhere} /* 語の途中・数と「点」の間で折らない */
+#res table td:first-child{font-size:13px;text-align:left}#res .yl{margin:0 auto 4px;max-width:15em;font-size:14px}#res .yl div{display:flex;justify-content:space-between;gap:12px;white-space:nowrap}#res td+td,#res .nw{white-space:nowrap}#res,#bs button{word-break:keep-all;overflow-wrap:anywhere} /* 語の途中・数と「点」の間で折らない */
 #mul{display:none}
 .chg{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 18px;border-radius:16px;background:#000c;color:#fff;text-align:center;pointer-events:none;animation:in .3s ease-out}.chg .ex .cd{--w:min(64px,16vw);margin-left:4px}.chg b{font-size:40px;color:#ffd34d;-webkit-text-stroke:1px #5a2a00}.chg span{font-size:15px;font-weight:700}
 #kcv{position:fixed;inset:0;z-index:20;background:#000a}#kcv[hidden]{display:none}body[data-kw=mc] #mc .cd.yk1,body[data-kw=oc] #oc .cd.yk1{position:relative;z-index:21} /* 上がりの役名の間：暗い幕（20）→勝った人の役の札（21）→大きな文字（30）。花札 08dfa67 と同じ */
 .bnr{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;text-align:center;animation:bnr 1.2s ease-out both}
 .bnr b{display:block;font-size:56px;line-height:1.1;color:#ffd34d;-webkit-text-stroke:2px #5a2a00;text-shadow:0 4px 10px #000a}.bnr small{display:block;font-size:16px;color:#fff;text-shadow:0 1px 4px #000}
 @keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
-#res .btns button{min-height:44px} /* 指で押せる高さ */
+#res .btns button{min-height:44px} /* 指で押せる高さ */#res{z-index:25} /* 名札（z2）・取り札の枚数の印より上（花札と同じ） */
 #res .amt{font-size:34px;font-weight:900;text-align:center;margin:4px 0}#res details{margin:4px 0} /* 内訳は箱の中で巻かない（横で倍の行が下に隠れた）。板全体が巻き、ボタンの帯は下に貼りつく */#res summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#6b4a1f} /* 신맞고と同じく、結果は勝敗と点だけ。役の内訳は「くわしく」で開く */
 /* 横画面：左に相手と自分の取り札、右に場、下に手札 */
 @media (orientation:landscape) and (max-height:560px){
@@ -81,7 +81,7 @@
  #hand{grid-area:hand;padding:4px 6px 4px}
  /* 右の帯は行の高さに関わらせない（相手・倍・ボタンは上から、自分は手札の上に置く） */
  #oi,#top,#mine,#mul,#bs{position:absolute;right:6px;width:calc(26% - 10px);z-index:2}
- #oi{top:4px;padding:0 50px 0 0;min-height:0} /* 右上の50px は共通の「≡」のため */#top{left:auto;top:calc(var(--oih,64px) + 10px);display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0}body.ent-L #top{display:none}
+ #oi{top:4px;padding:9px 50px 0 0;min-height:0} /* 右上の50px は共通の「≡」のため。上の9px は名札の「CPU」の印（丸の右上から上へ出る）を画面の中に */#top{left:auto;top:calc(var(--oih,64px) + 10px);display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0}body.ent-L #top{display:none}
  #mine{bottom:calc(var(--cw)*1.64 + 14px)}
  #top h1{display:none}#top button{min-height:40px;padding:0 4px;font-size:12px;min-width:0}
  #mul{display:flex;top:calc(var(--oih,64px) + 8px);align-items:baseline;justify-content:center;gap:6px;padding:0;background:none;color:#ffd36a;font-weight:900;font-size:18px;line-height:1.15;text-shadow:0 1px 2px #000a}#mul:empty{display:none!important}#mul small{font-size:12px;font-weight:800}
@@ -89,8 +89,10 @@
  #oi .dl,#mine .dl{font-size:16px}
  #felt::before{top:12%;bottom:30%;left:2%;right:26%}
  /* 結果の板が画面の下にはみ出して「次の局」「やめてトップへ」が押せなかった：高さを画面に収め、ボタンの段を板の下に貼りつける */
- #res{max-height:calc(100dvh - 16px - var(--rt,45px));overflow:auto;padding-top:8px} /* 板の上端（約45px）の分も引く。引かないと高い板の下のボタンが画面の外へ出た */#res h2{font-size:22px}#res td{padding:2px}
- #res .btns{position:sticky;bottom:-14px;margin:8px -16px -14px;padding:12px 16px 14px;background:linear-gradient(#ffe9c200,#ffe9c2 12px);z-index:1}
+ #res h2{font-size:22px}#res td{padding:2px}
+ /* 板は共通の .hub-bd。横は内訳を2〜3列にして（「あなたの点」は全幅）、倍の行と「あなたの点」まで巻かずに見せる（390 の高さ） */
+ body #res.hub-bd{display:block;width:min(800px,calc(100vw - 120px));padding-top:6px;padding-bottom:8px} /* 左右の120px は共通の「‹」「≡」にかけない分 */#res h2,#res h2+.sub,#res .amt{display:inline-block;vertical-align:baseline;margin:0 6px}#res .amt{font-size:28px;line-height:1.2}#res summary{display:none}/* 見出し・点は1行（「場を見る」は共通の決まりどおり下の段） */
+ #res table,#res tbody{display:block}#res tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));column-gap:16px}#res tr{display:flex;justify-content:space-between;align-items:baseline;gap:6px;line-height:1.25;border-bottom:1px dashed #3a240822}#res tr td{border:0}#res tr.tot{grid-column:1/-1}#res tr.tot~tr{grid-column:auto} /* 最初のポクと通算は横に並べる */#res .btns{margin-top:4px}
  body #res button.ent-top{min-height:44px}
  /* 2枚から選ぶ間だけ、候補の札を大きく（横では場の札が 24×39px と小さい） */
  #fl .op .cd.hl{transform:scale(1.25);z-index:3;position:relative}
@@ -113,7 +115,7 @@
   <div id="act"><div id="mine"></div><div id="bs"></div></div>
   <div id="hand"></div>
  </section>
- <div id="kcv" hidden></div><div id="res" hidden></div>
+ <div id="kcv" hidden></div><div id="res" class="hub-bd" hidden></div>
 </div>
 
 <dialog id="dr">
@@ -127,7 +129,7 @@
  <h3>役と点</h3>
  <div id="exl"></div>
  <h3>ゴーとストップ</h3>
- <p>7点以上になったら選びます。ストップならその点で上がり。ゴーなら続け、もっと点を増やしてからまた選びます（点が増えないうちは選べません）。ゴー1回で＋1点、2回で＋2点、3回で（点＋3）×2、4回で（点＋4）×4…と増えます。ゴーした後に相手に上がられると「고박」で払う点が2倍です。</p>
+ <p>7点以上になったら選びます。ストップならその点で上がり。ゴーなら続け、もっと点を増やしてからまた選びます（点が増えないうちは選べません）。ゴー1回で＋1点、2回で＋2点、3回で（点＋3）×2、4回で（点＋4）×4 のように増えます。ゴーした後に相手に上がられると「고박」で払う点が2倍です。</p>
  <h3>倍になること（上がった時）</h3>
  <ul>
   <li><b>피박</b>：かすで点を取って上がり、相手のかすが1〜7枚分 → ×2（0枚なら付かない）</li>
@@ -639,7 +641,7 @@ function drawRes(){if(!S)return; // オンラインへ移る間（S=null）に�
  const k=JSON.stringify([R.w,R.pay,S.score]);if(el.dataset.k==k)return;el.dataset.k=k;
  if(R.w<0){el.innerHTML=`<h2>流れ（나가리）</h2><p class="sub">誰も上がらないまま札がなくなりました。次の局は点が${Math.min(S.nag*2,8)}倍です</p><div class="btns"><button id="rv" class="sm">場を見る</button><button class="ent-top" id="rq">やめる</button><button class="go" id="rn">次の局</button></div>`;return}
  const win=R.w==ME,bd=S.bon?S.bon[ME]-S.bon[1-ME]:0;
- el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利！':'敗北…'}</h2>
+ el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利！':'敗北'}</h2>
  ${R.rows[0]&&/^총통/.test(R.rows[0][0])?'':`<p class="sub" style="font-weight:800">${win?'あなた':nm(R.w)}が${R.stop?'ストップして':''}上がり</p>`}
  ${R.rows[0]&&/^총통/.test(R.rows[0][0])?(()=>{const m=cntM(S.hands[R.w]).indexOf(4);return`<p class="sub" style="font-weight:800">総統（手に同じ月の札4枚）で${win?'あなた':nm(R.w)}の勝ち</p><div class="ex" style="justify-content:center">${S.hands[R.w].filter(c=>mo(c)==m).map(c=>card(c)).join('')}</div>`})():''}
  <p class="amt" style="color:${win?'#d9661f':'#2554b8'}">${sgn((win?R.pay:-R.pay)+bd)}点</p>
