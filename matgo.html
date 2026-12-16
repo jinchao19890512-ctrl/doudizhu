@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="common.css">
 <style>
 /* 花札は縦長（976×1600）。絵が無いときは月と種類の文字が見える */
-.cd{height:calc(var(--w)*1.64);overflow:hidden;background:#f6efe2}
+.cd{height:calc(var(--w)*1.64);overflow:hidden;background:#f6efe2}.cd.ak{position:relative}.cd.ak::after{content:"役";position:absolute;top:2px;right:2px;z-index:2;min-width:18px;height:18px;border-radius:9px;background:#e8433a;color:#fff;font:800 11px/18px sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
 .cd span{visibility:hidden;position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:calc(var(--w)*.24);font-weight:800;line-height:1.15;color:#5a2a10}
 .cd img{position:absolute;inset:0;object-fit:cover}
 .cd.hl{box-shadow:0 0 0 3px #ffd34d,0 0 14px #ffd34d;cursor:pointer;position:relative;z-index:3} /* 選べる札は重なりの上に出し、全体を押せるようにする */
@@ -515,7 +515,7 @@ function render(){
  // 場：月ごとにまとめる。選んだ手札と同じ月（めくった札で選ぶときはその候補）を光らせる
  const hlM=S.phase=='pick2'&&S.turn==ME?-1:sel!=null?mo(sel):-2,hlSet=S.phase=='pick2'&&S.turn==ME?S.pend.g:[];
  const by={};for(const c of S.floor)(by[mo(c)]=by[mo(c)]||[]).push(c);
- $('#fl').innerHTML=Object.keys(by).sort((a,b)=>a-b).map(m=>`<div class="mg${by[m].filter(c=>mo(c)==hlM||hlSet.includes(c)).length>1&&(hlSet.length||needPick(sel))?' op':''}">${by[m].map(c=>card(c,(mo(c)==hlM||hlSet.includes(c)?'hl ':'')+(c==S.flip?'nw':''))).join('')}</div>`).join('');
+ AK=akSet();$('#fl').innerHTML=Object.keys(by).sort((a,b)=>a-b).map(m=>`<div class="mg${by[m].filter(c=>mo(c)==hlM||hlSet.includes(c)).length>1&&(hlSet.length||needPick(sel))?' op':''}">${by[m].map(c=>card(c,(mo(c)==hlM||hlSet.includes(c)?'hl ':'')+(c==S.flip?'nw ':'')+(AK.has(c)?'ak':''))).join('')}</div>`).join('');
  // めくった札は取る札を選ぶ間だけ山の横に残す。行き先が決まったら山から行き先へ動かして見せ、欄には残さない（定番アプリと同じ）
  const waitF=S.phase=='pick2'&&S.pend?S.pend.f:null;
  $('#dk').innerHTML=`<div class="bk" style="--sw:var(--fw)"></div>山 ${S.deck.length}${waitF!=null?`<div style="margin-top:4px">めくった札</div>${card(waitF)}`:''}`;
@@ -626,6 +626,8 @@ function drawAct(){
  }
  a.innerHTML=h.join('');
 }
+// あと1枚で自分の新しい役になる札（手札と場）。花札 b05bd9e の akSet と同じ形
+let AK=new Set();const akSet=()=>{if(!S||S.phase=='over'||S.turn<0)return new Set();const C=S.caps[ME],had=new Set(yk(C)),r=new Set();for(const x of[...S.hands[ME],...S.floor])if(yk(C.concat(x)).some(n=>!had.has(n)))r.add(x);return r};
 function drawHand(){
  const el=$('#hand'),h=S.hands[ME].slice().sort((a,b)=>a-b),W=el.clientWidth||320,land=innerWidth>innerHeight,H=innerHeight;
  const cw=Math.round(land?Math.min(64,Math.max(36,H*.15),(W-10)/10.6):Math.min(72,Math.max(40,innerWidth*.18),H*.09));
@@ -637,7 +639,7 @@ function drawHand(){
  if(!h.length){el.innerHTML='';return}
  const rows=land||h.length<=6?1:2,per=Math.ceil(h.length/rows),step=Math.min(cw*1.04,per>1?(W-cw-8)/(per-1):cw);
  let html='';
- for(let i=0;i<rows;i++)html+=`<div class="row">${h.slice(i*per,(i+1)*per).map((id,j)=>card(id,(sel==id?'up ':'')+(S.turn==ME&&S.phase=='play'&&S.floor.some(x=>mo(x)==mo(id))?'mt':'')).replace('class="cd',`style="margin-left:${j?step-cw:0}px" class="cd`)).join('')}</div>`;
+ for(let i=0;i<rows;i++)html+=`<div class="row">${h.slice(i*per,(i+1)*per).map((id,j)=>card(id,(sel==id?'up ':'')+(S.turn==ME&&S.phase=='play'&&S.floor.some(x=>mo(x)==mo(id))?'mt ':'')+(AK.has(id)?'ak':'')).replace('class="cd',`style="margin-left:${j?step-cw:0}px" class="cd`)).join('')}</div>`;
  el.innerHTML=html;
 }
 function drawRes(){
