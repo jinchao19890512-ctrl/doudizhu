@@ -548,7 +548,7 @@ const YKV={'五光':'goko','四光':'shiko','雨四光':'ameshiko','三光':'san
 let SK=null;function sfx(){const o=SK,k=SK={y:[0,1].map(q=>yaku(S.caps[q]).map(x=>x[0])),kk:S.koi.slice(),h:S.mon+'|'+S.od,hd:S.hands[0].length+S.hands[1].length,dk:S.deck.length,t:S.turn,ph:S.phase,r:S.res&&S.res.k};if(!o)return;
  if(k.h!=o.h)return SND.play('deal');
  if(k.h==o.h){const kp=[0,1].find(q=>k.kk[q]>o.kk[q]),yp=[0,1].find(q=>k.y[q].some(x=>!o.y[q].includes(x)));if(kp!=null)SND.say('koikoi','ja',kp);else if(k.r&&k.r!=o.r&&o.ph=='koi'&&S.res.w>=0)SND.say('shoubu','ja',S.res.w);else if(yp!=null)SND.say(YKV[k.y[yp].filter(x=>!o.y[yp].includes(x)).pop()],'ja',yp)}
- if(k.r&&k.r!=o.r)return S.res.w>=0&&setTimeout(()=>SND.play(S.res.w==ME?'win':'lose'),700);
+ if(k.r&&k.r!=o.r){const n=S.res.w==ME?'win':'lose';return S.res.w>=0&&setTimeout(()=>SND.play(n),700)}
  if(k.ph=='koi'&&o.ph!='koi')SND.play('yaku');else if(k.hd<o.hd)SND.play('play');else if(k.dk<o.dk)SND.play('draw');
  if(k.t==ME&&k.ph=='play'&&(o.t!=ME||o.ph!='play'))setTimeout(()=>SND.play('turn'),250)}
 // 札の動き（手本どおり各段0.4秒）：描き直す前の位置を覚え、動いた札の写しを前の位置から新しい位置へ動かす。相手の手札から出た札は相手の裏の列から、めくった札は山から
