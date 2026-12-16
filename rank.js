@@ -57,6 +57,7 @@ function live2(game,nm,on,S,b){
  try{
  if(!(nm=okNm(nm))||document.querySelector('dialog#dlb[open]'))return; // 遊ぶ前の画面の裏の配りは数えない
  const lv=lvNow();
+ const o0=ld(OP,{}),r0=o0[game];if(on&&S.rk&&r0&&r0.id==S.rk&&r0.ch){delete o0[game];sv(OP,o0);delete S.rk} // 卓に座る前の仮の1人の配りと同じ入れ物でオンラインが始まった：1人の覚えは負けにせず捨て、オンラインの局として覚え直す（点検役の指摘）
  if(S.rk&&S.rk==seen[game]){ // 同じ局：1人対局で段が変わったら、その局は数えない
   const o=ld(OP,{}),r=o[game];if(r&&r.id==S.rk&&!r.ch){quit(o);beat(o,game,nm,0,b);sv(OP,o);return} // オンラインで始まった局の続き
   if(!on){if(r&&r.id==S.rk&&r.ch&&!r.x&&r.lv!=lv){r.x=1;sv(OP,o)}else if(r&&r.id==S.rk&&b>0&&r.b!=b){r.b=b;sv(OP,o)}}
