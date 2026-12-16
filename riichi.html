@@ -780,8 +780,10 @@ function render(){
  }
  const di=doraInd(S);
  $('#info').innerHTML=$('#mid').innerHTML=`<div class="rd">${RND(S)}</div><small>${S.honba}本場　供託${S.kyotaku}</small><small>残り ${S.live.length}枚</small><div class="dr">${[0,1,2,3,4].map(i=>tile(i<di.length?di[i]:-1)).join('')}</div><small>ドラ表示</small>`;
- drawHand();drawMsg();drawRes();drawAux();fit();
+ drawHand();drawMsg();drawRes();drawAux();fit();placeAux();
 }
+// 横：左の縁の補助（#aux）は縦の真ん中。低い画面では左上の局の箱（#info）に掛かるので、その下まで下げる（ui-check：667×375 で 104×14px 重なっていた）
+function placeAux(){const a=$('#aux');a.style.top='';a.style.transform='';if(!document.body.classList.contains('land'))return;const ib=$('#info').getBoundingClientRect().bottom+6,r=a.getBoundingClientRect();if(r.top<ib){a.style.top=ib+'px';a.style.transform='none'}}
 // 縦画面：案内とボタンが折り返して手牌に掛かるときは、その分だけ卓を縮める
 function fit(){
  if(innerWidth>innerHeight)return;
@@ -840,7 +842,7 @@ function drawMsg(){
  }else if(my){
   const o=turnOpts(S,ME);
   if(kpick){m='どれをカンしますか？';b=o.kan.map((x,i)=>`<button data-k="${i}" class="cp">${x.t=='ankan'?'暗槓':'加槓'} ${tile(x.k*4+1)}</button>`).join('')+`<button class="bl" id="kx">やめる</button>`}
-  else if(rmode){m='立直：捨てる牌をタップ';s=sel!=null?waitBoard(S.hands[ME].filter(x=>x!=sel)):'明るい牌を捨てるとテンパイです';b=`<button class="go" id="dc" ${sel==null?'disabled':''}>捨てる</button><button class="bl" id="rx">やめる</button>`}
+  else if(rmode){m='立直：捨てる牌をタップ';s=sel!=null?waitBoard(S.hands[ME].filter(x=>x!=sel)):'明るい牌を捨てるとテンパイです';b=`<button class="go" id="dsc" ${sel==null?'disabled':''}>捨てる</button><button class="bl" id="rx">やめる</button>`}
   else{
    const B=[];
    if(o.tsumo)B.push(`<button class="go" id="ts">ツモ</button>`);
@@ -849,7 +851,7 @@ function drawMsg(){
    if(o.kita)B.push(`<button id="kt">北を抜く</button>`);
    if(o.kyuu)B.push(`<button id="ky">九種九牌で流す</button>`);
    if(S.riichi[ME]&&(o.tsumo||o.kan.length||o.kita))B.push(`<button class="bl" id="sk">スキップ</button>`);
-   if(!S.riichi[ME])B.push(`<button class="go" id="dc" ${sel==null?'disabled':''}>捨てる</button>`); // 四川と同じ：牌を選ぶまで押せない。2回タップでも捨てられる
+   if(!S.riichi[ME])B.push(`<button class="go" id="dsc" ${sel==null?'disabled':''}>捨てる</button>`); // 四川と同じ：牌を選ぶまで押せない。2回タップでも捨てられる
    b=B.join('');
    m=S.riichi[ME]?'リーチ中':'あなたの番です';
    s=o.tsumo?'ツモでアガれます':S.riichi[ME]?'引いた牌は自動で捨てます':sel!=null?'もう一度タップで捨てます':S.drawn==null?'鳴いたので1枚捨てます':'捨てる牌をタップ';
@@ -901,7 +903,7 @@ function drawRes(){
 function go(){run=1;clearTimeout(timer);push();render();sched()}
 function push(){if(ON&&ON.T)ON.T.push(S);else if(!ON)ls('riichi-st',JSON.stringify(S))}
 let AUX={};try{AUX=JSON.parse(ls('riichi-aux'))||{}}catch(e){}
-function drawAux(){$('#auxb').classList.toggle('on',!!(AUX.ag||AUX.nc||AUX.tg));for(const b of document.querySelectorAll('#aux button'))b.classList.toggle('on',!!AUX[b.dataset.x]),b.setAttribute('aria-pressed',!!AUX[b.dataset.x])}
+function drawAux(){const rs=!$('#res').hidden;$('#auxb').hidden=rs;if(rs)$('#aux').classList.remove('op'); /* 結果の板が出ている間は補助を出さない（縦で「補助」が板の やめる・場を見る に重なっていた。ui-check） */$('#auxb').classList.toggle('on',!!(AUX.ag||AUX.nc||AUX.tg));for(const b of document.querySelectorAll('#aux button'))b.classList.toggle('on',!!AUX[b.dataset.x]),b.setAttribute('aria-pressed',!!AUX[b.dataset.x])}
 // 補助：自動和了＝ロン・ツモできるとき自動でアガる／鳴きなし＝ポン・チー・カンの確認を出さない（ロンは聞く）／ツモ切り＝引いた牌をそのまま切る（ツモ・カン・北・九種九牌ができるときは止まる）
 function auxStep(){
  if(S.phase=='call'&&S.ask&&S.ask[ME]&&S.ans[ME]===undefined){
@@ -958,7 +960,7 @@ document.addEventListener('click',e=>{
  if(!S&&!e.target.closest('dialog,#lob,#rules,#kpb'))return; // 卓に座って最初の状態が届くまで、盤のボタン・札は押せない
  const t=e.target.closest('#hand>.tl');if(t)return tapTile(+t.dataset.id);
  if(e.target.closest('#auxb'))return $('#aux').classList.toggle('op');
- if(e.target.closest('#auxc')){const f=$('#aux').classList.toggle('fold');$('#auxc').textContent=f?'▶':'◀';return}
+ if(e.target.closest('#auxc')){const f=$('#aux').classList.toggle('fold');$('#auxc').textContent=f?'▶':'◀';placeAux();return}
  if(!e.target.closest('#aux'))$('#aux').classList.remove('op');
  {const x=e.target.closest('#aux button');if(x){AUX[x.dataset.x]=!AUX[x.dataset.x];ls('riichi-aux',JSON.stringify(AUX));drawAux();return sched()}}
  const b=e.target.closest('button');if(!b)return;
@@ -983,7 +985,7 @@ document.addEventListener('click',e=>{
  const o=turnOpts(S,ME);
  if(b.id=='ts'){sel=null;mimRec('tsumo');agari(S,ME,-1,S.drawn,0);return go()}
  if(b.id=='ri'){rmode=1;sel=null;return render()}
- if(b.id=='dc'){if(sel!=null)tapTile(sel);return}
+ if(b.id=='dsc'){if(sel!=null)tapTile(sel);return} // ルールの板の「閉じる」(#dc) と id が同じで、捨てるを押すと板を閉じる処理に吸われて捨てられなかった
  if(b.id=='rx'){rmode=0;sel=null;return render()}
  if(b.id=='kn'){if(o.kan.length==1)return doKan(o.kan[0]);kpick=1;return render()}
  if(b.id=='kx'){kpick=0;return render()}
