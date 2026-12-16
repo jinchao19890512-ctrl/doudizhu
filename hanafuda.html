@@ -237,7 +237,7 @@ function newRound(R){
  let d;
  for(;;){d=shuf(ALL.slice());const f=d.slice(16,24),c=Array(12).fill(0);f.forEach(x=>c[mon(x)]++);if(!instant(f))break} // 場に同じ月4枚・くっつき（2枚×4組）なら配り直す
  R.hands=[sortC(d.slice(0,8)),sortC(d.slice(8,16))];R.field=d.slice(16,24);R.deck=d.slice(24);
- R.caps=[[],[]];R.koi=[0,0];R.base=[0,0];R.no=[0,0];R.turn=R.oya;R.phase='play';R.drawn=-1;R.act=null;R.res=null;
+ R.caps=[[],[]];R.koi=[0,0];R.base=[0,0];R.turn=R.oya;R.phase='play';R.drawn=-1;R.act=null;R.res=null;
  dealt(R);
 }
 // 配った手札の手四・くっつき：片方だけなら6点で上がり、2人ともなら得点なしで流れ
@@ -256,7 +256,6 @@ function take(R,p,c,t){
 }
 function playHand(R,p,c,t){
  R.hands[p]=R.hands[p].filter(x=>x!=c);
- if(R.no&&!matches(R,c).length)for(const f of R.field)R.no[p]|=1<<mon(f); // 合わせずに捨てた＝場にある月の札は持っていない見込み（達人が使う）
  R.act={p,hc:c,hg:take(R,p,c,t).filter(x=>x!=c),dc:-1,dg:[]};
  R.phase='draw';
 }
@@ -367,15 +366,13 @@ function aiKoi(R,p,lv){
 }
 // 上級・達人：見えない札を相手の手札と山に配り直した「ありうる局面」を何通りも作り、
 // 候補（達人の手は中級の評価の上位4手、上級・達人の拾いは2枚、こいこいは続けた場合）ごとに最後まで（両者中級の打ち方で）打ち切って、自分の点の平均が一番高い手を選ぶ（本当の手札と山の順は見ない）
-// 達人（lv3）はさらに、相手が合わせずに捨てた月の札を相手の手札に配らない（推し量り）
+// 推し量り（相手が合わせずに捨てた月の札を相手の手札に配らない）はやめた：合う札があっても捨てられるので外れ、同じ配り150組で 達人−上級 +0.51→+1.18 になった
 let MCN=80,MCT=250; // MCT＝1回の読みの時間の上限（ms）。少なくとも2通りは読む
 function mc(R,p,cands,apply,raw,lv){
  const o=1-p,hid=hidden(R,p),nh=R.hands[o].length,sum=cands.map(()=>0),N=(raw?2:1)*MCN;
- const no=lv>2&&R.no?R.no[o]:0,ok=hid.filter(x=>!(no>>mon(x)&1)),ng=hid.filter(x=>no>>mon(x)&1);
  const t0=Date.now();let n=0;
  for(;n<N&&(n<2||(Date.now()-t0)*(n+1)/n<MCT);n++){
-  let u;
-  if(no&&ok.length>=nh){const a=shuf(ok.slice());u=a.slice(0,nh).concat(shuf(a.slice(nh).concat(ng)))}else u=shuf(hid.slice());
+  const u=shuf(hid.slice());
   const oh=u.slice(0,nh),dk=u.slice(nh);
   const add=[];
   for(const m of cands){
