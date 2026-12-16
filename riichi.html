@@ -253,6 +253,7 @@ body.land #bs{gap:6px}body.land #bs button{min-width:0;padding-left:10px;padding
  <div class="lvs tbs" id="tbs"></div>
 </dialog>
 <script src="net.js"></script>
+<script src="sound.js"></script>
 <script src="mimic.js"></script>
 <script src="rank.js"></script>
 <script>
@@ -856,8 +857,15 @@ const meldsHTML=q=>{const M=S.melds[q],j=S.last&&M.length&&M[M.length-1].ids[0]=
 const kitaHTML=q=>S.kita&&S.kita[q].length?`<span class="mld">${S.kita[q].map(x=>tile(x,'',1)).join('')}</span>`:'';
 const sgn=v=>(v>0?'＋':v<0?'−':'±')+Math.abs(v);
 
+// 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
+let SK=null;function sfx(){if(!S.dead)return;const o=SK,k=SK={h:S.dead[0]+'|'+S.dead[13],rv:S.river.reduce((a,r)=>a+r.length,0),lv:S.live.length,sh:S.shout?S.shout.p+S.shout.txt:'',t:S.turn,ph:S.phase,r:S.res&&S.res.k};if(!o)return;
+ if(k.h!=o.h)return SND.play('deal');
+ if(k.r&&k.r!=o.r){const d=S.res.d&&S.res.d[ME];return SND.play(d>0?'win':d<0?'lose':S.res.t=='agari'?'yaku':'pass')}
+ if(k.sh&&k.sh!=o.sh)SND.play('yaku');else if(k.rv>o.rv)SND.play('play');else if(k.lv<o.lv&&S.turn==ME)SND.play('draw');
+ if(k.t==ME&&k.ph=='turn'&&(o.t!=ME||o.ph!='turn'))setTimeout(()=>SND.play('turn'),250)}
 function render(){
  if(!S)return;
+ sfx();
  layout();
  $('#lvb').textContent=lvLabel();
  if(S.n==3){for(const x of['#r2','#l2','#c2'])$(x).innerHTML='';$('#b2').hidden=true;$('#c2').className='cor';$('#l2').className='sl'}
