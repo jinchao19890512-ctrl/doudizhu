@@ -513,6 +513,7 @@ function render(){
   if(S.tp==ME&&HINT&&HINT.k==hkey())sub='ヒント：'+HINT.t;
   else if(S.ins[ME]&&!S.la)sub='インシュランスは外れました（ディーラーはブラックジャックではありません）';
   else if(S.tp==ME&&S.hand<=3){const L=legal(S,ME);sub='ヒット＝もう1枚引く<br>スタンド＝ここで止める'+(L.dbl?'<br>ダブル＝2倍賭けて1枚引く':'')+(L.split?'<br>スプリット＝2つの手に分ける':'')+(L.sur?'<br>サレンダー＝半額で降りる':'')}
+ if(PRAC&&S.tp==ME&&!(HINT&&HINT.k==hkey())){const bt=bustTx(S.hands[ME][S.th].c);if(bt)sub=(sub?sub+'<br>':'')+'練習：'+bt}
  }else if(ph=='dealer'){msg='ディーラーの番です';sub=S.rev?'16 以下は引き、17 以上で止まります':''}
  else{
   const n=me?R.net[ME]:0;
@@ -560,12 +561,15 @@ function drawCtl(){
  }
  el.innerHTML=`<p class="wait">${!me?'このハンドは見ています':ph=='bet'?'配るのを待っています':ph=='ins'?'ほかの人がインシュランスを決めています':ph=='play'?(S.tp<ME?'自分の番を待っています':'ほかの人の番です'):'ディーラーが引いています'}</p>`;
 }
+// ヒットでバーストする確率（まだ見えていない札＝山＋ディーラーの伏せ札から。ソフトの手は1枚でバーストしない）。ポーカーの「勝率 ○%」に当たる目安
+function bustP(cs){const{t,soft}=tot(cs);if(soft||t<12)return 0;const u=S.shoe.concat(S.rev?[]:S.dl.slice(1));if(!u.length)return 0;return Math.round(u.filter(c=>t+(val(c)==11?1:val(c))>21).length/u.length*100)}
+const bustTx=cs=>{const p=bustP(cs);return p?`ヒットでバーストする確率 ${p}%`:''};
 function hint(){
  if(S.phase=='ins'){HINT={k:hkey(),a:'n',t:'入らない（基本戦略ではインシュランスは損です）'};return render()}
  const L=legal(S,ME);if(!L)return;
  const h=S.hands[ME][S.th],a=basic(h.c,S.dl[0],L),c=chart(h.c,S.dl[0],L);
  const why={D:'（ダブルできないのでヒット）',X:'（ダブルできないのでスタンド）',R:'（サレンダーできないのでヒット）'}[c];
- HINT={k:hkey(),a,t:ACT[a]+(a!={D:'d',X:'d',R:'r'}[c]&&why?why:'')+`　あなた ${ttx(h.c)} 対 ディーラー ${val(S.dl[0])==11?'A':val(S.dl[0])}`};
+ HINT={k:hkey(),a,t:ACT[a]+(a!={D:'d',X:'d',R:'r'}[c]&&why?why:'')+`　あなた ${ttx(h.c)} 対 ディーラー ${val(S.dl[0])==11?'A':val(S.dl[0])}`+(bustTx(h.c)?'<br>'+bustTx(h.c):'')};
  render();
 }
 // 自分の操作 f を状態にかける。卓で同時に書いて負けたときは送り直さない（net.js が押した人に「もう一度」と知らせる。新しい局面ではその操作が出せないことがある）
