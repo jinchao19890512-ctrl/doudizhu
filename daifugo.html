@@ -589,8 +589,9 @@ function drawHand(){
  const fit=()=>{if(!land)return;const f=Math.round(Math.min(76,Math.max(36,innerHeight*.19),($('#fz').clientHeight-22)/1.42));if(f+'px'!=rs.getPropertyValue('--fw')){rs.setProperty('--fw',f+'px');fkey=null;drawField()}};
  const n=h.length;if(!n){el.innerHTML='';return fit()}
  const got=S.out.length?[]:S.gv.filter(g=>g.t==ME).flatMap(g=>g.cs);
- const maxPer=Math.max(1,Math.floor((W-cw-8)/(land?24:18))+1),rows=Math.ceil(n/maxPer),per=Math.ceil(n/rows);
- const step=Math.min(cw*(land?.8:.62),per>1?(W-cw-8)/(per-1):cw); // 横は闘地主と同じく幅いっぱいに広げる
+ // 段の数と重なりは共通部品 HUB.handRows（闘地主の式：重なり30px 以上、足りなければ2段）。横は1段で幅いっぱいに広げる
+ const hr=window.HUB&&HUB.handRows?HUB.handRows(n,W,cw):{rows:1,per:n},rows=hr.rows,per=hr.per;
+ const step=Math.min(cw*(land?.8:.62),per>1?(W-cw-8)/(per-1):cw);
  let html='';
  for(let i=0;i<rows;i++)html+=`<div class="row">${h.slice(i*per,(i+1)*per).map((id,j)=>card(id,(S.sel.includes(id)?'up ':'')+(got.includes(id)?'nw':'')).replace('class="cd',`style="margin-left:${j?step-cw:0}px" class="cd`)).join('')}</div>`;
  el.innerHTML=html;fit();
