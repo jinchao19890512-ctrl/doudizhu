@@ -43,19 +43,22 @@ function bgOn(){
  tick();bg={out,iv:setInterval(tick,250)};
 }
 function bgOff(){if(!bg)return;clearInterval(bg.iv);bg.out.disconnect();bg=null}
-// ≡ のメニュー：上の列（#top）の右端。板の外を押すと閉じる
+// ≡ に足す2項目。hub-ui の共通の ≡（HUB.menu(名前, 関数)）があればそこへ入れる。押すと切り替えて、新しい名前を返す
+const set=(k,v)=>{localStorage.setItem(K[k],v?'1':'0');if(k=='bgm')v?bgOn():bgOff();else if(v)play('play')};
+const ITEMS=[['se','効果音'],['bgm','音楽']].map(([k,t])=>{const name=()=>`${t}：${on(k)?'オン':'オフ'}`;return{name,fn:()=>{set(k,!on(k));return name()}}});
+// shortcut: HUB.menu が無い版では自前の ≡ を出す。lobby.js の ≡ が全ゲームに入ったら menu() を消す
 function menu(){
+ if(window.HUB&&HUB.menu){for(const i of ITEMS)HUB.menu(i.name(),i.fn);return}
  const top=document.getElementById('top');if(!top||document.getElementById('sndm'))return;
  const b=document.createElement('button');b.className='sm';b.id='sndm';b.type='button';b.textContent='≡';b.setAttribute('aria-label','メニュー');b.style.marginLeft='auto';
  const p=document.createElement('div');p.id='sndp';p.hidden=true;
  p.innerHTML='<label><input type="checkbox" data-k="se"> 効果音</label><label><input type="checkbox" data-k="bgm"> 音楽</label>';
  const st=document.createElement('style');st.textContent='#sndp{position:absolute;right:8px;top:100%;z-index:60;background:#fff;color:#14212c;border-radius:14px;box-shadow:0 6px 24px #0006;padding:6px 14px;min-width:150px}#sndp label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer}#sndp input{width:22px;height:22px;margin:0}';
  document.head.appendChild(st);top.append(b,p);
- for(const i of p.querySelectorAll('input')){i.checked=on(i.dataset.k);i.onchange=()=>{localStorage.setItem(K[i.dataset.k],i.checked?'1':'0');
-  if(i.dataset.k=='bgm')i.checked?bgOn():bgOff();else if(i.checked)play('play')}}
+ for(const i of p.querySelectorAll('input')){i.checked=on(i.dataset.k);i.onchange=()=>set(i.dataset.k,i.checked)}
  b.onclick=e=>{e.stopPropagation();p.hidden=!p.hidden};
  document.addEventListener('pointerdown',e=>{if(!p.hidden&&!p.contains(e.target)&&e.target!==b)p.hidden=true},true);
 }
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',menu);else menu();
-window.SND={play};
+window.SND={play,menu:ITEMS};
 })();
