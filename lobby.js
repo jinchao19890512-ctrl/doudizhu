@@ -226,8 +226,14 @@ solo.addEventListener('click',e=>{const r=document.getElementById('rst');
   HUB.ask(q?(nm?`強さ「${nm}」で：${q}`:q):nm?`今の対局をやめて、強さ「${nm}」で最初から配り直しますか？`:'今の対局をやめて、最初から配り直しますか？',nm?'配り直す（新しい強さで）':'配り直す','このまま続ける').then(ok=>{if(!ok){const lb=lbcr.querySelector('button');if(lb)lb.click();return} /* このまま続ける＝入口の板も閉じて対局に戻る（大富豪の担当） */if(nm){nextLv='';setLv(nm)}d.close();const c0=window.confirm;window.confirm=()=>true;HUB._yes=1;try{r.click()}finally{window.confirm=c0;HUB._yes=0}})},true);
 // ── 押しても何も起きないときの理由（各ゲームの tap の頭で HUB.why('相手の番です') のように呼ぶ）──
 let whyT=0,whyE=null;
+// 説明の1行は、札・ボタン・文字に重ならない高さへ（上の列の下→元の 70% の所→上から順に。全部ふさがっていれば重なりが一番少ない所）。BJ の自分の札に重なっていた（BJ の担当）
+const whyAt=()=>{const H=innerHeight,w=whyE.offsetWidth,h=whyE.offsetHeight,x=(innerWidth-w)/2; // 札・ボタン・文字の四角を集め、重なる面積が一番小さい高さ（0 なら上の列の下から先に見つかった所）
+ const R=[...document.querySelectorAll('body *')].filter(e=>e!==whyE&&(e.matches('button,a,input,select,img,canvas,svg,.cd,.tl')||[...e.childNodes].some(c=>c.nodeType==3&&c.data.trim()))&&e.checkVisibility&&e.checkVisibility({opacityProperty:true,visibilityProperty:true})).map(e=>e.getBoundingClientRect()).filter(b=>b.width*b.height>0&&b.right>x&&b.left<x+w);
+ const hit=y=>R.reduce((n,b)=>n+Math.max(0,Math.min(b.right,x+w)-Math.max(b.left,x))*Math.max(0,Math.min(b.bottom,y+h)-Math.max(b.top,y)),0);
+ const ys=[56,Math.round(H*.7-h)];for(let y=56;y<=H-h-8;y+=8)ys.push(y);let b=ys[0],bn=1/0;for(const y of ys){const n=hit(y);if(n<bn){bn=n;b=y;if(!n)break}}
+ whyE.style.top=b+'px';whyE.style.bottom='auto'};
 window.HUB=Object.assign(window.HUB||{},{why(t,ms=1400){if(!whyE){whyE=mk('div','ent-why');whyE.setAttribute('role','status');document.body.appendChild(whyE)}
- whyE.textContent=t;whyE.classList.add('on');clearTimeout(whyT);whyT=setTimeout(()=>{whyE.classList.remove('on');whyT=setTimeout(()=>whyE.textContent='',200)},ms);return false}});
+ whyE.textContent=t;whyAt();whyE.classList.add('on');clearTimeout(whyT);whyT=setTimeout(()=>{whyE.classList.remove('on');whyT=setTimeout(()=>whyE.textContent='',200)},ms);return false}});
 document.head.appendChild(mk('style','',`.ent-head{display:flex;align-items:center;gap:4px;margin:-6px -4px 6px}.ent-head>h2{flex:1;margin:0;text-align:center;font-size:20px;min-width:0}
 .ent-head>.ent-hb{flex:none;width:44px;min-width:44px;min-height:44px;padding:0;background:none;color:#1f5f9a;box-shadow:none;border:0;border-radius:22px;font-size:28px;line-height:1}
 .ent-dots{position:relative;flex:none}.ent-dots>summary{list-style:none;width:44px;height:44px;display:grid;place-items:center;font-size:24px;color:#1f5f9a;cursor:pointer;border-radius:22px}.ent-dots>summary::-webkit-details-marker{display:none}
