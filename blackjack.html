@@ -377,7 +377,12 @@ const lvMoves=(S,p,kind)=>[0,1,2,3].map(l=>kind=='bet'?cpuBet(S,p,l):kind=='ins'
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['タロウ','ケン','リュウ','ハナ','ミキ'];
-let S,timer,ME=0,ON=null,run=0,stopLob=null,HINT=null,WHY=null;
+let S,timer,ME=0,ON=null,run=0,stopLob=null,HINT=null,WHY=null,PM=null,QZ=null;
+// 練習モード（基本戦略からずれたら知らせる・今日の正答）とカウントの表示（1人対局だけ）。≡ で切り替え、既定は切
+let PRAC=localStorage.getItem('bj-prac')=='1',CNT=localStorage.getItem('bj-cnt')=='1';
+const today=()=>new Date().toLocaleDateString('ja-JP'),pst=()=>{try{const v=JSON.parse(localStorage.getItem('bj-prac-st'));if(v&&v.d==today())return v}catch(e){}return{d:today(),ok:0,n:0}};
+const judge=(best,a,t)=>{const v=pst();v.n++;if(a==best)v.ok++;try{localStorage.setItem('bj-prac-st',JSON.stringify(v))}catch(e){}PM=a==best?null:t};
+const fmtc=v=>v>0?'+'+v:v<0?'−'+(-v):'0',quizNow=()=>CNT&&!ON&&S.phase=='over'&&S.shoe.length<CUT,quizOpen=()=>quizNow()&&!(QZ&&QZ.h==S.hand&&QZ.pick!=null);
 let BET=(()=>{try{const v=+localStorage.getItem('bj-bet');return v>=MINB&&v<=MAXB?v:50}catch(e){return 50}})();
 const fmt=n=>n.toLocaleString('ja-JP');
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
@@ -471,7 +476,7 @@ function render(){
  // ディーラー
  DO=null;if(PPH=='bet'&&ph!='bet'&&S.dl.length){DO={};const ps=ALL.filter(p=>S.act[p]);let n=0;for(let i=0;i<2;i++){for(const p of ps)DO[`${S.hand}-${p}-0-${i}`]=(n++*.15).toFixed(2);DO[`${S.hand}-d-${i}`]=(n++*.15).toFixed(2)}dealT=Date.now()+n*150+350}PPH=ph;
  const dc=S.dl.length?S.dl.map((c,i)=>i==1&&!S.rev?`<i class="bk${DO?' nw':''}"${dly(`${S.hand}-d-1`)}></i>`:cardK(c,`${S.hand}-d-${i}`,i==1?' fl':'')).join(''):'';
- $('#dealer').innerHTML=`<span class="lb">ディーラー（残り ${S.shoe.length}枚）</span>${S.dl.length?`<span class="tt">${S.rev?ttx(S.dl,0,1)+(tot(S.dl).t>21?' バースト':''):val(S.dl[0])==11?'A':val(S.dl[0])}</span>`:''}<div class="hd${S.dl.length>5?' many':''}">${dc}</div>`; // 合計は札の上（手本）
+ $('#dealer').innerHTML=`<span class="lb">ディーラー（残り ${S.shoe.length}枚${CNT&&!ON&&S.phase=='over'&&!quizOpen()?'・カウント '+fmtc(S.rc):''}）</span>${S.dl.length?`<span class="tt">${S.rev?ttx(S.dl,0,1)+(tot(S.dl).t>21?' バースト':''):val(S.dl[0])==11?'A':val(S.dl[0])}</span>`:''}<div class="hd${S.dl.length>5?' many':''}">${dc}</div>`; // 合計は札の上（手本）
  // ほかの席
  let h='';
  for(let i=1;i<N;i++){
@@ -508,9 +513,12 @@ function render(){
   const why=h=>{const t=tot(h.c).t,x=R.r[ME][S.hands[ME].indexOf(h)];return x=='bj'?'ブラックジャック 3:2':x=='sur'?'サレンダー（半額戻り）':h.bust?`あなた${t}でバスト`:x=='push'&&R.dbj?'どちらもブラックジャック':R.dbj?'ディーラーがブラックジャック':R.d>21?`ディーラーが${R.d}でバスト`:`あなた${t}・ディーラー${R.d}`};
   const sh=(h,i)=>{const t=tot(h.c).t,x=R.r[ME][i];return x=='bj'?'BJ 3:2':x=='sur'?'降り':h.bust?t+'バスト':t+' '+{win:'勝ち',lose:'負け',push:'分け'}[x]}; // 分けた手は短く1行に
   sub=me?(S.hands[ME].length>1?`ディーラー${R.dbj?'BJ':R.d>21?R.d+'でバスト':R.d}：`+S.hands[ME].map(sh).join('・'):why(S.hands[ME][0]))+(S.ins[ME]&&R.dbj?'・インシュランス 2:1':'')+(land?'　':'<br>')+(n>0?'あなたは '+sgn(n)+'！':n<0?'あなたは '+sgn(n):'あなたは ±0'):'';
+  if(me&&PRAC){const v=pst();sub+='<br>練習：'+(PM||`基本戦略どおり（今日 ${v.ok}／${v.n}）`)}
+  if(quizNow()){if(!QZ||QZ.h!=S.hand){const a=S.rc,d=[2,3,4][Math.random()*3|0],o=[a,a+d,a-d-1].sort((x,y)=>x-y);QZ={h:S.hand,a,o,pick:null}}
+   sub+='<br>'+(QZ.pick==null?'カウントの問題：混ぜ直す前のランニングカウントは？':QZ.pick==QZ.a?`正解！ カウントは ${fmtc(QZ.a)}`:`ちがいます。カウントは ${fmtc(QZ.a)}（あなたは ${fmtc(QZ.pick)}）`)}
  }
  const myt=Date.now()>=dealT&&(ph=='ins'&&me&&S.ins[ME]==null||ph=='play'&&S.tp==ME);
- if(WHY)sub=WHY;$('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;$('#hbx').innerHTML=myt?'<button id="bh" aria-label="ヒント">💡</button>':''; // 手本と同じく、ボタンの列の右上に電球
+ if(PM&&(ph=='play'||ph=='dealer')&&!(S.tp==ME&&HINT&&HINT.k==hkey()))sub='練習：'+(land?PM.replace(/あなた |ディーラー /g,''):PM);if(WHY)sub=WHY;$('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;$('#hbx').innerHTML=myt?'<button id="bh" aria-label="ヒント">💡</button>':''; // 手本と同じく、ボタンの列の右上に電球
  // 自分
  const net=R&&me?R.net[ME]:0;
  $('#mine').className=(S.tp==ME?'on':'')+(MH.length>2?' nar':''); // 手が3つ以上なら名前をアイコンの下に置き、名前が札に隠れないようにする
@@ -523,6 +531,7 @@ function drawCtl(){
  const el=$('#ctl'),me=S.act[ME],ph=S.phase;
  clearTimeout(dct);if(ph!='bet'&&Date.now()<dealT){el.innerHTML='<p class="wait">配っています…</p>';dct=setTimeout(()=>S&&render(),dealT-Date.now());return} // 配り終えてから操作を出す
  const hb=a=>HINT&&HINT.k==hkey()&&HINT.a==a?' hint':'';
+ if(ph=='over'&&quizOpen()){el.innerHTML=`<div id="bs">${QZ?QZ.o.map(v=>`<button class="go" data-qz="${v}">${fmtc(v)}</button>`).join(''):''}</div>`;return}
  if(ph=='over'){el.innerHTML='<div id="bs"><button id="btop">やめてトップへ</button><button class="go" id="bn">次のハンド</button></div>';return} // ほかのゲームの結果の板と同じく、やめてトップへ
  if(ph=='bet'&&me&&!S.bet[ME]){
   const b=Math.min(BET,MAXB,S.chips[ME]);
@@ -564,7 +573,7 @@ function sched(){
  if(ph=='dealer')timer=setTimeout(()=>{dealerStep(S);go()},900);
  if(ph=='over'&&ON)timer=setTimeout(next,8000);
 }
-function next(){if(S.phase!='over')return;startHand(S,actArr());HINT=null;go()}
+function next(){if(S.phase!='over')return;startHand(S,actArr());HINT=null;PM=null;go()}
 // 卓の状態が届いた（版が古いものは捨てる。force は自分の書き込みが負けたとき）
 function recv(d,force){
  if(!d){if(drv()){S=newGame(loadLv(),loadNc());startHand(S,actArr());go()}return}
@@ -599,6 +608,7 @@ document.addEventListener('click',e=>{
   const mid=!$('#lbcr').hidden;if(mid&&!confirm('今の対局をやめて、チップを 1,000 に戻して最初から1人で対局しますか？'))return;
   saveName();closeLobby();leave();if(mid){S=newGame(loadLv(),loadNc());startHand(S,actArr())}else if(S.v)S=soloGame();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
+ if(b.dataset.qz!=null){if(QZ&&QZ.pick==null)QZ.pick=+b.dataset.qz;return render()}
  if(b.id=='bn')return next();
  if(b.dataset.b){BET=Math.min(MAXB,S.chips[ME],(BET||0)+ +b.dataset.b);BET-=BET%10;return render()}
  if(b.id=='btop'){location.href='./';return}
@@ -606,9 +616,9 @@ document.addEventListener('click',e=>{
  if(b.id=='bx2'){BET=Math.min(MAXB,S.chips[ME],BET*2);return render()}
  if(b.id=='bdeal'){try{localStorage.setItem('bj-bet',BET)}catch(e){}if(S.phase=='bet'&&S.act[ME]&&!S.bet[ME])mimRec('bet',BET,{b:BET,nb:1});const b=BET;return mine(S=>placeBet(S,ME,b))}
  if(b.id=='bh')return hint();
- if(b.id=='iy'){if(S.ins[ME]==null)mimRec('ins',true,{ins:1});return mine(S=>insure(S,ME,true))}
- if(b.id=='in'){if(S.ins[ME]==null)mimRec('ins',false,{});return mine(S=>insure(S,ME,false))}
- if(b.dataset.a){const a=b.dataset.a;if(legal(S,ME))mimRec('play',a,{[a]:1});return mine(S=>act(S,ME,a))}
+ if(b.id=='iy'){if(S.ins[ME]==null){mimRec('ins',true,{ins:1});if(PRAC)judge('n','y','基本戦略ではインシュランスに入らない')}return mine(S=>insure(S,ME,true))}
+ if(b.id=='in'){if(S.ins[ME]==null){mimRec('ins',false,{});if(PRAC)judge('n','n')}return mine(S=>insure(S,ME,false))}
+ if(b.dataset.a){const a=b.dataset.a,L=legal(S,ME);if(L){mimRec('play',a,{[a]:1});if(PRAC){const h=S.hands[ME][S.th];judge(basic(h.c,S.dl[0],L),a,`基本戦略では ${ACT[basic(h.c,S.dl[0],L)]}（あなた ${ttx(h.c)} 対 ディーラー ${val(S.dl[0])==11?'A':val(S.dl[0])}）`)}}return mine(S=>act(S,ME,a))}
 });
 addEventListener('resize',()=>render());
 
@@ -670,6 +680,12 @@ window.claude?.hot?.snapshot?.(()=>S);
 const start=d=>{if(d&&d.hands){S=d;go()}else{S=soloGame();render();sched();lobby()}}; // 続きが CPU やディーラーの番でも止まらない
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+// ≡ に「練習モード」「カウントを表示」（hub-ui の HUB.menu、音と同じ置き場）。押すと切り替えて新しい名前を返す
+addEventListener('DOMContentLoaded',()=>{const T=[['練習モード','bj-prac',()=>PRAC=!PRAC,()=>PRAC],['カウントを表示（1人対局）','bj-cnt',()=>CNT=!CNT,()=>CNT]],nm=t=>t[0]+'：'+(t[3]()?'入':'切');
+ for(const t of T){const fn=()=>{const v=t[2]();try{localStorage.setItem(t[1],v?'1':'0')}catch(e){}if(S)render();return nm(t)};
+  if(window.HUB&&HUB.menu)HUB.menu(nm(t),fn);
+  else{const b=document.createElement('button');b.className='sm';b.textContent=nm(t);b.onclick=()=>b.textContent=fn();$('#dr').appendChild(b)} // shortcut: HUB.menu（hub-ui 3dbf2bb）が無い版ではルールの画面に置く。入ったら消す
+ }})
 }
 </script>
 <script src="lobby.js"></script>
