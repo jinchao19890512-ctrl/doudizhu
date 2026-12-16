@@ -980,7 +980,7 @@ function drawRes(){
  let h='',btn='次の局へ';
  if(S.phase=='end'){
   const r=R.rank.indexOf(ME)+1;
-  h=`<h2 class="${r==1?'win':'lose'}">終局（${r}位）</h2><p class="sub">${S.len==1?'東風戦':'半荘戦'}が終わりました</p><table>${R.rank.map((q,i)=>`<tr><td>${i+1}位　${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}</td><td>${R.score[q]}</td></tr>`).join('')}</table>`;
+  h=`<h2 class="${r==1?'win':'lose'}">終局（${r}位）</h2><p class="sub">${S.len==1?'東風戦':'半荘戦'}が終わりました</p><table>${R.rank.map((q,i)=>`<tr><td>${i+1}位　${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}</td><td>${R.score[q]}　<small>${sgn(R.score[q]-(S.n==3?35000:25000))}</small></td></tr>`).join('')}</table>`; // 雀魂の終局の表：順位・名前・点数・増減（実況 YT JQp0Nbz7uAc 3:13:09）
   btn='もう一度';
  }else if(R.t=='ryuu'){
   const why=R.abort?`途中流局（${R.abort}）。点は動かず、`:R.ng&&R.ng.length?`流し満貫：${R.ng.map(nm).join('・')}（満貫ツモと同じ点）。`:'';
