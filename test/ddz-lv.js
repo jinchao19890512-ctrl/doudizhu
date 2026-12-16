@@ -8,7 +8,7 @@ if(process.argv[2]=='sum'){let s=0,q=0,n=0;for(const f of process.argv.slice(3))
 const src=fs.readFileSync(process.argv[2],'utf8');
 const L=src.split('//LOGIC-START')[1].split('//LOGIC-END')[0];
 const M=new Function(L+';return{cls,aiPlay,aiBid,ALL}')();
-const [A,B,N]=process.argv.slice(3,6).map(Number),bid=/^bid/.test(process.argv[6]||''),only=process.argv[6]=='bidonly'; // bidonly：入札だけ A/B、打つのは全員上級
+const [A,B,N]=process.argv.slice(3,6).map(Number),bid=/^bid/.test(process.argv[6]||''),only=process.argv[6]=='bidonly'; // bidonly：入札だけ A/B、打つのは全員上級（7番目の引数で段を変えられる）
 const play=(S,lvs)=>{let turn=S.land,passes=0;S.out=[];S.last=null;
  for(let st=0;;st++){if(st>600)throw'loop';const cs=M.aiPlay(S,turn,lvs[turn]);
   if(!cs){if(++passes==2){S.last=null;passes=0}}else{const k=M.cls(cs,S.last&&S.last.k);S.hands[turn]=S.hands[turn].filter(x=>!cs.includes(x));S.out.push(...cs);if(k.t=='bomb'||k.t=='rocket')S.mult*=2;S.last={p:turn,k,cs};passes=0;if(!S.hands[turn].length)return turn==S.land}
@@ -30,5 +30,5 @@ for(let i=0;i<N;i++){const d=M.ALL.slice().sort(()=>Math.random()-.5);
  // 入札あり：A1人＋B2人の3通りと B1人＋A2人の3通り。A側の1席あたりの点 − B側の1席あたりの点
  let a=0,na=0,b=0,nb=0;
  for(const one of[A,B])for(let s=0;s<3;s++){const lvs=[0,1,2].map(p=>p==s?one:(one==A?B:A));const S=auction(d,i%3,lvs);if(!S)continue;
-  const lw=play(S,only?[2,2,2]:lvs);S.hands.forEach((_,p)=>{const v=(p==S.land?2:-1)*(lw?1:-1)*S.mult;if(lvs[p]==A){a+=v;na++}else{b+=v;nb++}})}
+  const P=+(process.argv[7]??2),lw=play(S,only?[P,P,P]:lvs);S.hands.forEach((_,p)=>{const v=(p==S.land?2:-1)*(lw?1:-1)*S.mult;if(lvs[p]==A){a+=v;na++}else{b+=v;nb++}})}
  if(na&&nb){add(a/na-b/nb);console.log(JSON.stringify({sum,sq,n}))}}

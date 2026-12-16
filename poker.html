@@ -694,7 +694,7 @@ document.addEventListener('click',e=>{
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='lob')return lobby();
  if(b.id=='rst'){if(confirm('みんなのチップを 2,000 に戻して、最初から始めますか？')){S=newGame(S.lvs);startHand(S);go()}return}
- if(b.id=='lbc'){saveName();closeLobby();return render()}
+ if(b.id=='lbc'){saveName();closeLobby();render();return sched()} // 戻した局が CPU の番でも止まらない
  if(b.id=='home')return location.href='./';
  // 対局中（「対局に戻る」が出ている）なら「最初から1人で対局」：確かめてから本当に配り直す。そうでなければ1人用の続き
  if(b.id=='solo'){const mid=!$('#lbcr').hidden;if(mid&&!confirm('チップを 2,000 に戻して、最初から1人で対局しますか？'))return;saveName();closeLobby();leave();if(mid){S=newGame(loadLv());startHand(S)}else S=soloS();return go()}
@@ -755,7 +755,7 @@ async function join(t){
   seats:s=>{o.seats=s;if(ON===o&&o.T&&S){render();sched()}},
   state:(d,f)=>{if(ON!==o)return;if(!o.T){o.pend=[d,f];return}recv(d,f)},
  // 席を取られたら1人用の局に戻す（オンラインの局を1人用として続けると、1人用の保存が上書きされる）
-  lost:()=>{if(ON!==o)return;leave();S=soloS();render();alert('席がほかの人に座られました');lobby()}})}
+  lost:()=>{if(ON!==o)return;leave();S=soloS();render();sched();alert('席がほかの人に座られました');lobby()}})}
  catch(e){ON=null;alert('接続できませんでした');return}
  if(T.me==null){ON=null;alert('満席です');return}
  closeLobby();

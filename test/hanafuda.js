@@ -35,12 +35,15 @@ eq(M.total([0,8,28,44,24,36,20]),8+5,'四光＋猪鹿蝶＝13');
 const cnt={h:0,t:0,r:0,k:0};for(let i=0;i<48;i++)cnt[M.typ(i)]++;
 eq(cnt,{h:5,t:9,r:10,k:24},'札の種類の数');
 eq([0,1,2,3,32,40,41,42,43,44,45,46,47].map(M.cfile),['01h','01r','01k1','01k2','09t','11h','11t','11r','11k1','12h','12k1','12k2','12k3'],'絵のファイル名');
-// 絵はリポジトリの hanafuda/ に。まだ無ければ親の作業フォルダの分を見る（どちらも無ければ空）
-const dir=[path.join(__dirname,'..','hanafuda'),path.join(__dirname,'..','..','game-hub','hanafuda')].find(d=>fs.existsSync(d));
-const files=(dir?fs.readdirSync(dir):[]).filter(f=>/^\d\d/.test(f)).map(f=>f.replace('.svg',''));
-const want=[...Array(48).keys()].map(M.cfile);
-console.log('絵のファイル：名前の規則に合う',files.filter(f=>want.includes(f)).length,'／いま手元にある',files.length,'（48枚＋裏が親の作業フォルダにそろう予定）');
-eq(files.filter(f=>!want.includes(f)),[],'絵のファイル名が全部規則どおり');
+// 絵：48枚と裏が hanafuda/ にあり、中身が SVG として完結し、同じ絵の取り違え（同じ中身）が無いこと
+const dir=path.join(__dirname,'..','hanafuda'),want=[...Array(48).keys()].map(M.cfile).concat('back');
+const svg=want.map(f=>{const p=path.join(dir,f+'.svg');return fs.existsSync(p)?fs.readFileSync(p,'utf8'):''});
+eq(want.filter((f,i)=>!svg[i]),[],'絵48枚＋裏がそろう');
+eq(want.filter((f,i)=>svg[i]&&!(/^\s*(<\?xml[^>]*>\s*)?<svg[^>]*\s(viewBox="[\d. ]+"|width="[\d.]+(px)?")/.test(svg[i])&&/<\/svg>\s*$/.test(svg[i])&&svg[i].length>300)),[],'絵の中身が SVG として完結している');
+const hs=svg.map(t=>require('crypto').createHash('sha1').update(t).digest('hex'));
+eq(want.filter((f,i)=>svg[i]&&hs.indexOf(hs[i])!==i),[],'同じ中身の絵が2枚ない');
+eq(fs.readdirSync(dir).filter(f=>!want.includes(f.replace(/\.svg$/,''))),[],'規則外のファイルがない');
+eq(/src="hanafuda\/\$\{cfile\(id\)\}\.svg"/.test(fs.readFileSync(path.join(__dirname,'..','hanafuda.html'),'utf8')),true,'画面は cfile の名前で絵を読む');
 eq(M.instant([0,1,2,3,4,8,12,16]),'手四','手四');
 eq(M.instant([0,1,4,5,8,9,12,13]),'くっつき','くっつき');
 eq(M.instant([0,1,4,5,8,9,12,16]),'','手四・くっつきでない');
@@ -84,8 +87,9 @@ const R0=()=>({oya:0,hands:[[],[]],field:[],deck:[],caps:[[],[]],koi:[0,0],base:
 }
 
 // ③ 1か月を最後まで（両者 CPU）。毎手、札が増えも減りもしないことを確かめる
-function round(lvs,oya){
- const R={oya};M.newRound(R);
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function round(lvs,oya,seed){ // seed があれば配りだけ決まった並びにする（同じ配りで比べるため）
+ const R={oya},mr=Math.random;if(seed)Math.random=rng(seed);M.newRound(R);Math.random=mr;
  for(let n=0;n<200&&R.phase!='over';n++){
   const p=R.turn,lv=lvs[p];
   if(R.phase=='play'){const m=M.aiMove(R,p,lv);if(!R.hands[p].includes(m.c))throw'手札にない札';M.playHand(R,p,m.c,m.t)}
@@ -100,12 +104,12 @@ function round(lvs,oya){
 }
 console.log(bad?`照合 NG ${bad}件`:'照合：役・点・進行 すべて合いました');
 const N=+process.argv[2]||300;
-function vs(a,b,n){ // 親を交互に、席も入れ替えて n 月。a 側の1か月あたりの平均点差と勝ち越し率
+function vs(a,b,n){ // n 組：同じ配りを席を入れ替えて2回打ち（親は組ごとに交互）、a 側の1か月あたりの平均点差。運の差が打ち消し合うので少ない月数で差が見える
  let d=0,d2=0,w=0,l=0;const t0=Date.now();
- for(let i=0;i<n;i++){const sw=i%2,r=round(sw?[b,a]:[a,b],(i>>1)%2),x=sw?r[1]:r[0];d+=x;d2+=x*x;if(x>0)w++;else if(x<0)l++}
- const m=d/n;return{n,avg:m.toFixed(2),se:Math.sqrt((d2/n-m*m)/n).toFixed(2),win:w,lose:l,ms:Math.round((Date.now()-t0)/n)};
+ for(let i=0;i<n;i++){const sd=i+1,o=i%2,x=(round([a,b],o,sd)[0]+round([b,a],o,sd)[1])/2;d+=x;d2+=x*x;if(x>0)w++;else if(x<0)l++}
+ const m=d/n;return{n,avg:m.toFixed(2),se:Math.sqrt((d2/n-m*m)/n).toFixed(2),win:w,lose:l,ms:Math.round((Date.now()-t0)/n/2)};
 }
 const LV=['初級','中級','上級','達人'];
-// 達人は1か月に十数秒かかるので、達人 対 上級 は N/3 か月（大きく測るときは別に並べて回す）
-for(const[a,b,n]of[[1,0,N*4],[2,1,N],[3,2,Math.ceil(N/3)]]){const r=vs(a,b,n);console.log(`${LV[a]} 対 ${LV[b]}：${r.n}か月で 1か月あたり ${r.avg>0?'+':''}${r.avg}点、95%の幅 ${(r.avg-1.96*r.se).toFixed(2)}〜${(+r.avg+1.96*r.se).toFixed(2)}（上がり ${r.win}回／負け ${r.lose}回、1か月 ${r.ms}ms）`)}
+// 達人は時間がかかるので組を減らす（大きく測るときは test/hanafuda-duel.js を並べて回す）
+for(const[a,b,n]of[[1,0,N*2],[2,1,Math.ceil(N/2)],[3,2,Math.ceil(N/6)]]){const r=vs(a,b,n);console.log(`${LV[a]} 対 ${LV[b]}：同じ配り${r.n}組（${2*r.n}か月）で 1か月あたり ${r.avg>0?'+':''}${r.avg}点、95%の幅 ${(r.avg-1.96*r.se).toFixed(2)}〜${(+r.avg+1.96*r.se).toFixed(2)}（勝ち越し ${r.win}組／負け越し ${r.lose}組、1か月 ${r.ms}ms）`)}
 process.exit(bad?1:0);
