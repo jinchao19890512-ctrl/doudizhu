@@ -67,7 +67,7 @@
 #felt #top button.sm{min-height:44px;min-width:44px;border-radius:22px}
 #rot{display:none}
 #tip{position:absolute;left:50%;bottom:calc(var(--tw)*1.4 + 70px);transform:translateX(-50%);z-index:6;max-width:90%;padding:8px 14px;border-radius:12px;background:#000d;color:#fff;font-size:14px;font-weight:700;text-align:center;pointer-events:none}#tip[hidden]{display:none}
-@media (orientation:portrait){#rot:not([hidden]){display:flex;align-items:center;justify-content:center;position:fixed;left:58px;right:58px;top:calc(env(safe-area-inset-top,0px) + 150px);z-index:4;min-height:44px;padding:0 10px;border-radius:12px;background:#000c;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;animation:in .3s ease-out}}
+@media (orientation:portrait){#rot:not([hidden]){display:flex;align-items:center;justify-content:center;position:fixed;left:70px;right:70px;top:40%;z-index:4;min-height:44px;padding:0 10px;border-radius:12px;background:#000c;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;animation:in .3s ease-out}}
 #res .yk{display:flex;flex-wrap:wrap;justify-content:center;margin:2px 0 6px}
 #res .yk .tl{--w:20px}
 #res td.n{white-space:nowrap}
@@ -723,7 +723,8 @@ function floatPts(){
  setTimeout(()=>{for(let p=0;p<4;p++)if(d[p]){const i=(p-ME+4)%4,el=i?$('#o'+i+' .hd')||$('#o'+i):$('#mine'),r=el.getBoundingClientRect(),f=document.createElement('b');
   f.className='fp';f.textContent=sgn(d[p]);f.style.cssText=`left:${r.left+r.width/2}px;top:${r.top}px;color:${d[p]>0?'#ffb347':'#8ec5ff'}`;document.body.appendChild(f);setTimeout(()=>f.remove(),1800)}},0);
 }
-function render(){
+function render(){if(S&&S.river&&S.river.some(x=>x.length))$('#rot').hidden=true; // 捨て牌が出たら横向きの一言は消す（捨て牌に重なる）
+
  sfx();
  if(S.phase=='swap'&&!S.swp[ME]&&render.sw!=S.id){render.sw=S.id;sel=aiSwap({...S,lvs:[3,3,3,3]},ME)} // 欢乐麻将と同じく、おすすめの3枚を最初から浮かせる
  {const v=[0,1,2,3].filter(p=>p!=ME&&!human(p)).map(p=>lvNm(S.lvs[p]));$('#lvb').textContent='CPU：'+(v.length&&v.every(x=>x==v[0])?v[0]:v.length?'席ごと':'なし')}
@@ -819,7 +820,7 @@ function drawRes(){
  ${ex.length?`<table>${ex.map(([w,f,t,a])=>`<tr><td>${WHY[w]}：${nm(f)} → ${nm(t)}</td><td>${a}点</td></tr>`).join('')}</table>`:''}
  ${dr?`<p class="sub">${[0,1,2,3].filter(p=>!S.won[p]).map(p=>nm(p)+(S.hz.includes(p)?'：花猪':S.tp[p]!=null?'：テンパイ':'：ノーテン')).join('　')}</p>`:''}
  <table>${[0,1,2,3].map(p=>`<tr><td>${nm(p)}${p==ME&&nm(p)!='あなた'?'（あなた）':''}</td><td class="${S.d[p]>0?'plus':''}" style="color:${S.d[p]>0?'#d9661f':S.d[p]<0?'#2554b8':''}">${sgn(S.d[p])}</td></tr>`).join('')}</table>
- ${S.nd!=null?`<p class="sub">次の局の親：${S.nd==ME?'あなた':nm(S.nd)}（${S.nd==S.dealer?'親が続きます':'親が交代します'}）</p>`:''}<p class="rvl"><button id="rv" class="sm">場を見る</button></p><div class="btns"><button class="ent-top" id="rq">やめる</button><button class="go" id="rn">次の局</button></div>`;
+ ${S.nd!=null?`<p class="sub">次の局の親：${S.nd==ME?'あなた':nm(S.nd)}（${S.nd==S.dealer?'親が続きます':'親が交代します'}）</p>`:''}<div class="btns"><button id="rv" class="sm">場を見る</button><button class="ent-top" id="rq">やめる</button><button class="go" id="rn">次の局</button></div>`;
 }
 function deal(keep,dealer){
  S=Object.assign(newHand(keep||(ON?[0,0,0,0]:loadScore()),dealer??Math.floor(Math.random()*4),1),{v:S&&S.v||0,lvs:ON&&S&&S.lvs||loadLvs()});
