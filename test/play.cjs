@@ -6,11 +6,12 @@ const [base, secs = 180, gl = 'ddz,daifugo,poker,blackjack,sichuan,riichi,hanafu
 const SIZES = [[375, 667], [844, 390]];
 const NAVI = '1人で|補助|自動和了|鳴きなし|ツモ切り|^‹$|^≡$|名前・テーマ|成績|オンライン|ロビー|最初から|ルール|配り直す|CPU|ほかのゲーム|閉じて対局|クラシック|ローズ|ノワール|点数を0|残り札|場を見る|やめる';
 const END = '配る|次の局|次の対局|次の月|次のハンド|次のラウンド|次のゲーム|次の半荘|もう一度|次へ';
+let blocked = 0, blockedWs = 0, wsLeak = 0;
 (async () => {
   const b = await pw[bn].launch();
   for (const g of gl.split(',')) for (const [w, h] of SIZES) {
-    const p = await (await b.newContext({ viewport: { width: w, height: h }, hasTouch: true })).newPage();
-    await p.route(u => u.pathname.endsWith('/' + g + '.html'), async rt => { const rs = await rt.fetch(); const tx = (await rs.text()).replace('//LOGIC-END', 'globalThis.__st=()=>{try{return{phase:S.phase,turn:S.turn,me:typeof ME=="undefined"?0:ME}}catch(e){return null}};//LOGIC-END'); await rt.fulfill({ response: rs, body: tx }); });
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true }); await ctx.route(/firebaseio.com|firebasedatabase.app|googleapis.com|identitytoolkit|securetoken/, rt => { blocked++; return rt.abort(); }); if (ctx.routeWebSocket) await ctx.routeWebSocket(/firebaseio.com|firebasedatabase.app|googleapis.com/, ws => { blockedWs++; ws.close(); }); const p = await ctx.newPage(); p.on("websocket", w => { if (!/firebaseio|firebasedatabase|googleapis/.test(w.url())) return; wsLeak++; });
+    await p.route(u => u.pathname.endsWith('/' + g + '.html'), async rt => { const rs = await rt.fetch(); const tx = (await rs.text()).replace('//LOGIC-END', 'globalThis.__st=()=>{try{return{phase:S.phase,turn:S.turn,me:typeof ME=="undefined"?0:ME,st:S.st,cl:S.cl==null?null:1}}catch(e){return null}};//LOGIC-END'); await rt.fulfill({ response: rs, body: tx }); });
     const errs = []; p.on('pageerror', e => errs.push((e.stack || e.message).split('\n').slice(0, 2).join(' | ')));
     await p.goto(base + g + '.html', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1500);
     for (let t = 0; t < 30; t++) { const ok = await p.evaluate(() => { const s = [...document.querySelectorAll('button')].find(x => /1人で/.test(x.textContent) && !x.disabled && x.checkVisibility()); s && s.click(); return !!s; }).catch(() => 0); if (ok) break; await p.waitForTimeout(500); }
@@ -46,7 +47,7 @@ const END = '配る|次の局|次の対局|次の月|次のハンド|次のラ�
       if (r.t == last) { if (++still == 20) { stuck++; const f = `${out}/${bn}-${g}-${w}x${h}-stuck${stuck}.png`; await p.screenshot({ path: f }); shots.push({ stuck: 1, st: r.st, f, txt: r.t.replace(/\n/g, ' ').slice(-120) }); } } else still = 0;
       last = r.t; if (process.env.SNAP && i % 100 == 0) await p.screenshot({ path: out + "/" + bn + "-" + g + "-" + w + "x" + h + "-snap" + i + ".png" }); await p.waitForTimeout(300);
     }
-    console.log(JSON.stringify({ g, size: w + 'x' + h, rounds, rvrb, turnMismatch: misN, turnSeen: whoN + "/" + whoMe, sec: Math.round((Date.now() - t0) / 1000), stuck, errors: [...new Set(errs)].slice(0, 3), shots }));
+    console.log(JSON.stringify({ g, size: w + 'x' + h, rounds, blocked, blockedWs, wsLeak, rvrb, turnMismatch: misN, turnSeen: whoN + "/" + whoMe, sec: Math.round((Date.now() - t0) / 1000), stuck, errors: [...new Set(errs)].slice(0, 3), shots }));
     await p.close();
   }
   await b.close();
