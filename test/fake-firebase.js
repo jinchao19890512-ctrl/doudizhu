@@ -38,7 +38,7 @@
   // 予約はタブごとの鍵（OD + ':' + uid）に置く。1つの表を全タブで丸ごと書くと、ほかのタブの予約を消していた（点検役）
   const mine = OD + ':' + uid, me = () => rd(mine, null) || { at: Date.now(), ops: [] };
   const odSet = f => { const x = me(); f(x); x.at = Date.now(); ls.setItem(mine, JSON.stringify(x)) };
-  const runOps = k => { const ops = (rd(k, {}) || {}).ops || []; if (!ops.length) return ls.removeItem(k); if (busy.has(k)) return; busy.add(k); commit(root => { for (const [p, v] of ops) root = apply(root, parts(p), v); return { root } }).then(() => ls.removeItem(k)).finally(() => busy.delete(k)) }, busy = new Set();
+  const runOps = k => { const ops = (rd(k, {}) || {}).ops || []; if (!ops.length) return ls.removeItem(k); if (busy.has(k)) return; busy.add(k); commit(root => { const now = (rd(k, {}) || {}).ops || []; ls.removeItem(k); for (const [p, v] of now) root = apply(root, parts(p), v); return { root } }) /* 鍵の中で予約を読み直して消す（2つのタブが同じ予約を二重に当てない：点検役） */.finally(() => busy.delete(k)) }, busy = new Set();
   setInterval(() => { if (ls.getItem(mine)) odSet(() => {}); for (let i = ls.length - 1; i >= 0; i--) { const k = ls.key(i); if (k && k.startsWith(OD + ':') && k != mine && Date.now() - ((rd(k, {}) || {}).at || 0) > 4000) runOps(k) } }, 1000);
   addEventListener('pagehide', () => { const x = rd(mine, null); if (x) { x.at = 0; ls.setItem(mine, JSON.stringify(x)) } }); // 閉じる時は心拍を0に：ほかのタブが1秒以内に代わりに実行する（閉じるタブの非同期の書き込みは終わらないことがある）
   function ref(path) {
