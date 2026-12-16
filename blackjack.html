@@ -608,6 +608,12 @@ function drawTables(v,err){
   return`<button data-t="${t}" ${err||full||v===undefined?'disabled':''}><b>卓${t}${full?'（満席）':''}</b><span>${txt}</span></button>`;
  }).join('');
 }
+// 板の外を押したら閉じる（本人の決定）。押した所が板の枠の外のときだけ（板の中の余白では閉じない）。入口の板は遊んでいる途中だけ（「続ける」と同じ）
+document.addEventListener('click',e=>{
+ const d=e.target;if(d.tagName!='DIALOG'||!d.open)return;
+ const r=d.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;
+ if(d.id=='dlb'){if(!$('#lbcr').hidden)$('#lbc').click()}else d.close();
+});
 function closeLobby(){if(stopLob){stopLob();stopLob=null}$('#dlb').close()}
 function lobby(){
  $('#nmi').value=myName()=='あなた'?'':myName();
