@@ -85,6 +85,7 @@ body #res h2{margin:0;font-size:32px;line-height:1.2;padding:6px 40px;color:#fff
 body #res :is(h2.win,h2.lose){color:#fff} /* 共通の common.css の #res h2.win（橙）・lose（青）が勝ち、赤・紺の帯に溶けて読めなかった */
 body #res h2.win{background:linear-gradient(#e0475f,#a8183a);box-shadow:0 0 0 3px #ffd34d}body #res h2.lose{background:linear-gradient(#5c6f8f,#34425c);box-shadow:0 0 0 3px #9fb3d1}
 body #res #rv{background:#fff!important;color:#14212c!important;opacity:1!important;filter:none!important;border-radius:99px!important;text-decoration:none!important;padding:0 18px!important;box-shadow:0 2px 0 #0003!important} /* 「場を見る」は下線の字でなく白い丸いボタン（見直し役） */
+@media (orientation:landscape) and (max-height:560px){body #res{gap:3px;padding:6px}body #res h2{font-size:22px;padding:2px 24px}body #res .tot b{font-size:22px}body #res .rl{gap:2px}body #res .rw{padding:2px 10px!important;min-height:0!important}body #res .rw em small{display:inline!important;margin-left:6px}body #res .rw em{white-space:nowrap}body #res .btns{margin-top:4px}} /* 横は4人の行が板からあふれたので詰める */
 body #res .pt{font-size:15px;font-weight:800;background:#0006;border-radius:99px;padding:2px 14px}
 body #res .tot{font-size:16px}body #res .tot b{font-size:30px;color:#ffd34d;margin:0 4px 0 8px;font-variant-numeric:tabular-nums}
 body #res .sub{font-size:13px;opacity:.85;margin:0}
