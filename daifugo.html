@@ -75,6 +75,7 @@ body #top button.sm,body #res button.ent-top{min-height:44px}
 /* 結果の板：闘地主と同じ「卓の上に浮かぶ板」（hub-ui の共通の形。lobby.js が .btns に「やめる」を足し、#rv で場を見る） */
 body #res{position:fixed;inset:0;left:0;top:0;transform:none;width:auto;max-height:none;border-radius:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#000b;color:#fff;text-align:center;padding:12px;overflow:auto;box-shadow:none}
 body #res h2{margin:0;font-size:32px;line-height:1.2;padding:6px 40px;color:#fff;border-radius:8px;text-shadow:0 2px 0 #0006}
+body #res :is(h2.win,h2.lose){color:#fff} /* 共通の common.css の #res h2.win（橙）・lose（青）が勝ち、赤・紺の帯に溶けて読めなかった */
 body #res h2.win{background:linear-gradient(#e0475f,#a8183a);box-shadow:0 0 0 3px #ffd34d}body #res h2.lose{background:linear-gradient(#5c6f8f,#34425c);box-shadow:0 0 0 3px #9fb3d1}
 body #res .pt{font-size:15px;font-weight:800;background:#0006;border-radius:99px;padding:2px 14px}
 body #res .tot{font-size:16px}body #res .tot b{font-size:30px;color:#ffd34d;margin:0 4px 0 8px;font-variant-numeric:tabular-nums}
@@ -598,7 +599,7 @@ function drawAct(){
  if(S.turn!=ME){a.innerHTML=S.phase=='play'&&!gone(S,ME)?(S.sel.length?`<button id="bc">キャンセル</button><button class="dim" data-why="1">出す</button>`:'<button class="dim" data-why="1">パス</button><button class="ent-hint dim" data-why="1" aria-label="ヒント" title="ヒント">💡</button>'):'';return}
  if(S.phase=='xchg'){const k=nBack(S,ME);a.innerHTML=`${S.sel.length?'<button id="bc">キャンセル</button>':''}<button class="go${S.sel.length==k?'':' dim'}" id="bx">交換</button>`;return} // 手本：カード交換は「キャンセル」「交換」
  const can=!S.last||gen(S.hands[ME],S.last.k,S.rev).length;
- a.innerHTML=S.sel.length?`<button id="bc">キャンセル</button>${hintI>=0?'<button id="bh" class="ent-hint" aria-label="次のヒント" title="次のヒント">💡</button>':''}<button class="go${hintI>=0?' glow':''}" id="bo">出す</button>`:`<button id="bp" ${S.last?'':'disabled'} class="${can?'':'go'}">パス</button><button id="bh" class="ent-hint" aria-label="ヒント" title="ヒント" ${can?'':'disabled'}>💡</button>`;
+ a.innerHTML=S.sel.length?`<button id="bc">キャンセル</button>${hintI>=0?'<button id="bh" class="ent-hint" aria-label="次のヒント" title="次のヒント">💡</button>':''}<button class="go${hintI>=0?' glow':''}" id="bo">出す</button>`:`<button id="bp" ${S.last?'':'hidden'} class="${can?'':'go'}">パス</button><button id="bh" class="ent-hint" aria-label="ヒント" title="ヒント" ${can?'':'disabled'}>💡</button>`;
 }
 function drawHand(){
  const el=$('#hand'),h=S.hands[ME],W=el.clientWidth||320,land=innerWidth>innerHeight;
