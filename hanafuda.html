@@ -20,7 +20,6 @@ body #top button,body #top button.sm{min-height:44px}
 .pl{display:flex;flex-direction:column;gap:4px}
 .opp{display:flex;align-items:center;gap:8px}
 #oi{padding:6px 56px 0 60px;min-height:56px}
-.who{padding:0 6px 0 14px}
 .who .pt{font-size:12px;font-weight:700;white-space:nowrap}.who .pt b{font-size:16px;color:#ffe27a;margin-right:1px}.who .pt small,.who .wm{font-size:12px;color:var(--mut);white-space:nowrap}
 #ms{min-height:0;text-align:center}#ms p{margin:0;white-space:nowrap;font-size:14px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000a}#ms p:empty{display:none} /* 自分の番の短い1行だけ（箱なし） */
 #ms p b{display:block;font-size:22px;color:#ffe27a}#ms p small{display:block;font-size:12px;font-weight:700;color:#ffe9a8;white-space:normal;word-break:keep-all;overflow-wrap:anywhere} /* 親決め：「◯◯が親」を大きく、理由は小さく1行 */
@@ -67,9 +66,7 @@ body #top button,body #top button.sm{min-height:44px}
 #hand .hf{cursor:pointer}
 #me{padding:0 6px 6px;display:flex;flex-direction:column;gap:4px}
 #act{display:flex;align-items:center;gap:8px;min-height:48px;flex-wrap:wrap}
-#mine{display:flex;align-items:center;gap:4px;flex:0 1 auto;min-width:0}#mine .who{flex:0 0 auto}
-#mine .nm,#oi .nm{display:inline-block;max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
-#mine .av{width:40px;height:40px;font-size:17px}
+#mine{display:flex;align-items:center;flex:0 1 auto;min-width:0} /* 名札は共通の .hub-nt（顔・名前の大きさは common.css に任せる） */
 #bs{flex:1 1 auto;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 /* 取った札（マッコと同じ）：光・たね・たん・かすの束を横1列に。束の右下に枚数（かすは 7/10）。右端に役の進み（押すと役の意味） */
 .cap{display:flex;flex-wrap:nowrap;gap:0 8px;min-height:calc(var(--kw)*1.64 + 2px);align-items:flex-end}
@@ -105,12 +102,11 @@ body #top button,body #top button.sm{min-height:44px}
  #oc{grid-area:oc;padding:4px 8px 0 54px} /* 左上の50px は共通の「‹」のために空ける（hub-ui） */#fd{grid-area:mid;min-height:0}#mc{grid-area:mc;padding:0 8px 2px}
  #hand{grid-area:hand;padding:4px 6px 4px}
  #oi,#top,#mine,#bs{position:absolute;right:6px;width:calc(26% - 10px);z-index:2}
- #oi{top:4px;padding:0 50px 0 0;min-height:0} /* 右上の50px は共通の「≡」のため */#top{left:auto;top:calc(var(--oih,64px) + 10px);display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0}body.ent-L #top{display:none}
+ #oi{top:4px;padding:9px 50px 0 0;min-height:0} /* 右上の50px は共通の「≡」のため。上の9px は名札の「CPU」の印（丸の右上から上へ出る）を画面の中に */#top{left:auto;top:calc(var(--oih,64px) + 10px);display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0}body.ent-L #top{display:none}
  #mine{bottom:calc(var(--cw)*1.64 + 14px)}
  #top h1{display:none}#top button{min-height:40px;padding:0 4px;font-size:12px;min-width:0}
  #bs{top:calc(var(--oih,64px) + 52px);bottom:calc(var(--cw)*1.64 + 66px);align-content:center;gap:4px}
- .opp .av{width:40px;height:40px;font-size:17px}
- #oi,#mine{flex-wrap:wrap;row-gap:2px;align-content:flex-start}#oi .nm,#mine .nm{max-width:5em}#oi .who,#mine .who{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;padding-left:16px;flex:1 1 0;min-width:0;line-height:1.2}#oi .dl,#mine .dl{font-size:16px}
+ #oi .dl,#mine .dl{font-size:16px}
  #felt::before{top:12%;bottom:30%;left:2%;right:26%}
  #res h2{font-size:22px}#res td{padding:2px}#res .yl{max-width:26em}
  /* 入口の板（lobby.js の共通部品）：月数の見出しを行の頭に入れて、横の3つの大きさで縦に巻かずに収める */
@@ -146,7 +142,7 @@ body #top button,body #top button.sm{min-height:44px}
  <p>手札の下に黄色い線がある札は、場の札と合わせて取れる札です。</p>
  <h3>こいこいと勝負</h3>
  <p>役ができたら（または役の点が増えたら）、どちらかを選びます。</p>
- <p><b>勝負</b>…ここで上がって、役の点をもらいます。<br><b>こいこい</b>…続けて、もっと大きな役をねらいます。ただし、そのあと相手が役を作って勝負すると、相手の点が2倍になります（こいこい返し）。</p>
+ <p><b>勝負</b>：ここで上がって、役の点をもらいます。<br><b>こいこい</b>：続けて、もっと大きな役をねらいます。ただし、そのあと相手が役を作って勝負すると、相手の点が2倍になります（こいこい返し）。</p>
  <h3>点数</h3>
  <p>役の点の合計です。役は重ねて数えます（ただし猪鹿蝶があればたね、赤短・青短があればたんは数えません）。<b>7点以上なら2倍</b>、相手がこいこいしていたらさらに2倍。手札がなくなっても誰も上がらなければ「流れ」で0点、次の月は親が交代します。</p>
  <p>配ったときに手札に同じ月が4枚（<b>手四</b>）か、同じ月2枚が4組（<b>くっつき</b>）なら、すぐ上がりで6点。2人ともなら流れです。場に手四・くっつきが出たら配り直します。</p>
@@ -529,7 +525,7 @@ function caps(el,p){
 }
 function who(p){
  const x=[];if(S.oya==p)x.push('親');if(S.koi[p])x.push('こいこい'+(S.koi[p]>1?'×'+S.koi[p]:''));
- return`<div class="who"><span class="nm">${nm(p)}</span><span class="pt"><b>${total(S.caps[p])}</b>点${x.length?` <small>${x.join(' ')}</small>`:''}</span><span class="sc">合計 ${S.score[p]}</span>${p!=ME?`<small class="wm">${S.mon}月目／${S.months}か月</small>`:''}${S.phase=='over'&&S.res&&S.res.w>=0&&S.res.k?`<b class="dl ${S.res.w==p?'plus':'minus'}">${sgn(S.res.w==p?S.res.tot:-S.res.tot)}</b>`:''}</div>`; // マッコの名札と同じ（名前・点・合計）。結果の後は点の増減も
+ return`<div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span><span class="pt"><b>${total(S.caps[p])}</b>点${x.length?` <small>${x.join(' ')}</small>`:''}</span><span class="sc">合計 ${S.score[p]}</span>${p!=ME?`<small class="wm">${S.mon}月目／${S.months}か月</small>`:''}${S.phase=='over'&&S.res&&S.res.w>=0&&S.res.k?`<b class="dl ${S.res.w==p?'plus':'minus'}">${sgn(S.res.w==p?S.res.tot:-S.res.tot)}</b>`:''}</div>`; // マッコの名札と同じ（名前・点・合計）。結果の後は点の増減も
 }
 const cpus=()=>[0,1].filter(p=>!human(p));
 const lvName=v=>typeof v=='string'?v.slice(2)+'（CPU）':LV[v]??LV[1];
@@ -580,11 +576,9 @@ function render(){
  const o=1-ME,me=S.turn==ME&&S.phase!='over';
  const cs=cpus();$('#lvb').textContent='CPU：'+(cs.length?cs.map(p=>lvName(S.lvs[p])).join('・'):'なし');
  $('#top h1').textContent=ON?'卓'+ON.t:'花札';$('#rst').hidden=!!ON;
- $('#oi').className='opp'+(S.turn==o&&S.phase!='over'?' on':'');
- $('#oi').innerHTML=`<div class="av c${o}">${nm(o)[0]}<span class="cnt">${S.hands[o].length}</span></div>${who(o)}`; // マッコと同じく、相手の手札は顔の右下の枚数で
+ $('#oi').innerHTML=`<div class="hub-nt${S.turn==o&&S.phase!='over'?' on':''}"><div class="av c${o}">${nm(o)[0]}<span class="cnt">${S.hands[o].length}</span></div>${who(o)}</div>`; // マッコと同じく、相手の手札は顔の右下の枚数で
  document.documentElement.style.setProperty('--oih',$('#oi').offsetHeight+'px');
- $('#mine').className=me?'on':'';
- $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div>${who(ME)}`;
+ $('#mine').innerHTML=`<div class="hub-nt${me?' on':''}"><div class="av c${ME}">${nm(ME)[0]}</div>${who(ME)}</div>`;
  caps($('#oc'),o);caps($('#mc'),ME);
  drawHand();drawAct();drawMsg();drawField();drawRes();flyFlip(); // 案内の行数で場の箱の高さが変わるので、案内を先に書いてから場の札の大きさを決める
 }
@@ -688,7 +682,7 @@ function drawRes(){
  let fin='';
  if(S.mon>=S.months){const a=S.score[ME],b=S.score[1-ME],H=S.hist||[],pt=(h,p)=>h[0]==p?h[1]:0;fin=`<div class="fin">${S.months}か月の結果：あなた ${a}点・${nm(1-ME)} ${b}点<br>${a>b?'あなたの勝利！':a<b?nm(1-ME)+'の勝ち':'引き分け'}${H.length==S.months?`<table class="mh"><tr><td></td>${H.map((h,i)=>`<td>${i+1}</td>`).join('')}<td>計</td></tr>${[ME,1-ME].map(p=>`<tr><td>${p==ME?'あなた':esc(nm(p))}</td>${H.map(h=>`<td>${pt(h,p)||'・'}</td>`).join('')}<td><b>${S.score[p]}</b></td></tr>`).join('')}</table>`:''}</div>`} // 手本：最後に月ごとの点の表
  const col=d>0?'#d9661f':d<0?'#2554b8':'inherit';
- el.innerHTML=`<h2 class="${w<0?'':win?'win':'lose'}">${w<0?'流れ':win?'勝利！':'敗北…'}</h2>
+ el.innerHTML=`<h2 class="${w<0?'':win?'win':'lose'}">${w<0?'流れ':win?'勝利！':'敗北'}</h2>
  <p class="sub">${S.mon}月目／全${S.months}か月</p>
  <p class="why">${w<0?'誰も上がらず流れ'+(S.mon<S.months?'（次の月は親が交代）':''):`${w==ME?'あなた':nm(w)}が${R.inst?'配られた手札で':''}上がり`}</p>
  <p class="amt" style="color:${col}">${sgn(d)}点</p>${w<0?'':`
