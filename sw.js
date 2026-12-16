@@ -4,4 +4,6 @@ self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!=V).map(k=>caches.delete(k)))));self.clients.claim()});
 // 新しい版を先に取りに行き、だめなら保存した版で動く。GitHub Pages は10分の控え（max-age=600）を付けるので、no-cache で毎回サーバに確かめる
 self.addEventListener('fetch',e=>{if(e.request.method!='GET'||!e.request.url.startsWith(self.location.origin))return;// 対戦の通信（Firebase）は素通し
+ // 札・牌・サムネの絵（svg・png）は保存した物を先に使う（毎回サーバに確かめると、開くたびに200枚ほどを待って札が白くなっていた）。絵を描き直したら版を上げる＝入れ替わる
+ if(/\.(svg|png)$/.test(new URL(e.request.url).pathname))return e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(m=>m||fetch(e.request).then(r=>{if(r.ok){const c=r.clone();caches.open(V).then(x=>x.put(e.request,c))}return r})));
  e.respondWith(fetch(e.request.url,{cache:'no-cache'}).then(r=>{if(!r.ok)return caches.match(e.request,{ignoreSearch:true}).then(m=>m||r);const c=r.clone();caches.open(V).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request,{ignoreSearch:true})))});
