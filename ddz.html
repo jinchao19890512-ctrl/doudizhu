@@ -598,7 +598,7 @@ let BK=null;function bomb(){const n=S.bombs||0,t=S.last&&S.last.k&&S.last.k.t;
 let RK=-1; // -1＝まだ描いていない（読み込み時に終わった局の春天は出さない）
 let SK=null;function sfx(){const o=SK,k=SK={h:S.bottom.join(),n:S.out.length,b:S.bombs,ps:S.passes,t:S.turn,ph:S.phase,r:S.res&&S.res.k,sh:S.shown.map(x=>x&&x.txt||'')};if(!o)return;
  if(k.h!=o.h)return SND.play('deal');
- if(k.r&&k.r!=o.r){const sp=S.res.rows.some(r=>/完封/.test(r[0]));if(sp)SND.say('chuntian','zh',S.res.w);return setTimeout(()=>SND.play(S.res.d[ME]>0?'win':'lose'),sp?900:0)}
+ if(k.r&&k.r!=o.r){const sp=S.res.rows.some(r=>/完封/.test(r[0]));if(sp)SND.say('chuntian','zh',S.res.w);const n=S.res.d[ME]>0?'win':'lose';return setTimeout(()=>SND.play(n),sp?900:0)}
  const bp=[0,1,2].find(p=>k.sh[p]&&k.sh[p]!=o.sh[p]&&BIDV[k.sh[p]]);if(bp!=null)SND.say(BIDV[k.sh[bp]],'zh',bp);
  if(k.n>o.n){const L=S.last&&S.last.k,v=L&&(PLAYV[L.t]||{trio1:'sandaiyi',trio2:'sandaiyidui'}[L.t]);if(v)SND.say(v,'zh',S.last.p);SND.play(k.b>o.b?'bomb':'play')}else if(k.ps>o.ps&&bp==null)SND.play('pass');
  if(k.t==ME&&o.t!=ME&&k.ph!='over')setTimeout(()=>SND.play('turn'),250)}
