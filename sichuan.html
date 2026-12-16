@@ -693,7 +693,7 @@ function seatH(p){
 }
 function evTxt(){
  const e=S.ev;if(!e)return'';
- if(e.k=='swap')return S.dir==2?'3枚を向かいの人と交換しました（手の中で光っている牌がもらった3枚）':`3枚を${DIR[S.dir]}に渡し、${DIR[4-S.dir]}から3枚もらいました（手の中で光っている牌）`;
+ if(e.k=='swap'){const to=(ME+S.dir)%4,fr=(ME-S.dir+4)%4;return`あなた → ${nm(to)}（${DIR[S.dir]}）に3枚、${nm(fr)}（${DIR[4-S.dir]}）→ あなたに3枚（手の中で光っている牌がもらった3枚）`} // 大富豪の交換と同じく、誰が誰に何枚かを書く
  if(e.k=='start')return`${nm(e.p)}（親）から始めます`;
  if(e.k=='dis')return`${nm(e.p)}：${tname(e.id>>2)}を捨てました`;
  const fr=e.from!=null&&e.t!=null?`${nm(e.from)}の${tname(e.t)}を`:'';
