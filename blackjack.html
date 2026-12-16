@@ -708,7 +708,7 @@ async function join(t){
  const o={t,seats:Array(N).fill(null)};ON=o;
  let T;
  try{T=await NET.join('blackjack',t,N,myName(),{
-  seats:s=>{o.seats=s;if(ON===o&&o.T&&S){if(drv()&&S.phase=='bet'&&S.cb&&ALL.some(p=>human(p)&&S.cb[p]==S.hand&&S.bet[p])){for(const p of ALL)if(human(p)&&S.cb[p]==S.hand&&S.bet[p]){S.chips[p]+=S.bet[p];S.put[p]-=S.bet[p];S.bet[p]=0;S.cb[p]=0}return go()}render();sched()}}, // 配る前に CPU が賭けた席へ人が座ったら、賭けを戻して本人に選ばせる
+  seats:s=>{o.seats=s;if(ON===o&&o.T&&S){if(drv()&&S.phase=='bet'&&S.cb&&ALL.some(p=>human(p)&&S.cb[p]==S.hand&&S.bet[p])){for(const p of ALL)if(human(p)&&S.cb[p]==S.hand&&S.bet[p]){S.chips[p]+=S.bet[p];S.put[p]-=S.bet[p];S.bet[p]=0;S.cb[p]=0}return go()}if(drv()&&S.phase=='bet'&&ALL.some(p=>human(p)&&!S.act[p])){for(const p of ALL)if(human(p))S.act[p]=true;return go()}render();sched()}}, // 賭けの間に座った人はこの局から入れる（次のハンドまで見ているだけにしない） // 配る前に CPU が賭けた席へ人が座ったら、賭けを戻して本人に選ばせる
   state:(d,f)=>{if(ON!==o)return;if(!o.T){o.pend=[d,f];return}recv(d,f)},
  // 席を取られたら1人用の局に戻す（オンラインの局を1人用として続けると、1人用の保存が上書きされる）
   lost:()=>{if(ON!==o)return;leave();render();sched();HUB.why('席がほかの人に座られました');lobby()}})}
