@@ -447,7 +447,7 @@ const loadScore=()=>{try{const v=JSON.parse(localStorage.getItem('matgo-score'))
 // 1人の対局は局の途中も残す（開き直しても続きから。나가리の倍・先手も残る）。オンラインの局は残さない
 const save=()=>{try{localStorage.setItem('matgo-score',JSON.stringify(S.score));localStorage.setItem('matgo-st',JSON.stringify(S))}catch(e){}};
 const loadSt=()=>{try{const T=JSON.parse(localStorage.getItem('matgo-st'));if(T&&Array.isArray(T.hands)&&T.hands.length==2&&Array.isArray(T.deck)&&Array.isArray(T.floor)&&Array.isArray(T.caps)&&T.phase){T.score=loadScore();if(!Array.isArray(T.lvs)||!T.lvs.every(okLv))T.lvs=loadLvs();return T}}catch(e){}return null};
-function solo(){S=loadSt();sel=null;ykSeen=S&&S.res&&S.res.k; /* 続きから開いた結果は、役名の幕を出し直さない */if(!S){S=null;newRound()}}
+function solo(){console.info('[dlb]','solo',Math.round(performance.now()),'open',$('#dlb').open);S=loadSt();sel=null;ykSeen=S&&S.res&&S.res.k; /* 続きから開いた結果は、役名の幕を出し直さない */if(!S){S=null;newRound()}}
 function setSkin(k){
  if(!['','cute','cool'].includes(k))k='';
  document.body.classList.remove('sk-cute','sk-cool');if(k)document.body.classList.add('sk-'+k);
@@ -659,13 +659,13 @@ function newRound(){
 function after(p){S.lastP=p;sel=null;S.hideRes=0;go()}
 const rec=a=>{if(S.turn!=ME)return;const T=JSON.parse(JSON.stringify(S)),nm=myName();setTimeout(()=>{try{MIMIC.record('matgo',nm,{human:a,lv:levelActs(T)})}catch(e){}},30)}; // 人の1手を各段の手と比べて残す。上級・達人の読みは重いので、手を打った画面を先に出してから計算する
 function doAct(a){const p=S.turn;mark();rec(a);step(S,a,null);after(p)} // 2枚から選ぶときは pick2 で止まり、CPU は cpu() で選ぶ
-function go(){run=1;clearTimeout(timer);push();render();sched()}
+function go(){const dO=$('#dlb').open;if(!run||dO)console.info('[dlb]','go',Math.round(performance.now()),'run',run,'open',dO);if(dO)console.warn('[dlb] 対局を進めたのに入口の板が開いたまま',Math.round(performance.now()));run=1;clearTimeout(timer);push();render();sched()}
 function sched(){
  clearTimeout(timer);
  if(S.phase=='over'||S.turn<0)return;
  if(!human(S.turn)&&drv())timer=setTimeout(cpu,Math.max(0,animUntil-Date.now())+(S.phase=='go'?900:S.phase=='gk'?2000:S.phase=='chong'?2500:400)); // 前の手の動きを見終わってから（手本は1手約1.25秒で次へ）
 }
-function cpu(){if(!S)return;
+function cpu(){if(!S)return;if($('#dlb').open)console.warn('[dlb] 入口の板が開いたまま CPU が打つ',Math.round(performance.now()),S.phase); // 計測：縦で板が閉じないまま裏で進んだ（見直し役 2/2）。原因が分かったら消す
  const p=S.turn;if(p<0||human(p)||S.phase=='over')return;
  if(S.phase=='chong'){chong(S,true);return after(p)}
  if(S.phase=='gk'){gkPick(S,aiGk(S));return after(p)}
@@ -772,6 +772,7 @@ function lobby(){
  if(stopLob)stopLob();
  stopLob=NET.lobby('matgo',(v,err)=>drawTables(err?null:v,err));
 }
+new MutationObserver(()=>console.info('[dlb]',$('#dlb').open?'開く':'閉じる',Math.round(performance.now()))).observe($('#dlb'),{attributes:true,attributeFilter:['open']});
 $('#dlb').addEventListener('close',()=>{if(stopLob){stopLob();stopLob=null}});
 $('#dlb').addEventListener('cancel',e=>{if(run||ON){saveName();setTimeout(render)}else e.preventDefault()});
 let jn=0,jt=null; // 座りに行った回数と、いま座りに行っている卓。待っている間に別の卓・1人対局を選んだら、遅れて座れた席は捨てる
