@@ -600,7 +600,7 @@ let BK=null;function bomb(){const n=S.bombs||0,t=S.last&&S.last.k&&S.last.k.t;
  RK=rk}
 let RK=-1; // -1＝まだ描いていない（読み込み時に終わった局の春天は出さない）
 let SK=null;function sfx(){const o=SK,k=SK={h:S.bottom.join(),n:S.out.length,b:S.bombs,ps:S.passes,t:S.turn,ph:S.phase,r:S.res&&S.res.k,sh:S.shown.map(x=>x&&x.txt||'')};if(!o)return;
- if(k.t==ME&&(o.t!=ME||k.ph!=o.ph)&&TIP[k.ph]&&window.HUB&&HUB.tip)HUB.tip('ddz-'+k.ph,TIP[k.ph]); // 配った直後・自分が地主で出す番に変わった時も（最初の3回）
+  // 配った直後・自分が地主で出す番に変わった時も（最初の3回）
  if(k.h!=o.h)return SND.play('deal');
  if(k.r&&k.r!=o.r){const sp=S.res.rows.some(r=>/完封/.test(r[0]));if(sp)SND.say('chuntian','zh',S.res.w);const wl=S.res.d[ME]>0?'win':'lose';return setTimeout(()=>SND.play(wl),sp?900:0)} // 先に決める（すぐ次の局を押すと S.res が null）
  const bp=[0,1,2].find(p=>k.sh[p]&&k.sh[p]!=o.sh[p]&&BIDV[k.sh[p]]);if(bp!=null)SND.say(BIDV[k.sh[bp]],'zh',bp);
@@ -631,8 +631,6 @@ function render(){
  drawAct();drawHand();drawRes();
 }
 // 操作の意味（HUB.tip で場面ごとに最初の3回）
-
-const TIP={call:'地主になる＝残りの3枚をもらい、1人で2人と戦う（点が大きく動く）',rob:'奪う＝ほかの人の地主を横取りする（この局の倍率×2）',dbl:'倍にする＝自分の勝ち負けの点を2倍にする',play:'パス＝今回は出さない／💡＝出せる札を選ぶ／出す＝選んだ札を出す'}; // 最初の3回だけ HUB.tip で（自分の番になったとき）
 function drawAct(){
  const a=$('#bs');
  if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="bn">次の局</button>`:'';return}
@@ -810,7 +808,7 @@ function hint(){
  opts.sort((a,b)=>(loose(b)-loose(a))||sc(a)-sc(b));
  hintI=(hintI+1)%opts.length;S.sel=opts[hintI].slice();
  const k=cls(S.sel,S.last&&S.last.k),why=k.t=='bomb'||k.t=='rocket'?'強い札。通常は取っておく':loose(S.sel)?'出すと残りの手数が減る札':'出せる中で最も弱い組';
-HUB.hint(`${hintI+1}／${opts.length}：${desc(k)}（${why}）`);render(); // 共通のヒント（💡の丸と1行の理由）
+S.msg=`ヒント ${hintI+1}／${opts.length}：${desc(k)}（${why}）`;render(); // ヒントは真ん中の文の行だけに出す（上の帯は縦で名札とボタンにかぶった。大富豪と同じ形）
 }
 document.addEventListener('change',e=>{
  const el=e.target;if(!el.matches('#lvr select'))return;
