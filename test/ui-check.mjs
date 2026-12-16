@@ -1,13 +1,15 @@
 // 画面の使い方の自動点検（8ゲーム×4つの大きさ）。はみ出し・重なり・44px 未満の押す所を数える。0件でないと公開しない（12-16 指示役）
-// 使い方：Chrome を --headless=new --remote-debugging-port=9351 で開き、リポジトリを配信して
+// 使い方：Chrome を --headless=new --remote-debugging-port=9351 で開き（別のポートなら CDP=そのポート）、python test/serve.py 8798 . でリポジトリの直下を配信して
 //   node test/ui-check.mjs [配信の URL（既定 http://127.0.0.1:8798）] [ゲーム名…]
+//   Safari の描画で測るときは --webkit（Playwright の WebKit。Chrome は要らない。playwright は %LOCALAPPDATA%\minna-pw に npm i -D playwright、別の場所なら PW=そのフォルダ）
 // 本番の Firebase には書かない（test/fake-firebase.js を先に入れる）。確かめの窓は自動で「はい」
 // 見る画面：入口の板／対局中／≡ の中／CPU の強さの板／ルール／成績。結果の板は対局を進める必要があるので別（auto.js）
 import fs from 'fs';
 const BASE = process.argv[2] && process.argv[2].startsWith('http') ? process.argv[2] : 'http://127.0.0.1:8798';
-const GAMES = process.argv.slice(2).filter(a => !a.startsWith('http'));
+const WK = process.argv.includes('--webkit');
+const GAMES = process.argv.slice(2).filter(a => !a.startsWith('http') && !a.startsWith('--'));
 const ALL = ['ddz', 'daifugo', 'poker', 'hanafuda', 'matgo', 'riichi', 'sichuan', 'blackjack'];
-const SIZES = [[375, 667], [390, 844], [667, 375], [844, 390]];
+const SIZES = [[375, 667], [390, 844], [667, 375], [844, 390], [932, 430]];
 const PRE = fs.readFileSync(new URL('./fake-firebase.js', import.meta.url), 'utf8') + ';window.confirm=()=>true;window.alert=()=>{};';
 
 // ページの中で数える。scope＝開いている dialog（無ければ画面全体）。
@@ -30,40 +32,85 @@ const MEASURE = `(()=>{
  for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const a=items[i],b=items[j];if(a.contains(b)||b.contains(a))continue;
   let best=null;for(const p of a.getClientRects())for(const q of b.getClientRects()){const x=Math.min(p.right,q.right)-Math.max(p.left,q.left),y=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(x>2&&y>2&&(!best||x*y>best[0]*best[1]))best=[x,y]} // 行ごとの箱で比べる（2行に渡る文字の外枠どうしは重なって見えるだけ）
   if(best)out.push(['重なり',nm(a)+' と '+nm(b),Math.round(best[0])+'×'+Math.round(best[1])])}
+ if(!inDlg){const fl=[...document.querySelectorAll('body *')].filter(e=>{const s=getComputedStyle(e);return /absolute|fixed/.test(s.position)&&vis(e)&&e.offsetWidth>=60&&e.offsetHeight>=24&&(s.backgroundColor!='rgba(0, 0, 0, 0)'||s.backgroundImage!='none')&&!e.closest('#hand,.hand,.cd,.tl,dialog,#res')&&e.id!='felt'});
+  for(let i=0;i<fl.length;i++)for(let j=i+1;j<fl.length;j++){const a=fl[i],b=fl[j];if(a.contains(b)||b.contains(a))continue;const p=vis(a),q=vis(b),x=Math.min(p.right,q.right)-Math.max(p.left,q.left),y=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);if(x>4&&y>4)out.push(['板の重なり',nm(a)+' と '+nm(b),Math.round(x)+'×'+Math.round(y)])}} // 浮いた板（背景あり）どうし。大富豪の #xb と #info のような形
  return out})()`;
 
 const sl = ms => new Promise(r => setTimeout(r, ms));
+async function tabWebkit() { // 中身は tab() と同じ呼び方（call は大きさと移動だけ）
+  const { createRequire } = await import('module'); const req = createRequire((process.env.PW || (process.env.LOCALAPPDATA + '/minna-pw')).replace(/[\/]?$/, '/') + 'x.js');
+  const { webkit } = req('playwright'); const br = await webkit.launch();
+  const cx = await br.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
+  await cx.addInitScript(PRE + ';window.AudioContext=window.AudioContext||window.webkitAudioContext||function(){return{state:"running",resume(){return Promise.resolve()},createGain(){return{gain:{value:0,setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){}}},createOscillator(){return{frequency:{value:0,setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},start(){},stop(){}}},currentTime:0,destination:{}}};'); // Windows の WebKit には AudioContext が無い（hub-automate）
+  const pg = await cx.newPage(); pg.on('dialog', d => d.accept().catch(() => {})); pg.setDefaultTimeout(30000);
+  const call = async (m, p) => { if (m == 'Emulation.setDeviceMetricsOverride') await pg.setViewportSize({ width: p.width, height: p.height }); else if (m == 'Page.navigate') await pg.goto(p.url, { waitUntil: 'commit' }).catch(() => {}); return {} };
+  const ev = e => Promise.race([pg.evaluate(e).catch(x => ({ err: String(x.message || x).slice(0, 120) })), sl(30000).then(() => ({ err: '30秒で返らない（ページが止まった）' }))]);
+  return { call, ev, close: () => br.close() };
+}
 async function tab() {
-  const t = await (await fetch('http://127.0.0.1:9351/json/new?about:blank', { method: 'PUT' })).json();
+  const t = await (await fetch('http://127.0.0.1:' + (process.env.CDP || 9351) + '/json/new?about:blank', { method: 'PUT' })).json();
   const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
   let id = 0; const w = {};
   ws.onmessage = m => { const d = JSON.parse(m.data); if (d.method == 'Page.javascriptDialogOpening') ws.send(JSON.stringify({ id: 9e6, method: 'Page.handleJavaScriptDialog', params: { accept: true } })); if (w[d.id]) { w[d.id](d); delete w[d.id] } };
-  const call = (method, params = {}) => new Promise(r => { const i = ++id; w[i] = r; ws.send(JSON.stringify({ id: i, method, params })) });
-  await call('Page.enable'); await call('Page.addScriptToEvaluateOnNewDocument', { source: PRE });
-  const ev = async e => { const r = await call('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); return r.result?.result?.value };
-  return { t, call, ev, close: () => fetch('http://127.0.0.1:9351/json/close/' + t.id) };
+  ws.onclose = () => { console.error('Chrome との接続が切れた（タブが落ちた・Chrome が止まった）。ここまでの件数は出せない'); process.exit(2) };
+  // 30秒で返事が無ければ誤りとして返す（確かめの窓などでページが止まると、待ったまま node が黙って終わっていた。大富豪の担当の報告）
+  const call = (method, params = {}) => new Promise(r => { const i = ++id; const to = setTimeout(() => { delete w[i]; r({ result: { exceptionDetails: { text: method + ' が30秒で返らない（ページが止まった）' } } }) }, 30000); w[i] = d => { clearTimeout(to); r(d) }; ws.send(JSON.stringify({ id: i, method, params })) });
+  await call('Page.enable'); await call('Network.enable'); await call('Network.setCacheDisabled', { cacheDisabled: true }); await call('Page.addScriptToEvaluateOnNewDocument', { source: PRE }); // キャッシュ無効：古い lobby.js を測らない
+  const ev = async e => { const r = await call('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) return { err: (r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text || '').slice(0, 120) }; return r.result?.result?.value };
+  return { t, call, ev, close: () => fetch('http://127.0.0.1:' + (process.env.CDP || 9351) + '/json/close/' + t.id) };
 }
-const T = await tab(); let total = 0; const rows = [];
+const T = WK ? await tabWebkit() : await tab(); let total = 0; const rows = [], seen = {}; // seen：場面ごとに測れた大きさの数（開けなかった場面は0のまま・「開けない」行が出る）
 for (const g of (GAMES.length ? GAMES : ALL)) for (const [w, h] of SIZES) {
   await T.call('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true });
   await T.call('Page.navigate', { url: `${BASE}/${g}.html` }); await sl(1800);
   await T.ev(`localStorage.removeItem('FAKEFB');1`);
-  const shot = async st => { const r = await T.ev(MEASURE) || []; for (const x of r) rows.push([g, w + '×' + h, st, ...x]); total += r.length };
+  for (let i = 0; i < 25 && !(await T.ev(`!!document.querySelector('.ent-head')`)); i++) await sl(200); // lobby.js が板を作り終えるまで待つ
+  const shot = async st => { let r = await T.ev(MEASURE); if (!Array.isArray(r)) r = [['測れない', r && r.err || '結果なし', '']]; seen[g + ' ' + st] = (seen[g + ' ' + st] || 0) + 1; for (const x of r) rows.push([g, w + '×' + h, st, ...x]); total += r.length };
   const q = s => `document.querySelector(${JSON.stringify(s)})`;
   await shot('入口の板');
-  await T.ev(`(()=>{const c=${q('.ent-card')};if(c)c.click();else{const s=${q('#solo')};s&&s.click()}return 1})()`); await sl(2500);
+  await T.ev(`(()=>{const c=${q('.ent-1>.ent-go')};if(c)c.click();else{const s=${q('#solo')};s&&s.click()}return 1})()`); await sl(2500);
   await T.ev(`document.querySelectorAll('dialog[open]').forEach(d=>{if(d.id!='dlb')return;d.close()});1`);
   await shot('対局中');
-  for (const [st, open] of [['≡の中', `${q('#hm')}.click()`], ['CPUの強さ', `firebase.database().ref('prof/${g}').set({k1:{nm:'きんたろう',n:999,m:[1,1,1,1],x:0},k2:{nm:'ミキ',n:999,m:[1,1,1,1],x:0}});${q('#lvb')}.click()`], ['ルール', `${q('#rules')}.click()`], ['成績', `(document.getElementById('rank')||{click(){}}).click()`]]) {
-    await T.ev(`document.querySelectorAll('dialog[open]').forEach(d=>d.close());${open};1`); await sl(600);
+  for (const [st, open] of [['≡の中', `${q('#hm')}.click()`], ['CPUの強さ', `firebase.database().ref('prof/${g}').set(null);${q('#lvb')}.click()`], ['CPUの強さ（人まね3人・長い名前）', `firebase.database().ref('prof/${g}').set({k1:{nm:'ともだちのたろう',n:999,m:[1,1,1,1],x:0},k2:{nm:'ミキ',n:999,m:[1,1,1,1],x:0},k3:{nm:'きん',n:999,m:[1,1,1,1],x:0}});${q('#lvb')}.click()`], ['ルール', `${q('#rules')}.click()`], ['成績', `(document.getElementById('rank')||{click(){}}).click()`]]) {
+    const oe = await T.ev(`document.querySelectorAll('dialog[open]').forEach(d=>d.close());${open};1`); await sl(600); if (oe && oe.err) rows.push([g, w + '×' + h, st, '開く式の誤り', oe.err, '']);
     const any = await T.ev(`[...document.querySelectorAll('dialog')].some(d=>d.open)`);
-    if (any) await shot(st); else rows.push([g, w + '×' + h, st, '開けない', '', '']);
+    if (any) await shot(st); else { rows.push([g, w + '×' + h, st, '開けない', '', '']); total++ }
   }
   await T.ev(`document.querySelectorAll('dialog[open]').forEach(d=>d.close());1`);
+}
+// 結果の板（#res。BJ は毎ハンドの結果の板を出さない作り＝指示役の決め）：375×667 で1局を自動で進めて出し、そのまま5つの大きさで測る。続けて「場を見る」→「結果に戻る」も測る
+const AUTO = fs.readFileSync(new URL('./auto-play.js', import.meta.url), 'utf8');
+for (const g of (GAMES.length ? GAMES : ALL).filter(g => g != 'blackjack')) {
+  await T.call('Emulation.setDeviceMetricsOverride', { width: 375, height: 667, deviceScaleFactor: 1, mobile: true });
+  await T.call('Page.navigate', { url: `${BASE}/${g}.html` }); await sl(1800);
+  for (let i = 0; i < 25 && !(await T.ev(`!!document.querySelector('.ent-1>.ent-go')`)); i++) await sl(200); // 入口の板ができるまで待つ（ポーカーの担当）
+  await T.ev(`(()=>{const c=document.querySelector('.ent-1>.ent-go');c&&c.click();return 1})()`); await sl(1500);
+  await T.ev(AUTO);
+  let ok = false; for (let i = 0; i < 240 && !ok; i++) { await sl(2000); ok = await T.ev(`(window.__log||[]).slice(-1)[0]`); if (ok != 'RES' && ok != 'HAND') ok = false }
+  if (!ok) { rows.push([g, '375×667', '結果の板', '開けない', '8分で1局が終わらない', '']); total++; continue }
+  if (ok == 'HAND') { // ポーカー：ハンドの終わり（理由の1行とチップ）。約3.5秒で次へ進むので、今の大きさで1回だけ測る
+    let r = await T.ev(MEASURE); if (!Array.isArray(r)) r = [['測れない', r && r.err || '結果なし', '']]; seen[g + ' ハンドの終わり'] = 1; for (const x of r) rows.push([g, '375×667', 'ハンドの終わり', ...x]); total += r.length; continue }
+  await sl(2500); // 板の出る動き（闘地主は 1.8秒待って縮んだ所から大きくなる）が終わってから測る
+  for (const [w, h] of SIZES) {
+    await T.call('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true }); await sl(600);
+    const one = async st => { let r = await T.ev(MEASURE); if (!Array.isArray(r)) r = [['測れない', r && r.err || '結果なし', '']]; seen[g + ' ' + st] = (seen[g + ' ' + st] || 0) + 1; for (const x of r) rows.push([g, w + '×' + h, st, ...x]); total += r.length };
+    await T.ev(`(()=>{const r=document.getElementById('res');r.scrollIntoView&&r.scrollIntoView();return 1})()`);
+    // 結果の板は dialog ではないので、板の中だけを測る（MEASURE は dialog が無ければ画面全体）
+    await one('結果の板');
+    const lay = await T.ev(`(()=>{const q=s=>document.querySelector(s),r=e=>e&&e.getBoundingClientRect(),t=r(q('#res .ent-top')),n=r(q('#res #rn')),v=r(q('#res #rv'));return !t||!n||!v?'ボタンが無い '+[!!t,!!n,!!v]:(t.left<n.left&&v.top>=n.bottom-1?'':'並びが違う（やめる左・次右・場を見る下）')})()`);
+    if (lay) { rows.push([g, w + '×' + h, '結果の板', '並び', lay, '']); total++ }
+    await T.ev(`document.querySelector('#res #rv').click();1`); await sl(700);
+    await one('場を見る中');
+    const bk = await T.ev(`(()=>{const b=document.querySelector('.ent-back');return b&&!b.hidden&&b.offsetHeight>=44})()`);
+    if (!bk) { rows.push([g, w + '×' + h, '場を見る中', '「結果に戻る」が無い', '', '']); total++ }
+    await T.ev(`(document.querySelector('.ent-back')||{click(){}}).click();1`); await sl(700);
+    if (!await T.ev(`!document.getElementById('res').hidden`)) { rows.push([g, w + '×' + h, '結果に戻る', '結果の板が戻らない', '', '']); total++ }
+  }
 }
 await T.close();
 const by = {}; for (const r of rows) { const k = r[0] + ' ' + r[3]; by[k] = (by[k] || 0) + 1 }
 for (const r of rows) console.log(r.join('\t'));
 console.log('\n件数（ゲーム・種類）:', JSON.stringify(by));
+console.log('測った場面（大きさの数）:', JSON.stringify(seen));
 console.log('合計', total, total ? '→ 公開しない' : '→ 0件');
 process.exit(total ? 1 : 0);
