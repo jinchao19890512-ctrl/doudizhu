@@ -95,15 +95,15 @@ body #res button.lk{align-self:flex-start;background:none;box-shadow:none;border
 @media (orientation:landscape) and (max-height:560px){
  #top{position:absolute;top:0;right:58px;padding-top:4px} /* 左上・右上の 50×50 は共通の「‹」「≡」の場所（hub-ui 3dbf2bb） */
  #top h1{display:none}
- #info{position:absolute;top:8px;left:58px}
- #table{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"o3 o2 o1" "o3 fz o1" "ms ms ms";padding:4px 16px 0;gap:2px}
+ #info{position:absolute;top:56px;left:8px} /* 上の角は両隣の席なので、回の表示は「‹」の下 */
+ #table{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"o3 o2 o1" "fz fz fz" "ms ms ms";padding:4px 16px 0;gap:2px}
  #o2{flex-direction:row;gap:4px}
  #fz{min-width:232px} /* 場は4枚出しても読める幅を取る */
  @media (max-width:960px){#o2{margin-left:-90px}} /* 狭い横画面は右上のボタンが向かいの名前を隠すので左に寄せる */
  #o2 .who{align-items:flex-start;text-align:left;padding-left:16px}
- #o1,#o3{align-self:start}
- #o1{padding-top:56px}
- #o3{padding-top:52px} /* 左上の「‹」（50×50）と回・革命の表示の下から */
+ #o1,#o3{align-self:start;flex-direction:row;gap:14px;padding-top:2px} /* 闘地主どおり両隣は上の角（‹・≡ の横） */
+ #o3{justify-self:start;margin-left:42px}#o3 .who{align-items:flex-start;text-align:left}
+ #o1{justify-self:end;margin-right:42px;flex-direction:row-reverse}#o1 .who{align-items:flex-end;text-align:right}
  .bz{min-height:26px}
  #ms p{font-size:13px}
  #felt::before{top:4%;bottom:24%}
