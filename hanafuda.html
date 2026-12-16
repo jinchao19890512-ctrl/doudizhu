@@ -73,12 +73,12 @@ body #top button,body #top button.sm{min-height:44px}
  .yk{flex-basis:auto;align-self:center}
  #top{position:absolute;top:env(safe-area-inset-top,0);right:env(safe-area-inset-right,0);padding:4px 8px 0}
  #top h1{display:none}
- #table{grid-template-columns:minmax(0,1fr) max(calc(var(--tw,300px) - 16px),33%);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"fd o" "fd oc" "fd mc" "ms mc";padding:4px 12px 0} /* 案内は場の下（左の列）。右の列が高くても案内が削られない */
- #o{padding-top:44px} /* 右上のボタンの列の下から。場は左の広い列を上から下まで使う */
+ #table{grid-template-columns:minmax(0,.75fr) minmax(0,2fr) minmax(0,.75fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"o o ." "oc fd mc" "oc ms mc";padding:4px 12px 0} /* 手本（アソビ大全）：相手の取り札は左、場は中央、自分の取り札は右の縦の区画 */
+ #o{padding-right:var(--tw,300px)}
  #o .chip{margin-left:8px}
  #ms{min-height:auto;align-self:end}
  #hand{padding:8px 4px 4px}
- #me{flex-direction:row-reverse;align-items:center}
+ #me{flex-direction:row;align-items:center} /* 手本：自分の顔は手札の左 */
  #act{flex-direction:column;min-width:150px}
  #hand{flex:1}
 }
