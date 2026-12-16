@@ -35,6 +35,7 @@ body #top button,body #top button.sm{min-height:44px}
 .bk.hb{width:var(--w);height:calc(var(--w)*1.64)}
 #o .who{flex:none}.ohd{display:flex;flex:1 1 0;justify-content:center;min-width:0;overflow:hidden}.ohd .bk{--w:calc(var(--pw)*.8);flex:none}.ohd .bk+.bk{margin-left:calc(var(--pw)*-.35)} /* 手本：相手の手札は上の端に裏向きで1列 */
 #fd .hf,#fd .dk{--w:var(--fw)}
+#fd .slot{width:var(--fw);height:calc(var(--fw)*1.64);border:2px dashed #fff;border-radius:5px;box-sizing:border-box;opacity:.85;cursor:pointer;position:relative}#fd .slot::before{content:"";position:absolute;inset:-6px} /* 手本：合う札が無いときは場の空き場所に空の枠。押すと出す */
 .dk{position:relative;display:flex;gap:5px;align-items:center}
 .dk .cnt{position:absolute;left:calc(var(--w)*.5 - 14px);bottom:-6px;min-width:28px;border-radius:9px;background:#000c;font-size:13px;font-weight:800;text-align:center;padding:0 4px}
 #hand{display:flex;justify-content:center;gap:2px;padding:12px 4px 10px;min-height:calc(var(--cw)*1.64 + 22px)}
@@ -517,7 +518,7 @@ function drawField(){
  const n=S.field.length+1+(S.drawn>=0?1:0)+sh.reduce((k,[c,g])=>k+(g.length+1)/2,0),Wf=el.clientWidth||300,cs=getComputedStyle(el),Hf=(el.clientHeight||200)-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-4;
  let fw=72;for(;fw>26;fw-=2){const per=Math.max(1,Math.floor((Wf+5)/(fw+5))),rows=Math.ceil(n/per);if(rows*(fw*1.64+5)<=Hf)break}
  el.style.setProperty('--fw',fw+'px');
- el.innerHTML=`<div class="dk"><div class="bk hb"></div><span class="cnt">${S.deck.length}</span></div>`+(S.drawn>=0?card(S.drawn,'up'):'')+sh.map(([c,g])=>`<div class="pr">${[...g,c].map(x=>card(x,'tk')).join('')}</div>`).join('')+S.field.map(x=>card(x,ct.includes(x)?'can':nw.includes(x)?'nw':'')).join('');
+ el.innerHTML=`<div class="dk"><div class="bk hb"></div><span class="cnt">${S.deck.length}</span></div>`+(S.drawn>=0?card(S.drawn,'up'):'')+sh.map(([c,g])=>`<div class="pr">${[...g,c].map(x=>card(x,'tk')).join('')}</div>`).join('')+S.field.map(x=>card(x,ct.includes(x)?'can':nw.includes(x)?'nw':'')).join('')+(S.turn==ME&&S.phase=='play'&&S.sel>=0&&!ct.length?'<div class="slot" aria-label="ここに出す"></div>':'');
  while(fw>26&&el.scrollHeight>el.clientHeight+1){fw-=2;el.style.setProperty('--fw',fw+'px')} // 見積もりより段が増えた（山・重ねた組は札1枚より広い）ら、収まるまで小さくする
 }
 function drawHand(){
@@ -595,6 +596,7 @@ function tryPlay(t=-1){
 }
 document.addEventListener('click',e=>{
  const cd=e.target.closest('.cd');
+ if(e.target.closest('#fd .slot'))return tryPlay();
  if(cd&&S&&cd.closest('#hand')){const id=+cd.dataset.id;if(S.turn==ME&&S.phase=='play'){if(S.sel==id)return tryPlay();S.sel=id;return render()}return S.phase!='over'&&tip(why())}
  if(cd&&S&&cd.closest('#fd')){const id=+cd.dataset.id;if(!canTake().includes(id))return S.phase!='over'&&!cd.closest('.pr')&&tip(why()||(S.sel<0?'先に手札を1枚選んでください':'選んだ手札と月が合わない札です（光っている札を押します）'));
   if(S.phase=='pick'){S.kmsg='';mimRec(id);finishDraw(S,ME,id);return go()}return tryPlay(id)}
