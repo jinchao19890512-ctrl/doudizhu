@@ -32,7 +32,7 @@
 .st .hn.mk{background:#000a;color:#ddd}
 .st.up .sd{position:absolute;bottom:calc(100% + 17px)}.st.up .hn{position:absolute;bottom:100%;margin-bottom:1px}
 .st.fd{opacity:.45}.st.wn .av{box-shadow:0 0 0 3px #ffd34d,0 0 18px #ffd34d}
-.st .dl{font-size:18px}
+.st .dl{font-size:16px;position:absolute;top:50%;transform:translateY(-50%);right:calc(100% + 4px);white-space:nowrap} /* 点の±は顔の横、卓の内側（共通の形 B） */.st.pl .dl{right:auto;left:calc(100% + 4px);top:-8px;transform:none}.st.tp .dl{right:auto;left:calc(100% + 4px)}.st.sr .dl{left:auto;right:calc(100% + 4px);top:-10px;transform:none}.st.pb .dl{left:50%;right:auto;top:auto;bottom:calc(100% + 2px);transform:translateX(-50%)} /* 縦の下の左右は顔の上（横だと真ん中の案内にかかった） */
 .cp{display:none}
 /* 賭けたチップの山・ディーラーボタン */
 .bt{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:flex-end;gap:3px;z-index:1;pointer-events:none}
@@ -627,12 +627,12 @@ function render(){
   // 横画面の左右の席の D：席の下（賭けに重なった）
   if(p==S.dealer)h+=`<div class="db" style="${land&&!i?`left:calc(50% + 160px);top:calc(100% - 36px)`:land&&i!=3?`left:calc(${x}% ${x<50?'+':'-'} 50px);top:calc(${y}% + 40px)`:!land&&(i==2||i==4)?`left:${x}%;top:calc(${y}% + 54px)`:!i&&!land?`left:calc(50% - 150px);top:calc(100% - 30px)`:i==3?(land?`left:calc(50% - 140px);top:${y}%`:`left:calc(50% + 62px);top:${y}%`):`left:${lerp(x,cx,i==0?.3:.2)+(i==0||i==3?12:x<50?4:-4)}%;top:${!land&&(i==1||i==5)?`calc(${y}% + 42px)`:lerp(y,cy,i==0?(land?.36:.3):.2)+(i==0||i==3?0:8)+'%'}`}">D</div>`;
   if(i==0)continue;
-  const ro=!over&&runout(S),show=ro&&!S.fold[p]||over&&R.sd&&!S.fold[p]&&(!R.shw||R.shw[p]),muck=over&&R.sd&&!S.fold[p]&&!show,won=over&&R.win[p]>0;
+  const ro=!over&&runout(S)&&!S.bet.some(v=>v),show=ro&&!S.fold[p]||over&&R.sd&&!S.fold[p]&&(!R.shw||R.shw[p]),muck=over&&R.sd&&!S.fold[p]&&!show,won=over&&R.win[p]>0;
   // up：縦画面の上の左右2席は、見せた札を席の上に出す（下に出すと場の札に重なる）
-  h+=`<div class="st${S.turn==p&&!over?' on':''}${S.fold[p]||muck?' fd':''}${won?' wn':''}${!land&&(i==2||i==4)?' up':''}${land?' tp':''}${land&&i==3?' t3':''}${land&&i&&i!=3?(x<50?' sl':' sr'):''}${!land&&(i==1||i==5)?' dn':''}" style="left:${x}%;top:${y}%">
-   <div class="av c${p}">${nm1(p)}${!S.fold[p]&&!show&&!muck?'<span class="hc"><i class="bk"></i><i class="bk"></i></span>':''}</div>
+  h+=`<div class="st${S.turn==p&&!over?' on':''}${S.fold[p]||muck?' fd':''}${won?' wn':''}${!land&&(i==2||i==4)?' up':''}${land?' tp':''}${land&&i==3?' t3':''}${land&&i&&i!=3?(x<50?' sl':' sr'):''}${!land&&i&&i!=3&&x<50?' pl':''}${!land&&(i==1||i==5)?' pb':''}${!land&&(i==1||i==5)?' dn':''}" style="left:${x}%;top:${y}%">
+   <div class="av c${p}">${nm1(p)}${over&&R.net[p]&&(R.sd||won)?`<b class="dl ${R.net[p]>0?'plus':'minus'}">${sgn(R.net[p])}</b>`:''}${!S.fold[p]&&!show&&!muck?'<span class="hc"><i class="bk"></i><i class="bk"></i></span>':''}</div>
    <div class="who2">${lab(p)?`<span class="nm ac">${lab(p)}</span>`:`<span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span>`}<span class="sc">${fmt(S.chips[p])}</span>
-   ${over&&R.net[p]&&(R.sd||won)?`<b class="dl ${R.net[p]>0?'plus':'minus'}">${sgn(R.net[p])}</b>`:''}</div>
+</div>
    ${muck?'<span class="hn mk">伏せた</span>':''}${show?`<div class="sd">${S.hole[p].map(c=>card(c,b5&&!b5.includes(c)?'dim':'')).join('')}</div>${ro?(S.board.length?`<span class="hn">${hname(ev(S.hole[p].concat(S.board)))}</span>`:''):`<span class="hn">${hname(R.vals[p])}</span>`}`:''}
   </div>`;
  }
@@ -665,7 +665,7 @@ function render(){
   sub=!R.sd?`ほかの全員がフォールドしたので、${nm(ws[0])}が ${fmt(R.win[ws[0]])} をもらいました`:S.fold[ME]?'あなたは降りました':R.win[ME]>0?'あなたの'+hdet(R.vals[ME])+(R.pots[0].w.length>1&&R.pots[0].w.includes(ME)?'で引き分け':R.pots[0].w.includes(ME)?'で勝ち':'で、サイドポットを取った'):`${wn}に、あなたの${hdet(R.vals[ME])}が負け${vdiff(R.vals[w0],R.vals[ME])}`;
  }else{
   msg=rbNow.includes(ME)?(land?'買い直し':'あなたは 2,000 に買い直しました'):SN[S.street]; // ほかの人の買い直しは席の吹き出しで（横の狭い案内の欄では6行になり、右上の席の賭けにかかった）
-  sub=S.turn==ME?'あなたの番です':S.turn>=0?`${nm(S.turn)}が考えています…`:runout(S)?'オールイン。札を見せて、残りの場札を開きます':'';
+  sub=S.turn==ME?'あなたの番です':S.turn>=0?`${nm(S.turn)}が考えています…`:runout(S)&&!land?'オールイン。札を見せて、残りの場札を開きます':''; // 横の案内の欄は狭いので出さない（右上の席の見せ札にかかった）
  }
  if(PRAC)sub=over?sub+`<br>練習：今日 ${pst().ok}／${pst().n} がおすすめどおり`:PM&&S.turn!=ME?PM:sub;
  if(land&&over)sub=''; else if(land&&PM&&S.turn!=ME){msg=PMS;sub=''} // 横の案内の欄は幅 84px（1行7字）。理由の1行・練習の長い文は右下の席や賭けにかかったので、結果は見出しだけ（役の名前は席の下）、練習は短く
