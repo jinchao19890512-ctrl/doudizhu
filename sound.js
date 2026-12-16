@@ -74,7 +74,7 @@ const ITEMS=[['se','効果音'],['bgm','音楽']].map(([k,t])=>{const name=()=>`
 function menu(){
  if(window.HUB&&HUB.menu){for(const i of ITEMS)HUB.menu(i.name(),i.fn);return}
  const top=document.getElementById('top');if(!top||document.getElementById('sndm'))return;
- const b=document.createElement('button');b.className='sm';b.id='sndm';b.type='button';b.textContent='≡';b.setAttribute('aria-label','メニュー');b.style.marginLeft='auto';
+ const b=document.createElement('button');b.className='sm';b.id='sndm';b.type='button';b.textContent='≡';b.setAttribute('aria-label','メニュー');b.style.marginLeft='auto';b.style.minWidth=b.style.minHeight='44px'; // 押せる大きさは 44px 以上（日本麻雀で 17×44 だった）
  const p=document.createElement('div');p.id='sndp';p.hidden=true;
  p.innerHTML='<label><input type="checkbox" data-k="se"> 効果音</label><label><input type="checkbox" data-k="bgm"> 音楽</label>';
  const st=document.createElement('style');st.textContent='#sndp{position:absolute;right:8px;top:100%;z-index:60;background:#fff;color:#14212c;border-radius:14px;box-shadow:0 6px 24px #0006;padding:6px 14px;min-width:150px}#sndp label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer}#sndp input{width:22px;height:22px;margin:0}';
