@@ -5,24 +5,26 @@
 const K={se:'snd-se',bgm:'snd-bgm'},on=k=>localStorage.getItem(K[k])=='1';
 const FILE={deal:'fan',play:'place',draw:'slide',chip:'chip'}; // 名前→snd/<ファイル>.wav
 let ac=null,buf={},bg=null;
-const ctx=()=>{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}if(ac.state=='suspended')ac.resume();return ac};
+const ctx=()=>{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}if(ac.state!='running'&&ac.state!='closed')ac.resume().catch(()=>{});return ac}; // iPhone は電話・画面ロックのあと 'interrupted' になる。次のタップで開け直す
 // iPhone Safari は人のタップの中で鳴らし始めるまで音が出ないので、最初のタップで空の音を鳴らして開ける
 const unlock=()=>{if(!on('se')&&!on('bgm'))return;const c=ctx();if(!c)return;const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start();if(on('bgm'))bgOn();if(on('se')&&SY&&!unlock.sy){unlock.sy=1;SY.speak(new SpeechSynthesisUtterance(''))}}; // 読み上げも最初のタップで開ける
 addEventListener('pointerdown',unlock,true);addEventListener('touchend',unlock,true);
-document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(on('se')||on('bgm'))ac.resume()});
+addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled&&b.id!='sndm'&&!b.closest('#sndp'))play('tap')},true); // 押したボタンの音（音の切り替え自体は鳴らさない）
+const vis=()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(on('se')||on('bgm'))ac.resume().catch(()=>{})};document.addEventListener('visibilitychange',vis);addEventListener('pageshow',vis); // 戻るで復元されたときも開け直す。消音スイッチ中は鳴らさない（iPhone の既定に従う）
 const load=(n,x='wav')=>buf[n]||(buf[n]=fetch('snd/'+n+'.'+x).then(r=>{if(!r.ok)throw r;return r.arrayBuffer()}).then(a=>new Promise((ok,ng)=>ctx().decodeAudioData(a,ok,ng))).catch(()=>{delete buf[n]}));
 const tone=(c,t,f,d,v,type='sine',f2)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)};
 const noise=(c,t,d,v,hz)=>{const b=c.createBuffer(1,c.sampleRate*d|0,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**2;
  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=hz;g.gain.value=v;s.connect(f).connect(g).connect(c.destination);s.start(t)};
 const SYN={
- turn:(c,t)=>{tone(c,t,880,.18,.18);tone(c,t+.12,1175,.25,.16)}, // 自分の番
+ turn:(c,t)=>{tone(c,t,880,.18,.25);tone(c,t+.12,1175,.25,.22)}, // 自分の番
+tap:(c,t)=>tone(c,t,1200,.04,.06,'triangle'), // ボタンを押した（8ゲーム共通、控えめ）
  tick:(c,t)=>tone(c,t,1500,.05,.2,'square'), // 時計の残り5秒
- pass:(c,t)=>tone(c,t,330,.12,.12,'triangle',250),
- yaku:(c,t)=>[784,988,1175,1568].forEach((f,i)=>tone(c,t+i*.06,f,.35,.12,'triangle')), // 役・ロン・ツモ・リーチなど
+ pass:(c,t)=>tone(c,t,330,.12,.3,'triangle',250),
+ yaku:(c,t)=>[784,988,1175,1568].forEach((f,i)=>tone(c,t+i*.06,f,.35,.19,'triangle')), // 役・ロン・ツモ・リーチなど
  bomb:(c,t)=>{tone(c,t,140,.6,.5,'sine',40);noise(c,t,.5,.5,900)}, // 爆弾・ロケット・大きい役
- win:(c,t)=>[523,659,784,1047].forEach((f,i)=>tone(c,t+i*.12,f,i==3?.7:.25,.16,'triangle')),
- lose:(c,t)=>[392,330,262].forEach((f,i)=>tone(c,t+i*.18,f,i==2?.6:.3,.14,'triangle')),
+ win:(c,t)=>[523,659,784,1047].forEach((f,i)=>tone(c,t+i*.12,f,i==3?.7:.25,.26,'triangle')),
+ lose:(c,t)=>[392,330,262].forEach((f,i)=>tone(c,t+i*.18,f,i==2?.6:.3,.25,'triangle')),
 };
 // 掛け声：その遊びの本場の短い掛け声を、端末の読み上げで言う（ファイルなし。iPhone には日本語・中国語・韓国語の声が入っている）
 // 鳴らす名前と言語ごとの言葉を分けて持つ。効果音の設定に従う。長い文は言わない（12-16 本人「短い掛け声は本場の言葉でよい」）
@@ -31,8 +33,10 @@ const VOICE={
  ja:{pon:'ポン',chi:'チー',kan:'カン',ron:'ロン',tsumo:'ツモ',riichi:'リーチ',kakumei:'革命',kakumeigaeshi:'革命返し',yagiri:'はちぎり',supe3:'スペさん返し',shibari:'しばり',agari:'あがり',miyakoochi:'都落ち',koikoi:'こいこい',shoubu:'勝負',goko:'ごこう',shiko:'しこう',ameshiko:'あめしこう',sanko:'さんこう',inoshikacho:'いのしかちょう',akaao:'あかたん あおたん',akatan:'あかたん',aotan:'あおたん',hanami:'はなみでいっぱい',tsukimi:'つきみでいっぱい',tane:'たね',tan:'たん',kasu:'かす'},
  zh:{jiao:'叫地主',bujiao:'不叫',qiang:'抢地主',buqiang:'不抢',jiabei:'加倍',bujiabei:'不加倍',buyao:'不要',zhadan:'炸弹',wangzha:'王炸',feiji:'飞机',shunzi:'顺子',liandui:'连对',chuntian:'春天',peng:'碰',gang:'杠',hu:'胡',zimo:'自摸'},
  en:{check:'Check',call:'Call',raise:'Raise',bet:'Bet',allin:'All in',fold:'Fold',blackjack:'Blackjack',bust:'Bust'},
- ko:{go1:'원 고',go2:'투 고',go3:'쓰리 고',go:'고',stop:'스톱',godori:'고도리',hongdan:'홍단',cheongdan:'청단',chodan:'초단',jjok:'쪽',ppeok:'뻑',ttadak:'따닥',poktan:'폭탄',heundeulgi:'흔들기',chongtong:'총통',sseul:'쓸',ppeokmeokgi:'뻑 먹기',jappeok:'자뻑'}
+ ko:{go1:'원 고',go2:'투 고',go3:'쓰리 고',bisamgwang:'비삼광',go:'고',stop:'스톱',godori:'고도리',hongdan:'홍단',cheongdan:'청단',chodan:'초단',jjok:'쪽',ppeok:'뻑',ttadak:'따닥',poktan:'폭탄',heundeulgi:'흔들기',chongtong:'총통',sseul:'쓸',ppeokmeokgi:'뻑 먹기',jappeok:'자뻑'}
 },SY=window.speechSynthesis;
+// 手本（欢乐斗地主の実況、12-16 文字起こしで確認）で聞き取れた札の形の声
+Object.assign(VOICE.zh,{sandaiyi:'三带一',sandaiyidui:'三带一对'});
 const vs=l=>SY?SY.getVoices().filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(l)):[];if(SY){SY.getVoices();SY.addEventListener&&SY.addEventListener('voiceschanged',()=>SY.getVoices())}
 function say(n,l='ja',seat=0){
  if(!on('se'))return;const t=(VOICE[l]||{})[n],V=vs(l);
@@ -59,7 +63,7 @@ function synth(c,out){
 }
 function bgOn(){
  if(bg||!on('bgm'))return;const c=ctx();if(!c)return;
- const out=c.createGain();out.gain.value=BGF=='card'?.5:.15;out.connect(c.destination);const me=bg={out}; // 2曲の大きさをそろえる（山の高さ .28 と .95）
+ const out=c.createGain();out.gain.value=BGF=='card'?.5:.1;out.connect(c.destination);const me=bg={out}; // 2曲の大きさをそろえる（平均 card −25.6dB×.5、wa −11.6dB×.1 でどちらも約 −31.6dB。効果音のファイル×.7 の約 −24.5dB より 7dB 小さい）
  load('bgm-'+BGF,'mp3').then(b=>{if(bg!==me)return;if(!b)return synth(c,out);const s=c.createBufferSource();s.buffer=b;s.loop=true;s.connect(out);s.start();me.src=s});
 }
 function bgOff(){if(!bg)return;clearInterval(bg.iv);if(bg.src)bg.src.stop();bg.out.disconnect();bg=null}
