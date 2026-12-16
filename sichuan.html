@@ -761,7 +761,7 @@ function drawHand(){
 const WHY={zy:'呼叫転移（槓上砲でカンの点を渡す）',ron:'ロン',ts:'ツモ',qg:'搶槓',ak:'暗カン',jk:'加カン',mk:'明カン',hz:'花猪',dj:'大叫（テンパイ確認）',tz:'退税（カンの点を返す）'};
 function drawRes(){
  const el=$('#res');
- if(S.phase=='over'&&S.d)window.RANK&&RANK.done('sichuan',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:S.d[ME]>0,p:S.d[ME],id:S.id},S);else if(S.phase!='over') window.RANK&&RANK.live('sichuan',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。勝ち＝その局で点がプラス
+ if(S.phase=='over'&&S.d)window.RANK&&RANK.done('sichuan',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:S.d[ME]>0,p:S.d[ME],id:S.id,place:1+S.d.filter(v=>v>S.d[ME]).length},S);else if(S.phase!='over') window.RANK&&RANK.live('sichuan',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。勝ち＝その局で点がプラス
  const hu=S.hus[seenHu];
  if(hu){
   el.hidden=false;const key=S.id+'h'+seenHu;if(el.dataset.k==key)return;el.dataset.k=key;
