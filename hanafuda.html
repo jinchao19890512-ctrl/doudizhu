@@ -28,6 +28,7 @@ body #top button,body #top button.sm{min-height:44px}
 .cd.hf.can{box-shadow:0 0 0 3px #ffd34d,0 0 16px #ffd34d;cursor:pointer}
 .cd.hf.can::before{content:"";position:absolute;inset:-6px} /* 場の札が小さいとき（横画面で枚数が多い）も、取れる札は押す所を44px以上に */
 .cd.hf.nw{box-shadow:0 0 0 2px #ffffffcc,0 2px 4px #0007}
+#tip{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:30;background:#000d;color:#fff;font-weight:800;font-size:15px;padding:10px 16px;border-radius:14px;pointer-events:none;max-width:86vw;text-align:center;transition:opacity .3s}#tip.off{opacity:0}
 .pr{display:flex;pointer-events:none}.pr .cd+.cd{margin-left:calc(var(--fw)*-.5)}.cd.hf.tk{box-shadow:0 0 0 3px #ffd34d,0 0 18px #ffd34dcc}
 .dk.can .bk{box-shadow:0 0 0 3px #ffd34d,0 0 16px #ffd34d;cursor:pointer;animation:dkp 1.2s ease-in-out infinite}
 @keyframes dkp{50%{box-shadow:0 0 0 3px #ffd34d,0 0 28px 6px #ffd34d}}
@@ -521,7 +522,7 @@ function drawAct(){
  if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="rn">${S.mon>=S.months?'もう一度':'次の月へ'}</button>`:'';return}
  if(S.turn!=ME){a.innerHTML='';return}
  if(S.phase=='koi'){a.innerHTML=`<button id="kn">勝負</button><button class="go" id="ky">こいこい</button>`;return}
- if(S.phase=='play'){a.innerHTML=`<button class="go" id="bo" ${S.sel<0?'disabled':''}>出す</button>`;return}
+ if(S.phase=='play'){a.innerHTML=`<button class="go" id="bo" ${S.sel<0?'style="opacity:.45"':''}>出す</button>`;return}
  a.innerHTML='';
 }
 function actText(a){
@@ -535,7 +536,9 @@ function drawMsg(){
   p=`親決め：${nm(0)}${im(S.od[0])}${mon(S.od[0])+1}月・${nm(1)}${im(S.od[1])}${mon(S.od[1])+1}月 → 月の早い${nm(S.oya)}が親（先に打つ）`}
  if(S.phase=='over'&&S.res){const w=S.res.w;p=w<0?'流れ（誰も上がりませんでした）':w==ME?'あなたの上がり！':`${nm(w)}の上がり`}
  else if(S.turn==ME){
-  if(S.phase=='koi'){const y=yaku(S.caps[ME]);p=`役ができました！ ${y.map(x=>x[0]).join('・')}（${total(S.caps[ME])}点）`;s='こいこい（続ける）か、勝負（ここで上がる）を選んでください'}
+  if(S.phase=='koi'){const y=yaku(S.caps[ME]),t=total(S.caps[ME]),o=1-ME,m7=t>=7,kk=S.koi[o]>0,g=t*(m7?2:1)*(kk?2:1);
+   p=`役ができました！ ${y.map(x=>x[0]+' '+x[1]+'点').join('・')}`;
+   s=`<b>勝負</b>：ここで上がり <b>${g}点</b>${m7||kk?`（${t}点${m7?'×2（7点以上）':''}${kk?`×2（${nm(o)}がこいこい中）`:''}）`:''}<br><b>こいこい</b>：続けて役を増やせます。ただし${nm(o)}が先に上がると、${nm(o)}の点が2倍`}
   else if(S.phase=='draw')s='光っている山を押して、1枚めくってください（押すまで進みません）';
   else if(S.phase=='pick')s=`山から ${cname(S.drawn)}。取る札を場から選んでください（光っている2枚）`;
   else if(S.phase=='play'){
@@ -564,6 +567,18 @@ function drawRes(){
 }
 
 // ── 操作 ──
+// 押しても進まないときの理由（相手の番・山を押す番・選ぶ番）。共通の部品が来るまで花札の中で出す
+function why(){
+ if(S.turn!=ME)return S.phase=='draw'?`${nm(S.turn)}の番です（山をめくるのを待っています）`:`${nm(S.turn)}の番です。少しお待ちください`;
+ if(S.phase=='draw')return'先に、光っている山を押してめくってください';
+ if(S.phase=='pick')return'取る札を、場の光っている2枚から選んでください';
+ if(S.phase=='koi')return'「こいこい」か「勝負」を選んでください';
+ return'';
+}
+function tip(t){
+ if(!t)return;let el=$('#tip');if(!el){el=document.createElement('div');el.id='tip';document.body.appendChild(el)}
+ el.textContent=t;el.className='';clearTimeout(tip.t);tip.t=setTimeout(()=>el.className='off',1600);
+}
 function tryPlay(t=-1){
  if(S.turn!=ME||S.phase!='play'||S.sel<0)return;
  const ms=matches(S,S.sel);
@@ -572,9 +587,10 @@ function tryPlay(t=-1){
 }
 document.addEventListener('click',e=>{
  if(e.target.closest('#fd .dk')&&S&&S.turn==ME&&S.phase=='draw'){draw(S,ME);return go()}
+ if(e.target.closest('#fd .dk')&&S&&S.phase!='over')return tip(why()||'山は、手札を出したあとに押してめくります');
  const cd=e.target.closest('.cd');
- if(cd&&S&&cd.closest('#hand')){const id=+cd.dataset.id;if(S.turn==ME&&S.phase=='play'){if(S.sel==id)return tryPlay();S.sel=id;return render()}return}
- if(cd&&S&&cd.closest('#fd')){const id=+cd.dataset.id;if(!canTake().includes(id))return;
+ if(cd&&S&&cd.closest('#hand')){const id=+cd.dataset.id;if(S.turn==ME&&S.phase=='play'){if(S.sel==id)return tryPlay();S.sel=id;return render()}return S.phase!='over'&&tip(why())}
+ if(cd&&S&&cd.closest('#fd')){const id=+cd.dataset.id;if(!canTake().includes(id))return S.phase!='over'&&!cd.closest('.pr')&&tip(why()||(S.sel<0?'先に手札を1枚選んでください':'選んだ手札と月が合わない札です（光っている札を押します）'));
   if(S.phase=='pick'){S.kmsg='';mimRec(id);finishDraw(S,ME,id);return go()}return tryPlay(id)}
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
@@ -594,7 +610,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rn')return nextMonth();
  if(S.turn!=ME)return;
- if(b.id=='bo')return tryPlay();
+ if(b.id=='bo')return S.sel<0?tip('先に手札を1枚選んでください'):tryPlay();
  if((b.id=='ky'||b.id=='kn')&&S.phase=='koi'){S.kmsg=b.id=='ky'?'あなた：こいこい！':'';mimRec(b.id=='ky');koi(S,ME,b.id=='ky');return go()}
 });
 addEventListener('resize',()=>{if(S)render()});
