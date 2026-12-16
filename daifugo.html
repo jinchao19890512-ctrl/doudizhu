@@ -86,7 +86,7 @@ body #res #rv{background:#fff!important;color:#14212c!important;opacity:1!import
 @media (orientation:landscape) and (max-height:560px){body #res{gap:3px;padding:6px}body #res h2{font-size:22px;padding:2px 24px}body #res .tot b{font-size:22px}body #res .rl{gap:2px}body #res .rw{padding:2px 10px!important;min-height:0!important}body #res .rw em small{display:inline!important;margin-left:6px}body #res .rw em{white-space:nowrap}body #res .btns{margin-top:4px}}
 #res.hub-bd>*{flex-shrink:0} /* 共通のクリームの板（hub-ui 19030a5）：板の高さに詰められて4人目がボタンの下に重なった */
 body #res.hub-bd #rv{box-shadow:0 0 0 1.5px #d9c39a!important} /* クリーム地で白い「場を見る」の縁が見えない */
-@media (orientation:landscape) and (max-height:560px){body #res.hub-bd{gap:2px;padding:6px 16px;width:min(420px,calc(100vw - 24px))}body #res.hub-bd .pt{display:none}} /* 横は4人の行が板からあふれたので詰める */
+@media (orientation:landscape) and (max-height:560px){body #res.hub-bd{gap:2px;padding:6px 16px;width:min(420px,calc(100vw - 24px))}body #res.hub-bd .pt{display:none}body #res.hub-bd:has(.rkr) :is(.sub,.tot){display:none}body #res .rkr{margin:0!important}} /* 横：オンラインは rank.js の成績の行が足されて板がスクロールした（台本 on4）。合計と理由の行は4人の行と同じなので、その時だけ省く（ボタンの並びは共通のまま） */ /* 横は4人の行が板からあふれたので詰める */
 body #res .pt{font-size:15px;font-weight:800;background:#0006;border-radius:99px;padding:2px 14px}
 body #res .tot{font-size:16px}body #res .tot b{font-size:30px;color:#ffd34d;margin:0 4px 0 8px;font-variant-numeric:tabular-nums}
 body #res .sub{font-size:13px;opacity:.85;margin:0}
