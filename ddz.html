@@ -600,7 +600,7 @@ function render(){
  setZone($('#mz'),ME,0);
  const Q={call:'地主になりますか？',rob:'地主を奪いますか？（倍率×2）',dbl:'倍にしますか？'};
  const turnTxt=S.phase=='over'?'':S.turn==ME?(Q[S.phase]||(S.last?'あなたの番です':'あなたの番です（自由に出せます）')):S.turn>=0?`${nm(S.turn)}が考え中…`:'';
- const msg=S.phase=='over'&&S.res?(S.res.d[ME]>0?'あなたの勝ち！':'あなたの負け…'):S.phase=='dbl'&&S.land==ME&&S.msg==nm(ME)+'が地主になりました'?'あなたが地主です（もらった3枚を浮かせています）':S.msg||'';
+ const msg=S.phase=='over'&&S.res?(S.res.d[ME]>0?'あなたの勝利！':'あなたの敗北…'):S.phase=='dbl'&&S.land==ME&&S.msg==nm(ME)+'が地主になりました'?'あなたが地主です（もらった3枚を浮かせています）':S.msg||'';
  $('#ms').innerHTML=`<p>${msg}<small>${turnTxt}</small></p>`;
  drawAct();drawHand();drawRes();
 }
