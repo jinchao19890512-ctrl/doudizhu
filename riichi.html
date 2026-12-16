@@ -46,8 +46,10 @@
 .sl i.st{display:block;width:calc(var(--t)*1.1);height:calc(var(--t)*.22);background:radial-gradient(circle,#c8321a 0 30%,#fff 34%);border-radius:3px;padding:0} /* リーチ棒 */
 /* 宣言（ロン・ポン…）は、その人の辺の真ん中（板の上）に出す */
 .bb{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-50%);font-size:16px;padding:3px 14px}
+#b0,#b1,#b2,#b3{font-size:calc(var(--t)*1.6);font-weight:900;color:#ff4a3a;background:none!important;border:0!important;box-shadow:none!important;padding:0;letter-spacing:.05em;white-space:nowrap;-webkit-text-stroke:2px #fff;paint-order:stroke;text-shadow:0 3px 8px #0009} /* 雀魂：鳴き・ロンの声は打った人の席の近くに大きな文字で約1秒（実況 3:12:52） */
 #b0{left:50%;top:calc(var(--t)*9.4)}#b2{left:50%;top:calc(var(--t)*5.2)}#b1{left:calc(var(--t)*9.4);top:50%}#b3{left:calc(var(--t)*5.2);top:50%}
 body.land #b0{top:calc(var(--t)*7.9)}body.land #b2{top:calc(var(--t)*4.9)}body.land #b1{left:calc(var(--t)*11.9)}body.land #b3{left:calc(var(--t)*4.9)}
+/* 雀魂：声は真ん中の板でなく、その人の河の上（席の側）に出す */#b0{top:calc(var(--t)*12.4)}#b2{top:calc(var(--t)*2.2)}#b1{left:calc(var(--t)*12.4)}#b3{left:calc(var(--t)*2.2)}body.land #b0{top:calc(var(--t)*10.6)}body.land #b2{top:calc(var(--t)*2.2)}body.land #b1{left:calc(var(--t)*14.6)}body.land #b3{left:calc(var(--t)*2.2)}
 .sl.tn{background:linear-gradient(#ffd34d00,#ffd34d55);border-radius:0 0 8px 8px}
 .sl i{font-style:normal;font-size:calc(var(--t)*.42);background:#fff;color:#c8321a;border-radius:6px;padding:0 4px}
 #mid{position:absolute;left:calc(var(--t)*1.1);top:calc(var(--t)*1.1);width:calc(var(--t)*4.2);height:calc(var(--t)*4.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--t)*.12);text-align:center;line-height:1.1}
@@ -472,7 +474,7 @@ function deal(S,rnd=Math.random){
 function draw(S,p,rin){
  const id=rin?S.live.pop():S.live.shift(); // 嶺上（カン・北抜きの補充）：王牌は14枚のままなので、山の最後の1枚を取るのと同じ
  S.hands[p].push(id);S.drawn=id;S.turn=p;S.phase='turn';S.rin=rin?1:0;S.kk=null;
- if(!rin)S.shout=null;
+ if(!rin){if(S.shout&&S.shout.keep)S.shout.keep=0;else S.shout=null} // リーチの声は、鳴かれずに次の人が引いても1手番は残す（同じ処理で消えて出なかった）
 }
 const doraInd=S=>S.dead.slice(4,4+S.nDora);
 function ctx(S,q,id,tsumo,ck){
@@ -531,7 +533,7 @@ function pushRiver(S,p,id,r){S.river[p].push({id,r:r?1:0,n:S.nd++})}
 function discard(S,p,id,riichi){
  const h=S.hands[p];h.splice(h.indexOf(id),1);sortT(h);
  pushRiver(S,p,id,riichi);
- if(riichi){S.rpend=p;S.rdbl=S.first[p]?2:1;S.shout={p,txt:'リーチ'}}
+ if(riichi){S.rpend=p;S.rdbl=S.first[p]?2:1;S.shout={p,txt:'リーチ',keep:1}}
  S.first[p]=0;S.ipp[p]=0;S.tf[p]=0;S.drawn=null;S.kk=null;
  if(S.kanP){S.nDora+=S.kanP;S.kanP=0}
  S.last={p,id};S.ck=0;
