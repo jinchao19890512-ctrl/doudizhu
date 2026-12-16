@@ -6,6 +6,7 @@ import {spawn,spawnSync} from 'node:child_process';const kill=c=>{try{spawnSync(
 const [url,wh,out,stepsF]=process.argv.slice(2),[W,H]=wh.split('x').map(Number),steps=JSON.parse(fs.readFileSync(stepsF,'utf8'));
 const port=9400+Math.floor(Math.random()*400),dir=fs.mkdtempSync(process.env.TEMP+'/hc-');
 const ch=spawn('C:/Program Files/Google/Chrome/Application/chrome.exe',['--headless=new',`--remote-debugging-port=${port}`,`--user-data-dir=${dir}`,`--window-size=${W},${H}`,'about:blank']);
+process.on('exit',()=>kill(ch));process.on('uncaughtException',e=>{console.error(e);process.exit(1)});process.on('unhandledRejection',e=>{console.error(e);process.exit(1)}); // 途中で落ちても立てた Chrome を子まで止める（点検役）
 const z=t=>new Promise(r=>setTimeout(r,t));let tabs;for(let i=0;i<50;i++){try{tabs=await (await fetch(`http://127.0.0.1:${port}/json`)).json();break}catch{await z(200)}}
 if(!tabs){console.error('Chrome が立ち上がらない（C:/Program Files/Google/Chrome/Application/chrome.exe・ポート '+port+'）');kill(ch);process.exit(1)}
 const ws=new WebSocket(tabs.find(t=>t.type=='page').webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);
