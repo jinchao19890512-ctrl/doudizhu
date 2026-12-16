@@ -89,8 +89,11 @@ const AUTO = fs.readFileSync(new URL('./auto-play.js', import.meta.url), 'utf8')
 for (const g of (GAMES.length ? GAMES : ALL).filter(g => g != 'blackjack')) {
   await T.call('Emulation.setDeviceMetricsOverride', { width: 375, height: 667, deviceScaleFactor: 1, mobile: true });
   await T.call('Page.navigate', { url: `${BASE}/${g}.html` }); await sl(1800);
-  for (let i = 0; i < 100 && !(await T.ev(`!!document.querySelector('.ent-1>.ent-go')`)); i++) await sl(200); // 入口の板ができるまで待つ（ポーカーの担当）
-  await T.ev(`(()=>{const c=document.querySelector('.ent-1>.ent-go');c&&c.click();return 1})()`); await sl(1500);
+  // 入口の板ができ、「1人で始める」が押せるまで待つ（絵の読み込み中は disabled で、押しても板が開いたまま＝CPU の番から止まる：花札・マッコの担当）
+  for (let k = 0; k < 3 && (await T.ev(`!!document.querySelector('#dlb')?.open||!document.querySelector('.ent-1>.ent-go')`)); k++) {
+    for (let i = 0; i < 150 && !(await T.ev(`(c=>!!c&&!c.disabled)(document.querySelector('.ent-1>.ent-go'))`)); i++) await sl(200);
+    await T.ev(`(()=>{const c=document.querySelector('.ent-1>.ent-go');c&&c.click();return 1})()`); await sl(1500);
+  }
   await T.ev(AUTO);
   let ok = false; for (let i = 0; i < 240 && !ok; i++) { await sl(2000); ok = await T.ev(`(window.__log||[]).slice(-1)[0]`); if (ok != 'RES' && ok != 'HAND') ok = false }
   if (!ok) { const why = await T.ev(`JSON.stringify({log:(window.__log||[]).slice(-20),btn:[...document.querySelectorAll('button')].filter(b=>b.checkVisibility()&&!b.disabled).map(b=>(b.textContent.trim()||b.getAttribute('aria-label')||'').slice(0,8)).slice(0,14),ms:((document.getElementById('ms')||document.getElementById('msg')||{}).textContent||'').trim().slice(0,60)})`).catch(() => ''); rows.push([g, '375×667', '結果の板', '開けない', '8分で1局が終わらない', String(why)]); total++; continue } // 止まった所（最後に押した物・押せるボタン・案内の文）を残す
@@ -106,7 +109,7 @@ for (const g of (GAMES.length ? GAMES : ALL).filter(g => g != 'blackjack')) {
     await T.ev(`(()=>{const r=document.getElementById('res');r.scrollIntoView&&r.scrollIntoView();return 1})()`);
     // 結果の板は dialog ではないので、板の中だけを測る（MEASURE は dialog が無ければ画面全体）
     await one('結果の板');
-    const lay = await T.ev(`(()=>{const q=s=>document.querySelector(s),r=e=>e&&e.getBoundingClientRect(),t=r(q('#res .ent-top')),n=r(q('#res #rn')),v=r(q('#res #rv'));return !t||!n||!v?'ボタンが無い '+[!!t,!!n,!!v]:(t.left<n.left&&v.top>=n.bottom-1?'':'並びが違う（やめる左・次右・場を見る下）')})()`);
+    const lay = await T.ev(`(()=>{const q=s=>document.querySelector(s),r=e=>e&&e.getBoundingClientRect(),t=r(q('#res .ent-top')),n=r([q('#res #rn'),q('#res #rf')].find(e=>e&&e.checkVisibility())) /* 大富豪の4ゲーム目は「次へ」の代わりに「最終結果へ」#rf（統合役） */,v=r(q('#res #rv'));return !t||!n||!v?'ボタンが無い '+[!!t,!!n,!!v]:(t.left<n.left&&v.top>=n.bottom-1?'':'並びが違う（やめる左・次右・場を見る下）')})()`);
     if (lay) { rows.push([g, w + '×' + h, '結果の板', '並び', lay, '']); total++ }
     await T.ev(`document.querySelector('#res #rv').click();1`); await sl(700);
     await one('場を見る中');
