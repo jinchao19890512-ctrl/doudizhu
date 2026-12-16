@@ -108,7 +108,6 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
 button.off{opacity:.35;box-shadow:none}
 @media (orientation:landscape) and (max-height:560px) and (max-width:719px){.st .cd{--w:30px}#ms{width:min(460px,68%)}.st.sp2 .cd{--w:20px}.st.sp3 .cd{--w:15px}.st .hd.many .cd+.cd{margin-left:calc(var(--w)*-.82)}} /* 幅の狭い横（667×375）：CPU の札を小さく、席は POS.n */
 /* HUB.why は1行（nowrap）。BJ の理由は長いので狭い画面では折り返す */.ent-why{white-space:normal!important;max-width:calc(100vw - 24px);text-align:center}
-#dask p{margin:0 0 14px;font-weight:700;line-height:1.5}#dask .btns{display:flex;gap:8px}#dask .btns button{flex:1;min-height:44px}
 </style>
 </head>
 <body>
@@ -125,7 +124,6 @@ button.off{opacity:.35;box-shadow:none}
  </section>
 </div>
 
-<dialog id="dask"><p></p><div class="btns"><button type="button" value="n">いいえ</button><button type="button" class="go" value="y">はい</button></div></dialog>
 <dialog id="dr">
  <h2>ルール</h2>
  <p>ディーラーとの勝負です。配られた札の合計を 21 に近づけ、ディーラーより大きければ勝ち。21 を超えたら「バースト」で負けです。ほかの席の人とは競いません。</p>
@@ -463,9 +461,6 @@ function hands(p,big){
  }).join('');
 }
 // バストした手：見えてから 2.5 秒で片付ける（手本 Blackjackist は2〜4秒）。見た時刻はこの端末で数える
-// 確かめはページの中の板で（アプリの中では confirm() が出ずに何も起きないため）。入口の板が confirm を「はい」に差し替えて呼んだ時はそのまま進む
-const NCF=window.confirm;
-function ask(t,f){if(window.confirm!==NCF)return f();const d=$('#dask');d.querySelector('p').textContent=t;d.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();d.close();if(b.value=='y')f()};d.showModal()}
 const BT={};let WK=null;
 function gone(p,k){const h=S.hands[p][k];if(!h||!h.bust)return false;const key=`${S.hand}-${p}-${k}`;if(!BT[key]){BT[key]=Date.now();setTimeout(render,2550)}return Date.now()-BT[key]>=2500}
 // 席の名前の所：番の途中は直前の操作（手本の HIT・STAND）。手が全部片付いたら名前に戻す
@@ -617,16 +612,16 @@ document.addEventListener('click',e=>{
  if(b.dataset.nc!=null){S.nc=+b.dataset.nc;try{localStorage.setItem('bj-nc',S.nc)}catch(e){}drawLv();return go()}
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='lob')return lobby();
- if(b.id=='rst'){ask('みんなのチップを 1,000 に戻して、最初から始めますか？',()=>{S=newGame(S.lvs,S.nc);startHand(S,actArr());mimK='';go()});return}
+ if(b.id=='rst'){HUB.ask('みんなのチップを 1,000 に戻して、最初から始めますか？','最初から','続ける').then(ok=>{if(ok){S=newGame(S.lvs,S.nc);startHand(S,actArr());mimK='';go()}});return}
  if(b.id=='lbc'){saveName();closeLobby();return render()}
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){ // 対局中は「最初から1人で対局」：確かめてからチップを 1,000 に戻して配り直す。対局前は1人用の局面から始める
   const mid=!$('#lbcr').hidden,f=()=>{saveName();closeLobby();leave();if(mid){S=newGame(loadLv(),loadNc());startHand(S,actArr())}else if(S.v)resume();go()};
-  return mid?ask('今の対局をやめて、チップを 1,000 に戻して最初から1人で対局しますか？',f):f()}
+  return mid?HUB.ask('今の対局をやめて、チップを 1,000 に戻して最初から1人で対局しますか？','最初から','続ける').then(ok=>{if(ok)f()}):f()}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='bn')return next();
  if(b.dataset.b){BET=Math.min(MAXB,S.chips[ME],(BET||0)+ +b.dataset.b);BET-=BET%10;return render()}
- if(b.id=='btop'){ask('この局をやめてトップへ戻りますか？',()=>location.href='./');return} // 8ゲーム共通の結果の板（左に「やめる」、確かめてから）
+ if(b.id=='btop'){HUB.ask('この局をやめてトップへ戻りますか？','やめる','続ける').then(ok=>{if(ok)location.href='./'});return} // 8ゲーム共通の結果の板（左に「やめる」、確かめてから）
  if(b.id=='bclr'){BET=0;return render()}
  if(b.id=='bx2'){BET=Math.min(MAXB,S.chips[ME],BET*2);return render()}
  if(b.id=='bdeal'){try{localStorage.setItem('bj-bet',BET)}catch(e){}if(S.phase=='bet'&&S.act[ME]&&!S.bet[ME])mimRec('bet',BET,{b:BET,nb:1});const b=BET;return mine(S=>placeBet(S,ME,b))}
@@ -683,9 +678,9 @@ async function join(t){
   seats:s=>{o.seats=s;if(ON===o&&o.T&&S){if(drv()&&S.phase=='bet'&&S.cb&&ALL.some(p=>human(p)&&S.cb[p]==S.hand&&S.bet[p])){for(const p of ALL)if(human(p)&&S.cb[p]==S.hand&&S.bet[p]){S.chips[p]+=S.bet[p];S.put[p]-=S.bet[p];S.bet[p]=0;S.cb[p]=0}return go()}render();sched()}}, // 配る前に CPU が賭けた席へ人が座ったら、賭けを戻して本人に選ばせる
   state:(d,f)=>{if(ON!==o)return;if(!o.T){o.pend=[d,f];return}recv(d,f)},
  // 席を取られたら1人用の局に戻す（オンラインの局を1人用として続けると、1人用の保存が上書きされる）
-  lost:()=>{if(ON!==o)return;leave();render();sched();alert('席がほかの人に座られました');lobby()}})}
- catch(e){ON=null;alert('接続できませんでした');return}
- if(T.me==null){ON=null;alert('満席です');return}
+  lost:()=>{if(ON!==o)return;leave();render();sched();HUB.why('席がほかの人に座られました');lobby()}})}
+ catch(e){ON=null;HUB.why('接続できませんでした');return}
+ if(T.me==null){ON=null;HUB.why('満席です');return}
  closeLobby();
  o.T=T;ME=T.me;S=null;
  if(o.pend)recv(...o.pend);
