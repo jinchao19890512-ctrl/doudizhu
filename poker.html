@@ -592,7 +592,7 @@ const sgn=v=>(v>0?'＋':v<0?'−':'±')+fmt(Math.abs(v));
 const POS={p:[[50,99],[12,72],[12,27],[50,11],[88,27],[88,72]],l:[[50,104],[9,68],[9,32],[50,12],[91,32],[91,68]]};
 const lerp=(a,b,t)=>a+(b-a)*t;
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
-let SK=null,BT=-1;function sfx(){
+let SK=null,BT=-1;function sfx(){const SND=window.SND||{play(){},say(){}}; // sound.js が読めなくても描き直しを止めない（読み込みに失敗すると、ここで投げて卓が止まった）
  if(BT!=S.hand&&S.phase=='bet'&&!S.street&&!($('#dlb')&&$('#dlb').open)&&window.HUB&&HUB.tip){BT=S.hand;const sb=(S.dealer+1)%N,bb=(S.dealer+2)%N;HUB.tip('poker-blind',`${nm(sb)}（${SB}）と${nm(bb)}（${BB}）はブラインド：配る前に必ず出すチップ`)} // 最初の3ハンドだけ、なぜ最初から賭けているのかを1行。1ハンド目は入口の板の後ろで配るので、板が閉じてから
 const sm=a=>(a||[]).reduce((x,y)=>x+y,0),o=SK,k=SK={h:S.hand,b:(S.board||[]).length,pt:sm(S.put),f:(S.fold||[]).filter(x=>x).length,t:S.turn,ph:S.phase,r:S.res&&S.res.k};if(!o)return;
  if(k.h!=o.h)return SND.play('deal');
@@ -833,7 +833,7 @@ async function join(t){
  o.T=T;ME=T.me;clearTimeout(timer);S=null; // 1人の対局のタイマー（cpu・next・場札を開く）は S を読むので、空にする前に止める（点検役の指摘、落ちるのは未再現）
  if(o.pend)recv(...o.pend);
 }
-NET.here('poker');
+window.NET&&NET.here('poker'); // net.js が読めなくても1人で遊べるように
 window.claude?.hot?.snapshot?.(()=>S);
 const start=d=>{if(d&&d.hole){S=d;if(!Array.isArray(S.lvs))S.lvs=Array(N).fill(S.lv??1);if(S.phase=='over')startHand(S);go()}else{S=soloS();render();lobby()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
