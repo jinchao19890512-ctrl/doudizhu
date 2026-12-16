@@ -582,7 +582,7 @@ function setZone(el,p,i){
  el.innerHTML=!z?'':z.txt?`<span class="bub ${z.y?'y':''}${z.txt=='パス'?(p==ME?' ps me':' ps'):''}">${z.txt}</span>`:z.cs.map((x,j,a)=>card(x).replace('class="cd',`style="--i:${j-(a.length-1)/2}" class="cd`)).join('');
  // 枚数が多い（階段・残り札）ときは重ねを深くして枠からはみ出さない
  const sw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sw'))||44,n=z&&z.cs?z.cs.length:0;
- el.style.setProperty('--ov',n>1?Math.min(-sw*.5,(el.clientWidth-8-sw)/(n-1)-sw)+'px':'');
+ el.style.setProperty('--ov',n>1?Math.min(-sw*.5,((el._w||el.clientWidth)-8-sw)/(n-1)-sw)+'px':'');
 }
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
 // 掛け声（本場の中国語、12-16 本人「闘地主なら抢地主」）：入札の吹き出し・パス・爆弾などの形・春天。席ごとに声を替える
@@ -644,11 +644,11 @@ function drawAct(){
  a.innerHTML=`${S.sel.length?`<button id="bc">キャンセル</button>`:`<button id="bp" ${S.last?'':'disabled'} class="${can?'':'go'}">パス</button>`}<button id="bh" class="ent-hint" aria-label="ヒント" ${can?'':'disabled'}><span class="vh">ヒント</span>💡</button><button class="go${hintI<0?'':' hl'}" id="bo" ${can?'':'disabled'}>出す</button>`;
 }
 function drawHand(){
- const el=$('#hand'),h=S.hands[ME],W=HW||el.clientWidth||320,land=innerWidth>innerHeight;
+ const el=$('#hand'),h=S.hands[ME],W=HW||el.clientWidth||320,vw=VW||innerWidth,vh=VH||innerHeight,land=vw>vh;
  // 横画面は手札を大きく1列、縦画面は幅に合わせて2段まで
- const cw=Math.round(land?Math.min(92,Math.max(48,innerHeight*.19)):Math.min(86,Math.max(44,innerWidth*.19),innerHeight*.115));
+ const cw=Math.round(land?Math.min(92,Math.max(48,vh*.19)):Math.min(86,Math.max(44,vw*.19),vh*.115));
  document.documentElement.style.setProperty('--cw',cw+'px');
- document.documentElement.style.setProperty('--sw',Math.round(land?Math.min(60,Math.max(34,innerHeight*.11)):Math.min(66,Math.max(36,innerWidth*.15),innerHeight*.09))+'px');
+ document.documentElement.style.setProperty('--sw',Math.round(land?Math.min(60,Math.max(34,vh*.11)):Math.min(66,Math.max(36,vw*.15),vh*.09))+'px');
  const n=h.length;if(!n){el.innerHTML='';return}
  const maxPer=Math.max(1,Math.floor((W-cw-8)/30)+1),rows=Math.ceil(n/maxPer),per=Math.ceil(n/rows);
  const step=Math.min(cw*.62,per>1?(W-cw-8)/(per-1):cw);
@@ -858,6 +858,8 @@ const finish=()=>{if(!drag)return;const add=[...drag].filter(id=>!S.sel.includes
   if(!k||tg&&!beats(k,tg)){const o=gen(S.sel,tg).sort((a,b)=>b.length-a.length)[0];if(o)S.sel=o.slice()}}
  if(/ヒント|選んで|出せません|強い|浮かせて|組み|形/.test(S.msg))S.msg='';render()};
 hand.addEventListener('pointerup',finish);hand.addEventListener('pointercancel',finish);
+const zro=new ResizeObserver(es=>es.forEach(e=>e.target._w=e.contentRect.width+parseFloat(getComputedStyle(e.target).paddingLeft)*2));['#z1','#z2','#mz'].forEach(s=>zro.observe($(s))); // 場の幅も ResizeObserver から（札を書いた直後に clientWidth を読むと、4倍遅くで1回 0.27秒止まった）
+var VW=0,VH=0;addEventListener('resize',()=>{VW=innerWidth;VH=innerHeight});VW=innerWidth;VH=innerHeight; // 画面の大きさは変わった時だけ読む（札を書いた直後に innerWidth を読むと、4倍遅くで1回 0.44秒止まった）
 var HW=0; // 手札の幅は ResizeObserver から受け取る（描くたびに clientWidth を読むと、場の札を書き換えた直後の配置の計算をその場でやらせ、4倍遅くで1回 0.4秒止まった）
 const ro=new ResizeObserver(es=>{HW=es[0].contentRect.width;S&&drawHand()});ro.observe(hand);
 addEventListener('resize',()=>{if(S){zkey.fill('');render()}});
