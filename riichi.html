@@ -81,7 +81,7 @@ body.land #b0{top:calc(var(--t)*7.9)}body.land #b2{top:calc(var(--t)*4.9)}body.l
 #bs button{min-width:84px}
 @media (max-width:420px){#bs{gap:6px}#bs button{min-width:72px;padding-left:10px;padding-right:10px}} /* 縦の狭い画面：ロン・ポン・チー・スキップを1行に */
 #bs button .tl{--w:20px;display:inline-block;vertical-align:middle;margin-left:1px}
-#bs .cp{display:inline-flex;align-items:center;gap:6px}
+#bs .cp{display:inline-flex;align-items:center;gap:6px;font-size:17px;font-weight:800} /* common.css の幅480以下の .cp（10px）で「ポン」の字が小さくなっていた */
 /* 手牌 */
 #me{padding:0 4px calc(6px + env(safe-area-inset-bottom,0));display:flex;justify-content:center}
 #hand{display:flex;flex-wrap:wrap;justify-content:center;row-gap:calc(var(--ht)*.3);align-items:flex-end;padding-top:10px;touch-action:manipulation;max-width:min(100%,var(--hw,100%))} /* 縦の狭い画面では --hw で2段に折る */
