@@ -701,7 +701,7 @@ function drawAct(){
  const a=$('#bs');let h='';
  if(auxPick()){a.innerHTML='';return} // 補助で代わりに押す間はボタンを出さない（うっかり押さないように）
  if(S.phase=='over')h=hideRes?'<button class="go" id="rb">結果に戻る</button>':'';
- else if(S.phase=='swap'&&!S.swp[ME])h=`<button class="bl" id="bauto">おまかせ</button><button class="go" id="bsw" ${okSwap(S,ME,sel)?'':'disabled'}>この3枚を渡す</button>`;
+ else if(S.phase=='swap'&&!S.swp[ME]){const rc=aiSwap({...S,lvs:[3,3,3,3]},ME);h=(rc.length==sel.length&&rc.every(x=>sel.includes(x))?'':'<button class="bl" id="bauto">おすすめに戻す</button>')+`<button class="go" id="bsw" ${okSwap(S,ME,sel)?'':'disabled'}>この3枚を渡す</button>`} // おすすめが選ばれている間は「おすすめに戻す」を出さない（押しても何も変わらず、押せないように見えた）
  else if(S.phase=='que'&&S.que[ME]<0){const r=queVal(cnt27(S.hands[ME]),cnt27(S.hands[ME])).q;h=`<div class="qs">${[0,1,2].map(s=>`<button data-q="${s}" class="${s==r?'go rec':''}">${SUN[s]}</button>`).join('')}</div>`}
  else if(S.st=='claim'&&S.cl.op[ME]&&S.cl.an[ME]==null){const o=S.cl.op[ME];h=(o.includes('hu')?'<button class="go" data-c="hu">ロン</button>':'')+(o.includes('pon')?`<button data-c="pon" class="cp">ポン ${tile(S.cl.id)}</button>`:'')+(o.includes('kan')?`<button data-c="kan" class="cp">カン ${tile(S.cl.id)}</button>`:'')+'<button class="bl" data-c="pass">スキップ</button>'}
  else if(S.phase=='play'&&S.st=='act'&&S.turn==ME){const o=actOpts(S,ME);h=(o.hu?'<button class="go" id="bts">ツモ</button>':'')+o.kan.map((k,i)=>`<button data-k="${i}" class="cp">${k.k=='ankan'?'暗カン':'加カン'} ${tile(k.t*4)}</button>`).join('')+`<button class="go" id="bdis" ${sel.length==1?'':'disabled'}>捨てる</button>`}
