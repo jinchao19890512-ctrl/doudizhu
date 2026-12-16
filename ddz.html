@@ -575,10 +575,13 @@ function setZone(el,p,i){
  el.style.setProperty('--ov',n>1?Math.min(-sw*.5,(el.clientWidth-8-sw)/(n-1)-sw)+'px':'');
 }
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
-let SK=null;function sfx(){const o=SK,k=SK={h:S.bottom.join(),n:S.out.length,b:S.bombs,ps:S.passes,t:S.turn,ph:S.phase,r:S.res&&S.res.k};if(!o)return;
+// 掛け声（本場の中国語、12-16 本人「闘地主なら抢地主」）：入札の吹き出し・パス・爆弾などの形・春天。席ごとに声を替える
+const BIDV={'地主になる！':'jiao','ならない':'bujiao','奪う！':'qiang','奪わない':'buqiang','倍にする！':'jiabei','倍にしない':'bujiabei','パス':'buyao'},PLAYV={bomb:'zhadan',rocket:'wangzha',plane:'feiji',plane1:'feiji',plane2:'feiji',straight:'shunzi',pairs:'liandui'};
+let SK=null;function sfx(){const o=SK,k=SK={h:S.bottom.join(),n:S.out.length,b:S.bombs,ps:S.passes,t:S.turn,ph:S.phase,r:S.res&&S.res.k,sh:S.shown.map(x=>x&&x.txt||'')};if(!o)return;
  if(k.h!=o.h)return SND.play('deal');
- if(k.r&&k.r!=o.r)return SND.play(S.res.d[ME]>0?'win':'lose');
- if(k.n>o.n)SND.play(k.b>o.b?'bomb':'play');else if(k.ps>o.ps)SND.play('pass');
+ if(k.r&&k.r!=o.r){const sp=S.res.rows.some(r=>/完封/.test(r[0]));if(sp)SND.say('chuntian','zh',S.res.w);return setTimeout(()=>SND.play(S.res.d[ME]>0?'win':'lose'),sp?900:0)}
+ const bp=[0,1,2].find(p=>k.sh[p]&&k.sh[p]!=o.sh[p]&&BIDV[k.sh[p]]);if(bp!=null)SND.say(BIDV[k.sh[bp]],'zh',bp);
+ if(k.n>o.n){const v=S.last&&PLAYV[S.last.k.t];if(v)SND.say(v,'zh',S.last.p);SND.play(k.b>o.b?'bomb':'play')}else if(k.ps>o.ps&&bp==null)SND.play('pass');
  if(k.t==ME&&o.t!=ME&&k.ph!='over')setTimeout(()=>SND.play('turn'),250)}
 function render(){
  sfx();

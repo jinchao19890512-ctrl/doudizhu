@@ -24,14 +24,19 @@ const SYN={
  win:(c,t)=>[523,659,784,1047].forEach((f,i)=>tone(c,t+i*.12,f,i==3?.7:.25,.16,'triangle')),
  lose:(c,t)=>[392,330,262].forEach((f,i)=>tone(c,t+i*.18,f,i==2?.6:.3,.14,'triangle')),
 };
-// 掛け声：端末の日本語の読み上げ（ファイルなし、iPhone は日本語の声が入っている）。鳴らす名前と言語ごとの言葉を分けて持つ。効果音の設定に従う
-// 日本語の声が無い端末では、合成の yaku の音にする。中国語の声は使わない（12-16 本人「日本向け」）
-const VOICE={ja:{pon:'ポン',chi:'チー',kan:'カン',ron:'ロン',tsumo:'ツモ',riichi:'リーチ'}},LANG='ja',SY=window.speechSynthesis;
-const jv=()=>SY&&SY.getVoices().find(v=>/^ja/i.test(v.lang));if(SY){SY.getVoices();SY.addEventListener&&SY.addEventListener('voiceschanged',jv)}
-function say(n){
- if(!on('se'))return;const t=(VOICE[LANG]||{})[n],v=jv();
- if(!t||!v)return play('yaku');
- const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=1.15;u.pitch=1.05;SY.cancel();SY.speak(u);
+// 掛け声：その遊びの本場の短い掛け声を、端末の読み上げで言う（ファイルなし。iPhone には日本語・中国語・韓国語の声が入っている）
+// 鳴らす名前と言語ごとの言葉を分けて持つ。効果音の設定に従う。長い文は言わない（12-16 本人「短い掛け声は本場の言葉でよい」）
+// 男女2声：その言語の声が2つ以上あれば席ごとに替え、1つなら席ごとに声の高さを変える。声が無い言語では合成の yaku の音
+const VOICE={
+ ja:{pon:'ポン',chi:'チー',kan:'カン',ron:'ロン',tsumo:'ツモ',riichi:'リーチ',kakumei:'革命',kakumeigaeshi:'革命返し',yagiri:'8切り',supe3:'スペ3',shibari:'しばり',agari:'あがり',miyakoochi:'都落ち',koikoi:'こいこい',shoubu:'勝負'},
+ zh:{jiao:'叫地主',bujiao:'不叫',qiang:'抢地主',buqiang:'不抢',jiabei:'加倍',bujiabei:'不加倍',buyao:'不要',zhadan:'炸弹',wangzha:'王炸',feiji:'飞机',shunzi:'顺子',liandui:'连对',chuntian:'春天',peng:'碰',gang:'杠',hu:'胡',zimo:'自摸'},
+ ko:{go1:'원 고',go2:'투 고',go3:'쓰리 고',go:'고',stop:'스톱',godori:'고도리',hongdan:'홍단',cheongdan:'청단',chodan:'초단',jjok:'쪽',ppeok:'뻑',ttadak:'따닥',poktan:'폭탄',heundeulgi:'흔들기',chongtong:'총통',sseul:'쓸',ppeokmeokgi:'뻑 먹기',jappeok:'자뻑'}
+},SY=window.speechSynthesis;
+const vs=l=>SY?SY.getVoices().filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(l)):[];if(SY){SY.getVoices();SY.addEventListener&&SY.addEventListener('voiceschanged',()=>SY.getVoices())}
+function say(n,l='ja',seat=0){
+ if(!on('se'))return;const t=(VOICE[l]||{})[n],V=vs(l);
+ if(!t||!V.length)return play('yaku');
+ const u=new SpeechSynthesisUtterance(t);u.voice=V[seat%V.length];u.lang=u.voice.lang;u.rate=1.1;u.pitch=V.length>1?1:[1,.7,1.35,.85][seat%4];SY.cancel();SY.speak(u);
 }
 function play(n){
  if(!on('se'))return;const c=ctx();if(!c)return;
@@ -73,6 +78,17 @@ function menu(){
  b.onclick=e=>{e.stopPropagation();p.hidden=!p.hidden};
  document.addEventListener('pointerdown',e=>{if(!p.hidden&&!p.contains(e.target)&&e.target!==b)p.hidden=true},true);
 }
-if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',menu);else menu();
+// トップの ⚙（#dcf 名前・テーマ）にも同じ2つを置く。保存は全ゲーム共通の snd-se・snd-bgm（12-16 本人「トップの歯車でオン/オフ」）
+function topCfg(){
+ const d=document.getElementById('dcf'),f=d&&d.querySelector('.btns');if(!f||d.querySelector('.snd-t'))return;
+ const w=document.createElement('div');w.className='snd-t';w.innerHTML='<h3>音</h3>'+ITEMS.map((it,i)=>`<label><input type="checkbox" data-i="${i}"> ${['効果音','音楽'][i]}</label>`).join('')+'<p>既定はオフ。オンにすると、どのゲームでも鳴ります。</p>';
+ const st=document.createElement('style');st.textContent='.snd-t label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer}.snd-t input{width:22px;height:22px;margin:0}';
+ document.head.appendChild(st);d.insertBefore(w,f);const h=d.querySelector('h2');if(h)h.textContent='名前・テーマ・音';
+ const ks=['se','bgm'],sync=()=>w.querySelectorAll('input').forEach(x=>x.checked=on(ks[x.dataset.i]));
+ w.querySelectorAll('input').forEach(x=>x.onchange=()=>{const k=ks[x.dataset.i];localStorage.setItem(K[k],x.checked?'1':'0');if(k=='se'&&x.checked)play('play')}); // トップでは音楽は流さない（ゲームを開くと流れる）
+ new MutationObserver(sync).observe(d,{attributes:true,attributeFilter:['open']});sync();
+}
+const boot=()=>{menu();topCfg()};
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.SND={play,say,menu:ITEMS};
 })();
