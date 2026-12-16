@@ -35,6 +35,7 @@
 .grp i+.cd{margin-left:0}
 .grp i{order:1;margin-left:3px;font-style:normal;font-size:11px;font-weight:800;background:#000a;color:#ffe27a;border-radius:8px;padding:0 5px;white-space:nowrap}
 #mid{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:0}
+#mc .ykp,#oc .ykp{display:flex;gap:4px;flex-wrap:wrap;align-items:center;font-size:11px}.ykp span{background:#0007;color:#fff;border-radius:8px;padding:1px 6px;white-space:nowrap}.ykp .ok{background:#ffd34d;color:#5a3a00;font-weight:800}.cd.yk1{box-shadow:0 0 0 2px #ffd34d,0 0 10px #ffd34d}
 #dk{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);flex:none}
 #dk .cd{--w:var(--fw)}
 #fl{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:8px 12px;max-width:100%}
@@ -465,10 +466,18 @@ const sgn=v=>(v>0?'＋':v<0?'−':'±')+Math.abs(v);
 function caps(el,p){
  const c=S.caps[p],G=[['光',x=>ty(x)=='h'],['たね',x=>ty(x)=='t'],['短冊',x=>ty(x)=='r'],['かす',x=>ty(x)=='k']];
  const kw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kw'))||24;
- const isNew=x=>p==S.lastP&&S.took.includes(x);
+ const isNew=x=>p==S.lastP&&S.took.includes(x),{Y,pg}=ykProg(p);
  el.innerHTML=G.map(([n,f])=>{const cs=c.filter(f).sort((a,b)=>piv(b)-piv(a)||a-b);if(!cs.length)return'';
   const k=n=='かす'?cs.reduce((a,x)=>a+piv(x),0):cs.length;
-  return`<div class="grp" style="--ov:${cs.length>7?-kw*.72:-kw*.5}px"><i>${n}${k}</i>${cs.map(x=>card(x,isNew(x)?'nw':'')).join('')}</div>`}).join('');
+  return`<div class="grp" style="--ov:${cs.length>7?-kw*.72:-kw*.5}px"><i>${n}${k}</i>${cs.map(x=>card(x,(isNew(x)?'nw ':'')+(Y.has(x)?'yk1':''))).join('')}</div>`}).join('')+(pg?`<div class="ykp">${pg}</div>`:'');
+}
+// 役の進み（花札の prog と同じ形）：できた役は金色、あと1〜2枚の役は「赤短 2/3」。相手が1枚でも持つ組は出さない
+function ykProg(p){
+ const c=S.caps[p],o=S.caps[1-p],done=yk(c),Y=new Set(),out=[],nh=c.filter(x=>ty(x)=='h').length,oh=o.filter(x=>ty(x)=='h').length;
+ for(const n of done)YN[n]&&out.push(`<span class="ok">${YN[n]}</span>`);
+ if(done.some(n=>/광/.test(n)))c.filter(x=>ty(x)=='h').forEach(x=>Y.add(x));else if(nh&&5-oh>=3)out.push(`<span>光 ${nh}/3</span>`);
+ for(const[n,set]of[['고도리',GODORI],['홍단',HONG],['청단',CHEONG],['초단',CHO]]){const k=set.filter(x=>c.includes(x)).length;if(done.includes(n))set.forEach(x=>Y.add(x));else if(k&&!set.some(x=>o.includes(x)))out.push(`<span>${YN[n]} ${k}/3</span>`)}
+ return{Y,pg:out.join('')};
 }
 function badges(p){
  const o=best(S.caps[p],gk(S,p)),b=[`<span class="chip pt">今<b>${o.sum}</b>点</span>`],need=Math.max(7,S.gs[p]+1)-o.sum;
