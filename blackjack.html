@@ -19,7 +19,7 @@
 #table{flex:1;position:relative;min-height:0;margin:0 4px}
 .cp{display:none}
 /* 札を重ねて並べる */
-.hd{display:flex}.hd .cd+.cd,.hd .cd+.bk{margin-left:calc(var(--w)*-.5)}
+.hd{display:flex;position:relative}.bustx{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:#123a6b;color:#fff;font-weight:900;font-size:13px;padding:2px 8px;border-radius:4px;box-shadow:0 2px 6px #0009;z-index:3;white-space:nowrap;pointer-events:none}.mh .bustx{font-size:18px;padding:3px 12px}.nm .sa{color:#ffd34d;font-style:normal} /* 手本：バストは手の上に大きな札、操作は席の名前の所に */.hd .cd+.cd,.hd .cd+.bk{margin-left:calc(var(--w)*-.5)}
 .tt{font-size:13px;font-weight:800;background:#000b;color:#fff;border-radius:8px;padding:0 7px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .rs{font-size:12px;font-weight:800;border-radius:6px;padding:0 6px;white-space:nowrap;background:#0009;color:#cfe0f0}
 .rs.win,.rs.bj{background:#ffd34d;color:#3a1d00}.rs.push{background:#fff;color:#123}
@@ -107,6 +107,8 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
 }
 button.off{opacity:.35;box-shadow:none}
 @media (orientation:landscape) and (max-height:560px) and (max-width:719px){.st .cd{--w:30px}#ms{width:min(460px,68%)}.st.sp2 .cd{--w:20px}.st.sp3 .cd{--w:15px}.st .hd.many .cd+.cd{margin-left:calc(var(--w)*-.82)}} /* 幅の狭い横（667×375）：CPU の札を小さく、席は POS.n */
+/* HUB.why は1行（nowrap）。BJ の理由は長いので狭い画面では折り返す */.ent-why{white-space:normal!important;max-width:calc(100vw - 24px);text-align:center}
+#dask p{margin:0 0 14px;font-weight:700;line-height:1.5}#dask .btns{display:flex;gap:8px}#dask .btns button{flex:1;min-height:44px}
 </style>
 </head>
 <body>
@@ -115,7 +117,6 @@ button.off{opacity:.35;box-shadow:none}
  <main id="table">
   <div id="dealer"></div>
   <div id="seats"></div>
-  <div id="band">ブラックジャックは 3：2<small>ディーラーはソフト17で止まる</small>インシュランスは 2：1</div>
   <div id="ms"></div>
  </main>
  <section id="me">
@@ -124,9 +125,11 @@ button.off{opacity:.35;box-shadow:none}
  </section>
 </div>
 
+<dialog id="dask"><p></p><div class="btns"><button type="button" value="n">いいえ</button><button type="button" class="go" value="y">はい</button></div></dialog>
 <dialog id="dr">
  <h2>ルール</h2>
  <p>ディーラーとの勝負です。配られた札の合計を 21 に近づけ、ディーラーより大きければ勝ち。21 を超えたら「バースト」で負けです。ほかの席の人とは競いません。</p>
+ <p><b>この卓の決まり</b>：ブラックジャックは 3：2、ディーラーはソフト17で止まる、インシュランスは 2：1。</p>
  <h3>札の点数</h3>
  <p>2〜10 は数字どおり。J・Q・K は 10。A は 1 か 11 の都合のよいほう（「7／17」のような表示は A を 1 と数えた点／11 と数えた点）。最初の2枚で A と 10点の札なら「ブラックジャック」で一番強い手です。</p>
  <h3>流れ</h3>
@@ -223,7 +226,7 @@ function startHand(S,act){
  S.shuf=S.shoe.length<CUT;
  if(S.shuf){const d=[];for(let k=0;k<DECKS;k++)for(let c=0;c<52;c++)d.push(c);S.shoe=shuf(d);S.rc=0}
  S.hand++;S.act=act.slice();S.bet=Array(N).fill(0);S.put=Array(N).fill(0);S.hands=ALL.map(()=>[]);S.ins=Array(N).fill(0);
- S.dl=[];S.rev=false;S.la=null;S.phase='bet';S.res=null;S.tp=-1;S.th=0;
+ S.dl=[];S.rev=false;S.la=null;S.sa=Array(N).fill('');S.phase='bet';S.res=null;S.tp=-1;S.th=0;
 }
 // 賭ける。全員が賭けたら配る
 function placeBet(S,p,b){
@@ -288,7 +291,7 @@ function act(S,p,a){
   S.hands[p].splice(S.th,1,...nh);
  }
  for(const x of S.hands[p]){const t=tot(x.c).t;if(t>21){x.bust=1;x.done=1}else if(t==21)x.done=1}
- S.la=[p,a,S.th]; // 直前の操作（画面の案内に出す）
+ S.la=[p,a,S.th];(S.sa=S.sa||Array(N).fill(''))[p]=a; // 直前の操作（席の名前の所に出す）
  if(S.hands[p][S.th].done)nextTurn(S);
  return true;
 }
@@ -379,12 +382,12 @@ const lvMoves=(S,p,kind)=>[0,1,2,3].map(l=>kind=='bet'?cpuBet(S,p,l):kind=='ins'
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['タロウ','ケン','リュウ','ハナ','ミキ'];
-let S,timer,ME=0,ON=null,run=0,stopLob=null,HINT=null,WHY=null,PM=null,QZ=null;
+let S,timer,ME=0,ON=null,run=0,stopLob=null,HINT=null,PM=null;
 // 練習モード（基本戦略からずれたら知らせる・今日の正答）とカウントの表示（1人対局だけ）。≡ で切り替え、既定は切
 let PRAC=localStorage.getItem('bj-prac')=='1',CNT=localStorage.getItem('bj-cnt')=='1';
 const today=()=>new Date().toLocaleDateString('ja-JP'),pst=()=>{try{const v=JSON.parse(localStorage.getItem('bj-prac-st'));if(v&&v.d==today())return v}catch(e){}return{d:today(),ok:0,n:0}};
 const judge=(best,a,t)=>{const v=pst();v.n++;if(a==best)v.ok++;try{localStorage.setItem('bj-prac-st',JSON.stringify(v))}catch(e){}PM=a==best?null:t};
-const fmtc=v=>v>0?'+'+v:v<0?'−'+(-v):'0',quizNow=()=>CNT&&!ON&&S.phase=='over'&&S.shoe.length<CUT,quizOpen=()=>quizNow()&&!(QZ&&QZ.h==S.hand&&QZ.pick!=null);
+const fmtc=v=>v>0?'+'+v:v<0?'−'+(-v):'0';
 let BET=(()=>{try{const v=+localStorage.getItem('bj-bet');return v>=MINB&&v<=MAXB?v:50}catch(e){return 50}})();
 const fmt=n=>n.toLocaleString('ja-JP');
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
@@ -412,6 +415,8 @@ const loadChips=()=>{try{const v=JSON.parse(localStorage.getItem('bj-chips'));if
 const soloGame=()=>{try{const v=JSON.parse(localStorage.getItem('bj-st'));if(v&&['hands','act','bet','put','ins','chips'].every(k=>Array.isArray(v[k])&&v[k].length==N)&&Array.isArray(v.dl)&&Array.isArray(v.shoe)&&v.lvs&&v.phase){v.v=0;return v}}catch(e){}const c=loadChips();S=newGame(loadLv(),loadNc(),c.c,c.r);startHand(S,actArr());return S};
 const save=()=>{try{localStorage.setItem('bj-st',JSON.stringify(S))}catch(e){}};
 // このハンドに加わる席：座っている人と、空いた席の S.nc 人の CPU
+// 保存した1人の局に戻す。前のハンドが終わっていれば（精算は済み）結果を出さずに次のハンドの賭けから（開いた時に前の結果を出さない、C4）
+const resume=()=>{S=soloGame();if(S.phase=='over')startHand(S,actArr())};
 const actArr=()=>{const a=ALL.map(human);let k=S.nc;for(const p of[1,4,2,3,0])if(!a[p]&&k>0){a[p]=true;k--}return a}; // 左右に交互に座らせる
 
 // 札の絵は Adrian Kennard さんの SVG トランプ（CC0、www.me.uk/cards）
@@ -450,17 +455,21 @@ const POS={p:[null,[17,66],[14,30],[86,30],[83,66]],l:[null,[10,50],[24,44],[76,
 function hands(p,big){
  const H=S.hands[p],R=S.res;
  return H.map((h,k)=>{
+  if(gone(p,k))return''; // バストした手は少しして札と賭けを片付ける（手本）
   const cur=S.phase=='play'&&S.tp==p&&S.th==k&&H.length>1,r=R&&R.r[p][k];
-  const info=`<span class="tt">${ttx(h.c,h.sp,h.done||S.phase=='over')}</span>${r?`<span class="rs ${r}">${big||r!='bj'?RW[r]:'勝ち'}</span>`:h.bust?'<span class="rs">バースト</span>':h.sur?'<span class="rs">降りた</span>':h.dbl?'<span class="rs">ダブル</span>':''}`;
-  return big?`<div class="mh${cur?' cur':''}"><div class="hd">${h.c.map((c,i)=>cardK(c,`${S.hand}-${p}-${k}-${i}`)).join('')}</div><div class="ln">${info}</div>${bigChip(h.b)}</div>`
-   :`<div class="hr${cur?' cur':''}"><div class="hd${h.c.length>4?' many':''}">${h.c.map((c,i)=>cardK(c,`${S.hand}-${p}-${k}-${i}`)).join('')}</div><div class="ln">${info}</div></div>`;
+  const info=`<span class="tt">${ttx(h.c,h.sp,h.done||S.phase=='over')}</span>${r?`<span class="rs ${r}">${big||r!='bj'?RW[r]:'勝ち'}</span>`:h.bust?'':h.sur?'<span class="rs">降りた</span>':h.dbl?'<span class="rs">ダブル</span>':''}`;
+  return big?`<div class="mh${cur?' cur':''}"><div class="hd">${h.c.map((c,i)=>cardK(c,`${S.hand}-${p}-${k}-${i}`)).join('')}${h.bust&&!r?'<b class="bustx">バースト</b>':''}</div><div class="ln">${info}</div>${bigChip(h.b)}</div>`
+   :`<div class="hr${cur?' cur':''}"><div class="hd${h.c.length>4?' many':''}">${h.c.map((c,i)=>cardK(c,`${S.hand}-${p}-${k}-${i}`)).join('')}${h.bust&&!r?'<b class="bustx">バースト</b>':''}</div><div class="ln">${info}</div></div>`;
  }).join('');
 }
-// 直前に誰が何をしたか（CPU やほかの人の操作が見えるように）
-function lastAct(){
- const L=S.la;if(!L)return'';const h=S.hands[L[0]][L[2]],t=h&&tot(h.c).t;
- return`${L[0]==ME?'あなた':nm(L[0])}は${ACT[L[1]]}`+(h&&h.bust?'（バースト）':h&&t==21&&L[1]!='s'?'（21）':'');
-}
+// バストした手：見えてから 2.5 秒で片付ける（手本 Blackjackist は2〜4秒）。見た時刻はこの端末で数える
+// 確かめはページの中の板で（アプリの中では confirm() が出ずに何も起きないため）。入口の板が confirm を「はい」に差し替えて呼んだ時はそのまま進む
+const NCF=window.confirm;
+function ask(t,f){if(window.confirm!==NCF)return f();const d=$('#dask');d.querySelector('p').textContent=t;d.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();d.close();if(b.value=='y')f()};d.showModal()}
+const BT={};let WK=null;
+function gone(p,k){const h=S.hands[p][k];if(!h||!h.bust)return false;const key=`${S.hand}-${p}-${k}`;if(!BT[key]){BT[key]=Date.now();setTimeout(render,2550)}return Date.now()-BT[key]>=2500}
+// 席の名前の所：番の途中は直前の操作（手本の HIT・STAND）。手が全部片付いたら名前に戻す
+const nmOrAct=p=>{const a=S.sa&&S.sa[p];return a&&(S.phase=='play'||S.phase=='dealer')&&S.hands[p].some((h,k)=>!gone(p,k))?`<b class="sa">${ACT[a]}</b>`:nm(p)};
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
 const bjs=(c,one)=>one&&isBJ(c)?'blackjack':tot(c).t>21?'bust':''; // 英語の短い声（12-16 本人「Blackjack・Bust」）
 let SK=null;function sfx(){const o=SK,k=SK={v:ALL.map(p=>S.hands[p].map(h=>bjs(h.c,S.hands[p].length==1)).join()).concat(S.rev?bjs(S.dl,1):''),h:S.hand,c:S.shoe.length,rv:S.rev,pt:(S.put||[]).reduce((a,b)=>a+b,0),t:S.tp,ph:S.phase,r:S.res&&S.res.k};if(!o||k.h!=o.h)return;
@@ -480,7 +489,7 @@ function render(){
  // ディーラー
  DO=null;if(PPH=='bet'&&ph!='bet'&&S.dl.length){DO={};const ps=ALL.filter(p=>S.act[p]);let n=0;for(let i=0;i<2;i++){for(const p of ps)DO[`${S.hand}-${p}-0-${i}`]=(n++*.15).toFixed(2);DO[`${S.hand}-d-${i}`]=(n++*.15).toFixed(2)}dealT=Date.now()+n*150+350}PPH=ph;
  const dc=S.dl.length?S.dl.map((c,i)=>i==1&&!S.rev?`<i class="bk${DO?' nw':''}"${dly(`${S.hand}-d-1`)}></i>`:cardK(c,`${S.hand}-d-${i}`,i==1?' fl':'')).join(''):'';
- $('#dealer').innerHTML=`<span class="lb">ディーラー（残り ${S.shoe.length}枚${CNT&&!ON&&S.phase=='over'&&!quizOpen()?'・カウント '+fmtc(S.rc):''}）</span>${S.dl.length?`<span class="tt">${S.rev?ttx(S.dl,0,1)+(tot(S.dl).t>21?' バースト':''):val(S.dl[0])==11?'A':val(S.dl[0])}</span>`:''}<div class="hd${S.dl.length>5?' many':''}">${dc}</div>`; // 合計は札の上（手本）
+ $('#dealer').innerHTML=`<span class="lb">ディーラー（残り ${S.shoe.length}枚${CNT&&!ON&&S.phase=='over'?'・カウント '+fmtc(S.rc):''}）</span>${S.dl.length?`<span class="tt">${S.rev?ttx(S.dl,0,1)+(tot(S.dl).t>21?' バースト':''):val(S.dl[0])==11?'A':val(S.dl[0])}</span>`:''}<div class="hd${S.dl.length>5?' many':''}">${dc}</div>`; // 合計は札の上（手本）
  // ほかの席
  let h='';
  for(let i=1;i<N;i++){
@@ -488,8 +497,8 @@ function render(){
   if(!S.act[p]&&!human(p))continue;
   const net=R&&S.act[p]?R.net[p]:0;
   h+=`<div class="st${S.tp==p?' on':''}${S.hands[p].length>1?' sp'+Math.min(3,S.hands[p].length):''}" style="left:${x}%;top:${y}%">
-   <div class="pl"><div class="av c${p}">${nm1(p)}</div><div class="who2"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span><span class="sc">${fmt(S.chips[p])}</span></div></div>
-   ${S.act[p]?(S.hands[p].length?`<div class="hrs">${hands(p)}</div>`:S.bet[p]?'':'<span class="wait">賭け額を<br>考え中</span>')+(ph=='over'?'':chips(S.hands[p].reduce((a,x)=>a+x.b,0)||S.bet[p])):'<span class="wait">次のハンドから</span>'}
+   <div class="pl"><div class="av c${p}">${nm1(p)}</div><div class="who2"><span class="nm">${nmOrAct(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span><span class="sc">${fmt(S.chips[p])}</span></div></div>
+   ${S.act[p]?(S.hands[p].length?`<div class="hrs">${hands(p)}</div>`:S.bet[p]?'':'<span class="wait">賭け額を<br>考え中</span>')+(ph=='over'?'':chips(S.hands[p].reduce((a,x,k)=>a+(gone(p,k)?0:x.b),0)||(S.hands[p].length?0:S.bet[p]))):'<span class="wait">次のハンドから</span>'}
    ${net?`<b class="dl ${net>0?'plus':'minus'}">${sgn(net)}</b>`:''}
   </div>`;
  }
@@ -500,15 +509,15 @@ function render(){
  if(me&&ph!='bet'&&ph!='over')window.RANK&&RANK.live('blackjack',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）：配ったら始まった局
  if(ph=='bet'){
   msg=S.rebuy.includes(ME)?'チップを 1,000 に買い直しました':S.shuf&&S.hand>1?'札を混ぜ直しました':'賭けてください';
-  sub=!me?'次のハンドから加わります':S.bet[ME]?'ほかの人を待っています':(S.hand>1&&BET>=MINB?`前回と同じ ${fmt(Math.min(BET,MAXB,S.chips[ME]))} が入っています<br>チップ・クリア・2倍で変更`:`チップを押すと賭けに足します<br>決まったら「配る」`)+`<br>賭けは ${MINB}〜${MAXB}`;
+  sub=!me?'次のハンドから加わります':S.bet[ME]?'ほかの人を待っています':(S.hand>1&&BET>=MINB?`前回と同じ ${fmt(Math.min(BET,MAXB,S.chips[ME]))} が入っています<br>チップ・クリア・2倍で変更`:(S.hand<=3?'札の合計を 21 に近づけ、ディーラーより大きければ勝ち<br>（21 を超えたら負け。絵札は 10、A は 1 か 11）<br>':'')+`チップを押すと賭けに足します<br>決まったら「配る」`)+`<br>賭けは ${MINB}〜${MAXB}`;
  }else if(ph=='ins'){msg='ディーラーの表が A です';sub=!(me&&S.ins[ME]==null)?'ほかの人を待っています':isBJ(S.hands[ME][0].c)?'イーブンマネー：今 1：1 で勝ちを確定できます（しなければ 3：2、ディーラーも BJ なら引き分け）':(land?`インシュランス：半分（${fmt(S.bet[ME]/2)}）を出す<br>ディーラーが BJ なら 2：1`:`インシュランス：賭けの半分（${fmt(S.bet[ME]/2)}）を出し、ディーラーがブラックジャックなら 2：1 で払われます`)}
  else if(ph=='play'){
   msg=S.tp==ME?'あなたの番です':`${nm(S.tp)}が考えています…`;
-  if(S.tp!=ME)sub=lastAct();
   if(S.tp==ME&&HINT&&HINT.k==hkey())sub='ヒント：'+HINT.t;
   else if(S.ins[ME]&&!S.la)sub='インシュランスは外れました（ディーラーはブラックジャックではありません）';
   else if(S.tp==ME&&S.hand<=3){const L=legal(S,ME);sub='ヒット＝もう1枚引く<br>スタンド＝ここで止める'+(L.dbl?'<br>ダブル＝2倍賭けて1枚引く':'')+(L.split?'<br>スプリット＝2つの手に分ける':'')+(L.sur?'<br>サレンダー＝半額で降りる':'')}
- }else if(ph=='dealer'){msg='ディーラーの番です';sub=S.rev?'16 以下は引き、17 以上で止まります':lastAct()}
+ if(PRAC&&S.tp==ME&&!(HINT&&HINT.k==hkey())){const bt=bustTx(S.hands[ME][S.th].c);if(bt)sub=(sub?sub+'<br>':'')+'練習：'+bt}
+ }else if(ph=='dealer'){msg='ディーラーの番です';sub=S.rev?'16 以下は引き、17 以上で止まります':''}
  else{
   const n=me?R.net[ME]:0;
   if(me)window.RANK&&RANK.done('blackjack',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:n>0,p:n,id:R.k},S); // 人の成績（rank.js）。参加したハンドだけ。勝ち＝チップが増えた
@@ -518,15 +527,16 @@ function render(){
   const sh=(h,i)=>{const t=tot(h.c).t,x=R.r[ME][i];return x=='bj'?'BJ 3:2':x=='sur'?'降り':h.bust?t+'バスト':t+' '+{win:'勝ち',lose:'負け',push:'分け'}[x]}; // 分けた手は短く1行に
   sub=me?(S.hands[ME].length>1?`ディーラー${R.dbj?'BJ':R.d>21?R.d+'でバスト':R.d}：`+S.hands[ME].map(sh).join('・'):why(S.hands[ME][0]))+(S.ins[ME]&&R.dbj?'・インシュランス 2:1':'')+(land?'　':'<br>')+(n>0?'あなたは '+sgn(n)+'！':n<0?'あなたは '+sgn(n):'あなたは ±0'):'';
   if(me&&PRAC){const v=pst();sub+='<br>練習：'+(PM||`基本戦略どおり（今日 ${v.ok}／${v.n}）`)}
-  if(quizNow()){if(!QZ||QZ.h!=S.hand){const a=S.rc,d=[2,3,4][Math.random()*3|0],o=[a,a+d,a-d-1].sort((x,y)=>x-y);QZ={h:S.hand,a,o,pick:null}}
-   sub+='<br>'+(QZ.pick==null?'カウントの問題：混ぜ直す前のランニングカウントは？':QZ.pick==QZ.a?`正解！ カウントは ${fmtc(QZ.a)}`:`ちがいます。カウントは ${fmtc(QZ.a)}（あなたは ${fmtc(QZ.pick)}）`)}
  }
  const myt=Date.now()>=dealT&&(ph=='ins'&&me&&S.ins[ME]==null||ph=='play'&&S.tp==ME);
- if(PM&&(ph=='play'||ph=='dealer')&&!(S.tp==ME&&HINT&&HINT.k==hkey()))sub='練習：'+(land?PM.replace(/あなた |ディーラー /g,''):PM);if(WHY)sub=WHY;$('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;$('#hbx').innerHTML=myt?'<button id="bh" aria-label="ヒント">💡</button>':''; // 手本と同じく、ボタンの列の右上に電球
+ if(PM&&(ph=='play'||ph=='dealer')&&!(S.tp==ME&&HINT&&HINT.k==hkey()))sub='練習：'+(land?PM.replace(/あなた |ディーラー /g,''):PM);$('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;$('#hbx').innerHTML=myt?'<button id="bh" aria-label="ヒント">💡</button>':''; // 手本と同じく、ボタンの列の右上に電球
  // 自分
  const net=R&&me?R.net[ME]:0;
  $('#mine').className=(S.tp==ME?'on':'')+(MH.length>2?' nar':''); // 手が3つ以上なら名前をアイコンの下に置き、名前が札に隠れないようにする
- $('#mine').innerHTML=`<div class="av c${ME}">${nm1(ME)}</div><div class="who"><span class="nm">${nm(ME)}</span><span class="sc">${fmt(S.chips[ME])}</span>${net?`<b class="dl ${net>0?'plus':'minus'}">${sgn(net)}</b>`:''}</div>`;
+ $('#mine').innerHTML=`<div class="av c${ME}">${nm1(ME)}</div><div class="who"><span class="nm">${nmOrAct(ME)}</span><span class="sc">${fmt(S.chips[ME])}</span>${net?`<b class="dl ${net>0?'plus':'minus'}">${sgn(net)}</b>`:''}</div>`;
+ // 勝った人へディーラーからチップが飛ぶ（ポーカーと同じ演出。結果が出た1回だけ）
+ if(ph=='over'&&R&&R.k!=WK&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=$('#dealer').getBoundingClientRect();ALL.filter(q=>R.win[q]>0).forEach(q=>{const t=$('.av.c'+q);if(!t)return;const tr=t.getBoundingClientRect(),c=document.createElement('div');c.innerHTML=bigChip(R.win[q]);c.style.cssText=`position:fixed;left:${r.left+r.width/2-25}px;top:${r.top+r.height/2-25}px;z-index:6;pointer-events:none;transition:transform .6s ease-in .4s,opacity .3s ease-in .9s`;document.body.appendChild(c);requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform=`translate(${tr.left+tr.width/2-r.left-r.width/2}px,${tr.top+tr.height/2-r.top-r.height/2}px)`;c.style.opacity=0}));setTimeout(()=>c.remove(),1500)})}
+ WK=ph=='over'&&R?R.k:null;
  $('#my').innerHTML=me&&S.hands[ME].length?hands(ME,1):me&&S.bet[ME]?bigChip(S.bet[ME]):me&&ph=='bet'&&Math.min(BET,MAXB,S.chips[ME])>=MINB?bigChip(Math.min(BET,MAXB,S.chips[ME])):''; // 賭ける前も今の賭け額を席に積んで見せる
  seen0=1;drawCtl();
 }
@@ -535,8 +545,7 @@ function drawCtl(){
  const el=$('#ctl'),me=S.act[ME],ph=S.phase;
  clearTimeout(dct);if(ph!='bet'&&Date.now()<dealT){el.innerHTML='<p class="wait">配っています…</p>';dct=setTimeout(()=>S&&render(),dealT-Date.now());return} // 配り終えてから操作を出す
  const hb=a=>HINT&&HINT.k==hkey()&&HINT.a==a?' hint':'';
- if(ph=='over'&&quizOpen()){el.innerHTML=`<div id="bs">${QZ?QZ.o.map(v=>`<button class="go" data-qz="${v}">${fmtc(v)}</button>`).join(''):''}</div>`;return}
- if(ph=='over'){el.innerHTML='<div id="bs"><button id="btop">やめてトップへ</button><button class="go" id="bn">次のハンド</button></div>';return} // ほかのゲームの結果の板と同じく、やめてトップへ
+ if(ph=='over'){el.innerHTML='<div id="bs"><button id="btop">やめる</button><button class="go" id="bn">次のハンド</button></div>';return} // ほかのゲームの結果の板と同じく、やめてトップへ
  if(ph=='bet'&&me&&!S.bet[ME]){
   const b=Math.min(BET,MAXB,S.chips[ME]);
   el.innerHTML=`<div id="cbs">${[[10,'w'],[50,'r'],[100,'b'],[500,'v']].map(([v,c])=>`<button class="ch ${c}" data-b="${v}" aria-label="${v} 足す">${v}</button>`).join('')}</div>
@@ -555,12 +564,15 @@ function drawCtl(){
  }
  el.innerHTML=`<p class="wait">${!me?'このハンドは見ています':ph=='bet'?'配るのを待っています':ph=='ins'?'ほかの人がインシュランスを決めています':ph=='play'?(S.tp<ME?'自分の番を待っています':'ほかの人の番です'):'ディーラーが引いています'}</p>`;
 }
+// ヒットでバーストする確率（まだ見えていない札＝山＋ディーラーの伏せ札から。ソフトの手は1枚でバーストしない）。ポーカーの「勝率 ○%」に当たる目安
+function bustP(cs){const{t,soft}=tot(cs);if(soft||t<12)return 0;const u=S.shoe.concat(S.rev?[]:S.dl.slice(1));if(!u.length)return 0;return Math.round(u.filter(c=>t+(val(c)==11?1:val(c))>21).length/u.length*100)}
+const bustTx=cs=>{const p=bustP(cs);return p?`ヒットでバーストする確率 ${p}%`:''};
 function hint(){
  if(S.phase=='ins'){HINT={k:hkey(),a:'n',t:'入らない（基本戦略ではインシュランスは損です）'};return render()}
  const L=legal(S,ME);if(!L)return;
  const h=S.hands[ME][S.th],a=basic(h.c,S.dl[0],L),c=chart(h.c,S.dl[0],L);
  const why={D:'（ダブルできないのでヒット）',X:'（ダブルできないのでスタンド）',R:'（サレンダーできないのでヒット）'}[c];
- HINT={k:hkey(),a,t:ACT[a]+(a!={D:'d',X:'d',R:'r'}[c]&&why?why:'')+`　あなた ${ttx(h.c)} 対 ディーラー ${val(S.dl[0])==11?'A':val(S.dl[0])}`};
+ HINT={k:hkey(),a,t:ACT[a]+(a!={D:'d',X:'d',R:'r'}[c]&&why?why:'')+`　あなた ${ttx(h.c)} 対 ディーラー ${val(S.dl[0])==11?'A':val(S.dl[0])}`+(bustTx(h.c)?'<br>'+bustTx(h.c):'')};
  render();
 }
 // 自分の操作 f を状態にかける。卓で同時に書いて負けたときは送り直さない（net.js が押した人に「もう一度」と知らせる。新しい局面ではその操作が出せないことがある）
@@ -573,7 +585,7 @@ function sched(){
  const cpu=p=>S.act[p]&&!human(p),ph=S.phase;
  if(ph=='bet'){if(ALL.some(p=>cpu(p)&&!S.bet[p]))timer=setTimeout(()=>{for(const p of ALL)if(S.phase=='bet'&&cpu(p)&&!S.bet[p]){placeBet(S,p,betU(p));(S.cb=S.cb||[])[p]=S.hand}go()},400);return}
  if(ph=='ins'){if(ALL.some(p=>cpu(p)&&S.ins[p]==null))timer=setTimeout(()=>{for(const p of ALL)if(S.phase=='ins'&&cpu(p)&&S.ins[p]==null)insure(S,p,cpuIns(S,p,lvU(p)));go()},Math.max(700,dealT-Date.now()+300));return}
- if(ph=='play'&&cpu(S.tp))timer=setTimeout(()=>{const p=S.tp;if(S.phase=='play'&&cpu(p)){act(S,p,cpuAct(S,p,lvU(p)));go()}},Math.max(1000,dealT-Date.now()+600)); // 定番アプリと同じく1手1秒ほど
+ if(ph=='play'&&cpu(S.tp))timer=setTimeout(()=>{const p=S.tp;if(S.phase=='play'&&cpu(p)){act(S,p,cpuAct(S,p,lvU(p)));go()}},Math.max(1500,dealT-Date.now()+600)); // 手本（Blackjackist）：番から約1.5秒で操作
  if(ph=='dealer')timer=setTimeout(()=>{dealerStep(S);go()},900);
  if(ph=='over'&&ON)timer=setTimeout(next,8000);
 }
@@ -593,7 +605,7 @@ function drawLv(){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.classList.contains('off')){WHY=b.dataset.why;return render()}WHY=null; // 押せない理由を案内に出す（闘地主・大富豪の「出す」と同じ）
+ if(b.classList.contains('off'))return HUB.why(b.dataset.why); // 押せない理由は8ゲーム共通の HUB.why（lobby.js）
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
  if(b.id=='rules')return $('#dr').showModal();
  if(b.id=='lvb'){
@@ -605,17 +617,16 @@ document.addEventListener('click',e=>{
  if(b.dataset.nc!=null){S.nc=+b.dataset.nc;try{localStorage.setItem('bj-nc',S.nc)}catch(e){}drawLv();return go()}
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='lob')return lobby();
- if(b.id=='rst'){if(confirm('みんなのチップを 1,000 に戻して、最初から始めますか？')){S=newGame(S.lvs,S.nc);startHand(S,actArr());mimK='';go()}return}
+ if(b.id=='rst'){ask('みんなのチップを 1,000 に戻して、最初から始めますか？',()=>{S=newGame(S.lvs,S.nc);startHand(S,actArr());mimK='';go()});return}
  if(b.id=='lbc'){saveName();closeLobby();return render()}
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){ // 対局中は「最初から1人で対局」：確かめてからチップを 1,000 に戻して配り直す。対局前は1人用の局面から始める
-  const mid=!$('#lbcr').hidden;if(mid&&!confirm('今の対局をやめて、チップを 1,000 に戻して最初から1人で対局しますか？'))return;
-  saveName();closeLobby();leave();if(mid){S=newGame(loadLv(),loadNc());startHand(S,actArr())}else if(S.v)S=soloGame();return go()}
+  const mid=!$('#lbcr').hidden,f=()=>{saveName();closeLobby();leave();if(mid){S=newGame(loadLv(),loadNc());startHand(S,actArr())}else if(S.v)resume();go()};
+  return mid?ask('今の対局をやめて、チップを 1,000 に戻して最初から1人で対局しますか？',f):f()}
  if(b.dataset.t)return join(+b.dataset.t);
- if(b.dataset.qz!=null){if(QZ&&QZ.pick==null)QZ.pick=+b.dataset.qz;return render()}
  if(b.id=='bn')return next();
  if(b.dataset.b){BET=Math.min(MAXB,S.chips[ME],(BET||0)+ +b.dataset.b);BET-=BET%10;return render()}
- if(b.id=='btop'){location.href='./';return}
+ if(b.id=='btop'){ask('この局をやめてトップへ戻りますか？',()=>location.href='./');return} // 8ゲーム共通の結果の板（左に「やめる」、確かめてから）
  if(b.id=='bclr'){BET=0;return render()}
  if(b.id=='bx2'){BET=Math.min(MAXB,S.chips[ME],BET*2);return render()}
  if(b.id=='bdeal'){try{localStorage.setItem('bj-bet',BET)}catch(e){}if(S.phase=='bet'&&S.act[ME]&&!S.bet[ME])mimRec('bet',BET,{b:BET,nb:1});const b=BET;return mine(S=>placeBet(S,ME,b))}
@@ -661,7 +672,7 @@ function lobby(){
  if(stopLob)stopLob();stopLob=NET.lobby('blackjack',drawTables);
 }
 $('#dlb').addEventListener('cancel',e=>{if(run||ON){saveName();if(stopLob){stopLob();stopLob=null}setTimeout(render)}else e.preventDefault()});
-function leave(){const on=ON;if(ON){ON.T&&ON.T.leave();ON=null}clearTimeout(timer);ME=0;mimK='';if(on)S=soloGame()} // 卓を離れたら1人用の局に戻す（卓の局のまま保存すると1人用の保存が上書きされる）
+function leave(){const on=ON;if(ON){ON.T&&ON.T.leave();ON=null}clearTimeout(timer);ME=0;mimK='';if(on)resume()} // 卓を離れたら1人用の局に戻す（卓の局のまま保存すると1人用の保存が上書きされる）
 async function join(t){
  saveName();
  if(ON&&ON.t==t){closeLobby();return}
@@ -681,11 +692,11 @@ async function join(t){
 }
 NET.here('blackjack');
 window.claude?.hot?.snapshot?.(()=>S);
-const start=d=>{if(d&&d.hands){S=d;go()}else{S=soloGame();render();sched();lobby()}}; // 続きが CPU やディーラーの番でも止まらない
+const start=d=>{if(d&&d.hands){S=d;go()}else{resume();render();sched();lobby()}}; // 続きが CPU やディーラーの番でも止まらない
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 // ≡ に「練習モード」「カウントを表示」（hub-ui の HUB.menu、音と同じ置き場）。押すと切り替えて新しい名前を返す
-addEventListener('DOMContentLoaded',()=>{const T=[['練習モード','bj-prac',()=>PRAC=!PRAC,()=>PRAC],['カウントを表示（1人対局）','bj-cnt',()=>CNT=!CNT,()=>CNT]],nm=t=>t[0]+'：'+(t[3]()?'入':'切');
+addEventListener('DOMContentLoaded',()=>{const T=[['練習モード','bj-prac',()=>PRAC=!PRAC,()=>PRAC],['カウントを表示（1人対局）','bj-cnt',()=>CNT=!CNT,()=>CNT]],nm=t=>t[0]+'：'+(t[3]()?'オン':'オフ');
  for(const t of T){const fn=()=>{const v=t[2]();try{localStorage.setItem(t[1],v?'1':'0')}catch(e){}if(S)render();return nm(t)};
   if(window.HUB&&HUB.menu)HUB.menu(nm(t),fn);
   else{const b=document.createElement('button');b.className='sm';b.textContent=nm(t);b.onclick=()=>b.textContent=fn();$('#dr').appendChild(b)} // shortcut: HUB.menu（hub-ui 3dbf2bb）が無い版ではルールの画面に置く。入ったら消す
