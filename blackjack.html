@@ -107,7 +107,6 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
 }
 button.off{opacity:.35;box-shadow:none}
 @media (orientation:landscape) and (max-height:560px) and (max-width:719px){.st .cd{--w:30px}#ms{width:min(460px,68%)}.st.sp2 .cd{--w:20px}.st.sp3 .cd{--w:15px}.st .hd.many .cd+.cd{margin-left:calc(var(--w)*-.82)}} /* 幅の狭い横（667×375）：CPU の札を小さく、席は POS.n */
-/* HUB.why は1行（nowrap）。BJ の理由は長いので狭い画面では折り返す */.ent-why{white-space:normal!important;max-width:calc(100vw - 24px);text-align:center}
 </style>
 </head>
 <body>
@@ -447,7 +446,7 @@ const sgn=v=>(v>0?'＋':v<0?'−':'±')+fmt(Math.abs(v));
 const ttx=(cs,sp,fin)=>{const T=tot(cs);return !sp&&isBJ(cs)?'BJ':!fin&&T.soft&&T.t<21?`${T.t-10}／${T.t}`:''+T.t};
 const RW={bj:'ブラックジャック！',win:'勝ち',lose:'負け',push:'引き分け',bust:'バースト',sur:'降りた'};
 const ICO={s:'✋',p:'<svg viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="5" width="11" height="15" rx="2" fill="#fff" stroke="#0006"/><rect x="10" y="3" width="11" height="15" rx="2" fill="#fff" stroke="#0006"/></svg>',d:'<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="10" fill="#fff"/><circle cx="12" cy="12" r="7" fill="none" stroke="#2f6fd8" stroke-width="2" stroke-dasharray="3 2"/><text x="12" y="16" font-size="10" font-weight="900" text-anchor="middle" fill="#2f6fd8">2</text></svg>',r:'⚑',h:'▼'}; // ボタンの絵（手本：手・札・チップ・矢印）
-const ACT={h:'ヒット',s:'スタンド',d:'ダブル',p:'スプリット',r:'サレンダー'};
+const ACT={h:'ヒット',s:'スタンド',d:'ダブル',p:'スプリット',r:'サレンダー'},MEAN={h:'もう1枚引く',s:'ここで止める',d:'2倍賭けて1枚だけ引く',p:'2つの手に分ける',r:'半額を戻して降りる'};
 // ほかの席の位置（卓の中の %）。自分（下）から時計回り
 const POS={p:[null,[17,66],[14,30],[86,30],[83,66]],l:[null,[10,50],[24,44],[76,44],[90,50]],n:[null,[9,39],[22,33],[78,33],[91,39]]};
 function hands(p,big){
@@ -509,7 +508,7 @@ function render(){
  else if(ph=='play'){
   msg=S.tp==ME?'あなたの番です':`${nm(S.tp)}が考えています…`;
   if(S.ins[ME]&&!S.la)sub='インシュランスは外れました（ディーラーはブラックジャックではありません）';
-  else if(S.tp==ME&&S.hand<=3){const L=legal(S,ME);sub='ヒット＝もう1枚引く<br>スタンド＝ここで止める'+(L.dbl?'<br>ダブル＝2倍賭けて1枚引く':'')+(L.split?'<br>スプリット＝2つの手に分ける':'')+(L.sur?'<br>サレンダー＝半額で降りる':'')}
+  else if(S.tp==ME&&S.hand<=3)sub='合計を 21 に近づける。迷ったら 💡'; // 初めての人向け（ボタンの意味は押した時に HUB.tip）
  if(PRAC&&S.tp==ME&&!(HINT&&HINT.k==hkey())){const bt=bustTx(S.hands[ME][S.th].c);if(bt)sub=(sub?sub+'<br>':'')+'練習：'+bt}
  }else if(ph=='dealer'){msg='ディーラーの番です';sub=S.rev?'16 以下は引き、17 以上で止まります':''}
  else{
@@ -627,7 +626,7 @@ document.addEventListener('click',e=>{
  if(b.id=='bh')return hint();
  if(b.id=='iy'){if(S.ins[ME]==null){mimRec('ins',true,{ins:1});if(PRAC)judge('n','y','基本戦略ではインシュランスに入らない')}return mine(S=>insure(S,ME,true))}
  if(b.id=='in'){if(S.ins[ME]==null){mimRec('ins',false,{});if(PRAC)judge('n','n')}return mine(S=>insure(S,ME,false))}
- if(b.dataset.a){const a=b.dataset.a,L=legal(S,ME);if(L){mimRec('play',a,{[a]:1});if(PRAC){const h=S.hands[ME][S.th];judge(basic(h.c,S.dl[0],L),a,`基本戦略では ${ACT[basic(h.c,S.dl[0],L)]}（あなた ${ttx(h.c)} 対 ディーラー ${val(S.dl[0])==11?'A':val(S.dl[0])}）`)}}return mine(S=>act(S,ME,a))}
+ if(b.dataset.a){const a=b.dataset.a,L=legal(S,ME);if(L){HUB.tip('bj-'+a,ACT[a]+'：'+MEAN[a]); /* 最初の3回だけボタンの意味（8ゲーム共通の HUB.tip） */mimRec('play',a,{[a]:1});if(PRAC){const h=S.hands[ME][S.th];judge(basic(h.c,S.dl[0],L),a,`基本戦略では ${ACT[basic(h.c,S.dl[0],L)]}（あなた ${ttx(h.c)} 対 ディーラー ${val(S.dl[0])==11?'A':val(S.dl[0])}）`)}}return mine(S=>act(S,ME,a))}
 });
 addEventListener('resize',()=>render());
 
