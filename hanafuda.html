@@ -74,7 +74,7 @@ body #top button,body #top button.sm{min-height:44px}
  .yk{flex-basis:auto;align-self:center}
  #top{position:absolute;top:env(safe-area-inset-top,0);right:env(safe-area-inset-right,0);padding:4px 8px 0}
  #top h1{display:none}
- #table{grid-template-columns:minmax(0,.75fr) minmax(0,2fr) minmax(0,.75fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"o o ." "oc fd mc" "oc ms mc";padding:4px 12px 0} /* 手本（アソビ大全）：相手の取り札は左、場は中央、自分の取り札は右の縦の区画 */
+ #table{grid-template-columns:minmax(0,.75fr) minmax(0,2fr) minmax(0,.75fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"o o o" "oc fd mc" "oc ms mc";padding:4px 12px 0} /* 手本（アソビ大全）：相手の取り札は左、場は中央、自分の取り札は右の縦の区画 */
  #o{padding-right:var(--tw,300px)}
  #bo{display:none} /* 手本に「出す」ボタンは無い。札をもう一度押して出す */
  #oc,#mc{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px} /* 手本：取り札は縦の区画に種類ごとの段 */
@@ -82,6 +82,7 @@ body #top button,body #top button.sm{min-height:44px}
  #oc .grp .hf,#mc .grp .hf{--w:var(--cpw,var(--pw))}
  #oc .yk,#mc .yk{gap:2px;font-size:10px}#oc .yk span,#mc .yk span{padding:0 5px}
  #o .chip{margin-left:8px}
+ #o .ohd{order:-1;justify-content:flex-end;padding-right:2px}#o .ohd .bk+.bk{margin-left:calc(var(--pw)*-.55)} /* 手本：相手の手札は上の端の中央〜右寄り、その右に相手の顔・点・月 */
  #ms{min-height:auto;align-self:end}
  #hand{padding:8px 4px 4px}
  #me{flex-direction:row;align-items:center} /* 手本：自分の顔は手札の左 */
