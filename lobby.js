@@ -223,7 +223,7 @@ solo.addEventListener('click',e=>{const r=document.getElementById('rst');
   e.stopImmediatePropagation();e.preventDefault(); // 対局中：ゲームの #solo・#rst の確かめは出さず、lobby.js の確かめ1枚だけにする
   const nm=nextLv; // いいえなら入口の板を閉じない（ゲームの確かめの「続ける」で局が止まったままになるのを防ぐ：闘地主の担当）
   const q=r.dataset.ask; // ゲームが #rst に data-ask（そのゲームの確かめの文。例：点数も0に戻す）を付けていれば、それを使う
-  HUB.ask(q?(nm?`強さ「${nm}」で：${q}`:q):nm?`今の対局をやめて、強さ「${nm}」で最初から配り直しますか？`:'今の対局をやめて、最初から配り直しますか？',nm?'配り直す（新しい強さで）':'配り直す','このまま続ける').then(ok=>{if(!ok)return;if(nm){nextLv='';setLv(nm)}d.close();const c0=window.confirm;window.confirm=()=>true;HUB._yes=1;try{r.click()}finally{window.confirm=c0;HUB._yes=0}})},true);
+  HUB.ask(q?(nm?`強さ「${nm}」で：${q}`:q):nm?`今の対局をやめて、強さ「${nm}」で最初から配り直しますか？`:'今の対局をやめて、最初から配り直しますか？',nm?'配り直す（新しい強さで）':'配り直す','このまま続ける').then(ok=>{if(!ok){const lb=lbcr.querySelector('button');if(lb)lb.click();return} /* このまま続ける＝入口の板も閉じて対局に戻る（大富豪の担当） */if(nm){nextLv='';setLv(nm)}d.close();const c0=window.confirm;window.confirm=()=>true;HUB._yes=1;try{r.click()}finally{window.confirm=c0;HUB._yes=0}})},true);
 // ── 押しても何も起きないときの理由（各ゲームの tap の頭で HUB.why('相手の番です') のように呼ぶ）──
 let whyT=0,whyE=null;
 window.HUB=Object.assign(window.HUB||{},{why(t,ms=1400){if(!whyE){whyE=mk('div','ent-why');whyE.setAttribute('role','status');document.body.appendChild(whyE)}

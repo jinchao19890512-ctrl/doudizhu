@@ -4,7 +4,8 @@
   window.__log = [];
   const vis = e => e && e.getClientRects().length && !e.disabled && getComputedStyle(e).visibility != 'hidden';
   const pref = ['ヒント', '交換', '出す', 'ロン', 'ツモ', 'あがる', '上がる', 'ストップ', '스톱', '勝負', 'こいこいしない', 'スタンド', 'チェック', 'コール', 'オールイン', 'この3枚を渡す', '枚を返す', 'おまかせ', '萬', 'パス', 'しない', 'ならない', '奪わない', 'スキップ', 'ない', '次へ', 'OK', '配る'];
-  let hintDone = false;
+  let hintDone = false, playN = -1, playTry = 0; // 「出す」の後に手札が減らなければ：もう一度「出す」（反則上がりの確かめ）、それでもだめなら「パス」（大富豪の担当）
+  const handN = () => { const h = document.getElementById('hand') || document.getElementById('my'); return h ? h.querySelectorAll('.cd,.tl').length || h.children.length : -1 };
   window.__auto = setInterval(() => {
     const res = document.getElementById('res');
     if (res && !res.hidden && res.getClientRects().length) { clearInterval(window.__auto); window.__log.push('RES'); return } // offsetParent は position:fixed の板（闘地主）でいつも null なので使わない
@@ -15,11 +16,13 @@
     const dl = [...document.querySelectorAll('dialog[open]')].filter(d => d.id != 'dlb');
     const scope = dl.length ? dl : [document];
     const bs = scope.flatMap(s => [...s.querySelectorAll('button')]).filter(vis).filter(b => !/ロビー|最初から|CPU|ルール|残り札|配り直す|クリア|ランキング|閉じる/.test(b.textContent));
+    if (playN >= 0) { const n = handN(); if (n == playN) { playTry++; const b = playTry == 1 ? bs.find(b => b.textContent.trim() == '出す') : bs.find(b => /^(パス|見送)/.test(b.textContent.trim())); if (playTry >= 2) playN = -1; if (b) { b.click(); window.__log.push(playTry == 1 ? '出す（再）' : 'パス（詰まり）'); return } } else { playN = -1; playTry = 0 } }
     for (const p of pref) {
       const lb = b => (b.textContent.trim() || b.getAttribute('aria-label') || '') + (b.classList.contains('ent-hint') ? 'ヒント' : ''); // 💡 の丸（.ent-hint）もヒント
       const b = bs.find(b => lb(b).startsWith(p) || (p == 'ヒント' && b.classList.contains('ent-hint')) || (p == '枚を返す' && /^\d枚を返す/.test(lb(b))));
       if (b) {
         if (p == 'ヒント') { if (hintDone) continue; hintDone = true } else hintDone = false;
+        if (p == '出す' && playN < 0) { playN = handN(); playTry = 0 }
         b.click(); window.__log.push(p); return
       }
     }
