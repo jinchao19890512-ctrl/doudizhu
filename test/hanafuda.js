@@ -2,7 +2,7 @@
 // ① 役と点を手で作った例と照合 ② 進行の決まり（取り方・こいこい・倍）③ 段の強さ（初級<中級<上級<達人）
 const fs=require('fs'),path=require('path');
 const L=fs.readFileSync(path.join(__dirname,'..','hanafuda.html'),'utf8').split('//LOGIC-START')[1].split('//LOGIC-END')[0];
-const M=new Function(L+';return{yaku,total,prog,newRound,playHand,draw,finishDraw,koi,win,matches,aiMove,aiPick,aiKoi,cfile,cname,instant,dealt,setMC:n=>MCN=n,typ,mon}')();
+const M=new Function(L+';return{yaku,total,prog,newRound,playHand,draw,finishDraw,koi,win,matches,aiMove,aiPick,aiKoi,cfile,cname,instant,dealt,setMC:n=>MCN=n,setMT:t=>MCT=t,typ,mon}')();
 let bad=0;const eq=(a,b,msg)=>{const A=JSON.stringify(a),B=JSON.stringify(b);if(A!=B){bad++;console.log('NG',msg,'\n  got ',A,'\n  want',B)}};
 // 札の番号：月(1〜12)と月の中の順。たとえば id(3,0)＝桜に幕
 const id=(m,i)=>(m-1)*4+i;
@@ -109,6 +109,7 @@ function vs(a,b,n){ // n 組：同じ配りを席を入れ替えて2回打ち（
  for(let i=0;i<n;i++){const sd=i+1,o=i%2,x=(round([a,b],o,sd)[0]+round([b,a],o,sd)[1])/2;d+=x;d2+=x*x;if(x>0)w++;else if(x<0)l++}
  const m=d/n;return{n,avg:m.toFixed(2),se:Math.sqrt((d2/n-m*m)/n).toFixed(2),win:w,lose:l,ms:Math.round((Date.now()-t0)/n/2)};
 }
+M.setMT(Infinity); // 画面の上級・達人は Worker で時間を切らずに読むので、強さもそれで測る（時間で切ると、機械が混んでいるときに読みが浅くなり達人が弱く出る）
 const LV=['初級','中級','上級','達人'];
 // 達人は時間がかかるので組を減らす（大きく測るときは test/hanafuda-duel.js を並べて回す）
 for(const[a,b,n]of[[1,0,N*2],[2,1,Math.ceil(N/2)],[3,2,Math.ceil(N/6)]]){const r=vs(a,b,n);console.log(`${LV[a]} 対 ${LV[b]}：同じ配り${r.n}組（${2*r.n}か月）で 1か月あたり ${r.avg>0?'+':''}${r.avg}点、95%の幅 ${(r.avg-1.96*r.se).toFixed(2)}〜${(+r.avg+1.96*r.se).toFixed(2)}（勝ち越し ${r.win}組／負け越し ${r.lose}組、1か月 ${r.ms}ms）`)}
