@@ -69,7 +69,7 @@ body.land #b0{top:calc(var(--t)*7.9)}body.land #b2{top:calc(var(--t)*4.9)}body.l
 #c0 .wt{display:flex;flex-wrap:wrap;gap:1px;align-items:center;font-size:11px;background:#0008;border-radius:8px;padding:2px 5px;--w:calc(var(--t)*.6);width:max-content;max-width:100%}
 #c0 .wt b{margin-right:3px}
 #c0 .wt .fr{color:#ff9a7a;margin-left:3px}
-.lr{display:flex;align-items:center;gap:6px;margin:6px 0}.lr>b{width:3.2em;flex:none}.lr .lvs{flex-direction:row;flex:1;gap:4px}.lr .lvs button{flex:1;align-items:center;justify-content:center;text-align:center;padding:8px 0;min-width:0}.lr .lvs button b{font-size:14px;white-space:nowrap;width:auto;margin:0} /* 375幅：段の文字がボタンからはみ出さない */.lr .lvs button.sel b::after{content:none}
+.lr{display:flex;align-items:center;gap:6px;margin:6px 0}.lr>b{width:3.2em;flex:none}.lr .lvs{flex-direction:row;flex:1;gap:4px}.lr .lvs button{flex:1 0 auto;align-items:center;justify-content:center;text-align:center;padding:8px 6px;min-width:52px} /* 入らない分は次の行へ折り返す（人まね CPU が何人いても重ならない） */.lr .lvs button b{font-size:14px;white-space:nowrap;width:auto;margin:0} /* 375幅：段の文字がボタンからはみ出さない */.lr .lvs button.sel b::after{content:none}
 /* 案内とボタン */
 #side{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
 #ms{min-height:36px}
