@@ -177,6 +177,7 @@ body #top button,body #top button.sm{min-height:44px}
 </dialog>
 
 <script src="net.js"></script>
+<script src="sound.js"></script>
 <script src="mimic.js"></script>
 <script src="rank.js"></script>
 <script>
@@ -526,8 +527,15 @@ function drawLv(){
  const cs=cpus();
  $('#lvrows').innerHTML=cs.length?cs.map(p=>`<h3>${nm(p)}（CPU）</h3><div class="lvs">${LVD.map((d,i)=>`<button data-p="${p}" data-lv="${i}" class="${S.lvs[p]===i?'sel':''}"><b>${LV[i]}</b><span>${d}</span></button>`).join('')}${(v=>MIM.some(x=>'p:'+x.nm==v)||typeof v!='string'?[]:[v.slice(2)])(S.lvs[p]).concat(MIM.map(x=>x.nm)).map(n=>`<button data-p="${p}" data-lv="${esc('p:'+n)}" class="${S.lvs[p]==='p:'+n?'sel':''}"><b>${esc(n)}（人まね）</b><span>${esc(n)}さんの打ち方に近い段で打ちます</span></button>`).join('')}</div>`).join(''):'<p>この卓にCPUはいません。</p>';
 }
+// 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
+let SK=null;function sfx(){const o=SK,k=SK={h:S.mon+'|'+S.od,hd:S.hands[0].length+S.hands[1].length,dk:S.deck.length,t:S.turn,ph:S.phase,r:S.res&&S.res.k};if(!o)return;
+ if(k.h!=o.h)return SND.play('deal');
+ if(k.r&&k.r!=o.r)return S.res.w>=0&&SND.play(S.res.w==ME?'win':'lose');
+ if(k.ph=='koi'&&o.ph!='koi')SND.play('yaku');else if(k.hd<o.hd)SND.play('play');else if(k.dk<o.dk)SND.play('draw');
+ if(k.t==ME&&k.ph=='play'&&(o.t!=ME||o.ph!='play'))setTimeout(()=>SND.play('turn'),250)}
 function render(){
  sizes();
+ sfx();
  const o=1-ME,me=S.turn==ME&&S.phase!='over';
  const cs=cpus();$('#lvb').textContent='CPU：'+(cs.length?cs.map(p=>lvName(S.lvs[p])).join('・'):'なし');
  $('#top h1').textContent=ON?'卓'+ON.t:'花札';$('#rst').hidden=!!ON;

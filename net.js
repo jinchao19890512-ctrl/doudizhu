@@ -33,15 +33,10 @@ const uid=()=>firebase.auth().currentUser.uid;
 // 同時に送って負けたとき、直前に画面を触っていた人にだけ知らせる（CPU の手が負けた端末には出さない）。送り直さない：新しい局面ではその操作が出せないことがある
 let tap=0;addEventListener('pointerdown',()=>{tap=Date.now()},true);
 function toast(t){const el=document.createElement('div');el.setAttribute('role','status');el.textContent=t;el.style.cssText='position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:min(92vw,420px);padding:10px 14px;border-radius:10px;background:rgba(20,30,45,.92);color:#fff;font-size:14px;line-height:1.5;z-index:9999;text-align:center';document.body.appendChild(el);setTimeout(()=>el.remove(),4000)}
-function here(game){
- return fb().then(db=>{
-  const r=db.ref(`on/${game}/${uid()}`);
-  // スリープから戻ってつながり直したら付け直す
-  db.ref('.info/connected').on('value',x=>{if(x.val()){r.onDisconnect().remove();r.set(Date.now())}});
- }).catch(()=>{});
-}
+// 人数は卓に座っている人だけ数える（ページを開いただけ・試験のタブは数えない）。here は前の版との互換のため残す
+function here(game){return Promise.resolve()}
 function counts(cb){
- fb().then(db=>db.ref('on').on('value',s=>{const v=s.val()||{},o={};for(const g of GAMES)o[g]=Object.keys(v[g]||{}).length;cb(o)},()=>cb(null)))
+ fb().then(db=>{const o={};for(const g of GAMES){o[g]=0;db.ref(g=='ddz'?'seat':`g/${g}/seat`).on('value',s=>{const u=new Set();for(const t of Object.values(s.val()||{}))for(const x of Object.values(t||{}))if(x&&x.uid)u.add(x.uid);o[g]=u.size;cb({...o})},()=>cb(null))}})
   .catch(()=>cb(null));
 }
 function lobby(game,cb){
