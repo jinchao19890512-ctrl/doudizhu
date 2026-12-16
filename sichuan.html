@@ -704,7 +704,7 @@ function drawAct(){
  else if(S.phase=='swap'&&!S.swp[ME]){const rc=aiSwap({...S,lvs:[3,3,3,3]},ME);h=(rc.length==sel.length&&rc.every(x=>sel.includes(x))?'':'<button class="bl" id="bauto">おすすめに戻す</button>')+`<button class="go" id="bsw" ${okSwap(S,ME,sel)?'':'disabled'}>この3枚を渡す</button>`} // おすすめが選ばれている間は「おすすめに戻す」を出さない（押しても何も変わらず、押せないように見えた）
  else if(S.phase=='que'&&S.que[ME]<0){const r=queVal(cnt27(S.hands[ME]),cnt27(S.hands[ME])).q;h=`<div class="qs">${[0,1,2].map(s=>`<button data-q="${s}" class="${s==r?'go rec':''}">${SUN[s]}</button>`).join('')}</div>`}
  else if(S.st=='claim'&&S.cl.op[ME]&&S.cl.an[ME]==null){const o=S.cl.op[ME];h=(o.includes('hu')?'<button class="go" data-c="hu">ロン</button>':'')+(o.includes('pon')?`<button data-c="pon" class="cp">ポン ${tile(S.cl.id)}</button>`:'')+(o.includes('kan')?`<button data-c="kan" class="cp">カン ${tile(S.cl.id)}</button>`:'')+'<button class="bl" data-c="pass">スキップ</button>'}
- else if(S.phase=='play'&&S.st=='act'&&S.turn==ME){const o=actOpts(S,ME);h=(o.hu?'<button class="go" id="bts">ツモ</button>':'')+o.kan.map((k,i)=>`<button data-k="${i}" class="cp">${k.k=='ankan'?'暗カン':'加カン'} ${tile(k.t*4)}</button>`).join('')+(sel.length==1?'<button class="go" id="bdis">捨てる</button>':'')} // 捨てるは牌を選んだ時だけ（灰色のまま置くと止まって見えた）
+ else if(S.phase=='play'&&S.st=='act'&&S.turn==ME){const o=actOpts(S,ME);h=(o.hu?'<button class="go" id="bts">ツモ</button>':'')+o.kan.map((k,i)=>`<button data-k="${i}" class="cp">${k.k=='ankan'?'暗カン':'加カン'} ${tile(k.t*4)}</button>`).join('')+(sel.length==1?'<button class="go" id="dsc">捨てる</button>':'')} // 捨てるは牌を選んだ時だけ（灰色のまま置くと止まって見えた）
  a.innerHTML=h;
 }
 // 待ちの板（自分の隅）：テンパイなら、アガれる牌・倍・残り枚数。自分の番は選んだ牌を捨てた形で
@@ -839,7 +839,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.c){if(S.st=='claim'&&S.cl.op[ME]&&S.cl.an[ME]==null)mimRec(b.dataset.c);if(doClaim(S,ME,b.dataset.c))go();return}
  if(b.id=='bts'){mimRec('tsumo');if(doAct(S,ME,{k:'hu'}))go();return}
  if(b.dataset.k!=null){const k=actOpts(S,ME).kan[+b.dataset.k];if(k)mimRec(k.k);if(k&&doAct(S,ME,k)){sel=[];go()}return}
- if(b.id=='bdis')return discard(sel[0]);
+ if(b.id=='dsc')return discard(sel[0]);
 });
 function discard(id){if(id==null)return;if(S.turn==ME&&S.st=='act')mimRec(String(id>>2));if(doAct(S,ME,{k:'dis',id})){sel=[];go()}}
 $('#hand').addEventListener('click',e=>{
