@@ -28,7 +28,7 @@ const SYN={
 // 鳴らす名前と言語ごとの言葉を分けて持つ。効果音の設定に従う。長い文は言わない（12-16 本人「短い掛け声は本場の言葉でよい」）
 // 男女2声：その言語の声が2つ以上あれば席ごとに替え、1つなら席ごとに声の高さを変える。声が無い言語では合成の yaku の音
 const VOICE={
- ja:{pon:'ポン',chi:'チー',kan:'カン',ron:'ロン',tsumo:'ツモ',riichi:'リーチ',kakumei:'革命',kakumeigaeshi:'革命返し',yagiri:'はちぎり',supe3:'スペさん返し',shibari:'しばり',agari:'あがり',miyakoochi:'都落ち',koikoi:'こいこい',shoubu:'勝負'},
+ ja:{pon:'ポン',chi:'チー',kan:'カン',ron:'ロン',tsumo:'ツモ',riichi:'リーチ',kakumei:'革命',kakumeigaeshi:'革命返し',yagiri:'はちぎり',supe3:'スペさん返し',shibari:'しばり',agari:'あがり',miyakoochi:'都落ち',koikoi:'こいこい',shoubu:'勝負',goko:'ごこう',shiko:'しこう',ameshiko:'あめしこう',sanko:'さんこう',inoshikacho:'いのしかちょう',akaao:'あかたん あおたん',akatan:'あかたん',aotan:'あおたん',hanami:'はなみでいっぱい',tsukimi:'つきみでいっぱい',tane:'たね',tan:'たん',kasu:'かす'},
  zh:{jiao:'叫地主',bujiao:'不叫',qiang:'抢地主',buqiang:'不抢',jiabei:'加倍',bujiabei:'不加倍',buyao:'不要',zhadan:'炸弹',wangzha:'王炸',feiji:'飞机',shunzi:'顺子',liandui:'连对',chuntian:'春天',peng:'碰',gang:'杠',hu:'胡',zimo:'自摸'},
  ko:{go1:'원 고',go2:'투 고',go3:'쓰리 고',go:'고',stop:'스톱',godori:'고도리',hongdan:'홍단',cheongdan:'청단',chodan:'초단',jjok:'쪽',ppeok:'뻑',ttadak:'따닥',poktan:'폭탄',heundeulgi:'흔들기',chongtong:'총통',sseul:'쓸',ppeokmeokgi:'뻑 먹기',jappeok:'자뻑'}
 },SY=window.speechSynthesis;
@@ -78,12 +78,12 @@ function menu(){
  b.onclick=e=>{e.stopPropagation();p.hidden=!p.hidden};
  document.addEventListener('pointerdown',e=>{if(!p.hidden&&!p.contains(e.target)&&e.target!==b)p.hidden=true},true);
 }
-// トップの ⚙（#dcf 名前・テーマ）にも同じ2つを置く。保存は全ゲーム共通の snd-se・snd-bgm（12-16 本人「トップの歯車でオン/オフ」）
+// トップの ⚙（#dcf。題は hub-ui が「設定」にする）にも同じ2つを置く。保存は全ゲーム共通の snd-se・snd-bgm（12-16 本人「トップの歯車でオン/オフ」）
 function topCfg(){
  const d=document.getElementById('dcf'),f=d&&d.querySelector('.btns');if(!f||d.querySelector('.snd-t'))return;
  const w=document.createElement('div');w.className='snd-t';w.innerHTML='<h3>音</h3>'+ITEMS.map((it,i)=>`<label><input type="checkbox" data-i="${i}"> ${['効果音','音楽'][i]}</label>`).join('')+'<p>既定はオフ。オンにすると、どのゲームでも鳴ります。</p>';
  const st=document.createElement('style');st.textContent='.snd-t label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer}.snd-t input{width:22px;height:22px;margin:0}';
- document.head.appendChild(st);d.insertBefore(w,f);const h=d.querySelector('h2');if(h)h.textContent='名前・テーマ・音';
+ document.head.appendChild(st);d.insertBefore(w,f);
  const ks=['se','bgm'],sync=()=>w.querySelectorAll('input').forEach(x=>x.checked=on(ks[x.dataset.i]));
  w.querySelectorAll('input').forEach(x=>x.onchange=()=>{const k=ks[x.dataset.i];localStorage.setItem(K[k],x.checked?'1':'0');if(k=='se'&&x.checked)play('play')}); // トップでは音楽は流さない（ゲームを開くと流れる）
  new MutationObserver(sync).observe(d,{attributes:true,attributeFilter:['open']});sync();
