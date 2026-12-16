@@ -1093,7 +1093,7 @@ document.addEventListener('click',e=>{
 });
 function doKan(x){sel=null;mimRec(x.t);if(x.t=='ankan')ankan(S,ME,x.k);else kakan(S,ME,x.k);go()}
 addEventListener('resize',()=>S&&render());
-$('#rot').hidden=ls('riichi-rot')=='1';$('#rotx').onclick=()=>{ls('riichi-rot','1');$('#rot').hidden=true};
+$('#rot').hidden=ls('riichi-rot')=='1';setTimeout(()=>{$('#rot').hidden=true},5000); // 帯は河に重なるので5秒で消す（×で閉じれば次から出さない）$('#rotx').onclick=()=>{ls('riichi-rot','1');$('#rot').hidden=true};
 // 閉じられる板は、板の外（あいている所）を押しても閉じる（本人の決定）。鳴き・結果など選ばないと進めないものは除く
 document.addEventListener('pointerdown',e=>{if(!$('#rot').hidden&&!e.target.closest('#rot,dialog')){ls('riichi-rot','1');$('#rot').hidden=true}},true);
 for(const id of['#dr','#dl','#dlb'])$(id).addEventListener('click',e=>{const d=e.currentTarget;if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;if(id=='#dlb'&&$('#lbcr').hidden)return;if(id=='#dlb')$('#lbc').click();else d.close()});
