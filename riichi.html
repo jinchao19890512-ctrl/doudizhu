@@ -996,7 +996,7 @@ function drawRes(){
   btn='もう一度';
  }else if(R.t=='ryuu'){
   const why=R.abort?`途中流局（${R.abort}）。点は動かず、`:R.ng&&R.ng.length?`流し満貫：${R.ng.map(nm).join('・')}（満貫ツモと同じ点）。`:'';
-  h=`<h2>${R.abort?'途中流局':'流局'}</h2><p class="why">${R.abort?`途中流局：${R.abort}`:`流局：聴牌は${[...Array(S.n).keys()].filter(q=>R.ten[q]).map(nm).join('と')||'だれもいません'}`}</p>${R.abort?'':myd(R.d[ME])}<p class="sub">${why}${nextTxt()}</p><table>${[...Array(S.n).keys()].map(q=>`<tr><td>${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}${R.abort?'':'　'+(R.ten[q]?'テンパイ':'ノーテン')}</td><td class="${R.d[q]>0?'plus':R.d[q]<0?'minus':''}">${sgn(R.d[q])}</td></tr>`).join('')}</table>`;
+  h=`<h2>${R.abort?'途中流局':'流局'}</h2><p class="why">${R.abort?`途中流局：${R.abort}`:`流局：聴牌は${[...Array(S.n).keys()].filter(q=>R.ten[q]).map(nm).join('と')||'誰もいません'}`}</p>${R.abort?'':myd(R.d[ME])}<p class="sub">${why}${nextTxt()}</p><table>${[...Array(S.n).keys()].map(q=>`<tr><td>${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}${R.abort?'':'　'+(R.ten[q]?'テンパイ':'ノーテン')}</td><td class="${R.d[q]>0?'plus':R.d[q]<0?'minus':''}">${sgn(R.d[q])}</td></tr>`).join('')}</table>`;
  }else{
   const all=[R,...(R.more||[])],me=all.some(x=>x.w==ME),tot=Z(S);for(const x of all)x.d.forEach((v,q)=>tot[q]+=v);
   h=`<h2 class="${me?'win':'lose'}">${all.length>1?'ダブロン':R.tsumo?'ツモ':'ロン'}${me?'！':''}</h2><p class="why">${all.map(x=>`${nm(x.w)}の${x.tsumo?'ツモ':'ロン'}：${x.yaku.map(([a,b])=>/ドラ/.test(a)?a+b:a).join('・')}（${x.pts}）`).join('<br>')}</p>${myd(tot[ME])}<p class="sub">${R.tsumo?'':`${nm(R.from)}から。`}${nextTxt()}</p>`+all.map(x=>`
