@@ -879,7 +879,7 @@ for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=
 });
 document.addEventListener('pointerdown',e=>{if(!$('#rot').hidden&&!e.target.closest('#rot'))$('#rot').hidden=true},true); // 横を勧める一言はどこを押しても消える
 document.addEventListener('click',e=>{ // アガリの板の外は「続ける」、終局の板の外は「場を見る」と同じ。その一押しは下の牌やボタンに届かせない
- const r=$('#res');if(r.hidden||!S||r.contains(e.target)||e.target.closest('dialog,#top,.ent-back')||document.body.classList.contains('ent-peek'))return; // 「場を見る」の間と「結果に戻る」（lobby.js）の一押しは板の外の扱いにしない
+ const r=$('#res');if(r.hidden||!S||r.contains(e.target)||e.target.closest('dialog,#top,.ent-back,.ent-fx')||document.body.classList.contains('ent-peek'))return; // 「場を見る」の間と「結果に戻る」・横で #top の外へ出した ‹ ≡（.ent-fx、lobby.js）の一押しは板の外の扱いにしない
  const b=r.querySelector(S.hus[seenHu]?'#rn':'#rv');if(!b)return;
  e.stopPropagation();e.preventDefault();b.click();
 },true);
