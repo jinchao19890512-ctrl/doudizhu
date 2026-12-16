@@ -45,7 +45,7 @@ button.ent-go{width:100%;min-height:56px;font-size:19px;border-radius:16px;margi
 .ent-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px}.ent-card{min-width:0;min-height:64px;border-radius:14px;border:2px solid #cfdbe8;background:#f4f8fc;color:#1a3a6a;font-size:17px;box-shadow:none;padding:0}.ent-card b{font-weight:800}.ent-card.on{border-color:#f0a020;background:#fff4dc}
 .ent-cards[data-mid="1"]::before{content:'強さを選んで最初から';grid-column:1/-1;font-size:13px;color:#5a6b80}
 button.ent-lv.ent-lv2{min-height:44px;font-size:14px;background:none;border:0;box-shadow:none;color:#1f5f9a;padding:0 4px;justify-content:space-between}
-.ent-on #tbs{display:none!important}
+.ent-on #tbs{display:none!important}.ent-me>summary{display:none}.ent-me{border-top:0;margin-top:0;padding-top:0}.ent-me[open]{margin-top:12px;border-top:1px solid #dde6ee;padding-top:8px}
 @media(orientation:landscape) and (max-height:500px){#dlb[open]{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:start;width:min(96vw,780px);max-width:none}#dlb[open]>*{grid-column:1/-1}#dlb[open]>.ent-1{grid-column:1}#dlb[open]>.ent-on{grid-column:2;grid-row:span 2}}.ent-on:has(.ent-wait:not([hidden])) .ent-onb{display:none}
 #top button.sm{min-height:44px;min-width:44px;border-radius:22px}
 #top h1{display:none}#top #lob{margin-right:auto;font-size:26px;line-height:1;padding:0 14px}#top #lob.ent-wt{font-size:14px}#top #hm{font-size:22px;padding:0 12px}
@@ -68,7 +68,11 @@ const setLv=nm=>{const dl=document.getElementById('dl'),b=document.getElementByI
  for(let i=0;;i++){const x=dl.querySelectorAll('select')[i];if(!x)break;const o=[...x.options].find(o=>o.text.trim().startsWith(nm));if(o&&x.value!=o.value){x.value=o.value;x.dispatchEvent(new Event('change',{bubbles:true}))}}
  for(let i=0;;i++){const x=[...dl.querySelectorAll('button')].filter(x=>x.textContent.trim().startsWith(nm))[i];if(!x)break;x.click()}
  if(dl.open)dl.close()};
-for(const nm of LV){const c=mk('button','ent-card',`<b>${nm}</b>`);c.type='button';c.dataset.elv=nm;c.onclick=()=>{setLv(nm);solo.click()};cards.appendChild(c)}
+for(const nm of LV){const c=mk('button','ent-card',`<b>${nm}</b>`);c.type='button';c.dataset.elv=nm;c.onclick=()=>{const r=document.getElementById('rst');
+ if(!lbcr.hidden&&r&&!r.hidden){ // 1人の対局中：先に確かめ、いいえなら強さも板もそのまま（点検役の指摘）
+  if(!confirm(`強さを「${nm}」にして、今の対局をやめて最初から配り直しますか？`))return;
+  setLv(nm);d.close();const c0=window.confirm;window.confirm=()=>true;try{r.click()}finally{window.confirm=c0}return} // ゲームの「最初から」の確かめは二重に出さない
+ setLv(nm);solo.click()};cards.appendChild(c)}
 lv.classList.add('ent-lv2');solo.hidden=true;
 one.insertBefore(cards,one.children[1]||null);one.insertBefore(lbcr,cards);one.append(solo); // 続ける・強さのカードを「1人で」のすぐ下に、ゲームの設定はその下（12-16 指示役） // lbcr が出ているとき（対局中）は「対局に戻る」が主、「1人で対局」は最初から
 const on=mk('section','ent-on');onH.textContent='オンライン対戦';
