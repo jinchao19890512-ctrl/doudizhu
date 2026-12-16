@@ -723,7 +723,7 @@ document.addEventListener('click',e=>{
  if(b.id=='kpb'){const k=$('#kp');k.hidden=!k.hidden;b.classList.toggle('sel',!k.hidden);try{localStorage.setItem('dfg-kp',k.hidden?'':'1')}catch(e){}return}
  if(b.id=='lvb'){drawLv();return $('#dl').showModal()}
  if(b.id=='dlc')return $('#dl').close();
- if(b.dataset.lv!=null){if(!S.lvs)S.lvs=[0,1,2,3].map(p=>lvOf(S,p));S.lvs[+b.dataset.p]=/^[0-3]$/.test(b.dataset.lv)?+b.dataset.lv:b.dataset.lv;try{localStorage.setItem('dfg-lvs',JSON.stringify(S.lvs))}catch(e){}drawLv();return go()}
+ if(b.dataset.lv!=null){if(!S.lvs)S.lvs=[0,1,2,3].map(p=>lvOf(S,p));S.lvs[+b.dataset.p]=/^[0-3]$/.test(b.dataset.lv)?+b.dataset.lv:b.dataset.lv;try{localStorage.setItem('dfg-lvs',JSON.stringify(S.lvs))}catch(e){}drawLv();if(run)return go();push();return render()} // 強さは選ぶだけ。始めるのは #solo・#rst だけ（hub-ui 12-16）
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='reset'){if(ON)return;HUB.ask('点数を0にして、セットを最初からやり直しますか？','やり直す','やめない').then(ok=>{if(ok){deal([0,0,0,0],null,0);$('#dr').close();go()}});return} // ブラウザの確かめの窓はアプリの中では出ないので hub-ui の HUB.ask // オンラインでは全員の点が消えるので押せない
  if(b.id=='lob')return lobby();
