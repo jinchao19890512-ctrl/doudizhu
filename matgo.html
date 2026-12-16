@@ -62,6 +62,7 @@
 #res table td:first-child{font-size:13px}
 #mul{display:none}
 .chg{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 18px;border-radius:16px;background:#000c;color:#fff;text-align:center;pointer-events:none;animation:in .3s ease-out}.chg .ex .cd{--w:min(64px,16vw);margin-left:4px}.chg b{font-size:40px;color:#ffd34d;-webkit-text-stroke:1px #5a2a00}.chg span{font-size:15px;font-weight:700}
+#kcv{position:fixed;inset:0;z-index:20;background:#000a}#kcv[hidden]{display:none}body[data-kw=mc] #mc .cd.yk1,body[data-kw=oc] #oc .cd.yk1{position:relative;z-index:21} /* 上がりの役名の間：暗い幕（20）→勝った人の役の札（21）→大きな文字（30）。花札 08dfa67 と同じ */
 .bnr{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;text-align:center;animation:bnr 1.2s ease-out both}
 .bnr b{display:block;font-size:56px;line-height:1.1;color:#ffd34d;-webkit-text-stroke:2px #5a2a00;text-shadow:0 4px 10px #000a}.bnr small{display:block;font-size:16px;color:#fff;text-shadow:0 1px 4px #000}
 @keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
@@ -114,7 +115,7 @@
   <div id="act"><div id="mine"></div><div id="bs"></div></div>
   <div id="hand"></div>
  </section>
- <div id="res" hidden></div>
+ <div id="kcv" hidden></div><div id="res" hidden></div>
 </div>
 
 <dialog id="dr">
@@ -449,7 +450,7 @@ const loadScore=()=>{try{const v=JSON.parse(localStorage.getItem('matgo-score'))
 // 1人の対局は局の途中も残す（開き直しても続きから。나가리の倍・先手も残る）。オンラインの局は残さない
 const save=()=>{try{localStorage.setItem('matgo-score',JSON.stringify(S.score));localStorage.setItem('matgo-st',JSON.stringify(S))}catch(e){}};
 const loadSt=()=>{try{const T=JSON.parse(localStorage.getItem('matgo-st'));if(T&&Array.isArray(T.hands)&&T.hands.length==2&&Array.isArray(T.deck)&&Array.isArray(T.floor)&&Array.isArray(T.caps)&&T.phase){T.score=loadScore();if(!Array.isArray(T.lvs)||!T.lvs.every(okLv))T.lvs=loadLvs();return T}}catch(e){}return null};
-function solo(){S=loadSt();sel=null;if(!S){S=null;newRound()}}
+function solo(){S=loadSt();sel=null;ykSeen=S&&S.res&&S.res.k; /* 続きから開いた結果は、役名の幕を出し直さない */if(!S){S=null;newRound()}}
 function setSkin(k){
  if(!['','cute','cool'].includes(k))k='';
  document.body.classList.remove('sk-cute','sk-cool');if(k)document.body.classList.add('sk-'+k);
@@ -566,7 +567,7 @@ let pre=null,animUntil=0;
 const BN={'쪽':['쪽','チョク'],'따닥':['따닥','タダク'],'뻑':['뻑','ポク'],'뻑먹기':['뻑 먹기','ポクを取った'],'자뻑':['자뻑','自分のポクを取った'],'쓸':['싹쓸이','場を一掃'],'폭탄':['폭탄','爆弾'],'흔들기':['흔들기','振った'],'첫뻑':['첫뻑','相手から7点'],'연뻑':['연뻑','相手から14点'],'3뻑':['쓰리뻑','ポク3回で上がり']};
 const YN={'오광':'五光','사광':'四光','삼광':'三光','비삼광':'雨入り三光','고도리':'五鳥','홍단':'赤短','청단':'青短','초단':'草短'};
 const yk=c=>{const o=best(c),r=[];if(o.nh>=3)r.push(o.nh==5?'오광':o.nh==4?'사광':o.gw==2?'비삼광':'삼광');if(o.godori)r.push('고도리');if(o.hong)r.push('홍단');if(o.cheong)r.push('청단');if(o.cho)r.push('초단');return r};
-let bEnd=0,gseen=null;
+let bEnd=0,gseen=null,ykSeen=null;
 function banner([k,j],at){ // 札が降りてから1つずつ1.2秒出す。CPU も結果の板もこれを待つ（animUntil を先に延ばす）
  const now=Date.now(),st=Math.max(now,at||animUntil-300,bEnd);bEnd=st+1250;animUntil=Math.max(animUntil,bEnd+100);
  setTimeout(()=>{const e=document.createElement('div');e.className='bnr';e.innerHTML=`<b>${k}</b><small>${j}</small>`;document.body.appendChild(e);setTimeout(()=>e.remove(),1200)},st-now);
@@ -651,6 +652,8 @@ function drawRes(){
   drawRes.cs=R.k;el.hidden=true;const m=cntM(S.hands[R.w]).indexOf(4),d=document.createElement('div');d.className='chg';
   d.innerHTML=`<div class="ex">${S.hands[R.w].filter(c=>mo(c)==m).map(c=>card(c)).join('')}</div><b>총통</b><span>${R.w==ME?'あなた':nm(R.w)}の手に${m+1}月の札4枚。${R.w==ME?'あなた':nm(R.w)}の勝ち ＋${R.pay}点</span>`;
   document.body.appendChild(d);setTimeout(()=>{d.remove();drawRes()},3000);return}
+ if(R.w>=0&&ykSeen!==R.k){ykSeen=R.k;const ns=yk(S.caps[R.w]),who=R.w==ME?'あなたの上がり':nm(R.w)+'の上がり';for(const x of ns.length?ns.map(n=>[YN[n],who]):[['ストップ',who]])banner(x); // 上がりの役名を1つずつ1.2秒、暗い幕の上に勝った人の役の札だけ明るく
+  const c=$('#kcv');c.hidden=false;document.body.dataset.kw=R.w==ME?'mc':'oc';el.hidden=true;setTimeout(()=>{c.hidden=true;delete document.body.dataset.kw;drawRes()},bEnd-Date.now());return}
  el.hidden=false;
  const k=JSON.stringify([R.w,R.pay,S.score]);if(el.dataset.k==k)return;el.dataset.k=k;
  if(R.w<0){el.innerHTML=`<h2>流れ（나가리）</h2><p class="sub">誰も上がらないまま札がなくなりました。次の局は点が${Math.min(S.nag*2,8)}倍です</p><p class="rvl"><button id="rv" class="sm">場を見る</button></p><div class="btns"><button class="ent-top" id="rq">やめる</button><button class="go" id="rn">次の局</button></div>`;return}
