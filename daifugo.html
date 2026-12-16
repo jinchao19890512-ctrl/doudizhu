@@ -40,6 +40,8 @@
 /* 相手の手札の裏：左右の相手は画面の端に寄せる */
 .fan{display:flex;--sw:17px;min-height:24px}.fan .bk{margin-left:-12px;border-radius:3px}.fan .bk:first-child{margin-left:0}
 #o3 .fan{align-self:flex-start}#o1 .fan{align-self:flex-end}
+/* 縦画面：左右の相手の裏の札は、手本（大富豪マスター）と同じく画面の左右の端の真ん中に縦に */
+@media (orientation:portrait){#o1 .fan,#o3 .fan{position:absolute;top:44%;transform:rotate(90deg);z-index:0}#o3 .fan{left:-30px}#o1 .fan{right:-30px;transform:rotate(-90deg)}#o2 .fan{align-self:center}#o1,#o3{padding-top:30px}} /* 向かいの人だけ裏の札のぶん下がらないように */
 /* 革命中は卓のふちを赤く光らせ、出た瞬間に短く「革命！」 */
 .revon #felt{box-shadow:inset 0 0 0 3px #ff5a4a,inset 0 0 90px #ff2a1acc}
 .revon #info{background:#b3261e;color:#fff}.revon #info .rv{color:#fff}
@@ -489,7 +491,7 @@ const bub=p=>{const z=S.shown[p];return`<div class="bz">${z?`<span class="bub ${
 const need=(k,cs)=>(k.b&&!k.j?`${k.b.split(',').map(x=>SU[x]).join('')}しばり中。`:'')+(k.j?'ジョーカーに勝てるのは♠3だけ。出すか、パス':k.t=='one'?`${cname(cs[0])}より強い1枚を出すか、パス`:k.t=='grp'?`${RN[k.m]}の${k.n}枚組より強い${k.n}枚組を出すか、パス`:`より強い${k.n}枚の階段（同じマーク）を出すか、パス`);
 const kname=(k,cs)=>k.jj?'ジョーカー2枚':k.t=='one'?cname(cs[0]):k.t=='grp'?`${RN[k.m]}が${k.n}枚`:`${SU[k.s]}の階段（${k.n}枚）`;
 let revSeen=null;
-const fx=t=>{const e=$('#fx');e.innerHTML=`<b>${t}</b>`;e.hidden=false;clearTimeout(fx.t);fx.t=setTimeout(()=>e.hidden=true,1300)};
+let msgSeen;const fx=t=>{const e=$('#fx');e.innerHTML=`<b>${t}</b>`;e.hidden=false;clearTimeout(fx.t);fx.t=setTimeout(()=>e.hidden=true,1300)};
 function render(){
  {const cs=[0,1,2,3].filter(p=>!human(p)),ls=[...new Set(cs.map(p=>lvName(lvRaw(p))))];$('#lvb').textContent='CPU：'+(ls.length==1?ls[0]:ls.length?'混合':lvName(lvRaw((ME+1)%4)))}
  $('#top h1').textContent=ON?'卓'+ON.t:'大富豪';$('#rst').hidden=!!ON||S.phase=='over'; // 結果の画面で配り直すと、足した点のまま同じゲームをやり直すので出さない
@@ -502,6 +504,7 @@ function render(){
  $('#mine').className=S.turn==ME&&S.phase!='over'?'on':'';
  document.body.classList.toggle('revon',!!S.rev&&S.phase!='over');
  {if(revSeen&&revSeen.r==S.rnd&&revSeen.v!=S.rev&&S.out.length)fx(S.rev?'革命！':'革命返し！');revSeen={r:S.rnd,v:S.rev}} // 卓の相手の手でも出るように、描くときに変わったかで見る
+ if(msgSeen!==undefined&&S.msg!==msgSeen&&!/革命/.test(S.msg||'')){const m=(S.msg||'').match(/8切り|スペ3返し|しばり|都落ち/);if(m)fx(m[0]+'！')} msgSeen=S.msg; // 手本（大富豪マスター）はローカルルールが起きると大きな文字を出す
  $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span>${role(ME)}<span class="sc">${S.score[ME]}点</span>${dl(ME)}</div>${S.shown[ME]?bub(ME):''}`;
  $('#info').innerHTML=`第${S.rnd}ゲーム／4${S.rev?'　<b class="rv">革命中（強さが逆）</b>':''}${S.last&&S.last.k.b?`　<b class="rv">${S.last.k.b.split(',').map(x=>SU[x]).join('')}しばり</b>`:''}`;
  drawField();
@@ -540,16 +543,16 @@ function drawHand(){
  const cw=Math.round(land?Math.min(92,Math.max(48,innerHeight*.19)):Math.min(86,Math.max(44,innerWidth*.19),innerHeight*.115));
  const rs=document.documentElement.style;
  rs.setProperty('--cw',cw+'px');
- if(!land)rs.setProperty('--fw',Math.round(Math.min(84,Math.max(40,innerWidth*.2),innerHeight*.1))+'px'); // 縦は高さで決める（文の行数で場の枠の高さが変わるので、枠に合わせると札が描き直されてちらつく） // 場の札は手札に近い大きさ（定番は場の札が手札と同じか大きい）
- const n=h.length;if(!n){el.innerHTML='';return}
+ if(!land)rs.setProperty('--fw',Math.round(Math.min(96,Math.max(40,innerWidth*.22),innerHeight*.108))+'px'); // 縦は高さで決める（文の行数で場の枠の高さが変わるので、枠に合わせると札が描き直されてちらつく） // 場の札は手札に近い大きさ（定番は場の札が手札と同じか大きい）
+ // 横画面：場の札は場の枠の高さに収める（667×375 で札が向かいの席と説明の文に重なっていた）
+ const fit=()=>{if(!land)return;const f=Math.round(Math.min(76,Math.max(36,innerHeight*.19),($('#fz').clientHeight-22)/1.42));if(f+'px'!=rs.getPropertyValue('--fw')){rs.setProperty('--fw',f+'px');fkey=null;drawField()}};
+ const n=h.length;if(!n){el.innerHTML='';return fit()}
  const got=S.out.length?[]:S.gv.filter(g=>g.t==ME).flatMap(g=>g.cs);
  const maxPer=Math.max(1,Math.floor((W-cw-8)/(land?24:18))+1),rows=Math.ceil(n/maxPer),per=Math.ceil(n/rows);
  const step=Math.min(cw*.62,per>1?(W-cw-8)/(per-1):cw);
  let html='';
  for(let i=0;i<rows;i++)html+=`<div class="row">${h.slice(i*per,(i+1)*per).map((id,j)=>card(id,(S.sel.includes(id)?'up ':'')+(got.includes(id)?'nw':'')).replace('class="cd',`style="margin-left:${j?step-cw:0}px" class="cd`)).join('')}</div>`;
- el.innerHTML=html;
- // 横画面：場の札は場の枠の高さに収める（667×375 で札が向かいの席と説明の文に重なっていた）
- if(land){const f=Math.round(Math.min(76,Math.max(36,innerHeight*.19),($('#fz').clientHeight-22)/1.42));if(f+'px'!=rs.getPropertyValue('--fw')){rs.setProperty('--fw',f+'px');fkey=null;drawField()}}
+ el.innerHTML=html;fit();
 }
 // 難易度の画面：人が座っていない席ごとに 初級・中級・上級・達人・まねできる人（MIMIC.MIN 手以上たまった人）
 let MIM=[];try{MIMIC.list('daifugo',a=>{MIM=a;if($('#dl').open)drawLv()})}catch(e){}
