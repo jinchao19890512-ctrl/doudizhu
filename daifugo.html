@@ -688,7 +688,7 @@ const mkW=(tail,on)=>{try{const M='//LOGIC-',t=[...document.scripts].map(x=>x.te
 let cwJob=0;
 const cwKey=p=>[S.rnd,S.out.length,S.hands.map(h=>h.length),(S.pd||[]).length,!!S.last,S.fin.length,p].join('|'); // 返ってきた時に局面が変わっていれば捨てる
 const S0=()=>({...S,sel:[],lvs:[0,1,2,3].map(q=>lvOf(S,q))}); // まね CPU の段は画面側で決めて渡す（Worker に MIMIC は無い）
-let CW=mkW('const{S0,id,k}=e.data;postMessage({id,k,cs:aiPlay(S0,S0.turn)})',e=>{const{id,k,cs}=e.data;if(S&&id==cwJob&&S.phase=='play'&&!human(S.turn)&&k==cwKey(S.turn))playStep(S.turn,cs)});
+let CW=mkW('const{S0,id,k}=e.data;postMessage({id,k,cs:aiPlay(S0,S0.turn)})',e=>{const{id,k,cs}=e.data;if(S&&drv()&&id==cwJob&&S.phase=='play'&&!human(S.turn)&&k==cwKey(S.turn))playStep(S.turn,cs)});
 if(CW)CW.onerror=e=>{e.preventDefault();CW.terminate();CW=null;cpu()}; // Worker で例外が出たら画面側で打ち直す（CPU の番のまま止めない）
 const MW=mkW('const{S0,me,r}=e.data;postMessage({...r,lv:cpuAll(S0,me)})',e=>{const{who,...r}=e.data;MIMIC.record('daifugo',who,r)});
 function cpu(){if(!S)return;const p=S.turn;if(p<0||human(p)||S.phase=='over')return;if(S.phase=='xchg')backStep(p,aiBack(S,p));else if(CW)CW.postMessage({S0:S0(),id:++cwJob,k:cwKey(p)});else playStep(p,aiPlay(S,p))}
@@ -738,14 +738,14 @@ document.addEventListener('click',e=>{
  if(b.id=='dlc')return $('#dl').close();
  if(b.dataset.lv!=null){if(!S.lvs)S.lvs=[0,1,2,3].map(p=>lvOf(S,p));S.lvs[+b.dataset.p]=/^[0-3]$/.test(b.dataset.lv)?+b.dataset.lv:b.dataset.lv;try{localStorage.setItem('dfg-lvs',JSON.stringify(S.lvs))}catch(e){}drawLv();if(run)return go();push();return render()} // 強さは選ぶだけ。始めるのは #solo・#rst だけ（hub-ui 12-16）
  if(b.id=='dc')return $('#dr').close();
- if(b.id=='reset'){if(ON)return;HUB.ask('点数を0にして、セットを最初からやり直しますか？','やり直す','やめない').then(ok=>{if(ok){deal([0,0,0,0],null,0);$('#dr').close();go()}});return} // ブラウザの確かめの窓はアプリの中では出ないので hub-ui の HUB.ask // オンラインでは全員の点が消えるので押せない
+ if(b.id=='reset'){if(ON)return;HUB.ask('点数を0にして、セットを最初からやり直しますか？','やり直す','戻る').then(ok=>{if(ok){deal([0,0,0,0],null,0);$('#dr').close();go()}});return} // ブラウザの確かめの窓はアプリの中では出ないので hub-ui の HUB.ask // オンラインでは全員の点が消えるので押せない
  if(b.id=='lob')return lobby();
- if(b.id=='rst'){HUB.ask(b.dataset.ask,'最初から','続ける').then(ok=>{if(ok){deal([0,0,0,0],null,0);go()}});return} // lobby.js が「最初から」と名づけ、入口の「配り直す（新しい強さで）」もこれを押すので、点0・第1ゲーム・身分なしから（見直し役 v53）
+ if(b.id=='rst'){HUB.ask(b.dataset.ask,'配り直す','このまま続ける').then(ok=>{if(ok){deal([0,0,0,0],null,0);go()}});return} // lobby.js が「最初から」と名づけ、入口の「配り直す（新しい強さで）」もこれを押すので、点0・第1ゲーム・身分なしから（見直し役 v53）
  if(b.id=='lbc'){saveName();$('#dlb').close();if(!run)return go();render();return sched()} // 開き直したあとの「続ける」は、残した局をここから動かす
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){const fr=!!ON,c=!$('#lbcr').hidden;
  const st=()=>{saveName();$('#dlb').close();leave();const d=fr?loadSt():null;if(d)S=d;else if(c||!S)deal([0,0,0,0],null,0);else if(S.phase=='over')deal(S.score,S.nt,S.rnd,S.bl);go()};
- if(c&&!fr)HUB.ask('今の対局をやめて、点数も0に戻して最初から配り直しますか？','配り直す','続ける').then(ok=>{if(ok)st()});else st();return} // ほかのゲームと同じく、今の局を捨てる前に確かめる // 見直し役 C2：終わった局が残っていると前の結果が出ていた→次のラウンドを配る（オンラインの start と同じ） // 対局があるとき（主が「続ける」）は「最初から1人で対局」＝点0の新しいセット。卓からは1人用の続き
+ if(c&&!fr)HUB.ask('今の対局をやめて、点数も0に戻して最初から配り直しますか？','配り直す','このまま続ける').then(ok=>{if(ok)st()});else st();return} // ほかのゲームと同じく、今の局を捨てる前に確かめる // 見直し役 C2：終わった局が残っていると前の結果が出ていた→次のラウンドを配る（オンラインの start と同じ） // 対局があるとき（主が「続ける」）は「最初から1人で対局」＝点0の新しいセット。卓からは1人用の続き
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='br'){S.hideRes=0;return render()}
