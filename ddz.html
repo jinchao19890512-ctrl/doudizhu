@@ -130,7 +130,7 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 .hub-nt .role{position:absolute;top:-9px;left:-6px;z-index:2;font-size:12px;padding:0 5px;line-height:16px}
 .hub-nt.on .av{box-shadow:0 0 0 3px #ffd34d,0 0 18px #ffd34dcc;animation:pulse 1.1s ease-in-out infinite}
 /* ここまで共通の名札の写し（hub-ui cb4a448 common.css） */.role{font-size:12px} /* 自分の席の札も12px */
-/* 開いた直後の古い画面を隠す（hub-ui a4e69bc common.css の写し。lobby.js が hub-ready を付けるまで、1.5秒で必ず出す） */body:has(#dlb):not(.hub-ready){visibility:hidden;animation:hubShow 0s 1.5s forwards}@keyframes hubShow{to{visibility:visible}}#res.done{animation:none}
+/* 開いた直後の古い画面を隠す（hub-ui a4e69bc common.css の写し。lobby.js が hub-ready を付けるまで、3秒で必ず出す。hub-ui ad342f9） */body:has(#dlb):not(.hub-ready){visibility:hidden;animation:hubShow 0s 3s forwards}@keyframes hubShow{to{visibility:visible}}#res.done{animation:none}
 body:not(.ent-peek):has(#res:not([hidden])) #ms{visibility:hidden} /* 結果の板の下に真ん中の文の行（「あなたの勝利！」）が透けていた。「場を見る」で板を隠せば戻る（大富豪 f0b702d と同じ形） */
 /* 名札1枚（自分の席だけ。相手は共通の名札 .hub-nt） */#mine .who{flex-direction:column!important;align-items:center!important;gap:1px;background:#0009;border-radius:14px;padding:3px 10px!important;white-space:nowrap;width:max-content}@media (max-width:420px){#mine .who{font-size:11px;gap:4px;padding:2px 7px!important}#mine .who .nm{font-size:12px}} /* 縦375で上の2人の名札が真ん中の3枚に重ならない */.who .l2{display:flex;gap:4px;align-items:center}.who .l2:empty{display:none} /* 大富豪とそろえる：1行目「名前 点」、2行目は役と倍があるときだけ */.who .sc::after{content:'点';font-size:.8em;margin-left:1px}#res.done{animation:none}
 #res h2{margin:0;font-size:34px;line-height:1.2;padding:6px 56px;color:#fff;border-radius:8px;text-shadow:0 2px 0 #0006;position:relative}
