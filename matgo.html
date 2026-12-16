@@ -175,7 +175,7 @@ function deal(first,nag,rnd=Math.random){
  const S={nc:[0,0],pk:[0,0],tn:[0,0],bon:[0,0],hands:[d.slice(0,10),d.slice(10,20)],floor:d.slice(20,28),deck:d.slice(28),caps:[[],[]],go:[0,0],gs:[6,6],shake:[0,0],bomb:[0,0],dummy:[0,0],rev:[[],[]],
   ppk:{},turn:first,first,phase:'play',nag:nag||1,ev:[],pend:null,flip:null,played:null,took:[],res:null};
  const fm=cntM(S.floor).indexOf(4);
- if(fm>=0){S.res={k:Date.now()+Math.random(),w:first,pay:10*S.nag,rows:[[`場に${fm+1}月の4枚（총통）：先手の上がり`,10]].concat(S.nag>1?[['나가리の持ち越し','×'+S.nag]]:[])};S.phase='over';S.turn=-1;return S} // ハンゲーム신맞고「바닥패가 총통인 경우에도 게임이 종료」。勝ちは先手（両方총통なら先手と同じ扱い。推測）
+ if(fm>=0){S.res={k:Date.now()+Math.random(),w:first,pay:5*S.nag,rows:[[`場に${fm+1}月の4枚（총통）：先手の上がり`,5]].concat(S.nag>1?[['나가리の持ち越し','×'+S.nag]]:[])};S.phase='over';S.turn=-1;return S} // 신맞고ガイド「바닥패가 총통인 경우에도 게임이 종료」。namu.wiki 고스톱「선이 이긴 걸로 간주…선은 기본 점수만…넷마블(10점)과 한게임(5점)」。基準の한게임に合わせて5点（피망は나가리）
  for(const p of[first,1-first])if(cntM(S.hands[p]).includes(4)){S.phase='chong';S.turn=p;break} // 総統：上がるか続けるかを選ぶ（chong）
  return S;
 }
@@ -260,7 +260,7 @@ function chong(S,take){ // 総統で上がる（10点）か、そのまま先手
 }
 function goStop(S,go){
  const p=S.turn;
- if(!go)return end(S,p);
+ if(!go){end(S,p);S.res.stop=1;return}
  S.go[p]++;S.gs[p]=best(S.caps[p]).sum;S.ev=['고'];S.stole=0;S.played=null;S.flip=null;S.took=[];next(S);
 }
 function end(S,w){
@@ -392,7 +392,7 @@ let S,timer,ME=0,ON=null,seats=[null,null],sel=null,run=0,stopLob=null,pendD;
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
 const human=p=>ON?!!seats[p]:p==0;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const nm=p=>esc(ON?(seats[p]?seats[p].nm:CPU[p]):p==0?myName():CPU[1]);
+const nm=p=>esc(ON?(seats[p]?(p!=ME&&seats[p].nm=='あなた'?'相手':seats[p].nm):CPU[p]):p==0?myName():CPU[1]); // 名前の無い相手を「あなた」と出さない（自分と見分けがつかない）
 const drv=()=>!ON||ME==seats.findIndex(x=>x);
 const LV=['初級','中級','上級','達人'];
 // 難易度は CPU の席ごと（S.lvs[席]）。この端末の選択を localStorage 'matgo-lvs' に残す
@@ -470,10 +470,11 @@ function render(){
  // 直前の手で何が起きたか：出した札・山からめくった札・取った枚数、と特別なこと
  const cn=c=>`${mo(c)+1}月${TN[ty(c)]}`,pp=[];
  if(S.lastP>=0&&!S.ev.includes('고')&&(S.played||S.flip!=null)){
-  pp.push(S.played?cn(S.played[0])+(S.played.length>1?`ほか${S.played.length}枚`:'')+'を出す':'めくるだけ');
+  const done=S.phase!='pick2'||S.turn!=S.lastP;
+  pp.push(S.played?cn(S.played[0])+(S.played.length>1?`ほか${S.played.length-1}枚`:'')+(!done?'を出す':S.took.includes(S.played[0])?'を出して取り':'を出して場へ'):'めくるだけ');
   const fw=S.phase=='pick2'&&S.turn==S.lastP?'をめくった':S.took.includes(S.flip)?'をめくって取った':'をめくって場へ';
   if(S.flip!=null)pp.push(`山から${cn(S.flip)}${fw}`);
-  if(S.phase!='pick2'||S.turn!=S.lastP)pp.push(S.took.length?`合わせて${S.took.length}枚取った`:'取れずに場へ');
+  if(done&&S.took.length)pp[pp.length-1]+=`（計${S.took.length}枚取った）`;
  }
  const sp=S.ev&&S.ev.length?S.ev.map(x=>EVN[x]).join(' ')+(S.stole?`（かすを${S.stole}枚もらう）`:''):'';
  const ev=pp.length||sp?who+'：'+pp.join('、')+(pp.length&&sp?'。':'')+sp:'';
@@ -546,7 +547,7 @@ function drawRes(){
  if(R.w<0){el.innerHTML=`<h2>流れ（나가리）</h2><p class="sub">誰も上がらないまま札がなくなりました。次の局は点が${Math.min(S.nag*2,8)}倍です</p><div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">次の局</button></div>`;return}
  const win=R.w==ME,bd=S.bon?S.bon[ME]-S.bon[1-ME]:0;
  el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利！':'敗北…'}</h2>
- <p class="sub">${win?'あなた':nm(R.w)}が上がりました</p>
+ <p class="sub">${win?'あなた':nm(R.w)}が${R.stop?'ストップして':''}上がりました${R.stop?'（7点以上でゴーかストップを選べます）':''}</p>
  <table>${R.rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
  <tr class="tot"><td>あなたの点</td><td style="color:${win?'#d9661f':'#2554b8'}">${sgn(win?R.pay:-R.pay)}</td></tr>${bd?`<tr><td>첫뻑・연뻑（その場で受け渡し済み）</td><td>${sgn(bd)}</td></tr><tr class="tot"><td>この局の通算の増減</td><td>${sgn((win?R.pay:-R.pay)+bd)}</td></tr>`:''}</table>
  <div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">次の局</button></div>`;
@@ -634,7 +635,7 @@ const SP=[
  ['一掃（쓸）','自分の番の終わりに場の札が0枚になる。かすを1枚もらう。チョク・ポク・タダク・一掃は、最後の番（山の最後の1枚）ではかすをもらえない',[]],
  ['振る（흔들기）','同じ月の3枚を手に持ち、場にその月が無いとき、見せてから出せる。点が2倍',[36,37,38]],
  ['爆弾（폭탄）','同じ月の3枚を手に持ち、場にその月が1枚あるとき、3枚まとめて出して4枚取る。かすを1枚もらい、点が2倍。あとの2回は「めくるだけ」で番を進められる',[24,25,26,27]],
- ['総統（총통）','配られた手札に同じ月が4枚あれば、10点で上がるか、そのまま続けるかを選べる（両方にあれば先手から）。配った場に同じ月が4枚あれば、その局は先手の10点の上がり',[]],
+ ['総統（총통）','配られた手札に同じ月が4枚あれば、10点で上がるか、そのまま続けるかを選べる（両方にあれば先手から）。配った場に同じ月が4枚あれば、その局は先手の5点の上がり',[]],
  ['첫뻑・연뻑・쓰리뻑','最初の番でポクすると相手から7点（첫뻑）、最初の2番続けてポクすると14点（연뻑）。1局でポク3回はその場で7点の上がり（쓰리뻑）。最初の3番続けてなら、さらに21点（7＋14＋21＋7＝49点）',[]]];
 const EX=[
  ['5光','15点',[0,8,28,40,44]],['4光','4点',[0,8,28,44]],['3光','3点（柳の光が入ると2点）',[0,8,28]],

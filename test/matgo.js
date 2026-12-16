@@ -94,10 +94,10 @@ eq('8 청단・초단 各3点',[pts([21,33,37]).sum,pts([13,17,25]).sum],[3,3]);
  for(let i=0;i<2000;i++){a+=E.world(S,0,Math.random).hands[1].filter(c=>mo(c)==M).length;b+=E.world(S,0,Math.random,.4).hands[1].filter(c=>mo(c)==M).length}
  eq('33 取らなかった月は相手の手に来にくい（重み0.4で2割以上減る）',b<a*.8,true);}
 
-// ── 配り：枚数が合う。場に同じ月4枚なら先手の10点で終わる（ハンゲーム신맞고）──
+// ── 配り：枚数が合う。場に同じ月4枚なら先手の5点で終わる（한게임）──
 {let fc=null;for(let i=0;i<20000;i++){const S=deal(i%2,1);if(S.hands[0].length+S.hands[1].length+S.floor.length+S.deck.length!=48)throw new Error('枚数');
  if(cntM(S.floor).includes(4)!=(S.phase=='over'))throw new Error('場の4枚と終わりが合わない');if(S.phase=='over'&&!fc)fc=S}
- eq('32 配り2万回：48枚・場に同じ月4枚なら先手の10点で終わる',fc&&[fc.res.w==fc.first,fc.res.pay],[true,10]);}
+ eq('32 配り2万回：48枚・場に同じ月4枚なら先手の5点で終わる',fc&&[fc.res.w==fc.first,fc.res.pay],[true,5]);}
 {const S=mk({h0:[0,1,2,3,8],h1:[4,5,6,7,9]});S.phase='chong';S.turn=0;E.chong(S,false);const a=[S.phase,S.turn];E.chong(S,false);
  eq('34 両方総統：先手が続けたら後手にも選ばせ、そのあと先手から',[a,[S.phase,S.turn]],[['chong',1],['play',0]]);}
 console.log(`\n手で作った例 ${n} 件すべて一致`);

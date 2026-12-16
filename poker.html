@@ -507,7 +507,7 @@ const fmt=n=>n.toLocaleString('ja-JP');
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
 const human=p=>ON?!!ON.seats[p]:p==0;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); // 名前は他人が付けるので HTML として扱わない
-const sn=(x,p)=>(x=(x||'').trim())&&x!='あなた'?x:'席'+(p+1); // 名前の無い人は相手の画面では「席N」（番号は卓の席で、どの端末でも同じ）
+const sn=(x,p)=>(x=(x||'').trim())&&x!='あなた'&&x!='ゲスト'?x:'ゲスト'+(p+1); // 名前の無い人は相手の画面では「ゲストN」（番号は卓の席で、どの端末でも同じ）
 const rn=p=>ON?(p==ME?myName():ON.seats[p]?sn(ON.seats[p].nm,p):CPU[p]):p==0?myName():CPU[p],nm=p=>esc(rn(p));
 const nm1=p=>esc([...rn(p)][0]||''); // 顔の丸の1文字：エスケープ前の名前から取る（「&」や絵文字の半分にならない）
 // CPU の手番・次の札を開くのは、座っている人のうち一番若い席の端末
@@ -543,7 +543,7 @@ function drawLv(){
 const loadChips=()=>{try{const v=JSON.parse(localStorage.getItem('poker-chips'));if(v&&v.c.length==N&&v.c.every(x=>x>=0))return v}catch(e){}return{c:null,r:null}};
 const save=()=>{try{localStorage.setItem('poker-chips',JSON.stringify({c:S.chips.map((x,i)=>x+(S.phase=='over'?0:S.put[i])),r:S.rb}));localStorage.setItem('poker-solo',JSON.stringify(S))}catch(e){}};
 // 1人対局の途中の局面（閉じて開き直しても、そのハンドの続きから）。壊れていれば使わない
-const loadSolo=()=>{try{const v=JSON.parse(localStorage.getItem('poker-solo'));if(v&&v.hole&&v.chips&&v.chips.length==N&&v.al)return v}catch(e){}return null};
+const loadSolo=()=>{try{const v=JSON.parse(localStorage.getItem('poker-solo'));if(v&&['hole','chips','bet','put','fold','acted','al','rb'].every(k=>Array.isArray(v[k])&&v[k].length==N)&&v.hole.every(h=>Array.isArray(h)&&h.length==2)&&Array.isArray(v.board)&&typeof v.phase=='string')return v /* 欠けた保存は使わない（開いたときに止まった） */}catch(e){}return null};
 const soloS=()=>{const v=loadSolo();if(v){v.lvs=loadLv();if(v.phase=='over')startHand(v);return v}const c=loadChips(),g=newGame(loadLv(),c.c,c.r);startHand(g);return g};
 const potTot=()=>S.put.reduce((a,b)=>a+b,0);
 
@@ -694,9 +694,10 @@ document.addEventListener('click',e=>{
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='lob')return lobby();
  if(b.id=='rst'){if(confirm('みんなのチップを 2,000 に戻して、最初から始めますか？')){S=newGame(S.lvs);startHand(S);go()}return}
- if(b.id=='lbc'){saveName();closeLobby();return render()}
+ if(b.id=='lbc'){saveName();closeLobby();render();return sched()} // 戻した局が CPU の番でも止まらない
  if(b.id=='home')return location.href='./';
- if(b.id=='solo'){saveName();closeLobby();leave();S=soloS();return go()}
+ // 対局中（「対局に戻る」が出ている）なら「最初から1人で対局」：確かめてから本当に配り直す。そうでなければ1人用の続き
+ if(b.id=='solo'){const mid=!$('#lbcr').hidden;if(mid&&!confirm('チップを 2,000 に戻して、最初から1人で対局しますか？'))return;saveName();closeLobby();leave();if(mid){S=newGame(loadLv());startHand(S)}else S=soloS();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rn'||b.id=='bn')return next();
@@ -754,7 +755,7 @@ async function join(t){
   seats:s=>{o.seats=s;if(ON===o&&o.T&&S){render();sched()}},
   state:(d,f)=>{if(ON!==o)return;if(!o.T){o.pend=[d,f];return}recv(d,f)},
  // 席を取られたら1人用の局に戻す（オンラインの局を1人用として続けると、1人用の保存が上書きされる）
-  lost:()=>{if(ON!==o)return;leave();S=soloS();render();alert('席がほかの人に座られました');lobby()}})}
+  lost:()=>{if(ON!==o)return;leave();S=soloS();render();sched();alert('席がほかの人に座られました');lobby()}})}
  catch(e){ON=null;alert('接続できませんでした');return}
  if(T.me==null){ON=null;alert('満席です');return}
  closeLobby();
