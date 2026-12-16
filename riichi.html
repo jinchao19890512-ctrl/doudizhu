@@ -970,7 +970,7 @@ function nextTxt(){
 function drawRes(){
  const el=$('#res');
  const R=S.phase=='end'?S.fin:S.phase=='over'?S.res:null;
- if(S.phase=='over'&&R)window.RANK&&RANK.done(S.n==3?'riichi3':'riichi',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.t=='agari'&&[R,...(R.more||[])].some(x=>x.w==ME),p:[R,...(R.more||[])].reduce((a,x)=>a+x.d[ME],0),id:R.k},S);else if(S.phase=='turn'||S.phase=='call') window.RANK&&RANK.live(S.n==3?'riichi3':'riichi',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。1局、勝ち＝和了（ダブロンの2人目も）。三麻は別に数える
+ if(S.phase=='end'&&S.fin)window.RANK&&RANK.done(S.n==3?'riichi3':'riichi',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),place:S.fin.rank.indexOf(ME)+1,win:S.fin.rank[0]==ME,p:S.fin.score[ME]-(S.n==3?35000:25000),id:S.fin.k},S);else // 成績は半荘（東風戦）の終わりに1回、順位で（本人「麻雀は半荘で1戦、順位で」） if(S.phase=='turn'||S.phase=='call') window.RANK&&RANK.live(S.n==3?'riichi3':'riichi',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。1局、勝ち＝和了（ダブロンの2人目も）。三麻は別に数える
  if(!R||hideRes){el.hidden=true;return}
  el.hidden=false;if(el.dataset.k==R.k)return;el.dataset.k=R.k;
  const pl=d=>[...Array(S.n).keys()].map(q=>`<tr><td>${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}</td><td class="${d[q]>0?'plus':''}">${sgn(d[q])}</td></tr>`).join('');
