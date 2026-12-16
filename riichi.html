@@ -1055,15 +1055,15 @@ function auxStep(){
 }
 function sched(){
  clearTimeout(timer);
- {const f=S&&auxStep();if(f){timer=setTimeout(()=>{if(auxStep()){f();go()}},450);return}}
+ {const f=S&&auxStep();if(f){timer=setTimeout(()=>{if(S&&auxStep()){f();go()}},450);return}}
  if(S.phase=='call'){
   const wait=Object.keys(S.ask).some(q=>human(+q)&&S.ans[q]===undefined);
-  if(!wait&&drv())timer=setTimeout(()=>{if(S.phase=='call'){resolve(S);go()}},500);
+  if(!wait&&drv())timer=setTimeout(()=>{if(S&&S.phase=='call'){resolve(S);go()}},500);
   return;
  }
  if(S.phase!='turn')return;
- if(!human(S.turn)){if(drv())timer=setTimeout(()=>{if(S.phase=='turn'&&!human(S.turn)){cpuStep(S);go()}},700);return}
- if(S.turn==ME&&S.riichi[ME]){const o=turnOpts(S,ME);if(!o.tsumo&&!o.kan.length&&!o.kita)timer=setTimeout(()=>{if(S.turn==ME&&S.phase=='turn'){discard(S,ME,S.drawn,false);go()}},600)}
+ if(!human(S.turn)){if(drv())timer=setTimeout(()=>{if(S&&S.phase=='turn'&&!human(S.turn)){cpuStep(S);go()}},700);return}
+ if(S.turn==ME&&S.riichi[ME]){const o=turnOpts(S,ME);if(!o.tsumo&&!o.kan.length&&!o.kita)timer=setTimeout(()=>{if(S&&S.turn==ME&&S.phase=='turn'){discard(S,ME,S.drawn,false);go()}},600)}
 }
 function recv(d,force){
  if(!d){if(drv()){S=fresh(ON.t<=2?4:3);hideRes=0;go()}return}
