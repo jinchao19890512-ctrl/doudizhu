@@ -64,7 +64,8 @@
 #my{display:flex;gap:4px;margin-left:-12px;position:relative;z-index:1}#my .cd{--w:var(--mw,58px)}
 #my .hn{align-self:center;margin-left:4px;font-size:13px;font-weight:800;background:#ffd34d;color:#3a1d00;border-radius:6px;padding:1px 8px;white-space:nowrap}
 #ctl{display:flex;flex-direction:column;gap:6px;min-height:50px;justify-content:center}
-#rz{display:flex;align-items:center;gap:6px}
+#rz{display:flex;align-items:center;gap:6px;flex-wrap:wrap}#rz>button.sm{flex:1 1 0;padding:0 6px}.rzr{display:flex;align-items:center;gap:6px;flex:1 1 100%}#rza{width:76px;height:44px;border-radius:10px;border:0;padding:0 6px;font-size:16px;font-weight:700;text-align:right}.rzr button.sm{width:44px;flex:none;padding:0;font-size:20px}
+@media(orientation:portrait){#rz{flex-wrap:nowrap;gap:4px}#rz>button.sm{min-width:44px;padding:0 2px;font-size:12px}.rzr{flex:none;gap:4px}#sl{display:none}#rza{width:58px;font-size:15px}} /* 縦は段を増やさない（卓が縮み賭けが札にかかった）。つまみは横だけ */
 #rz input{flex:1;accent-color:var(--acc);height:44px}#rz button.sm{min-height:44px;border-radius:22px} /* 押す目安 44px（点検、375×667 で 32px だった） */
 #bs{display:flex;gap:8px;justify-content:center}
 #bs button{flex:1;max-width:190px;padding:0 8px}
@@ -83,8 +84,9 @@
 .chl .ch{--chw:22px}
 /* 横画面：上のボタンを左上に寄せ、自分の欄を1列に */
 @media (orientation:landscape) and (max-height:560px){
- #top{padding:3px 8px 0}#top button.sm{min-height:28px}#top .chip{margin-right:52px} /* 右上の「≡」（hub-ui、横は固定）の 50px を空ける */
+ #top{padding:3px 8px 0}#top button.sm{min-height:28px}#top button.ent-fx,button.ent-fx{min-width:44px;min-height:44px} /* hub-ui の ‹ ≡ は 44px のまま（ui-check で 33×32 だった） */#top .chip{margin-right:52px} /* 右上の「≡」（hub-ui、横は固定）の 50px を空ける */
  #top h1{font-size:15px}
+ .rzr{flex:2 1 260px} #rz>button.sm{min-width:44px} /* 横は早押しと額の行を1行に */
  .st .hc{right:auto;left:-12px}
  #felt::before{top:4%;bottom:22%}
  #table{margin-top:0}
@@ -134,7 +136,7 @@
   <li><b>フォールド</b>：降ります。このハンドで出したチップは戻りません。</li>
   <li><b>チェック</b>：誰も賭けていないとき、賭けずに次の人へ回します。</li>
   <li><b>コール</b>：前の人と同じ額まで出します。</li>
-  <li><b>ベット／レイズ</b>：額を上げます。スライダーか「½ポット」「ポット」「オールイン」で決めます。ボタンの数字は、このラウンドで自分が出す合計です。上げ幅は前の上げ幅以上です。</li>
+  <li><b>ベット／レイズ</b>：額を上げます。つまみ・額の欄・「−」「＋」か、早押しの「最小」「3BB」「ポット」「最大」で決めます。ボタンの数字は、このラウンドで自分が出す合計です。上げ幅は前の上げ幅以上です。</li>
   <li><b>オールイン</b>：持ちチップを全部出します。</li>
  </ul>
  <h3>オールインとサイドポット</h3>
@@ -680,7 +682,7 @@ function drawCtl(){
  const L=legal(S,ME),pot=potTot(),key=S.hand+'-'+S.street+'-'+S.cur;
  if(key!=RK){RK=key;RZ=L.min}
  RZ=Math.max(L.min,Math.min(L.max,RZ));
- el.innerHTML=(L.canRaise?`<div id="rz"><button class="sm" data-q="h">½ポット</button><button class="sm" data-q="p">ポット</button><button class="sm" data-q="a">オールイン</button><input type="range" id="sl" min="${L.min}" max="${L.max}" step="10" value="${RZ}" aria-label="賭ける額"></div>`:'')+
+ el.innerHTML=(L.canRaise?`<div id="rz"><button class="sm" data-q="m">最小</button><button class="sm" data-q="b">3BB</button><button class="sm" data-q="p">ポット</button><button class="sm" data-q="a">最大</button><div class="rzr"><button class="sm" data-q="-" aria-label="減らす">−</button><input type="number" id="rza" inputmode="numeric" min="${L.min}" max="${L.max}" step="10" value="${RZ}" aria-label="賭ける額（数字）"><input type="range" id="sl" min="${L.min}" max="${L.max}" step="10" value="${RZ}" aria-label="賭ける額"><button class="sm" data-q="+" aria-label="増やす">＋</button></div></div>`:'')+
   `<div id="bs"><button id="bf" ${L.toCall?'':'class="off" aria-disabled="true"'}>フォールド${tip('手を捨てて、このハンドを降りる')}</button><button id="bc" class="bl">${L.toCall?(L.toCall>=S.chips[ME]?'オールイン ':'コール ')+fmt(L.toCall):'チェック'}${tip(L.toCall?'同じ額を出して続ける':'賭けずに次へ回す')}</button>${L.canRaise?`<button class="go" id="br"></button>`:''}</div>`;
  rzLabel();
  {const hn=HINT&&HINT.k==hkey()&&$('#'+HINT.a);if(hn){hn.classList.add('hint');hn.querySelector('.tp')?.remove();hn.insertAdjacentHTML('beforeend',`<small class="tp">${HINT.t}</small>`)}} // ヒントはおすすめのボタンの中に（案内の欄に出すと横で席に重なった）
@@ -715,10 +717,12 @@ function recv(d,force){
 }
 function quick(q){
  const L=legal(S,ME),pot=potTot(),r=v=>Math.round(v/10)*10;
- RZ=q=='a'?L.max:r(S.cur+(pot+L.toCall)*(q=='h'?.5:1));RZ=Math.max(L.min,Math.min(L.max,RZ));
- const sl=$('#sl');if(sl)sl.value=RZ;rzLabel();
+ RZ=q=='a'?L.max:q=='m'?L.min:q=='b'?3*BB:q=='-'?RZ-BB:q=='+'?RZ+BB:r(S.cur+pot+L.toCall); // 手本 PokerStars：Min・3BB・Pot・Max と −／＋（大きいブラインド刻み）RZ=Math.max(L.min,Math.min(L.max,RZ));
+ const sl=$('#sl');if(sl)sl.value=RZ;const ra=$('#rza');if(ra)ra.value=RZ;rzLabel();
 }
-document.addEventListener('input',e=>{if(e.target.id=='sl'){RZ=+e.target.value;const L=legal(S,ME);if(RZ+10>L.max&&RZ<L.max&&+e.target.max-RZ<10)RZ=L.max;rzLabel()}});
+document.addEventListener('input',e=>{if(e.target.id=='sl'){RZ=+e.target.value;const L=legal(S,ME);if(RZ+10>L.max&&RZ<L.max&&+e.target.max-RZ<10)RZ=L.max;const ra=$('#rza');if(ra)ra.value=RZ;rzLabel()}});
+// 額の欄：打ち終えたら最小〜最大に収めてつまみとそろえる
+document.addEventListener('change',e=>{if(e.target.id=='rza'){const L=legal(S,ME);RZ=Math.max(L.min,Math.min(L.max,Math.round((+e.target.value||L.min)/10)*10));e.target.value=RZ;const sl=$('#sl');if(sl)sl.value=RZ;rzLabel()}});
 // 押しても何も起きないときは理由を出す（hub-ui の HUB.why）
 document.addEventListener('pointerdown',e=>{if(!window.HUB||!HUB.why||!S||$('dialog[open]'))return;const b=e.target.closest('button');
  if(b||!e.target.closest('#table,#me')||S.phase!='bet'||S.turn<0)return;
