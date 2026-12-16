@@ -10,6 +10,8 @@
     if (res && !res.hidden && res.getClientRects().length) { clearInterval(window.__auto); window.__log.push('RES'); return } // offsetParent は position:fixed の板（闘地主）でいつも null なので使わない
     const ms = document.getElementById('ms'); // ポーカーは結果の板を出さない：ハンドの終わり（#ms に「○○の勝ち」）で止まる
     if (/poker\.html/.test(location.pathname) && ms && /の勝ち/.test(ms.textContent)) { clearInterval(window.__auto); window.__log.push('HAND'); return }
+    const lc = document.querySelector('#dlb[open] #lbcr:not([hidden]) button'); // 入口の板が開いたまま（確かめで「このまま続ける」を押した後）なら「続きから」（闘地主の担当）
+    if (lc && !document.querySelector('.ent-ask[open]')) { lc.click(); window.__log.push('続きから'); return }
     const dl = [...document.querySelectorAll('dialog[open]')].filter(d => d.id != 'dlb');
     const scope = dl.length ? dl : [document];
     const bs = scope.flatMap(s => [...s.querySelectorAll('button')]).filter(vis).filter(b => !/ロビー|最初から|CPU|ルール|残り札|配り直す|クリア|ランキング|閉じる/.test(b.textContent));
