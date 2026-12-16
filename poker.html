@@ -515,8 +515,8 @@ function aiPro(S,p,lite){
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['タロウ','ケン','リュウ','ハナ','ミキ','ジョー'];
-// 確かめ・知らせは hub-ui の共通の板（HUB.ask）。無い版では confirm・alert（shortcut: HUB.ask が本流に入ったら分岐を消す）
-const ask=(t,y,n)=>window.HUB&&HUB.ask?HUB.ask(t,y,n):Promise.resolve(confirm(t)),note=t=>window.HUB&&HUB.ask?HUB.ask(t,'閉じる',''):(alert(t),Promise.resolve(true));
+// 確かめは hub-ui の HUB.ask、知らせは HUB.why（アプリの中では confirm が出ず自動でキャンセルになるため。lobby.js feed9cd 以降が要る）
+const ask=(t,y,n)=>HUB.ask(t,y,n),note=t=>HUB.why(t);
 let S,timer,ME=0,ON=null,RK='',RZ=0,run=0,stopLob=null;
 const fmt=n=>n.toLocaleString('ja-JP');
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
@@ -757,7 +757,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.lp!=null){const l=/^\d$/.test(b.dataset.lv)?+b.dataset.lv:b.dataset.lv;if(b.dataset.lp=='a')S.lvs=S.lvs.map((x,p)=>human(p)?x:l);else S.lvs[+b.dataset.lp]=l;try{localStorage.setItem('poker-lvs',JSON.stringify(S.lvs))}catch(e){}drawLv();return go()}
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='lob')return lobby();
- if(b.id=='rst'){ask('みんなのチップを 2,000 に戻して、最初から始めますか？','最初から','やめる').then(ok=>{if(ok){S=newGame(S.lvs);startHand(S);go()}});return}
+ if(b.id=='rst'){ask('今の対局をやめて、みんなのチップを 2,000 に戻して最初から配り直しますか？','配り直す','やめる').then(ok=>{if(ok){S=newGame(S.lvs);startHand(S);go()}});return}
  if(b.id=='lbc'){saveName();closeLobby();render();return sched()} // 戻した局が CPU の番でも止まらない
  if(b.id=='home')return location.href='./';
  // 対局中（「対局に戻る」が出ている）なら「最初から1人で対局」：確かめてから本当に配り直す。そうでなければ1人用の続き
@@ -832,7 +832,7 @@ const start=d=>{if(d&&d.hole){S=d;if(!Array.isArray(S.lvs))S.lvs=Array(N).fill(S
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 // ≡ に「練習モード」（hub-ui の HUB.menu、BJ と同じ置き場）。lobby.js の ≡ ができた後に足すので load で
-addEventListener('load',()=>{const nm=()=>'練習モード：'+(PRAC?'入':'切');if(window.HUB&&HUB.menu)HUB.menu(nm(),()=>{PRAC=!PRAC;PM=null;try{localStorage.setItem('poker-prac',PRAC?'1':'0')}catch(e){}if(S)render();return nm()})});
+addEventListener('load',()=>{const nm=()=>'練習モード：'+(PRAC?'オン':'オフ');if(window.HUB&&HUB.menu)HUB.menu(nm(),()=>{PRAC=!PRAC;PM=null;try{localStorage.setItem('poker-prac',PRAC?'1':'0')}catch(e){}if(S)render();return nm()})});
 }
 </script>
 <script src="lobby.js"></script>
