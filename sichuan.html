@@ -60,9 +60,29 @@
 #mm:empty{display:none}
 #hand{display:flex;justify-content:center;align-items:flex-end;padding-top:10px;touch-action:manipulation}
 #hand .gap{width:calc(var(--tw)*.35);flex:none}
+#hand.two{flex-wrap:wrap;row-gap:calc(var(--tw)*.3)}#hand .br{flex-basis:100%;height:0}
+#felt #top button.sm{min-height:44px;min-width:44px;border-radius:22px}
+#rot{display:none}
+@media (orientation:portrait){#rot:not([hidden]){display:flex;align-items:center;justify-content:center;position:absolute;left:8px;right:8px;top:54px;z-index:4;min-height:44px;padding:0 10px;border-radius:12px;background:#000c;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;animation:in .3s ease-out}}
 #res .yk{display:flex;flex-wrap:wrap;justify-content:center;margin:2px 0 6px}
 #res .yk .tl{--w:20px}
 #res td.n{white-space:nowrap}
+/* 終局の板が画面より高いときも「次の局」が見えるよう、ボタンの段を板の下に貼りつける */
+#res .btns{position:sticky;bottom:-14px;margin:10px -16px -14px;padding:8px 16px 14px;background:#ffe9c2;z-index:1}#res .btns button{min-height:44px}
+body #res button.ent-top{min-height:44px}
+/* 名前の下の印（欠く色・アガリ）と点を横に並べて、席と自分の欄を低くする */
+.seat .who,#mine .who{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:4px;row-gap:2px}
+#o1 .who{justify-content:flex-end}
+.seat .cp{font-size:10px}
+/* 上の席：名前を左、鳴きと河を右に上下で */
+#o2{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-content:start}#o2 .hd{max-width:150px;grid-row:span 2}#o2 .rv{max-width:none}
+.seat .who .nm,#mine .who .nm{flex-basis:100%;white-space:normal;line-height:1.15}#o1 .who .nm{text-align:right}
+/* 縦：左右の席を広げる */
+@media (orientation:portrait){
+ #table{grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr) minmax(0,1.25fr)}
+ .seat .av{width:36px;height:36px;font-size:16px}
+ .mg.hw .tl{--w:calc(var(--rw)*.8)}
+}
 /* ルールの例 */
 .exr{padding:7px 0;border-bottom:1px solid #0000000f}
 .exr b{font-size:15px}.exr span{font-size:13px;color:#4a5a64;margin-left:6px}
@@ -73,7 +93,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
 .lvd{font-size:13px;margin:8px 0}.lvd dt{font-weight:700;margin-top:4px}.lvd dd{margin:0 0 0 1em}
 #lbcr[hidden]{display:none}
 .skr i{display:flex;justify-content:center;align-items:center;gap:6px}.skr .tl img{height:100%;border-radius:0}
-.qs{display:flex;gap:8px}
+.qs{display:flex;gap:8px}#bs .qs button{min-width:48px;min-height:48px}
 .qs button.rec{box-shadow:0 0 0 3px #ffd34d,0 3px 0 #0007}
 @media (max-width:420px){#top{gap:3px;padding:6px 5px 0;flex-wrap:nowrap}#top h1{font-size:15px;margin:0;white-space:nowrap}button.sm{padding:0 7px;font-size:12px;white-space:nowrap}}
 /* 横画面：上の段に3人、手札は下いっぱい */
@@ -82,7 +102,13 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
  #top h1{display:none}
  #table{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"o3 o2 o1" "o3 cn o1" "ms ms ms";padding:4px 14px 0}
  #o2{padding-top:38px}
+ /* 自分の鳴きは手牌の段の右端に */
+ #me{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;padding:0 8px 6px}#act{grid-column:1/-1}#mm{grid-column:2;grid-row:2;padding-bottom:4px;margin-left:10px}#hand{grid-row:2;grid-column:1}
  #o2 .rv{max-width:calc(var(--rw)*10 + 2px)}
+ #cn .rv{max-width:calc(var(--rw)*14 + 2px)}
+ #cn .chip{position:absolute;left:14px;bottom:6px} /* 残り枚数は伝言の段の左端へ。中央は河だけに */
+ #ms{padding:0 100px}
+ #res{width:min(520px,92%)}#res h2{font-size:24px}
  .mg.hw .tl{--w:calc(var(--rw)*.8)}
  #felt::before{top:4%;bottom:24%}
  #ms p{font-size:13px}
@@ -92,6 +118,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
 <body>
 <div id="felt">
  <div id="top"><h1>四川麻雀</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">ルール</button></div>
+ <div id="rot" role="button" hidden>横向きにすると牌が大きく見やすくなります（押すと次から出しません）</div>
  <main id="table">
   <section class="seat" id="o2"></section>
   <section class="seat" id="o3"></section>
@@ -672,7 +699,13 @@ function render(){
  $('#mm').innerHTML=`<div class="ml">${S.melds[ME].map(meldH).join('')}</div>`;
  if(!S.melds[ME].length)$('#mm').innerHTML='';
  $('#ms').innerHTML=`<p>${msgTxt()}</p>`;
- drawAct();drawHand();drawRes();
+ drawAct();drawHand();drawRes();fitRv();
+}
+// 河が増えて席・中央からはみ出すときは、河と鳴きの牌を1pxずつ小さくして収める（16pxまで）
+function fitRv(){
+ const R=document.documentElement.style,els=[...document.querySelectorAll('.seat,#cn')],over=()=>els.some(e=>e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1);
+ let w=parseInt(R.getPropertyValue('--rw')),m=parseInt(R.getPropertyValue('--mw'));
+ while(w>16&&over()){w--;m=Math.max(16,m-1);R.setProperty('--rw',w+'px');R.setProperty('--mw',m+'px')}
 }
 function msgTxt(){
  const ev=evTxt();
@@ -697,13 +730,16 @@ function drawHand(){
  const dr=S.won[ME]?S.won[ME].id:S.turn==ME&&S.st=='act'&&S.drawn!=null&&h.includes(S.drawn)?S.drawn:null; // アガリ牌・ツモ牌は右に離す
  if(dr!=null)h.splice(h.indexOf(dr),1);
  h.sort((a,b)=>((su(a>>2)==q)-(su(b>>2)==q))||a-b); // 欠く色は右端に
- const n=h.length+(dr!=null?1.4:0),W=(el.clientWidth||innerWidth-24)-4;
- const tw=Math.floor(Math.max(20,Math.min(land?Math.min(56,innerHeight*.15):56,W/Math.max(n,10))));
+ const W=(el.clientWidth||innerWidth-24)-4,g=dr!=null?1.4:0;
+ // 縦で1列だと押す所が44pxに届かないときは2段に（上の段に前半、下の段に後半とツモ牌）
+ const two=!land&&W/(h.length+g)<44,k=two?Math.ceil(h.length/2):h.length,n=two?Math.max(k,h.length-k+g):h.length+g;
+ const tw=Math.floor(Math.max(20,Math.min(land?Math.min(56,innerHeight*.125):two?44:56,W/Math.max(n,land?10:7))));
+ el.classList.toggle('two',two);
  const R=document.documentElement.style;R.setProperty('--tw',tw+'px');
- R.setProperty('--rw',Math.round(land?Math.max(14,Math.min(24,innerHeight*.05)):Math.max(14,Math.min(22,innerWidth*.046)))+'px');
- R.setProperty('--mw',Math.round(land?Math.max(16,innerHeight*.055):Math.max(16,Math.min(26,innerWidth*.055)))+'px');
+ R.setProperty('--rw',Math.round(land?Math.max(16,Math.min(28,innerHeight*.068)):Math.max(16,Math.min(24,innerWidth*.052)))+'px');
+ R.setProperty('--mw',Math.round(land?Math.max(18,Math.min(30,innerHeight*.07)):Math.max(18,Math.min(28,innerWidth*.06)))+'px');
  const cls=x=>(sel.includes(x)?'up ':'')+(q>=0&&su(x>>2)==q?'qe ':'')+(S.phase=='que'&&S.got[ME].includes(x)||S.won[ME]&&x==S.won[ME].id?'nw ':'');
- el.innerHTML=h.map(x=>tile(x,cls(x))).join('')+(dr!=null?'<span class="gap"></span>'+tile(dr,cls(dr)):'');
+ el.innerHTML=h.map((x,i)=>(two&&i==k?'<span class="br"></span>':'')+tile(x,cls(x))).join('')+(dr!=null?(two&&h.length<=k?'<span class="br"></span>':'<span class="gap"></span>')+tile(dr,cls(dr)):'');
 }
 const WHY={zy:'呼叫転移（槓上砲でカンの点を渡す）',ron:'ロン',ts:'ツモ',qg:'搶槓',ak:'暗カン',jk:'加カン',mk:'明カン',hz:'花猪',dj:'大叫（テンパイ確認）',tz:'退税（カンの点を返す）'};
 function drawRes(){
@@ -805,6 +841,7 @@ document.addEventListener('change',e=>{
  go();
 });
 addEventListener('resize',()=>{if(S)render()});
+{const r=$('#rot');try{r.hidden=localStorage.getItem('sc-rot')=='1'}catch(e){}r.onclick=()=>{r.hidden=true;try{localStorage.setItem('sc-rot','1')}catch(e){}};setTimeout(()=>r.hidden=true,8000)} // 縦のとき横向きを勧める一言（押せば消え、次から出さない）
 
 // ルール：役の一覧（牌の絵つき）
 const H=s=>s.split(' ').map(g=>{const su0=TF.indexOf({m:'Man',p:'Pin',s:'Sou'}[g.slice(-1)]);return`<span class="g">${[...g.slice(0,-1)].map(d=>tt(su0*9+ +d-1)).join('')}</span>`}).join('');
