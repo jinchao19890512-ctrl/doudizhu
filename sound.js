@@ -33,6 +33,9 @@ const VOICE={
  en:{check:'Check',call:'Call',raise:'Raise',bet:'Bet',allin:'All in',fold:'Fold',blackjack:'Blackjack',bust:'Bust'},
  ko:{go1:'원 고',go2:'투 고',go3:'쓰리 고',go:'고',stop:'스톱',godori:'고도리',hongdan:'홍단',cheongdan:'청단',chodan:'초단',jjok:'쪽',ppeok:'뻑',ttadak:'따닥',poktan:'폭탄',heundeulgi:'흔들기',chongtong:'총통',sseul:'쓸',ppeokmeokgi:'뻑 먹기',jappeok:'자뻑'}
 },SY=window.speechSynthesis;
+// 闘地主の札の読み（欢乐斗地主は1枚・対子・3枚を数字で読む）：r=1枚、d=対子、s=3枚。番号は ddz.html の RN（3〜2・小王・大王）
+['三','四','五','六','七','八','九','十','J','Q','K','A','二','小王','大王'].forEach((x,i)=>Object.assign(VOICE.zh,{['r'+i]:x,['d'+i]:'对'+x,['s'+i]:'三个'+x}));
+Object.assign(VOICE.zh,{sandaiyi:'三带一',sandaiyidui:'三带一对',sidaier:'四带二',sidailiangdui:'四带两对'});
 const vs=l=>SY?SY.getVoices().filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(l)):[];if(SY){SY.getVoices();SY.addEventListener&&SY.addEventListener('voiceschanged',()=>SY.getVoices())}
 function say(n,l='ja',seat=0){
  if(!on('se'))return;const t=(VOICE[l]||{})[n],V=vs(l);
