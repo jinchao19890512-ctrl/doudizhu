@@ -6,7 +6,7 @@ const mk = async () => { const t = await (await fetch('http://127.0.0.1:9351/jso
 const sl = ms => new Promise(r => setTimeout(r, ms));
 const st = x => x.ev(`(()=>{const q=s=>document.querySelector(s);return {fake:!!window.FAKEFB,wait:!q('.ent-wait').hidden&&q('.ent-wait').innerText.replace(/\s+/g,' / '),lob:q('#lob').textContent,dlb:q('#dlb').open,tb:[...document.querySelectorAll('#tbs [data-t]')].map(b=>b.textContent).join(' | ')}})()`);
 const A = await mk(); await A.call('Page.navigate', { url: U }); await sl(1500);
-await A.ev(`localStorage.removeItem('FAKEFB');localStorage.removeItem('FAKEFB-od');1`);
+await A.ev(`localStorage.removeItem('FAKEFB');localStorage.removeItem('FAKEFB-od');window.FAKEFB&&FAKEFB.clear();1`);
 await A.call('Page.navigate', { url: U }); await sl(3000);
 const B = await mk(); await B.call('Page.navigate', { url: U }); await sl(3000);
 const out = {};
