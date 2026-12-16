@@ -88,7 +88,7 @@ document.getElementById('gs').innerHTML=G.map(g=>`<button class="g" ${g.ready?`d
 document.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)location.href=b.dataset.u});
 // 今オンラインの卓に座っている人数（1人用の対局・開いただけの人は数えない）
 NET.counts(c=>{for(const g of G){const el=document.getElementById('n-'+g.id),n=c?c[g.id]:null;
- el.className='live'+(n?' on':'');el.lastChild.textContent=!g.ready?'準備中':n==null?'人数を出せません':`${n||0}人`}});
+ el.className='live'+(n?' on':'')+(g.ready&&!n?' ld':''); /* 0人・分からない時は出さない（指示役） */el.lastChild.textContent=!g.ready?'準備中':n==null?'人数を出せません':`${n||0}人`}});
 // 最近遊んだゲーム（lobby.js が hub-last に残す）と、名前・テーマ（全ゲーム共通の ddz-nm・ddz-skin）
 const ls=(k,v)=>{try{return v==null?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){}};
 {const g=G.find(x=>x.url==ls('hub-last')),el=document.getElementById('last');if(g){el.hidden=false;el.querySelector('b').textContent=g.nm;el.querySelector('button').dataset.u=g.url}}
