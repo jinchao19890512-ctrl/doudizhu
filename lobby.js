@@ -145,7 +145,7 @@ const p=mk('p','ent-rot','横向きにすると牌が大きくなります');one
 const G=(location.pathname.split('/').pop()||'').replace('.html','');
 let W=null,pass=0,rj=null; // W＝待っている卓 {t,n,ref,mr,me,at,host}
 const nmOf=()=>{const v=(document.getElementById('nmi')||{}).value;return (v&&v.trim()||localStorage.getItem('ddz-nm')||'ゲスト').slice(0,8)};
-const ld=()=>window.NET?Promise.resolve(NET):new Promise((ok,ng)=>{const s=document.createElement('script');s.src='net.js';s.onload=()=>ok(window.NET);s.onerror=ng;document.head.appendChild(s)});
+const ld=()=>window.NET&&!NET.stub?Promise.resolve(NET):new Promise((ok,ng)=>{const s=document.createElement('script');s.src='net.js';s.onload=()=>ok(window.NET);s.onerror=ng;document.head.appendChild(s)});
 const wv=mk('div','ent-wait');wv.hidden=true;on.insertBefore(wv,tbs);
 const lob=document.getElementById('lob'),lobT=lob&&lob.textContent,lobS=t=>{if(lob){lob.textContent=t?'‹ '+t:lobT;lob.classList.toggle('ent-wt',!!t)}}; // 待つ間 1人で遊んでいるときは、上の「ロビー」に待ちの人数を出す（画面を覆わない）
 const realJoin=t=>{const b=tbs.querySelector(`[data-t="${t}"]`);if(!b)return;pass=1;try{b.disabled=false;b.click()}finally{pass=0}if(b.disabled){rj=b;b.addEventListener('click',()=>{if(!b.isConnected){rj=null;realJoin(t)}},{once:true})}}; // ゲームが札の絵を読み終えるまで押しを遅らせて押し直す（daifugo・sichuan）。その押し直しを待ち合わせに回すと主催が待ちに戻り、待つ間に卓の一覧が描き直されると外れたボタンを押して座らなかった（4タブ同時の計測）
