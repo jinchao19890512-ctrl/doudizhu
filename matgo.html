@@ -635,8 +635,11 @@ function tap(id){
  if(sel!=null&&needPick(sel)&&mo(id)==mo(sel)&&S.floor.includes(id))return doAct({c:sel,pick:id});
 }
 document.addEventListener('click',e=>{
+ const rs=$('#res');if(!rs.hidden&&!e.target.closest('#res,button,dialog')){S.hideRes=1;return render()} // 結果の板の外：「場を見る」と同じ（下の「次の局」で進む）
  const c=e.target.closest('.cd[data-id]');
  if(c&&c.closest('#hand,#fl')&&!e.target.closest('dialog'))return tap(+c.dataset.id);
+ // 閉じられる板は、板の外を押しても閉じる（本人の決定。ルール・CPU の強さ・結果の板。選ばないと進めない場面は板でなく下のボタンなので当たらない）
+ const dg=e.target.closest('#dr,#dl');if(dg&&e.target===dg){const r=dg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return dg.close()}
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
  if(b.id=='rules')return $('#dr').showModal();
