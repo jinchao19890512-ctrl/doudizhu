@@ -20,7 +20,7 @@
 .opp .who{align-items:center}
 .who .l2{display:flex;gap:5px;align-items:baseline;white-space:nowrap} /* 闘地主どおり名札は2行：名前／身分と点 */
 .opp .l2{flex-wrap:wrap;justify-content:center;max-width:110px;row-gap:0} /* 縦画面：「反則上がり・大貧民 4点 ±0」が画面の右からはみ出したので折り返す（hub-ui の ui-check）*/
-#o1{grid-area:o1}#o2{grid-area:o2}#o3{grid-area:o3}#o1,#o3{align-self:center;max-width:84px} /* 手本どおり相手は左・上・右の3方（指示役の決め。本人のマッコの件） */
+#o1{grid-area:o1}#o2{grid-area:o2}#o3{grid-area:o3}#o1,#o3{align-self:center;max-width:84px}#o1{padding-right:8px} /* 枚数の札が丸の右に出る分（375 で画面の右に3px出た） */ /* 手本どおり相手は左・上・右の3方（指示役の決め。本人のマッコの件） */
 #info{position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);left:62px;z-index:3} /* 回の表示は左上の「‹」の横（場の真ん中を空ける） */
 /* 残り札（闘地主の記牌器と同じ形）：まだ出ていない札のうち、自分の手札を除いた枚数 */
 #kp{grid-area:kp;justify-self:center;display:flex;background:#000a;border-radius:8px;padding:2px 4px;gap:1px}#kp[hidden]{display:none}
@@ -40,15 +40,16 @@ body .bz .bub{background:#ffd34d;color:#3a1d00;border-radius:3px;font-size:13px;
 #fc .cd{--w:var(--fw,56px);margin-left:var(--ov,0)}
 #fc .cd:first-child{margin-left:0}
 /* 交換は手本（大富豪マスター）と同じく、場の真ん中に黒い帯「カード交換」と選んだ枚数 */
-#xb{width:100%;background:#000d;color:#fff;text-align:center;padding:12px 10px;border-top:1px solid #c9a24a;border-bottom:1px solid #c9a24a}
+#xb{width:calc(100% - 12px);background:#000d;color:#fff;text-align:center;padding:12px 10px;border-top:1px solid #c9a24a;border-bottom:1px solid #c9a24a}
 #xb[hidden]{display:none}#xb p{margin:0;font-size:14px;font-weight:700}#xb .n{margin-left:6px;font-size:18px;font-weight:900;color:#f3d48a;white-space:nowrap}
 #xb small{display:block;margin-top:6px;font-size:11px;line-height:1.4;color:#ddd}
 #flw{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:5px solid #ffffff00;pointer-events:none;opacity:0}
 #flw.on{animation:flw 1s ease-out}@keyframes flw{0%{opacity:.9;transform:rotate(0) scale(.6);border-color:#ffd34d #ffd34d00 #ffd34d #ffd34d00}100%{opacity:0;transform:rotate(300deg) scale(1.15);border-color:#ffd34d #ffd34d00 #ffd34d #ffd34d00}} /* 場が流れた印（手本の回る輪。指示役の決め D） */
 /* 結果：板を出す前に1.2秒、各席の横に身分を大きく出す（手本の1段目。指示役の決め B） */
 .opp,#mine{position:relative}
-.rkb{position:absolute;left:50%;top:100%;transform:translateX(-50%);z-index:4;white-space:nowrap;font-size:22px;font-weight:900;color:#ffe27a;text-shadow:0 2px 0 #6b3d00,0 0 8px #000;letter-spacing:.06em;pointer-events:none}
-#mine .rkb{top:-32px;left:0;transform:none}
+.rkn{position:absolute;left:50%;top:100%;transform:translateX(-50%);z-index:4;white-space:nowrap;font-size:22px;font-weight:900;color:#ffe27a;text-shadow:0 2px 0 #6b3d00,0 0 8px #000;letter-spacing:.06em;pointer-events:none}
+#mine .rkn{top:-32px;left:0;transform:none}
+@media (orientation:landscape) and (max-height:560px){#mine .rkn{display:none}#fc{top:calc(var(--fw,56px)*.1)}} /* 横は文の行の「あなたは○○」で足りる（左の相手の身分と重なった） */
 body #res.late{visibility:hidden}
 #fl{display:none} /* 手本（大富豪マスター）は場に名札を出さない。誰の札かは下の文に出る（名札が札に75〜79%重なっていた） */
 #ms{grid-area:ms}
@@ -550,13 +551,13 @@ function render(){
  for(const i of[1,2,3]){
   const p=(ME+i)%4,n=S.hands[p].length,el=$('#o'+i);
   el.className='opp'+(S.turn==p&&S.phase!='over'?' on':'');
-  el.innerHTML=`<div class="av c${p}">${nm(p)[0]}<span class="cnt ${n&&n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)} <span class="sc">${S.score[p]}点</span></span><span class="l2">${role(p)}${dl(p)}</span></div>${bub(p)}${S.phase=='over'&&S.res?`<b class="rkb">${TT[place(p)]}</b>`:''}`;
+  el.innerHTML=`<div class="av c${p}">${nm(p)[0]}<span class="cnt ${n&&n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)} <span class="sc">${S.score[p]}点</span></span><span class="l2">${role(p)}${dl(p)}</span></div>${bub(p)}${S.phase=='over'&&S.res?`<b class="rkn">${TT[place(p)]}</b>`:''}`;
  }
  $('#mine').className=S.turn==ME&&S.phase!='over'?'on':'';
  document.body.classList.toggle('revon',!!S.rev&&S.phase!='over');
  {if(revSeen&&revSeen.r==S.rnd&&revSeen.v!=S.rev&&S.out.length)fx(S.rev?'革命':'革命返し');revSeen={r:S.rnd,v:S.rev}} // 卓の相手の手でも出るように、描くときに変わったかで見る
  if(msgSeen!==undefined&&S.msg!==msgSeen&&!/革命/.test(S.msg||'')){const m=(S.msg||'').match(/8切り|しばり|都落ち/);if(m)fx(m[0])} msgSeen=S.msg; // 手本（大富豪マスター）はローカルルールが起きると大きな文字を出す
- $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)} <span class="sc">${S.score[ME]}点</span></span><span class="l2">${role(ME)}${dl(ME)}</span></div>${S.shown[ME]?bub(ME):''}${S.phase=='over'&&S.res?`<b class="rkb">${TT[place(ME)]}</b>`:''}`;
+ $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)} <span class="sc">${S.score[ME]}点</span></span><span class="l2">${role(ME)}${dl(ME)}</span></div>${S.shown[ME]?bub(ME):''}${S.phase=='over'&&S.res?`<b class="rkn">${TT[place(ME)]}</b>`:''}`;
  $('#info').innerHTML=`第${S.rnd}ゲーム／4`;
  {const c=Array(14).fill(0);for(const x of S.out.concat(S.hands[ME]))c[isJ(x)?13:rk(x)]++;$('#kp').innerHTML=[13,12,11,10,9,8,7,6,5,4,3,2,1,0].map(r=>{const v=(r==13?2:4)-c[r];return`<div class="${v?(r>=11||v==4?'hi':''):'z'}"><i>${r==13?'JK':RN[r]}</i><b>${v}</b></div>`}).join('')} // 残り札：ジョーカー・2・A から // しばりは手本どおり場の右下（#lk）だけに出す
  drawField();
@@ -611,7 +612,7 @@ function drawHand(){
  rs.setProperty('--cw',cw+'px');
  if(!land)rs.setProperty('--fw',Math.round(Math.min(120,Math.max(40,innerWidth*.3),innerHeight*.17))+'px'); /* 場の札は幅の約30%（手本どおり大きく） */ // 縦は高さで決める（文の行数で場の枠の高さが変わるので、枠に合わせると札が描き直されてちらつく） // 場の札は手札に近い大きさ（定番は場の札が手札と同じか大きい）
  // 横画面：場の札は場の枠の高さに収める（667×375 で札が向かいの席と説明の文に重なっていた）
- const fit=()=>{if(!land)return;const f=Math.round(Math.min(100,Math.max(36,($('#fz').clientHeight-22)/1.42))); /* 横は場の枠の高さいっぱいまで（手札を少し小さくして場に回した） */if(f+'px'!=rs.getPropertyValue('--fw')){rs.setProperty('--fw',f+'px');fkey=null;drawField()}};
+ const fit=()=>{if(!land)return;const f=Math.round(Math.min(100,Math.max(36,($('#fz').clientHeight-22)/1.52))); /* 1.52：前に出た札の分（左上に札の0.2）を見込む。1.42 だと上の相手の名札に7px かかった */ /* 横は場の枠の高さいっぱいまで（手札を少し小さくして場に回した） */if(f+'px'!=rs.getPropertyValue('--fw')){rs.setProperty('--fw',f+'px');fkey=null;drawField()}};
  const n=h.length;if(!n){el.innerHTML='';return fit()}
  const got=S.out.length?[]:S.gv.filter(g=>g.t==ME).flatMap(g=>g.cs);
  // 段の数と重なりは共通部品 HUB.handRows（闘地主の式：重なり30px 以上、足りなければ2段）。横は1段で幅いっぱいに広げる
