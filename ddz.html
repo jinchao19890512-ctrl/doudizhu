@@ -228,7 +228,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <h3>操作</h3>
  <p>札をタップするか、指でなぞって選びます。「ヒント」を押すたびに、出せる札を順に選びます（1枚は要らない札から。階段は長さ違いも出ます）。</p>
- <p style="opacity:.6;font-size:12px">版 39</p>
+ <p style="opacity:.6;font-size:12px">版 40</p>
  <div class="btns"><button class="sub" id="reset">点数を0に戻す</button><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
@@ -254,7 +254,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（対局の途中なら手札を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs" id="tbs"></div>
- <p style="opacity:.6;font-size:12px">版 39</p>
+ <p style="opacity:.6;font-size:12px">版 40</p>
 </dialog>
 
 <script src="sound.js"></script>
@@ -495,7 +495,7 @@ function look(S,p,cands,pro){
    else{T.hands[q]=T.hands[q].filter(x=>!c.includes(x));T.out.push(...c);T.last={p:q,k:cls(c,T.last&&T.last.k),cs:c};passes=0;
     if(!T.hands[q].length)return(q==S.land)==me}
    q=(q+1)%3;
-   if(eg&&T.hands[0].length+T.hands[1].length+T.hands[2].length<=20){try{return endg(T.hands,S.land,T.last,q,passes,memo,{n:1000})==me}catch(e){if(e!==0)throw e;eg=0}}
+   if(eg&&T.hands[0].length+T.hands[1].length+T.hands[2].length<=23){try{return endg(T.hands,S.land,T.last,q,passes,memo,{n:2000})==me}catch(e){if(e!==0)throw e;eg=0}}
   }
   return false;
  };
