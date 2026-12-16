@@ -473,7 +473,7 @@ function deal(S,rnd=Math.random){
 function draw(S,p,rin){
  const id=rin?S.live.pop():S.live.shift(); // 嶺上（カン・北抜きの補充）：王牌は14枚のままなので、山の最後の1枚を取るのと同じ
  S.hands[p].push(id);S.drawn=id;S.turn=p;S.phase='turn';S.rin=rin?1:0;S.kk=null;
- if(!rin)S.shout=null;
+ if(!rin){if(S.shout&&S.shout.keep)S.shout.keep=0;else S.shout=null} // リーチの声は、鳴かれずに次の人が引いても1手番は残す（同じ処理で消えて出なかった）
 }
 const doraInd=S=>S.dead.slice(4,4+S.nDora);
 function ctx(S,q,id,tsumo,ck){
@@ -532,7 +532,7 @@ function pushRiver(S,p,id,r){S.river[p].push({id,r:r?1:0,n:S.nd++})}
 function discard(S,p,id,riichi){
  const h=S.hands[p];h.splice(h.indexOf(id),1);sortT(h);
  pushRiver(S,p,id,riichi);
- if(riichi){S.rpend=p;S.rdbl=S.first[p]?2:1;S.shout={p,txt:'リーチ'}}
+ if(riichi){S.rpend=p;S.rdbl=S.first[p]?2:1;S.shout={p,txt:'リーチ',keep:1}}
  S.first[p]=0;S.ipp[p]=0;S.tf[p]=0;S.drawn=null;S.kk=null;
  if(S.kanP){S.nDora+=S.kanP;S.kanP=0}
  S.last={p,id};S.ck=0;
