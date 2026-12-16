@@ -33,7 +33,7 @@ body #top button,body #top button.sm{min-height:44px}
 .dk.can .bk{box-shadow:0 0 0 3px #ffd34d,0 0 16px #ffd34d;cursor:pointer;animation:dkp 1.2s ease-in-out infinite}
 @keyframes dkp{50%{box-shadow:0 0 0 3px #ffd34d,0 0 28px 6px #ffd34d}}
 .dk .tap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(9px,calc(var(--w)*.24),13px);font-weight:800;line-height:1.3;color:#3a1d00;pointer-events:none;writing-mode:horizontal-tb;white-space:nowrap}.dk .tap b{background:#ffd34d;border-radius:6px;padding:2px 3px}
-.cd.hf.up{box-shadow:0 0 0 3px var(--acc),0 8px 14px #0006}
+.cd.hf.up{box-shadow:0 0 0 3px var(--acc),0 8px 14px #0006}#fd .cd.up{transform:none} /* 場は overflow:hidden。めくった札を持ち上げると上の段で切れるので、枠だけで示す */
 .cd.hf.mt::after{content:"";position:absolute;left:25%;right:25%;bottom:-7px;height:4px;border-radius:2px;background:#ffd34d}
 .bk.hb{width:var(--w);height:calc(var(--w)*1.64)}
 #fd .hf,#fd .dk{--w:var(--fw)}
@@ -76,10 +76,10 @@ body #top button,body #top button.sm{min-height:44px}
  .yk{flex-basis:auto;align-self:center}
  #top{position:absolute;top:env(safe-area-inset-top,0);right:env(safe-area-inset-right,0);padding:4px 8px 0}
  #top h1{display:none}
- #table{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"o fd" "oc fd" ". fd" "mc fd" "ms ms";padding:4px 12px 0}
- #fd{padding-top:40px}
+ #table{grid-template-columns:minmax(0,1fr) max(calc(var(--tw,300px) - 16px),33%);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"fd o" "fd oc" "fd mc" "ms mc";padding:4px 12px 0} /* 案内は場の下（左の列）。右の列が高くても案内が削られない */
+ #o{padding-top:44px} /* 右上のボタンの列の下から。場は左の広い列を上から下まで使う */
  #o .chip{margin-left:8px}
- #ms{min-height:0}
+ #ms{min-height:auto;align-self:end}
  #hand{padding:8px 4px 4px}
  #me{flex-direction:row-reverse;align-items:center}
  #act{flex-direction:column;min-width:150px}
@@ -453,7 +453,8 @@ function cpu(){
 // ── 画面 ──
 function sizes(){
  const f=$('#felt'),c=getComputedStyle(f),W=f.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight),H=f.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom),land=W>H&&H<=560,r=document.documentElement.style; // 安全域（ノッチ・ホームバー）を引いた幅で測る
- r.setProperty('--cw',Math.floor(land?Math.min(74,H*.19,(W-190)/8.6):Math.min(72,(W-22)/8,H*.1))+'px');
+ r.setProperty('--cw',Math.floor(land?Math.min(74,H*.16,(W-190)/8.6):Math.min(72,(W-22)/8,H*.1))+'px');
+ r.setProperty('--tw',$('#top').offsetWidth+'px'); // 横画面で右の列を上のボタンの列より広くし、場の札がボタンの下に入らないようにする
  r.setProperty('--pw',Math.floor(land?Math.min(26,H*.065):Math.min(30,W*.075,H*.042))+'px');
 }
 // 取った組を場に重ねて見せる：手札で取った組は山をめくるまで、めくって取った組はそのあと HOLD ms。見せている間は取り札に入れて描かない（二重に見せない）
@@ -497,7 +498,7 @@ function render(){
  $('#mine').className=me?'on':'';
  $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div>${who(ME)}`;
  for(const[el,p]of[[$('#oc'),o],[$('#mc'),ME]]){el.innerHTML=caps(p);fitCaps(el,S.caps[p].length)}
- drawField();drawHand();drawAct();drawMsg();drawRes();
+ drawHand();drawAct();drawMsg();drawField();drawRes(); // 案内の行数で場の箱の高さが変わるので、案内を先に書いてから場の札の大きさを決める
 }
 function canTake(){ // 今タップで取れる場の札
  if(S.turn!=ME)return[];
@@ -512,6 +513,7 @@ function drawField(){
  let fw=72;for(;fw>26;fw-=2){const per=Math.max(1,Math.floor((Wf+5)/(fw+5))),rows=Math.ceil(n/per);if(rows*(fw*1.64+5)<=Hf)break}
  el.style.setProperty('--fw',fw+'px');
  el.innerHTML=`<div class="dk${S.phase=='draw'&&S.turn==ME?' can':''}"><div class="bk hb"></div>${S.phase=='draw'&&S.turn==ME?'<span class="tap"><b>押して<br>めくる</b></span>':''}<span class="cnt">${S.deck.length}</span></div>`+(S.drawn>=0?card(S.drawn,'up'):'')+sh.map(([c,g])=>`<div class="pr">${[...g,c].map(x=>card(x,'tk')).join('')}</div>`).join('')+S.field.map(x=>card(x,ct.includes(x)?'can':nw.includes(x)?'nw':'')).join('');
+ while(fw>26&&el.scrollHeight>el.clientHeight+1){fw-=2;el.style.setProperty('--fw',fw+'px')} // 見積もりより段が増えた（山・重ねた組は札1枚より広い）ら、収まるまで小さくする
 }
 function drawHand(){
  const h=S.hands[ME],my=S.turn==ME&&S.phase=='play';
