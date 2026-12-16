@@ -59,6 +59,14 @@
 .cd.up.nw{box-shadow:0 0 0 3px var(--acc),0 8px 14px #0006}
 #lbcr[hidden]{display:none}
 body #top button.sm,body #res button.ent-top{min-height:44px}
+/* 結果は手本（大富豪マスター）と同じく画面いっぱいの一覧：階級・名前・合計点と増えた点、自分の行に印、下にボタン */
+body #res{inset:0;left:0;top:0;transform:none;width:auto;max-height:none;border-radius:0;display:flex;flex-direction:column;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+body #res .rl{flex:1;display:flex;flex-direction:column;gap:8px;margin-top:10px}
+body #res .rw{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 10px;border-radius:10px;background:#0000000d;border-left:6px solid transparent}
+body #res .rw.me{border-left-color:#ffc83d;background:#ffc83d26}
+body #res .rw b{font-size:15px}body #res .rw span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body #res .rw em{font-style:normal;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}body #res .rw em small{display:block;font-size:12px;opacity:.75}
+body #res .btns{margin-top:12px}
 #bs button.dim{opacity:.4;box-shadow:none}
 /* 指が触れている札は、離す前に少し浮かせて見せる（隣を押したら離す前に気づける） */
 #hand .cd.hv:not(.up){transform:translateY(calc(var(--w)*-.12));filter:brightness(.85)} /* 押せる物は44px以上（lobby.js の40pxより後に効かせる） */
@@ -576,8 +584,7 @@ function drawRes(){
  const i=place(ME),win=i<=1;
  el.innerHTML=`<h2 class="${win?'win':'lose'}">${TT[i]}${win?'！':'…'}</h2>
  <p class="sub">第${S.rnd}ゲームの結果${S.ochi>=0?`（${nm(S.ochi)}は都落ち）`:''}</p>
- <table>${S.fin.map((q,j)=>`<tr><td>${j+1}. ${TT[j]}　${nm(q)}</td><td>${sgn(R.d[q])}点</td></tr>`).join('')}
- ${R.set?'':`<tr class="tot"><td>あなたのセットの合計（${S.rnd}／4ゲーム）</td><td style="color:${win?'#d9661f':'#2554b8'}">${S.score[ME]}点</td></tr>`}</table>
+ <div class="rl">${S.fin.map((q,j)=>`<div class="rw${q==ME?' me':''}"><b>${TT[j]}</b><span>${nm(q)}</span><em>${S.score[q]}点<small>${sgn(R.d[q])}点</small></em></div>`).join('')}</div>
  ${R.set?`<p class="sub">セットの結果（4ゲームの合計）</p><table>${R.set.map((q,j)=>`<tr${q==ME?' class="tot"':''}><td>${j+1}位　${nm(q)}</td><td>${S.score[q]}点</td></tr>`).join('')}</table>`:''}
  <div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">${R.set?'次のセット':'次のゲーム'}</button></div>`;
 }
