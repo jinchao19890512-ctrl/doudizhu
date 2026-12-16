@@ -885,7 +885,7 @@ document.addEventListener('click',e=>{ // アガリの板の外は「続ける�
  const b=r.querySelector(S.hus[seenHu]?'#rn':'#rv');if(!b)return;
  e.stopPropagation();e.preventDefault();b.click();
 },true);
-{const r=$('#rot');try{r.hidden=localStorage.getItem('sc-rot')=='1'}catch(e){}r.onclick=()=>{r.hidden=true;try{localStorage.setItem('sc-rot','1')}catch(e){}};setTimeout(()=>r.hidden=true,8000)} // 縦のとき横向きを勧める一言（押せば消え、次から出さない）
+{const r=$('#rot');try{r.hidden=localStorage.getItem('sc-rot')=='1'}catch(e){}r.onclick=()=>{r.hidden=true;try{localStorage.setItem('sc-rot','1')}catch(e){}};setTimeout(()=>r.hidden=true,8000);$('#dlb').addEventListener('close',()=>r.hidden=true)} // 縦のとき横向きを勧める一言（押せば消え、次から出さない）
 
 // ルール：役の一覧（牌の絵つき）
 const H=s=>s.split(' ').map(g=>{const su0=TF.indexOf({m:'Man',p:'Pin',s:'Sou'}[g.slice(-1)]);return`<span class="g">${[...g.slice(0,-1)].map(d=>tt(su0*9+ +d-1)).join('')}</span>`}).join('');
