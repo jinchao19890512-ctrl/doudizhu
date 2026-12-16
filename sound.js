@@ -9,6 +9,7 @@ const ctx=()=>{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if
 // iPhone Safari は人のタップの中で鳴らし始めるまで音が出ないので、最初のタップで空の音を鳴らして開ける
 const unlock=()=>{if(!on('se')&&!on('bgm'))return;const c=ctx();if(!c)return;const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start();if(on('bgm'))bgOn();if(on('se')&&SY&&!unlock.sy){unlock.sy=1;SY.speak(new SpeechSynthesisUtterance(''))}}; // 読み上げも最初のタップで開ける
 addEventListener('pointerdown',unlock,true);addEventListener('touchend',unlock,true);
+addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled&&b.id!='sndm'&&!b.closest('#sndp'))play('tap')},true); // 押したボタンの音（音の切り替え自体は鳴らさない）
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(on('se')||on('bgm'))ac.resume()});
 const load=(n,x='wav')=>buf[n]||(buf[n]=fetch('snd/'+n+'.'+x).then(r=>{if(!r.ok)throw r;return r.arrayBuffer()}).then(a=>new Promise((ok,ng)=>ctx().decodeAudioData(a,ok,ng))).catch(()=>{delete buf[n]}));
 const tone=(c,t,f,d,v,type='sine',f2)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
@@ -17,6 +18,7 @@ const noise=(c,t,d,v,hz)=>{const b=c.createBuffer(1,c.sampleRate*d|0,c.sampleRat
  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=hz;g.gain.value=v;s.connect(f).connect(g).connect(c.destination);s.start(t)};
 const SYN={
  turn:(c,t)=>{tone(c,t,880,.18,.18);tone(c,t+.12,1175,.25,.16)}, // 自分の番
+tap:(c,t)=>tone(c,t,1200,.04,.06,'triangle'), // ボタンを押した（8ゲーム共通、控えめ）
  tick:(c,t)=>tone(c,t,1500,.05,.2,'square'), // 時計の残り5秒
  pass:(c,t)=>tone(c,t,330,.12,.12,'triangle',250),
  yaku:(c,t)=>[784,988,1175,1568].forEach((f,i)=>tone(c,t+i*.06,f,.35,.12,'triangle')), // 役・ロン・ツモ・リーチなど
