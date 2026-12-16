@@ -120,8 +120,8 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 #res .pt{font-size:15px;font-weight:800;background:#0006;border-radius:99px;padding:2px 14px}
 #res .tot{font-size:16px}#res .tot b{font-size:30px;color:#ffd34d;margin-left:8px;font-variant-numeric:tabular-nums}
 #res .sub{font-size:13px;opacity:.85;margin:0}
-#res .rv{position:absolute;left:10px;bottom:10px;min-height:44px;font-size:13px;padding:0 12px} /* 本人の要望：場を見る（左下の小さな形） */
-#res .btns{display:flex;justify-content:center;margin-top:8px}#res .btns button{min-width:140px}
+/* 結果の板のボタン：.btns に #rn と #rv を置けば lobby.js（hub-ui）が「やめる」左・#rn 右・「場を見る」下に小さく並べる。場を見るの小さな形は本人の要望 */
+#res .btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}#res .btns button{min-width:140px}#res .btns>#rv{order:4;flex-basis:100%;min-width:0;min-height:44px;background:none;box-shadow:none;border:0;color:inherit;opacity:.8;font-size:14px;text-decoration:underline}
 dialog{border:0;border-radius:20px;background:#fff;color:#14212c;max-width:min(560px,92vw);max-height:86vh;padding:22px;overflow:auto;box-shadow:0 10px 40px #000a}
 dialog::backdrop{background:#000a}
 dialog h2{margin:0 0 8px;font-size:24px;line-height:1.1}
@@ -672,8 +672,7 @@ function drawRes(){
  <div class="pt">${sgn(R.d[ME])}</div>
  <div class="tot">総点<b>${S.score[ME]}</b></div>
  <p class="sub">${R.lw?'地主':'農民'}の${R.wn}が先に上がった（${[...R.rows.slice(1).map(([a,b])=>a.replace(/（[^）]*）/g,'').replace('爆弾・ロケット','爆弾')+b.replace(/（.*/,'')),'倍率'+multOf(ME)].join('・')}）</p>
- <div class="btns"><button class="go" id="rn">次の局</button></div>
- <button id="rv" class="rv">場を見る</button>`;
+ <div class="btns"><button class="go" id="rn">次の局</button><button id="rv">場を見る</button></div>`;
 }
 
 function deal(keep){
