@@ -721,11 +721,11 @@ function sched(){
  clearTimeout(timer);
  if(!S)return;
  if(S.phase=='over'){if(drv())timer=setTimeout(next,S.res.sd?3500:2200);return} // 手本：勝負のあと約3秒で次のハンド
- if(S.turn==-2){if(drv())timer=setTimeout(()=>{if(S.turn==-2&&S.phase!='over'){nextStreet(S);go()}},runout(S)&&S.board.length?1000:500);return} // オールイン同士は札を表にして、残りの場札を約1秒ずつ // 手本：最後の人が動いてから約0.5秒で賭けを集め、続けて札を出す
+ if(S.turn==-2){if(drv())timer=setTimeout(()=>{if(S&&S.turn==-2&&S.phase!='over'){nextStreet(S);go()}},runout(S)&&S.board.length?1000:500);return} // オールイン同士は札を表にして、残りの場札を約1秒ずつ // 手本：最後の人が動いてから約0.5秒で賭けを集め、続けて札を出す
  if(!human(S.turn)&&drv()){const fast=!ALL.some(q=>human(q)&&!S.fold[q]&&S.chips[q]>0);timer=setTimeout(cpu,fast?500:900)}
 }
-function cpu(){const p=S.turn;if(p<0||human(p)||S.phase!='bet')return;const v=S.lvs[p],d=typeof v=='string'?mimAct(S,p,v.slice(2)):aiAct(S,p);act(S,p,d.a,d.to);go()}
-function next(){if(S.phase!='over')return;PM=null;startHand(S);S.hideRes=0;go()}
+function cpu(){if(!S)return;const p=S.turn;if(p<0||human(p)||S.phase!='bet')return;const v=S.lvs[p],d=typeof v=='string'?mimAct(S,p,v.slice(2)):aiAct(S,p);act(S,p,d.a,d.to);go()}
+function next(){if(!S||S.phase!='over')return;PM=null;startHand(S);S.hideRes=0;go()}
 // 卓の状態が届いた（版が古いものは捨てる。force は自分の書き込みが負けたとき）
 function recv(d,force){
  if(!d){if(drv()){S=newGame(loadLv());startHand(S);go()}return}
