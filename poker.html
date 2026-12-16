@@ -21,6 +21,7 @@
 /* 席：卓の楕円のまわりに置く（位置は JS が % で入れる） */
 .st{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;width:96px;z-index:2;text-align:center}
 .st .av{width:44px;height:44px;font-size:18px}
+.st.dn{transform:translate(-50%,-40px)} /* 縦の下の左右：見せた札で席が伸びても顔を動かさない（上へずれて場の札に重なった） */
 .st .nm{font-size:13px;max-width:96px;overflow:hidden;text-overflow:ellipsis}
 .st .sc{font-size:13px;background:#0009;border-radius:9px;padding:0 7px}
 .st .hc{position:absolute;bottom:-4px;right:-26px;display:flex}
@@ -82,8 +83,8 @@
  .st{flex-direction:row;width:auto;gap:4px;text-align:left}
  .st .who2{display:flex;flex-direction:column;align-items:flex-start}
  .st .bub{left:50%;transform:translateX(-50%)}
- .st .sd{position:absolute;top:100%;left:0}
- #mid{top:46%;gap:3px}
+ .st .sd{position:absolute;top:100%;left:0}.st.tp .sd{top:0;left:0;z-index:2}.st.tp.t3 .bub{left:auto;right:100%;top:50%;bottom:auto;transform:translateY(-50%);margin-right:4px} /* 横：見せ札は手本どおり顔の上に重ねる（下だと場の札・下の席に重なった）。上の席の吹き出しは左（上だと上のボタンに重なった） */
+ #mid{top:54%;gap:3px}
  #ms{min-height:30px}#ms p{font-size:13px}
  #me{flex-direction:row;align-items:center;gap:12px;padding-top:2px}
  #mrow{flex:none}
@@ -569,16 +570,16 @@ function chips(n,m=5){ // m：山の数とひと山の枚数の上限（額の�
 }
 const sgn=v=>(v>0?'＋':v<0?'−':'±')+fmt(Math.abs(v));
 // 席の位置（卓の中の %）。0 が自分（下の真ん中）で、時計回り（左回りの順番）に並べる
-const POS={p:[[50,99],[12,72],[12,27],[50,8],[88,27],[88,72]],l:[[50,104],[9,62],[24,13],[50,8],[76,13],[91,62]]};
+const POS={p:[[50,99],[12,72],[12,27],[50,11],[88,27],[88,72]],l:[[50,104],[9,68],[9,32],[50,12],[91,32],[91,68]]};
 const lerp=(a,b,t)=>a+(b-a)*t;
 function render(){
  if(!S)return;
  {const c=ALL.filter(p=>!human(p)).map(p=>S.lvs[p]);$('#lvb').textContent='CPU：'+(c.every(x=>x===c[0])?lvName(c[0]):'席ごと')}
  $('#top h1').textContent=ON?'卓'+ON.t:'ポーカー';$('#rst').hidden=!!ON;
  const land=innerWidth>innerHeight&&innerHeight<=560,P=POS[land?'l':'p'],over=S.phase=='over',R=S.res;
- const bw=Math.round(land?Math.min(46,innerHeight*.12):Math.min(56,innerWidth*.13,innerHeight*.075));
+ const bw=Math.round(land?Math.min(64,innerHeight*.15,innerWidth*.07):Math.min(56,innerWidth*.13,innerHeight*.075));
  document.documentElement.style.setProperty('--bw',bw+'px');
- document.documentElement.style.setProperty('--mw',Math.round(land?Math.min(58,innerHeight*.12):Math.min(70,innerWidth*.17,innerHeight*.09))+'px');
+ document.documentElement.style.setProperty('--mw',Math.round(land?Math.min(66,innerHeight*.16):Math.min(70,innerWidth*.17,innerHeight*.09))+'px');
  // 勝った人の役に使った5枚以外を暗くする
  const top=R&&R.sd?R.pots[0].w[0]:-1,b5=top>=0?best5(S.hole[top].concat(S.board)):null;
  let h='';
@@ -588,17 +589,17 @@ function render(){
   if(land&&i==3)by=y+6; // 横画面は上の人のチップをポットに重ねない
   let bs=`left:${bx}%;top:${by}%`;
   // 縦画面：左右の席の賭けは席の内側の端に揃えて真ん中へ伸ばす。上の段は顔の高さ（右は吹き出しの幅だけ内へ）、下の段は案内の下、上の人は持ちチップの右、自分は卓の下の空き。チップは1枚と額だけ（375 幅でポット・案内・持ちチップに重ならない）
-  if(!land)bs=!i?`left:50%;top:calc(${y}% - 40px)`:i==3?`left:calc(50% + 58px);top:calc(${y}% + 30px);transform:translate(0,-50%)`:(t=>x<50?`left:calc(${x}% + 52px);top:${t};transform:translate(0,-50%)`:`left:calc(${x}% - 38px);top:${t};transform:translate(-100%,-50%)`)(i==2||i==4?`calc(${y}% - 24px)`:`calc(${y}% + 12px)`);
-  // 横画面：上の人は持ちチップの右、上の左右は席の下、下の左右は席の内側で吹き出しより下（席の持ちチップ・顔・札の裏に重なった）
-  if(land)bs=!i?`left:50%;top:calc(${y}% - 26px)`:i==3?`left:calc(${x}% + 52px);top:${by}%;transform:translate(0,-50%)`:i==2?`left:calc(${x}% - 46px);top:calc(${y}% + 40px);transform:translate(0,-50%)`:i==4?`left:calc(${x}% + 46px);top:calc(${y}% + 40px);transform:translate(-100%,-50%)`:i==1?`left:calc(${x}% + 52px);top:calc(${y}% + 10px);transform:translate(0,-50%)`:`left:calc(${x}% - 62px);top:calc(${y}% + 10px);transform:translate(-100%,-50%)`;
+  if(!land)bs=!i?`left:50%;top:calc(${y}% - 40px)`:i==3?`left:50%;top:calc(${y}% + 50px)`:(t=>x<50?`left:calc(${x}% + 52px);top:${t};transform:translate(0,-50%)`:`left:calc(${x}% - 38px);top:${t};transform:translate(-100%,-50%)`)(i==2||i==4?`calc(${y}% - 24px)`:`calc(${y}% + 12px)`);
+  // 横画面：上の人は持ちチップの右、左右の席は席の内側で吹き出しより下
+  if(land)bs=!i?`left:50%;top:calc(${y}% - 26px)`:i==3?`left:calc(${x}% + 52px);top:${by}%;transform:translate(0,-50%)`:x<50?`left:calc(${x}% + 52px);top:calc(${y}% + 10px);transform:translate(0,-50%)`:`left:calc(${x}% - 62px);top:calc(${y}% + 10px);transform:translate(-100%,-50%)`;
   if(S.bet[p])h+=`<div class="bt" style="${bs}">${chips(S.bet[p],1)}</div>`;
   // 縦画面の左右の席の D：下の段は賭けの下、上の段は持ちチップの真下（ポットの行・賭けに重なった）
-  // 横画面の左右の席の D：上の段は席の外側の下（ポットの「合計」に重なった）、下の段は席の下（賭けに重なった）
-  if(p==S.dealer)h+=`<div class="db" style="${land&&(i==2||i==4)?`left:calc(${x}% ${i==2?'-':'+'} 60px);top:calc(${y}% + 40px)`:land&&(i==1||i==5)?`left:${lerp(x,cx,.2)+(x<50?4:-4)}%;top:calc(${y}% + 36px)`:!land&&(i==2||i==4)?`left:${x}%;top:calc(${y}% + 54px)`:i==3?(land?`left:calc(50% - 72px);top:${y}%`:`left:calc(50% + 62px);top:${y}%`):`left:${lerp(x,cx,i==0?.3:.2)+(i==0||i==3?12:x<50?4:-4)}%;top:${!land&&(i==1||i==5)?`calc(${y}% + 42px)`:lerp(y,cy,i==0?(land?.36:.3):.2)+(i==0||i==3?0:8)+'%'}`}">D</div>`;
+  // 横画面の左右の席の D：席の下（賭けに重なった）
+  if(p==S.dealer)h+=`<div class="db" style="${land&&!i?`left:calc(50% - 170px);top:calc(${y}% - 26px)`:land&&i!=3?`left:${lerp(x,cx,.2)+(x<50?4:-4)}%;top:calc(${y}% + 36px)`:!land&&(i==2||i==4)?`left:${x}%;top:calc(${y}% + 54px)`:i==3?(land?`left:calc(50% - 140px);top:${y}%`:`left:calc(50% + 62px);top:${y}%`):`left:${lerp(x,cx,i==0?.3:.2)+(i==0||i==3?12:x<50?4:-4)}%;top:${!land&&(i==1||i==5)?`calc(${y}% + 42px)`:lerp(y,cy,i==0?(land?.36:.3):.2)+(i==0||i==3?0:8)+'%'}`}">D</div>`;
   if(i==0)continue;
   const show=over&&R.sd&&!S.fold[p]&&(!R.shw||R.shw[p]),muck=over&&R.sd&&!S.fold[p]&&!show,won=over&&R.win[p]>0;
   // up：縦画面の上の左右2席は、見せた札を席の上に出す（下に出すと場の札に重なる）
-  h+=`<div class="st${S.turn==p&&!over?' on':''}${S.fold[p]||muck?' fd':''}${won?' wn':''}${!land&&(i==2||i==4)?' up':''}" style="left:${x}%;top:${y}%">
+  h+=`<div class="st${S.turn==p&&!over?' on':''}${S.fold[p]||muck?' fd':''}${won?' wn':''}${!land&&(i==2||i==4)?' up':''}${land?' tp':''}${land&&i==3?' t3':''}${!land&&(i==1||i==5)?' dn':''}" style="left:${x}%;top:${y}%">
    ${S.shown[p]&&!over?`<span class="bub ${S.shown[p].y?'y':''}">${S.shown[p].txt}</span>`:''}
    <div class="av c${p}">${nm1(p)}${!S.fold[p]&&!show&&!muck?'<span class="hc"><i class="bk"></i><i class="bk"></i></span>':''}</div>
    <div class="who2"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span><span class="sc">${fmt(S.chips[p])}</span>
@@ -609,7 +610,7 @@ function render(){
  $('#seats').innerHTML=h;
  const inPot=potTot()-S.bet.reduce((a,b)=>a+b,0);
  const tot=potTot(); // 定番の卓のように、前に出ている賭けも足した合計を出す（「ポット」ボタンの基準）
- $('#pot').innerHTML=over||!tot?'':(inPot?chips(inPot).replace('class="am">','class="am">ポット '):'')+(tot>inPot?`<span class="am">合計 ${fmt(tot)}</span>`:'');
+ $('#pot').innerHTML=over||!tot?'':(inPot?chips(inPot,2).replace('class="am">','class="am">ポット '):'')+(tot>inPot?`<span class="am">合計 ${fmt(tot)}</span>`:'');
  $('#board').innerHTML=[0,1,2,3,4].map(i=>S.board[i]!=null?card(S.board[i],b5&&!b5.includes(S.board[i])?'dim':''):'<div class="ph"></div>').join('');
  const SN=['配った直後','フロップ','ターン','リバー'];
  let msg='',sub='';

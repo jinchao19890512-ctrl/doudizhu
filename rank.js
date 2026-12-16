@@ -37,13 +37,13 @@ const lvNow=()=>{const m=/^CPU：(.+)$/.exec(((document.getElementById('lvb')||{
 const OLD=12*3600e3;
 // オンラインの局を途中で抜けたら負け1（12-16 決定。負けそうな局を閉じて勝率を守るのを防ぐ）。
 // オンラインの S は通信のたびに入れ替わり、局の見分け（S.rk）が当てにならないので、局の間は描くたびに '<game>#o' の時刻を新しくし、
-// 描かれなくなったら抜けたとみなす：ほかのタブ・前のページの分は2分、このタブの分は15分。負けにした局は c=1 で残し、後から結果が来ても二重に数えない
-const OG=2*60e3,OS=15*60e3;
+// ページを開いている間は30秒ごとにも新しくする（考え込んで描かれない間も抜けにしない。手番の時計は無い）。ページを閉じて5分たった分を、次に開いたページ・ほかのタブが負け1にする。負けにした局は c=1 で残し、後から結果が来ても二重に数えない
+const OG=5*60e3;
 const beat=(o,g,nm,nw)=>{const id=g+'#o',r=o[id];if(r&&r.c){if(!nw)return;delete o[id]} // 負けにした局の続きは数えないまま。新しい局で外す
  if(!o[id])o[id]={ses:ME,k:g+'/o/'+key(nm),nm,t:0};o[id].ses=ME;o[id].t=Date.now()};
 const quit=o=>{let c=0;for(const id in o){const r=o[id];if(!id.endsWith('#o'))continue;
  if(r.c){if(Date.now()-r.t>OLD){delete o[id];c=1}continue}
- if(Date.now()-r.t>(r.ses==ME?OS:OG)){add(r.k,r.nm,1,0,0);r.c=1;r.t=Date.now();c=1}}return c};
+ if(r.ses!=ME&&Date.now()-r.t>OG){add(r.k,r.nm,1,0,0);r.c=1;r.t=Date.now();c=1}}return c};
 const lose=(o,g)=>{const r=o[g];delete o[g];if(r.ch&&!r.x)add(r.k,r.nm,1,0,0)}; // o は呼んだ側が保存する。x＝数えない局
 function live(game,nm,on,S){
  if(S)setTimeout(()=>live2(game,nm,on,S)); // 描いた直後に遊ぶ前の画面を開く・段のボタンを描き直すゲームがあるので、描き終えてから見る
@@ -230,5 +230,5 @@ function show(game,m,lv){
  });
 }
 window.RANK={done,live,list,taken,flush,key,show};
-addEventListener('online',flush);setTimeout(()=>{stale();flush()},3000);
+addEventListener('online',flush);setInterval(()=>{try{const o=ld(OP,{});let c=0;for(const id in o)if(id.endsWith('#o')&&o[id].ses==ME&&!o[id].c){o[id].t=Date.now();c=1}if(c)sv(OP,o)}catch(e){}},30e3);setTimeout(()=>{stale();flush()},3000);
 })();

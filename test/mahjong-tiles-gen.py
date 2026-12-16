@@ -48,11 +48,11 @@ for n, ps in P.items():
 save('Pin5-Dora', ''.join(pin(x, y, R[5], RED) for x, y, _ in P[5]))
 
 # 索子：竹の棒（丸い角・節）
-def stick(x, y, h, c, w=34):
+def stick(x, y, h, c, w=34, rot=0):
     t = y - h / 2
-    return (f'<rect x="{x-w/2}" y="{t}" width="{w}" height="{h}" rx="{w/2}" fill="{c}"/>'
+    return (f'<g transform="rotate({rot} {x} {y})"><rect x="{x-w/2}" y="{t}" width="{w}" height="{h}" rx="{w/2}" fill="{c}"/>'
             f'<rect x="{x-w/2+6}" y="{y-5}" width="{w-12}" height="10" rx="5" fill="#fff" opacity=".7"/>'
-            f'<rect x="{x-3}" y="{t+10}" width="6" height="{h/2-22}" rx="3" fill="#fff" opacity=".45"/>')
+            f'<rect x="{x-3}" y="{t+10}" width="6" height="{h/2-22}" rx="3" fill="#fff" opacity=".45"/></g>')
 S = {
  2: [(150, 110, GRN), (150, 290, GRN)],
  3: [(150, 110, GRN), (90, 290, GRN), (210, 290, GRN)],
@@ -60,13 +60,14 @@ S = {
  5: [(80, 110, GRN), (220, 110, GRN), (150, 200, RED), (80, 290, GRN), (220, 290, GRN)],
  6: [(70, 110, GRN), (150, 110, GRN), (230, 110, GRN), (70, 290, GRN), (150, 290, GRN), (230, 290, GRN)],
  7: [(150, 72, RED), (70, 200, GRN), (150, 200, GRN), (230, 200, GRN), (70, 328, GRN), (150, 328, GRN), (230, 328, GRN)],
- 8: [(60, 110, GRN), (120, 110, GRN), (180, 110, GRN), (240, 110, GRN), (60, 290, GRN), (120, 290, GRN), (180, 290, GRN), (240, 290, GRN)],
+ # 八索は実物どおり、上の段が山形（∧∧）、下の段が谷形（∨∨）
+ 8: [(58, 110, GRN, 16), (112, 110, GRN, -16), (188, 110, GRN, 16), (242, 110, GRN, -16), (58, 290, GRN, -16), (112, 290, GRN, 16), (188, 290, GRN, -16), (242, 290, GRN, 16)],
  9: [(70, 72, GRN), (150, 72, RED), (230, 72, GRN), (70, 200, GRN), (150, 200, RED), (230, 200, GRN), (70, 328, GRN), (150, 328, RED), (230, 328, GRN)],
 }
 H = {2: 150, 3: 150, 4: 150, 5: 120, 6: 150, 7: 108, 8: 150, 9: 108}
 W = {8: 34}
 for n, ps in S.items():
-    save(f'Sou{n}', ''.join(stick(x, y, H[n], c, W.get(n, 42)) for x, y, c in ps))
+    save(f'Sou{n}', ''.join(stick(p[0], p[1], H[n], p[2], W.get(n, 42), *p[3:]) for p in ps))
 save('Sou5-Dora', ''.join(stick(x, y, H[5], RED, 42) for x, y, _ in S[5]))
 # 一索：鳥（丸い体・尾羽・赤いとさか）。どの牌か一目で分かる大きさ
 bird = (f'<path d="M150 330 C 70 330 60 250 95 215 C 70 170 100 120 150 125 C 205 120 230 170 210 215 C 245 250 230 330 150 330 Z" fill="{GRN}"/>'
