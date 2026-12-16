@@ -3,8 +3,8 @@
 // 同じ配りで「A地主×B農民」と「B地主×A農民」を打ち、A側の勝ちの割合（0〜1）を1配りの値にする。
 // bid（または bidonly）を付けると入札から打ち、A側の1配りあたりの点（地主±2×倍、農民∓1×倍）を値にする。1配りごとに合計と2乗和を出す（最後の行を集計に使う）
 const fs=require('fs');
-if(process.argv[2]=='sum'){let s=0,q=0,n=0;for(const f of process.argv.slice(3)){const t=fs.readFileSync(f,'utf8').trim().split(/\r?\n/).filter(l=>l.startsWith('{')).pop();if(!t)continue;const j=JSON.parse(t);s+=j.sum;q+=j.sq;n+=j.n}
- const m=s/n,h=1.96*Math.sqrt(q/n-m*m)/Math.sqrt(n);console.log('n',n,'平均',m.toFixed(3),'95%',(m-h).toFixed(3),(m+h).toFixed(3));process.exit()}
+if(process.argv[2]=='sum'){let s=0,q=0,n=0,a=0,b=0,hw=0;for(const f of process.argv.slice(3)){const t=fs.readFileSync(f,'utf8').trim().split(/\r?\n/).filter(l=>l.startsWith('{')).pop();if(!t)continue;const j=JSON.parse(t);s+=j.sum;q+=j.sq;n+=j.n;if(j.ws!=null){a+=j.ws;b+=j.wq;hw=1}}
+ const m=s/n,h=1.96*Math.sqrt(q/n-m*m)/Math.sqrt(n);console.log('n',n,hw?'点':'平均',m.toFixed(3),'95%',(m-h).toFixed(3),(m+h).toFixed(3));if(hw){const w=a/n,k=1.96*Math.sqrt(b/n-w*w)/Math.sqrt(n);console.log('勝ちの割合',w.toFixed(3),'95%',(w-k).toFixed(3),(w+k).toFixed(3))}process.exit()}
 const src=fs.readFileSync(process.argv[2],'utf8');
 const L=src.split('//LOGIC-START')[1].split('//LOGIC-END')[0];
 const M=new Function(L+';return{cls,aiPlay,aiBid,ALL}')();
@@ -23,9 +23,14 @@ const auction=(d,first,lvs)=>{const S=mk(d,-1);S.nb=[0,0,0];let cand=-1,caller=-
  S.land=cand;S.hands[cand]=S.hands[cand].concat(S.bottom);S.phase='dbl';
  for(let i=0;i<3;i++){const p=(cand+i)%3;if(M.aiBid(S,p,lvs[p]))S.mult*=2}
  return S};
-let sum=0,sq=0,n=0;const add=x=>{sum+=x;sq+=x*x;n++};
-for(let i=0;i<N;i++){const d=M.ALL.slice().sort(()=>Math.random()-.5);
+let sum=0,sq=0,n=0,ws=0,wq=0; // ws・wq：pt のときの勝ちの割合（点と並べて出す）
+const add=x=>{sum+=x;sq+=x*x;n++};
+// pt：node test/ddz-lv.js ファイル A B N pt 種。運を打ち消す測り方。配りごとに乱数の種を決め、席を入れ替えた2局で同じ乱数の並びを使い、A側の点（地主±2×倍、農民2人で∓2×倍）の平均を1配りの値にする。種は既定1
+const pt=process.argv[6]=='pt',seed0=+(process.argv[7]||1);let rs=0;const rnd=()=>{rs|=0;rs=rs+0x6D2B79F5|0;let z=Math.imul(rs^rs>>>15,1|rs);z=z+Math.imul(z^z>>>7,61|z)^z;return((z^z>>>14)>>>0)/4294967296};
+if(pt&&!Number.isFinite(seed0))throw'種は数で';if(pt)Math.random=rnd;
+for(let i=0;i<N;i++){rs=seed0*1e6+i;const d=M.ALL.slice().sort(()=>Math.random()-.5);
  if(!bid){const land=i%3,lv=l=>[0,1,2].map(p=>p==land?l:(l==A?B:A));
+  if(pt){const s=rs,S1=mk(d,land),w1=play(S1,lv(A));rs=s;const S2=mk(d,land),w2=play(S2,lv(B));add(((w1?2:-2)*S1.mult+(w2?-2:2)*S2.mult)/2);const x=((w1?1:0)+(w2?0:1))/2;ws+=x;wq+=x*x;console.log(JSON.stringify({sum,sq,n,ws,wq}));continue}
   const w1=play(mk(d,land),lv(A)),w2=play(mk(d,land),lv(B));add(((w1?1:0)+(w2?0:1))/2);console.log(JSON.stringify({sum,sq,n}));continue}
  // 入札あり：A1人＋B2人の3通りと B1人＋A2人の3通り。A側の1席あたりの点 − B側の1席あたりの点
  let a=0,na=0,b=0,nb=0;

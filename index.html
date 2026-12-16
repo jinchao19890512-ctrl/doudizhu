@@ -47,15 +47,17 @@ footer{text-align:center;font-size:11px;color:var(--mut);opacity:.7;padding:0 16
 header{display:flex;align-items:center;gap:8px;text-align:left}header h1{flex:1;margin:0}
 #cfg{min-width:44px;width:44px;padding:0;border-radius:50%;background:#0008;color:var(--ink);box-shadow:none;font-size:20px}
 #last{display:flex;align-items:center;gap:10px;margin:6px 12px 0;padding:8px 10px;border:2px solid #ffd34d;border-radius:16px;background:#ffffff14}
-#last[hidden]{display:none}#last div{flex:1;font-size:13px;color:var(--mut)}#last b{display:block;font-size:16px;color:var(--ink)}#last button{min-width:0}
+#last[hidden]{display:none}
+/* 設定の「音」（sound.js が #dcf の .btns の前に <h3>音</h3><div class="snd"><button aria-pressed>… を入れる） */
+#dcf .snd{display:flex;gap:8px;margin:6px 0 10px}#dcf .snd button{flex:1;min-height:48px;border-radius:14px}#dcf .snd button[aria-pressed="true"]{outline:3px solid #ffd34d}#last div{flex:1;font-size:13px;color:var(--mut)}#last b{display:block;font-size:16px;color:var(--ink)}#last button{min-width:0}
 </style>
 </head>
 <body>
 <div id="felt">
- <header><h1>みんなの卓</h1><button id="rank" onclick="window.RANK&amp;&amp;RANK.show()">ランキング</button><button id="cfg" aria-label="名前・テーマ">⚙</button></header>
+ <header><h1>みんなの卓</h1><button id="rank" onclick="window.RANK&amp;&amp;RANK.show()">ランキング</button><button id="cfg" aria-label="設定">⚙</button></header>
  <div id="last" hidden><div><b></b>最近遊んだゲーム</div><button class="go">続ける</button></div>
  <main id="gs"></main>
-<dialog id="dcf"><h2>名前・テーマ</h2>
+<dialog id="dcf"><h2>設定</h2>
  <label class="nmr">名前 <input id="nmi" maxlength="8" autocomplete="off" placeholder="あなた"></label>
  <h3>テーマ（卓と札）</h3>
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
@@ -65,6 +67,7 @@ header{display:flex;align-items:center;gap:8px;text-align:left}header h1{flex:1;
 </div>
 <script src="net.js"></script>
 <script src="rank.js"></script>
+<script src="sound.js"></script>
 <script>
 {
 // ゲームの一覧。ready:1 は公開済み（無いものはトップで「準備中」と出し押せない）。id は net.js の GAMES と、各ページの on/<id> と同じ
