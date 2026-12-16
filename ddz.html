@@ -189,7 +189,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
 </head>
 <body>
 <div id="felt">
- <div id="top"><h1>闘地主</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="kpb">残り札</button><button class="sm" id="rules">ルール</button></div>
+ <div id="top"><h1>闘地主</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">ルール</button></div>
  <main id="table">
   <section class="opp" id="o2"></section>
   <section id="bt"><div id="bot"></div><div class="chip" id="info"></div></section>
@@ -228,7 +228,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <h3>操作</h3>
  <p>札をタップするか、指でなぞって選びます。「ヒント」を押すたびに、出せる札を順に選びます（1枚は要らない札から。階段は長さ違いも出ます）。</p>
- <p style="opacity:.6;font-size:12px">版 42</p>
+ <p style="opacity:.6;font-size:12px">版 43</p>
  <div class="btns"><button class="sub" id="reset">点数を0に戻す</button><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
@@ -254,7 +254,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（対局の途中なら手札を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs" id="tbs"></div>
- <p style="opacity:.6;font-size:12px">版 42</p>
+ <p style="opacity:.6;font-size:12px">版 43</p>
 </dialog>
 
 <script src="sound.js"></script>
@@ -824,10 +824,9 @@ document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{co
  if(e.target!=d||e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;
  if(d.id!='dlb')d.close();else if(!$('#lbcr').hidden)$('#lbc').click()}));
 document.addEventListener('click',e=>{
- if(!S&&!e.target.closest('dialog,#lob,#rules,#kpb'))return; // 卓に座って最初の状態が届くまで、盤のボタン・札は押せない
+ if(!S&&!e.target.closest('dialog,#lob,#rules'))return; // 卓に座って最初の状態が届くまで、盤のボタン・札は押せない
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
- if(b.id=='kpb'){const k=$('#kp');k.hidden=!k.hidden;b.classList.toggle('sel',!k.hidden);try{localStorage.setItem('ddz-kp',k.hidden?'':'1')}catch(e){}return}
  if(b.id=='rules'){$('#reset').hidden=!!ON;return $('#dr').showModal()} // 卓では全員の点なので戻せない
  if(b.id=='lvb'){lvDlg();return $('#dl').showModal()}
  if(b.id=='dlc')return $('#dl').close();
@@ -877,7 +876,10 @@ const EX=[
  ['ロケット','ジョーカー2枚。最も強く、点数が2倍',[52,53]]];
 $('#exl').innerHTML=EX.map(([t,d,cs])=>`<div class="exr"><div><b>${t}</b><span>${d}</span></div><div class="ex">${cs.map(x=>card(x)).join('')}</div></div>`).join('');
 $('#exs').innerHTML=[...Array(13).keys()].map(r=>card(r*4+(r%4))).join('')+card(52)+card(53);
-try{if(localStorage.getItem('ddz-kp')){$('#kp').hidden=false;$('#kpb').classList.add('sel')}}catch(e){}
+// 残り札は ≡ の中の切り替え（上の列は ‹ と ≡ だけ。hub-ui の HUB.menu、ブラックジャックと同じ置き方）
+try{if(localStorage.getItem('ddz-kp'))$('#kp').hidden=false}catch(e){}
+addEventListener('DOMContentLoaded',()=>{const k=$('#kp'),nm=()=>'残り札：'+(k.hidden?'オフ':'オン'),fn=()=>{k.hidden=!k.hidden;try{localStorage.setItem('ddz-kp',k.hidden?'':'1')}catch(e){}return nm()};
+ if(window.HUB&&HUB.menu)HUB.menu(nm(),fn)});
 // ── ロビーと卓（Firebase Realtime Database。設定値は公開されてよい種類） ──
 const FB={apiKey:'AIzaSyA1c152NDK340kwjV13qjIMP6agDo48y5c',authDomain:'doudizhu-90e0d.firebaseapp.com',databaseURL:'https://doudizhu-90e0d-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'doudizhu-90e0d',appId:'1:1017983262799:web:041c121bda7c2d9a2f8a3a'};
 const TABLES=4;
