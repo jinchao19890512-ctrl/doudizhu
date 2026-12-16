@@ -28,6 +28,7 @@ dialog table{border-collapse:collapse;font-size:13px;margin:4px 0}dialog td,dial
 /* 押す所は 44px 以上（lobby.js の 40px より強く当てる） */
 body #top>button.sm{min-height:44px;min-width:44px}
 body #res .btns button,body #res>button.ent-top{min-height:46px}
+body #res>.btns{bottom:-14px;margin-bottom:-14px;padding-bottom:14px} /* lobby.js の貼りつけは bottom:0 で、板の下の余白14pxから巻いた中身が透けていた。lobby.js で直ったら消す */
 /* 縦画面のときだけ、横向きを勧める一言（閉じたら出さない） */
 #rot{position:absolute;left:50%;top:46px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;background:#000a;border-radius:16px;padding:0 0 0 12px}
 #rot button{min-width:44px;min-height:44px;padding:0;background:none;box-shadow:none;color:#fff;font-size:18px}
@@ -737,10 +738,12 @@ function ryHold(){const R=S&&S.phase=='over'&&S.res;if(!R||R.t!='ryuu'||R.abort)
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
 let SK=null;function sfx(){if(!S.dead)return;const o=SK,k=SK={h:S.dead[0]+'|'+S.dead[13],rv:S.river.reduce((a,r)=>a+r.length,0),lv:S.live.length,sh:S.shout?S.shout.p+S.shout.txt:'',t:S.turn,ph:S.phase,r:S.res&&S.res.k,ask:S.phase=='call'&&!!(S.ask&&S.ask[ME])&&S.ans&&S.ans[ME]===undefined};if(!o)return;
  if(k.h!=o.h)return SND.play('deal');
- const sy=k.sh&&k.sh!=o.sh;if(sy)SND.say({リーチ:'riichi',ポン:'pon',チー:'chi',カン:'kan',ロン:'ron',ツモ:'tsumo'}[S.shout.txt],'ja',S.shout.p); // 掛け声（席ごとの声）（北は声なしで yaku の音）
+ const sy=k.sh&&k.sh!=o.sh;if(sy&&S.shout.txt=='リーチ'&&window.HUB&&HUB.big)HUB.big('立直',nm(S.shout.p)); // CPU の立直の字は次の手番（0.7秒）で消えるので、真ん中に大きく1.2秒も出す
+ if(sy)SND.say({リーチ:'riichi',ポン:'pon',チー:'chi',カン:'kan',ロン:'ron',ツモ:'tsumo'}[S.shout.txt],'ja',S.shout.p); // 掛け声（席ごとの声）（北は声なしで yaku の音）
  if(k.r&&k.r!=o.r){const d=S.res.d&&S.res.d[ME],snd=d>0?'win':d<0?'lose':S.res.t=='agari'?'yaku':'pass';return setTimeout(()=>SND.play(snd),sy?700:0)} // 音は先に決める（0.7秒の間に次の局へ進むと S.res が null になり落ちていた）
  if(sy);else if(k.rv>o.rv)SND.play('play');else if(k.lv<o.lv&&S.turn==ME)SND.play('draw');
- if(k.t==ME&&k.ph=='turn'&&(o.t!=ME||o.ph!='turn')||k.ask&&!o.ask)setTimeout(()=>SND.play('turn'),250)} // 鳴ける時の問いでも鳴らす（四川と同じ）
+ if(k.t==ME&&k.ph=='turn'&&(o.t!=ME||o.ph!='turn')||k.ask&&!o.ask)setTimeout(()=>SND.play('turn'),250)
+ if(window.HUB&&HUB.tip){if(k.ask&&!o.ask)HUB.tip('riichi-call','鳴く：人の牌でそろえる。役が無いとアガれない');else if(k.t==ME&&k.ph=='turn'&&(o.t!=ME||o.ph!='turn')&&!S.riichi[ME]&&turnOpts(S,ME).riichi.length)HUB.tip('riichi-ri','立直：テンパイを宣言。役が付く（1000点を出す）')}} // 最初の3回だけボタンの意味（HUB.tip） // 鳴ける時の問いでも鳴らす（四川と同じ）
 function render(){
  if(!S)return;
  sfx();
@@ -823,7 +826,6 @@ function drawMsg(){
  const ask=S.phase=='call'&&S.ask&&S.ask[ME]&&S.ans[ME]===undefined?S.ask[ME]:null;
  if(S.phase=='over'||S.phase=='end'){
   m=S.phase=='end'?'終局':S.res.t=='ryuu'?'流局':'';
-  if(hideRes)b=`<button class="go" id="rsh">結果に戻る</button>`;
  }else if(ask){
   const t=S.last.id;
   m=`${nm(S.last.p)}の <b>${TNM(kd(t))}</b>`;s=ask.some(a=>a.t=='ron')?(S.ck==1?'槍槓でロンできます（アガリ）':S.ck==2?'抜いた北でロンできます（アガリ）':'ロンできます（アガリ）'):[...new Set(ask.map(a=>({pon:'ポン',chi:'チー',kan:'カン'})[a.t]))].join('・')+'できます（鳴かないならスキップ）'; // 四川と同じく、できることを下の行に
@@ -892,7 +894,7 @@ function drawRes(){
   ${x.honba?`<tr><td><small>${x.honba}本場（${x.tsumo?'1人100':S.n==3?'200':'300'}点ずつ）を含む</small></td><td></td></tr>`:''}${x.kt?`<tr><td>供託（リーチ棒）</td><td>＋${x.kt*1000}</td></tr>`:''}
   ${x.pao>=0?`<tr><td colspan="2"><small>包：${nm(x.pao)}が役満を確定させたので払う</small></td></tr>`:''}</table>`).join('')+`<table>${pl(tot)}</table>`;
  }
- el.innerHTML=h+`<div class="btns"><button class="go" id="rn">${btn}</button></div><button id="rv" class="rvs">場を見る</button>`;
+ el.innerHTML=h+`<div class="btns"><button class="go" id="rn">${btn}</button><button id="rv">場を見る</button></div>`; // 場を見る・結果に戻る・やめるは lobby.js の結果の板の型が受け持つ
 }
 
 // ── 進め方：状態を変えたら go()：送る（1人なら保存）→ 描く → 次を予約 ──
@@ -969,14 +971,12 @@ document.addEventListener('click',e=>{
  if(b.id=='dlc')return $('#dl').close();
  if(b.dataset.lq!=null){const q=+b.dataset.lq,v=/^\d$/.test(b.dataset.lv)?+b.dataset.lv:b.dataset.lv;S.lvs=S.lvs||Array(S.n).fill(1);S.lvs[q]=v;const a=loadLvs();a[q]=v;ls('riichi-lvs',JSON.stringify(a));drawLv();return go()}
  if(b.id=='lob')return lobby();
- if(b.id=='rst'){if(confirm('この対局をやめて、最初から始めますか？'))newSolo();return}
+ if(b.id=='rst'){HUB.ask('この対局をやめて、最初から始めますか？','最初から','続ける').then(ok=>{if(ok)newSolo()});return} // confirm はアプリの中で出ないので HUB.ask
  if(b.id=='lbc'){saveName();$('#dlb').close();render();return sched()} // 戻した局が CPU の番でも止まらない
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){if(!preOk){if(!b.disabled){const t=b.textContent;b.disabled=true;b.textContent='牌の絵を読み込み中…';PRE.then(()=>{b.disabled=false;b.textContent=t;b.click()})}return} // 絵を読み終えるまでロビーを閉じない（初回に白い牌が出ないように）
- if(!$('#lbcr').hidden&&!confirm('いまの対局をやめて、最初から1人で対局しますか？'))return;saveName();$('#dlb').close();leave();return newSolo()} // 対局中は確かめてから配り直す（全ゲーム共通の決まり）
+ const st=()=>{saveName();$('#dlb').close();leave();newSolo()};if($('#lbcr').hidden)return st();HUB.ask('いまの対局をやめて、最初から1人で対局しますか？','最初から','続ける').then(ok=>{if(ok)st()});return} // 対局中は確かめてから配り直す（全ゲーム共通の決まり）
  if(b.dataset.t)return join(+b.dataset.t);
- if(b.id=='rv'){hideRes=1;return render()}
- if(b.id=='rsh'){hideRes=0;return render()}
  if(b.id=='rn')return nextHand();
  if(b.dataset.a!=null&&S.phase=='call'&&S.ask[ME]){const i=+b.dataset.a;mimRec(i<0?'skip':S.ask[ME][i].t,S.ask[ME]);S.ans[ME]=i<0?null:S.ask[ME][i];return go()}
  if(S.turn!=ME||S.phase!='turn')return;
@@ -1040,7 +1040,7 @@ async function join(t){
   state:(d,f)=>{if(ON===me)recv(d,f)},
  // 席を取られたら1人用の局に戻す（オンラインの局を1人用として続けると、1人用の保存が上書きされる）
   lost:()=>{if(ON!==me)return;leave();let d=null;try{d=JSON.parse(ls('riichi-st'))}catch(e){}try{S=d&&d.hands&&d.n&&d.phase!='end'?d:fresh(loadN());render()}catch(e){S=fresh(loadN());render()}sched();alert('席がほかの人に座られました');lobby()}})}catch(e){}
- if(!T||T.me==null){ON=null;alert(T?'満席です':'接続できませんでした');return lobby()}
+ if(!T||T.me==null){ON=null;HUB.why(T?'満席です':'接続できませんでした');return lobby()}
  me.T=T;ME=T.me;$('#dlb').close();
 }
 NET.here('riichi');

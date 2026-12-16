@@ -45,16 +45,21 @@ button.ent-go{width:100%;min-height:56px;font-size:19px;border-radius:16px;margi
 .ent-me{margin-top:16px;border-top:1px solid #dde6ee;padding-top:8px}
 .ent-me summary{font-weight:800;color:#1f5f9a;min-height:44px;display:flex;align-items:center;cursor:pointer}
 #res button.ent-top{min-height:44px}
+button.ent-hint{width:48px;min-width:48px;height:48px;padding:0;border-radius:50%;font-size:22px;line-height:1;background:#fff;color:#16222c;border:0;box-shadow:0 2px 6px #0005}
+.ent-big{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:60;pointer-events:none;text-align:center;animation:entbig 1.2s ease-out both}.ent-big b{display:block;font-size:56px;line-height:1.1;color:#ffd34d;-webkit-text-stroke:2px #5a2a00;text-shadow:0 4px 10px #000a;white-space:nowrap}.ent-big small{display:block;font-size:16px;color:#fff;text-shadow:0 1px 4px #000}.ent-big small:empty{display:none}
+@keyframes entbig{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
+.ent-say{position:fixed;z-index:55;pointer-events:none;background:#fff;color:#16222c;font-weight:800;font-size:15px;padding:4px 12px;border-radius:14px;box-shadow:0 2px 6px #0006;white-space:nowrap;animation:entbig 1.2s ease-out both;transform:none}
+@keyframes entsay{0%{opacity:0}15%{opacity:1}85%{opacity:1}100%{opacity:0}}.ent-say{animation-name:entsay}
 .ent-ask{max-width:min(340px,calc(100vw - 32px));border:0;border-radius:18px;padding:18px 16px 14px;color:#16222c;background:#fff}.ent-ask::backdrop{background:#0008}.ent-ask p{margin:0 0 14px;font-size:16px;line-height:1.5}.ent-ask .btns{display:flex;gap:8px}.ent-ask .btns button{flex:1;min-height:48px}
 /* 結果の板の共通の型（12-16 夕 指示役）：左「やめる」（副）・右「次の局」（主）、その下の左に小さく「場を見る」。見ている間は左下に「結果に戻る」 */
-body.ent-peek #res{display:none!important}#res button{min-height:44px!important}#res .btns{flex-wrap:wrap;row-gap:2px}#res .btns>.ent-top{order:1;flex:1 1 0}#res .btns>#rn{order:2;flex:2 1 0}
+body.ent-peek #res{display:none!important}#res{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;box-sizing:border-box;overscroll-behavior:contain}#res summary{min-height:44px;padding:11px 0;box-sizing:border-box} /* 結果の板も高さを画面に収めて中を巻く（横でボタンが下にはみ出していた） */#res>.btns{position:sticky;bottom:0;z-index:1;background:inherit;padding-top:6px} /* 巻かなくてもボタンが見える */#res button{min-height:44px!important}#res .btns{flex-wrap:wrap;row-gap:2px}#res .btns>.ent-top{order:1;flex:1 1 0}#res .btns>#rn{order:2;flex:2 1 0}
 #res .btns::after{content:'';order:3;flex-basis:100%;height:0}
 #res .btns>#rv{order:4;flex:0 0 auto;margin-right:auto;min-height:44px;padding:0 10px;background:none;box-shadow:none;border:0;color:inherit;opacity:.8;font-size:14px;text-decoration:underline}
 .ent-back{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:30;min-height:44px;padding:0 16px;border-radius:22px;background:#0d2a44ee;color:#fff;border:1px solid #ffffff55;font-size:15px}
 /* ── 共通部品（12-16 指示役「どの幅でも折り返す・縮む・はみ出さない」）。8ゲームの板（dialog）はこの決まりに従う ──
    板：画面の幅に収め、横にはみ出さない。押す所：44px 以上。選択の行：名前の行の下に、ボタンを折り返して並べる。
    点検は test/ui-check.mjs（375×667・390×844・667×375・844×390 で はみ出し・重なり・44px未満 が0件） */
-dialog{max-width:calc(100vw - 16px);box-sizing:border-box;overflow-x:hidden}
+dialog{max-width:calc(100vw - 16px);max-height:calc(100vh - 16px)!important;max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;box-sizing:border-box;overflow-x:hidden;overflow-y:auto!important;overscroll-behavior:contain} /* 高さも画面に収めて中を巻く（WebKit 390×844 で閉じるが切れていた） */
 dialog button,dialog select,dialog summary{min-height:44px!important}dialog button{min-width:44px!important} /* 押す所の最小はゲーム側の指定より強い（共通の決まり） */
 dialog :is(.lvrow,.lvr,.lr){display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 dialog :is(.lvrow,.lr)>b,dialog .lvr>span{flex:1 1 100%!important;width:auto!important}
@@ -76,6 +81,7 @@ button.ent-lv.ent-lv2{min-height:44px;font-size:14px;background:none;border:0;bo
 #hmd{position:fixed;inset:calc(54px + env(safe-area-inset-top)) 8px auto auto;margin:0;min-width:220px;max-width:calc(100vw - 16px);padding:8px;border:0;border-radius:16px;background:#fff;color:#1a2a44;box-shadow:0 8px 28px #0007}
 .ent-fx{position:fixed;top:calc(4px + env(safe-area-inset-top));z-index:30;min-width:44px;min-height:44px;padding:0 12px;border:0;border-radius:22px;background:#0b1c33d9;color:#fff;box-shadow:none;font-size:22px;font-weight:700;line-height:1}#lob.ent-fx{left:calc(6px + env(safe-area-inset-left));font-size:26px}#lob.ent-fx.ent-wt{font-size:14px}#hm.ent-fx{right:calc(6px + env(safe-area-inset-right))}
 @media(orientation:landscape) and (max-height:500px){#hmd{top:calc(52px + env(safe-area-inset-top))}}
+#hmd{max-height:calc(100vh - 60px)!important;max-height:calc(100dvh - 60px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;overflow-y:auto!important} /* ≡ の中は上から 52px に出るので、その分を引いて画面に収める（BJ は8項目） */
 #hmd::backdrop{background:#0003}#hmd button{display:block;width:100%;margin:4px 0;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#eef2f7;color:#1a3a6a;box-shadow:none;font-size:16px;font-weight:700;text-align:left}#hmd button[hidden]{display:none}`));
 // 1人で：ゲームの設定（名前とテーマの間にある h3＋.lvs）をそのまま移す
 const one=mk('section','ent-1','<h3>1人で（CPU戦）</h3>');
@@ -182,6 +188,20 @@ document.head.appendChild(mk('style','',`.ent-wait{background:#eef3f8;border-rad
 .ent-wb button:not(.go){background:#fff;color:#1f5f9a;box-shadow:none;border:1px solid #c9d6e2}
 .ent-wt{background:#ffc24a!important;color:#3a1d00!important}
 .ent-bar{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);z-index:50;background:rgba(20,30,45,.92);color:#fff;border-radius:20px;padding:8px 16px;font-size:14px;cursor:pointer;white-space:nowrap}`));
+// ── 手札の並べ方（共通部品。闘地主の式）：重なりは min px 以上、足りなければ段を増やす。返り値 {rows, per（1段の枚数）, step（札の左端の間）}
+// 使い方：const {rows,per,step}=HUB.handRows(枚数, 手札の幅, 札の幅); 各段 h.slice(i*per,(i+1)*per) を margin-left:(step-札の幅)px で重ねる
+window.HUB=Object.assign(window.HUB||{},{handRows(n,W,cw,min=30){const maxPer=Math.max(1,Math.floor((W-cw-8)/min)+1),rows=Math.max(1,Math.ceil(n/maxPer)),per=Math.max(1,Math.ceil(n/rows));return{rows,per,step:Math.min(cw*.62,per>1?(W-cw-8)/(per-1):cw)}}});
+console.assert(HUB.handRows(13,355,71).rows==2&&HUB.handRows(5,355,71).rows==1,'handRows'); // 375幅の大富豪13枚は2段
+// ── 大きな文字（役・特別な出来事。マッコの形：真ん中に56px・1.2秒・続く時は順に）と席の吹き出し（パス・チェック・ポン）
+// 使い方：HUB.big('爆弾','2倍') ／ 札の動きの後なら HUB.big('猪鹿蝶','',600)（600ms 待ってから）。HUB.say(席の要素,'パス')
+{let bq=Promise.resolve();window.HUB=Object.assign(window.HUB||{},{
+ big(t,sub='',wait=0){bq=bq.then(()=>new Promise(ok=>setTimeout(()=>{const e=mk('div','ent-big','<b></b><small></small>');e.firstChild.textContent=t;e.lastChild.textContent=sub;document.body.appendChild(e);setTimeout(()=>{e.remove();ok()},1200)},wait)));return bq},
+ say(el,t){if(!el)return;const r=el.getBoundingClientRect(),e=mk('div','ent-say');e.textContent=t;document.body.appendChild(e);
+  e.style.left=Math.max(4,Math.min(innerWidth-e.offsetWidth-4,r.left+r.width/2-e.offsetWidth/2))+'px';e.style.top=Math.max(4,r.top-e.offsetHeight-6)+'px';setTimeout(()=>e.remove(),1200)}})}
+// 最初の3回だけボタンの意味を1行（HUB.why で）。使い方：HUB.tip('ddz-pass','パス：この回は出さずに次の人へ')
+window.HUB=Object.assign(window.HUB||{},{tip(k,t){try{const n=+localStorage['tip-'+k]||0;if(n>=3)return;localStorage['tip-'+k]=n+1}catch(e){}HUB.why(t)}});
+// ヒント（トランプ4つ共通の形）：ボタンは class="ent-hint"（💡の丸）。押したら札を選び、理由を1行 HUB.hint('8のペア：場の7より強く、残りの札が少ない')
+window.HUB=Object.assign(window.HUB||{},{hint(t){HUB.why('💡 '+t)}});
 // ── 確かめの板（共通部品）。confirm() はアプリの中では出ずに自動でいいえになるので、ページの中の板で聞く（12-16 指示役）
 // 使い方：HUB.ask('文', 'はい の言葉', 'いいえ の言葉').then(ok=>{if(ok)…})。HUB._yes が真の間は聞かずに はい（二重の確かめを出さない）
 window.HUB=Object.assign(window.HUB||{},{ask(t,y='はい',n='いいえ'){if(HUB._yes)return Promise.resolve(true);return new Promise(ok=>{
@@ -200,7 +220,7 @@ window.HUB=Object.assign(window.HUB||{},{why(t){if(!whyE){whyE=mk('div','ent-why
  whyE.textContent=t;whyE.classList.add('on');clearTimeout(whyT);whyT=setTimeout(()=>whyE.classList.remove('on'),1400);return false}});
 document.head.appendChild(mk('style','',`.ent-head{display:flex;gap:6px;margin:-4px 0 4px}.ent-head button{flex:1;min-height:44px;padding:0 6px;background:#eef3f8;color:#1f5f9a;box-shadow:none;border:0;border-radius:22px;font-size:14px;white-space:nowrap}
 .ent-head button:first-child{flex:1.3}
-.ent-why{position:fixed;left:50%;bottom:calc(30% + env(safe-area-inset-bottom));transform:translate(-50%,8px);opacity:0;pointer-events:none;z-index:60;background:rgba(20,30,45,.9);color:#fff;border-radius:18px;padding:8px 16px;font-size:15px;font-weight:700;transition:opacity .15s,transform .15s;white-space:nowrap}
+.ent-why{position:fixed;left:50%;bottom:calc(30% + env(safe-area-inset-bottom));transform:translate(-50%,8px);opacity:0;pointer-events:none;z-index:60;background:rgba(20,30,45,.9);color:#fff;border-radius:18px;padding:8px 16px;font-size:15px;font-weight:700;transition:opacity .15s,transform .15s;white-space:normal;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;text-align:center}
 .ent-why.on{opacity:1;transform:translate(-50%,0)}`));
 // 結果の板：やめてトップへ
 const res=document.getElementById('res');
@@ -209,7 +229,7 @@ const addTop=()=>{const bs=res.querySelector('.btns');if(!res.hidden&&bs&&!res.q
 // 「場を見る」は lobby.js が受け持つ（ゲームの状態は { } の中で触れないので、板を class で隠すだけ。ゲームは結果の画面のまま）
 if(res){const back=mk('button','ent-back','結果に戻る');back.type='button';back.hidden=true;document.body.appendChild(back);
  const peek=on=>{document.body.classList.toggle('ent-peek',on);back.hidden=!on};
- document.addEventListener('click',e=>{if(e.target.closest('#res #rv')){e.stopImmediatePropagation();e.preventDefault();peek(true)}},true);
+ document.addEventListener('click',e=>{if(e.target.closest('#res #rv')||(e.target===res&&res.querySelector('#rv'))){e.stopImmediatePropagation();e.preventDefault();peek(true)}},true);
  back.onclick=()=>peek(false);
  new MutationObserver(ms=>{if(res.hidden||ms.some(m=>m.type=='childList'&&m.target===res))peek(false)}).observe(res,{childList:true,attributes:true,attributeFilter:['hidden']})} // 次の局で板が消えた・中身が次の結果に替わったら元に
 if(res){new MutationObserver(addTop).observe(res,{childList:true,attributes:true,attributeFilter:['hidden']});addTop()} // 読み直しで lobby.js より先に結果の板が出ている時も付ける
