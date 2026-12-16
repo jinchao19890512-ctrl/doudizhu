@@ -153,9 +153,9 @@ function draw(m,g=0){
  const ps=Object.entries(m||{}).filter(([,x])=>x&&x.at&&x.at>g) /* 前の回で消し損ねた人を数えない（人数の数え方と同じ：点検役） */.sort((a,b)=>a[1].at-b[1].at),host=ps.length&&ps[0][0]==W.me,rest=Math.max(0,W.n-ps.length);
  W.host=host;
  wv.innerHTML=`<b>人がそろうのを待っています</b><ul>${ps.map(([u,x],i)=>`<li>${x.nm.replace(/[<>&"]/g,'')}${i==0?'（主催）':''}${u==W.me?'（あなた）':''}</li>`).join('')}</ul>`+
-  `<p>${rest?`あと${rest}人そろうと始まります。`:'そろいました。始めます…'}${host?'':'主催の方が CPU を入れて始めることもできます。'}</p>`;
+  `<p>${rest?`あと${rest}人まで待てます。${host?'そろわなくても、今すぐ CPU を入れて始められます。':'主催の方は、そろう前に CPU を入れて始めることもできます。'}`:'そろいました。始めます…'}</p>`; // 8ゲームとも空いた席は CPU が埋める。「そろうと始まる」は、そろわないと始まらないと読めた（BJ 担当）
  const row=mk('div','ent-wb');
- if(host&&rest){const b=mk('button','go','CPU を入れて始める');b.type='button';b.onclick=()=>W.ref.child('go').set(firebase.database.ServerValue.TIMESTAMP);row.appendChild(b)}
+ if(host&&rest){const b=mk('button','go','今すぐ CPU と始める');b.type='button';b.onclick=()=>W.ref.child('go').set(firebase.database.ServerValue.TIMESTAMP);row.appendChild(b)}
  const s=mk('button','','待つ間 CPU と1人で遊ぶ');s.type='button';s.onclick=()=>{(lbcr.hidden?solo:lbcr.querySelector('button')).click()}; // 1人の局が途中なら続ける（最初からにしない）
  const x=mk('button','','卓を出る');x.type='button';x.onclick=quit;
  row.append(s,x);wv.appendChild(row);
