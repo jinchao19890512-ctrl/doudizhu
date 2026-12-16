@@ -182,6 +182,10 @@ document.head.appendChild(mk('style','',`.ent-wait{background:#eef3f8;border-rad
 .ent-wb button:not(.go){background:#fff;color:#1f5f9a;box-shadow:none;border:1px solid #c9d6e2}
 .ent-wt{background:#ffc24a!important;color:#3a1d00!important}
 .ent-bar{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translateX(-50%);z-index:50;background:rgba(20,30,45,.92);color:#fff;border-radius:20px;padding:8px 16px;font-size:14px;cursor:pointer;white-space:nowrap}`));
+// ── 手札の並べ方（共通部品。闘地主の式）：重なりは min px 以上、足りなければ段を増やす。返り値 {rows, per（1段の枚数）, step（札の左端の間）}
+// 使い方：const {rows,per,step}=HUB.handRows(枚数, 手札の幅, 札の幅); 各段 h.slice(i*per,(i+1)*per) を margin-left:(step-札の幅)px で重ねる
+window.HUB=Object.assign(window.HUB||{},{handRows(n,W,cw,min=30){const maxPer=Math.max(1,Math.floor((W-cw-8)/min)+1),rows=Math.max(1,Math.ceil(n/maxPer)),per=Math.max(1,Math.ceil(n/rows));return{rows,per,step:Math.min(cw*.62,per>1?(W-cw-8)/(per-1):cw)}}});
+console.assert(HUB.handRows(13,355,71).rows==2&&HUB.handRows(5,355,71).rows==1,'handRows'); // 375幅の大富豪13枚は2段
 // ── 確かめの板（共通部品）。confirm() はアプリの中では出ずに自動でいいえになるので、ページの中の板で聞く（12-16 指示役）
 // 使い方：HUB.ask('文', 'はい の言葉', 'いいえ の言葉').then(ok=>{if(ok)…})。HUB._yes が真の間は聞かずに はい（二重の確かめを出さない）
 window.HUB=Object.assign(window.HUB||{},{ask(t,y='はい',n='いいえ'){if(HUB._yes)return Promise.resolve(true);return new Promise(ok=>{
