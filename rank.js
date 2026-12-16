@@ -71,17 +71,19 @@ function done(game,nm,{on,win,p,id},S){
 // 置き場は結果の板 #res（ブラックジャックは案内の #ms）。ゲームが描き直しても消えないよう、変わるたびに付け直す
 let last=null,obs=null;
 function resLine(k){
- const [g,m]=k.split('/'),box=document.getElementById('res')||document.getElementById('ms');if(!box)return;
+ const [g,m]=k.split('/'),R=document.getElementById('res'),M=document.getElementById('ms');if(!R&&!M)return;
+ // 結果の板が出ていればそこ、出ていなければ案内 #ms（BJ・見せ合わずに終わったポーカーのハンド）
  last={g,m,h:''};const me=last,lab=m=='o'?'オンライン':LVS[m[1]-1];
- const put=()=>{if(last!=me||!me.h||box.hidden||box.querySelector('.rkr'))return; const d=document.createElement('div');d.className='rkr';
+ const put=()=>{const box=R&&!R.hidden?R:M;if(last!=me||!me.h||!box)return;const ex=document.querySelector('.rkr');if(ex){if(box.contains(ex))return;ex.remove()} /* 置き場が変わったら移す */const d=document.createElement('div');d.className='rkr';
   d.style.cssText='display:flex;flex-basis:100%;width:100%;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;font-size:14px;font-weight:700';
   d.innerHTML=me.h+'<button type="button" style="border:1px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;min-height:0;width:auto;margin:0;box-shadow:none">ランキングを見る</button>';
   d.querySelector('button').onclick=e=>{e.stopPropagation();show(g,m=='o'?'o':'s',m=='o'?0:+m[1])};
   const b=box.querySelector('.btns');b?box.insertBefore(d,b):(box.id=='ms'&&box.querySelector('p')||box).appendChild(d)}; // #ms は横並びなので文の段落の中へ
  const fill=c=>{const q=ld(Q,{})[k]||{n:0,w:0},n=(c.n||0)+q.n,w=(c.w||0)+q.w; // 送る前の分も足す
   me.h=`<span>${lab}：${n.toLocaleString()}戦 ${w.toLocaleString()}勝（${n?Math.round(100*w/n):0}%）</span>`;put()};
- db().then(({D})=>D.ref('rk/'+k).once('value')).then(s=>fill(s.val()||{}),()=>fill({}));
- if(!obs){obs=new MutationObserver(()=>last&&last.put&&last.put());obs.observe(box,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})}
+ let f1=0;const f=c=>{if(!f1){f1=1;fill(c)}};setTimeout(()=>f({}),1500); // 電波が無いと読み込みが返らないので、1.5秒で手元の分だけ出す（後から届けば出し直さない）
+ db().then(({D})=>D.ref('rk/'+k).once('value')).then(s=>f(s.val()||{}),()=>f({}));
+ if(!obs){obs=new MutationObserver(()=>last&&last.put&&last.put());for(const b of [R,M])if(b)obs.observe(b,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})}
  me.put=put;
 }
 // 12時間たっても結果の来ない一人の局は負け1（閉じたまま戻らなかった局）
