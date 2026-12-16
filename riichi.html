@@ -572,14 +572,14 @@ function tileVal(S,p,k,c,path){
  return v;
 }
 // 13枚の1向聴：引いてテンパイになる牌ごとに、一番広い待ちの残り枚数を足す
-function tq(c,melds,left,M=new Map()){ // M：同じ牌の並びの向聴数を覚える（1回の打牌の判断の間だけ。手の選び方は変わらない、速さのため）
- const nm=melds.length;let q=0;const sh=()=>{const key=c.join('');let v=M.get(key);if(v===undefined){v=shanten(c,nm);M.set(key,v)}return v};
+function tq(c,melds,left){
+ const nm=melds.length;let q=0;
  for(let k=0;k<34;k++){
   if(!near(c,k)||left[k]<=0)continue;
   c[k]++;
-  if(sh()==0){
+  if(shanten(c,nm)==0){
    let b=0;
-   for(let j=0;j<34;j++){if(!c[j])continue;c[j]--;if(sh()==0){const wk='w'+c.join('');let wt=M.get(wk);if(!wt){wt=waits(c,melds);M.set(wk,wt)}const w=wt.reduce((a,x)=>a+Math.max(0,left[x]-(x==k?1:0)),0);if(w>b)b=w}c[j]++}
+   for(let j=0;j<34;j++){if(!c[j])continue;c[j]--;if(shanten(c,nm)==0){const w=waits(c,melds).reduce((a,x)=>a+Math.max(0,left[x]-(x==k?1:0)),0);if(w>b)b=w}c[j]++}
    q+=left[k]*b;
   }
   c[k]--;
@@ -610,7 +610,7 @@ function aiDiscard(S,p){
  // むずかしい：1向聴なら、テンパイしたときの待ちの広さ（好形になりやすさ）まで見る
  if(lv>=2&&cand[0].sh==1){
   const top=cand.filter(x=>x.sh==1).slice(0,5);
-  const M=new Map();for(const x of top){c[x.k]--;x.q=tq(c,S.melds[p],left,M);c[x.k]++}
+  for(const x of top){c[x.k]--;x.q=tq(c,S.melds[p],left);c[x.k]++}
   top.sort((a,b)=>b.q-a.q||a.v-b.v);
   cand.splice(0,top.length,...top);
  }
