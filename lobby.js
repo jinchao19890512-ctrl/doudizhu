@@ -146,8 +146,8 @@ const wv=mk('div','ent-wait');wv.hidden=true;on.insertBefore(wv,tbs);
 const lob=document.getElementById('lob'),lobT=lob&&lob.textContent,lobS=t=>{if(lob){lob.textContent=t?'‹ '+t:lobT;lob.classList.toggle('ent-wt',!!t)}}; // 待つ間 1人で遊んでいるときは、上の「ロビー」に待ちの人数を出す（画面を覆わない）
 const realJoin=t=>{const b=tbs.querySelector(`[data-t="${t}"]`);if(!b)return;pass=1;try{b.disabled=false;b.click()}finally{pass=0}};
 function quit(){if(!W)return;const w=W;W=null;w.ref.off();w.mr.onDisconnect().cancel();w.mr.remove().catch(()=>{});wv.hidden=true;tbs.hidden=false;lobS()}
-function draw(m){
- const ps=Object.entries(m||{}).filter(([,x])=>x&&x.at).sort((a,b)=>a[1].at-b[1].at),host=ps.length&&ps[0][0]==W.me,rest=Math.max(0,W.n-ps.length);
+function draw(m,g=0){
+ const ps=Object.entries(m||{}).filter(([,x])=>x&&x.at&&x.at>g) /* 前の回で消し損ねた人を数えない（人数の数え方と同じ：点検役） */.sort((a,b)=>a[1].at-b[1].at),host=ps.length&&ps[0][0]==W.me,rest=Math.max(0,W.n-ps.length);
  W.host=host;
  wv.innerHTML=`<b>人がそろうのを待っています</b><ul>${ps.map(([u,x],i)=>`<li>${x.nm.replace(/[<>&"]/g,'')}${i==0?'（主催）':''}${u==W.me?'（あなた）':''}</li>`).join('')}</ul>`+
   `<p>${rest?`あと${rest}人そろうと始まります。`:'そろいました。始めます…'}${host?'':'主催の方が CPU を入れて始めることもできます。'}</p>`;
@@ -169,7 +169,7 @@ async function wait(t,n){
  ref.on('value',s=>{
   if(!W||W.ref!==ref)return;const v=s.val()||{};
   if(v.go&&v.go>=at){const host=W.host;quit();if(d.open)d.close();else N0(`人がそろいました。始まります`);setTimeout(()=>realJoin(t),host?0:1500);return} // 主催が先に座って配る
-  draw(v.m);
+  draw(v.m,v.go||0);
  });
 }
 tbs.addEventListener('click',e=>{
@@ -246,10 +246,10 @@ if(res){const back=mk('button','ent-back','結果に戻る');back.type='button';
   const at=[[W/2-w/2,m],[W/2-w/2,56],[W-w-m,H/2-h/2],[m,H/2-h/2],[W-w-m,H-h-m],[m,H-h-m],[W/2-w/2,H/2-h/2]];
   const busy=(x,y)=>[[x+2,y+2],[x+w-2,y+2],[x+2,y+h-2],[x+w-2,y+h-2],[x+w/2,y+h/2]].some(([px,py])=>document.elementsFromPoint(px,py).some(e=>e!==back&&!back.contains(e)&&(e.matches('button,a,input,select,img,canvas,svg,.cd,.tl')||[...e.childNodes].some(n=>n.nodeType==3&&n.data.trim()))));
   back.style.transform='none';const p=at.find(([x,y])=>!busy(x,y))||at[0];back.style.left=p[0]+'px';back.style.top=p[1]<H/3?`calc(${p[1]}px + env(safe-area-inset-top,0px))`:p[1]>H*2/3?`calc(${p[1]}px - env(safe-area-inset-bottom,0px))`:p[1]+'px'};
- const peek=on=>{document.body.classList.toggle('ent-peek',on);back.hidden=!on;if(on)requestAnimationFrame(place)};
+ const peek=on=>{if(!on&&!back.hidden)res.style.animation='none'; /* 場を見る から戻った時は、板の出る動きをやり直さない（闘地主は1.8秒見えなかった） */document.body.classList.toggle('ent-peek',on);back.hidden=!on;if(on)requestAnimationFrame(place)};
  addEventListener('resize',()=>{if(!back.hidden)place()});
  document.addEventListener('click',e=>{if(e.target.closest('#res #rv')||(e.target===res&&res.querySelector('#rv'))){e.stopImmediatePropagation();e.preventDefault();peek(true)}},true);
  back.onclick=()=>peek(false);
- new MutationObserver(ms=>{if(res.hidden||ms.some(m=>m.type=='childList'&&m.target===res))peek(false)}).observe(res,{childList:true,attributes:true,attributeFilter:['hidden']})} // 次の局で板が消えた・中身が次の結果に替わったら元に
+ new MutationObserver(ms=>{if(res.hidden||ms.some(m=>m.type=='childList'&&m.target===res)){peek(false);res.style.animation=''}}).observe(res,{childList:true,attributes:true,attributeFilter:['hidden']})} // 次の局で板が消えた・中身が次の結果に替わったら元に
 if(res){new MutationObserver(addTop).observe(res,{childList:true,attributes:true,attributeFilter:['hidden']});addTop()} // 読み直しで lobby.js より先に結果の板が出ている時も付ける
 })();
