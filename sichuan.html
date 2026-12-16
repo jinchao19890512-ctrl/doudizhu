@@ -692,7 +692,7 @@ function msgTxt(){
  else if(S.phase=='swap'){if(S.swp[ME])m='ほかの人を待っています…';else{m=`同じ色の3枚を${DIR[S.dir]}に渡します`;s='おすすめが浮いています。変えるなら牌をタップ'}}
  else if(S.phase=='que'){if(S.que[ME]>=0)m='ほかの人を待っています…';else{m='欠く色を選んでください';s=(ev?ev+'。':'')+'その色を全部捨てるまでアガれません。おすすめの色が光っています'}}
  else if(S.st=='claim'&&S.cl.op[ME]&&S.cl.an[ME]==null){m=`${nm(S.cl.from)}の <b>${tname(S.cl.id>>2)}</b>`;s=S.cl.op[ME].includes('hu')?'ロンできます（アガリ）':S.cl.op[ME].includes('kan')?'鳴きますか？（四川はチーがありません）':'ポンできます（鳴かないならスキップ）'}
- else if(S.turn==ME&&S.st=='act'){m=S.pon?'捨てる牌を選んでください':'あなたの番です';s=hasQ(cnt27(S.hands[ME]),S.que[ME])?'赤い線（欠く色）から捨てる':sel.length==1?'もう一度タップで捨てます':'捨てる牌をタップ'}
+ else if(S.turn==ME&&S.st=='act'){m=S.pon?'捨てる牌を選んでください':'あなたの番です';s=hasQ(cnt27(S.hands[ME]),S.que[ME])?'赤い線の牌から捨てる':sel.length==1?'もう一度タップで捨てます':'捨てる牌をタップ'}
  else if(S.won[ME])m='アガったので見ています';
  else if(S.turn>=0)m=`${nm(S.turn)}の番です`;
  return`<p>${m}<small>${s}</small></p>`;
