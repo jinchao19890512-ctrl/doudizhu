@@ -56,6 +56,7 @@
 #mrow{display:flex;align-items:center;justify-content:center;position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%)} /* 手本 PokerStars：自分は卓の縁の下の中央、札を名札に大きく重ねる */
 #mine{display:flex;align-items:center;gap:6px}
 #bh{position:absolute;right:10px;bottom:calc(100% + 6px);width:44px;height:44px;min-height:44px;min-width:0;border-radius:50%;padding:0;font-size:20px;z-index:4}#bs button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
+#res .why{text-align:center;font-size:15px;font-weight:700;margin:6px 0 2px}#res .pt{text-align:center;font-size:28px;font-weight:900;margin:2px 0;font-variant-numeric:tabular-nums}#res .pt small{font-size:14px}
 #bs button .tp{display:block;font-size:10px;font-weight:600;opacity:.85;line-height:1.15;margin-top:1px}#bs button.off{opacity:.35;box-shadow:none}
 #mine .av{width:40px;height:40px;font-size:17px}#mine .who{padding-right:14px} /* 札は名札の右の余白に重ねる（名前・持ちチップは隠さない） */
 #mine.fd{opacity:.5}
@@ -99,7 +100,7 @@
 /* 難易度：CPU の席ごとに選ぶ */
 .lvr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #0000000f}
 .lvr span{flex:1;font-weight:700}
-.lvr button.sm:not(.sel){background:#e8eff6;color:#1f5f9a}
+.lvr button.sm:not(.sel){background:#e8eff6;color:#1f5f9a}.lvr button.sm{min-height:44px;border-radius:22px} /* 押す目安 44px（点検、強さの板で 32px だった） */
 .lvd div{display:flex;flex-direction:column;padding:6px 2px;font-size:14px}.lvd span{font-size:13px;color:#4a5a64}
 </style>
 </head>
@@ -678,16 +679,19 @@ function drawRes(){
  if(!R||!R.sd||S.hideRes){el.hidden=true;return}
  el.hidden=false;
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;
- const n=R.net[ME],cls=n>0?'win':'lose',ps=R.pots.filter(x=>!x.u),back=R.pots.find(x=>x.u); // 一人しか積んでいない分は、受けてもらえなかった上乗せ
+ const n=R.net[ME],cls=n>0?'win':'lose',ps=R.pots.filter(x=>!x.u);
  const t=S.fold[ME]?'ハンド終了':n>0?'勝利！':R.win[ME]>0?'引き分け':'敗北…';
+ // 結果の板は8ゲーム共通の型：見出し＋理由の1行＋点＋下に「やめる」（lobby.js が入れる）と「次のハンド」
+ const hn=q=>hname(R.vals[q])+'（'+RL[Math.floor(R.vals[q]/65536)%16]+'）',w=ps[0].w,wn=w.map(nm).join('・')+'の'+hn(w[0]);
+ const why=S.fold[ME]?`あなたは降りました。${wn}の勝ち`:w.includes(ME)?(w.length>1?`${w.filter(q=>q!=ME).map(nm).join('・')}と同じ${hn(ME)}で引き分け`:`あなたの${hn(ME)}で勝ち`):R.win[ME]>0?`${wn}。サイドポットはあなたの${hn(ME)}で勝ち`:`${wn}に、あなたの${hn(ME)}が負け`;
  el.innerHTML=`<h2 class="${cls}">${t}</h2>
- <p class="sub">場：${S.board.map(c=>SU[c&3]+RL[c>>2]).join(' ')}</p>
- <table>${ps.map((x,i)=>`<tr><td>${ps.length>1?(i?'サイドポット'+(ps.length>2?i:''):'メインポット'):'ポット'} ${fmt(x.amt)}</td><td>${x.w.map(nm).join('・')}<br><small>${hname(x.v)}</small></td></tr>`).join('')}
- ${back?`<tr><td>誰も受けなかった分</td><td>${nm(back.w[0])}に戻る ${fmt(back.amt)}</td></tr>`:''}
- <tr class="tot"><td>あなた</td><td style="color:${n>0?'#d9661f':'#2554b8'}">${sgn(n)}</td></tr></table>
- <div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">次のハンド</button></div>`;
+ <p class="why">${why}</p>
+ <p class="pt" style="color:${n>0?'#d9661f':n<0?'#2554b8':'inherit'}">${n?sgn(n):'±0'}<small> チップ</small></p>
+ <div class="btns"><button class="go" id="rn">次のハンド</button></div>`;
 }
 // 自分が状態を変えたら go()：保存（卓なら送る）→ 描く → 次の手番を予約
+// 板の外を押したら板を隠して場を見せる（大富豪と同じ。次のハンドは下の列のボタンから）
+document.addEventListener('click',e=>{if(S&&S.phase=='over'&&S.res&&!S.hideRes&&!$('#res').hidden&&!e.target.closest('#res,dialog,button')){S.hideRes=1;render()}});
 function go(){run=1;clearTimeout(timer);if(ON)ON.T.push(S);else save();render();sched()}
 function sched(){
  clearTimeout(timer);
@@ -733,7 +737,6 @@ document.addEventListener('click',e=>{
  // 対局中（「対局に戻る」が出ている）なら「最初から1人で対局」：確かめてから本当に配り直す。そうでなければ1人用の続き
  if(b.id=='solo'){const mid=!$('#lbcr').hidden;if(mid&&!confirm('チップを 2,000 に戻して、最初から1人で対局しますか？'))return;saveName();closeLobby();leave();if(mid){S=newGame(loadLv());startHand(S)}else S=soloS();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
- if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rn'||b.id=='bn')return next();
  if(!S||S.turn!=ME||S.phase!='bet')return;
  if(b.dataset.q)return quick(b.dataset.q);
