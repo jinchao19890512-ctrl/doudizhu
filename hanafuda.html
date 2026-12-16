@@ -38,6 +38,7 @@ body #top button,body #top button.sm{min-height:44px}
 #fd .hf,#fd .dk{--w:var(--fw)}
 #fd .br{flex-basis:100%;height:0}#fd .cd.yk1,.pl .cd.yk1{position:relative;z-index:21;box-shadow:0 0 0 2px #ffd34d,0 0 14px #ffd34d}
 #fd .mg{display:flex}#fd .mg .cd+.cd{margin-left:calc(var(--fw)*-.45)}#fd .mg.op .cd+.cd{margin-left:6px} /* 取る札を2枚から選ぶときは束を開く */
+.who .dl{font-size:16px} /* マッコと同じ */
 .bnr{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;text-align:center;animation:bnr 1.2s ease-out both}
 .bnr b{display:block;font-size:56px;line-height:1.1;color:#ffd34d;-webkit-text-stroke:2px #5a2a00;text-shadow:0 4px 10px #000a;white-space:nowrap}.bnr small{display:block;font-size:16px;color:#fff;text-shadow:0 1px 4px #000}
 @keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}} /* マッコと同じ：真ん中・1.2秒・順に出す */
@@ -532,7 +533,7 @@ function fitCaps(el,n){
  el.style.setProperty('--ov',(n>g?Math.max(-pw*.8,Math.min(-pw*.45,(W-g*pw-(g-1)*8-4)/(n-g)-pw)):0)+'px');
 }
 function who(p){
- return`<div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span>${S.oya==p?'<span class="role ld">親</span>':''}${S.koi[p]?`<span class="kk">こいこい${S.koi[p]>1?'×'+S.koi[p]:''}</span>`:''}<span class="sc">${S.score[p]}点</span></div>`;
+ return`<div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span>${S.oya==p?'<span class="role ld">親</span>':''}${S.koi[p]?`<span class="kk">こいこい${S.koi[p]>1?'×'+S.koi[p]:''}</span>`:''}<span class="sc">${S.score[p]}点</span>${S.phase=='over'&&S.res&&S.res.w>=0&&S.res.k?`<b class="dl ${S.res.w==p?'plus':'minus'}">${sgn(S.res.w==p?S.res.tot:-S.res.tot)}</b>`:''}</div>`; // 結果の後、点の増減を顔の横にも（マッコの .dl と同じ）
 }
 const cpus=()=>[0,1].filter(p=>!human(p));
 const lvName=v=>typeof v=='string'?v.slice(2)+'（CPU）':LV[v]??LV[1];
