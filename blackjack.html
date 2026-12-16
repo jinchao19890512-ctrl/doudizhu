@@ -68,7 +68,7 @@
 #bs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #bs button{flex:1 1 28%;max-width:170px;padding:0 6px}
 #bs button.ar{background:linear-gradient(#ef7a72,#c0392b);color:#fff}#bs button.ao{background:linear-gradient(#ffc24a,#e8892a);color:#3a1d00}#bs button.ab{background:linear-gradient(#7fb8ff,#2f6fd8);color:#fff}#bs button.ag{background:linear-gradient(#86dc8f,#2f9a42);color:#fff}
-#bh{position:absolute;right:10px;bottom:calc(100% + 6px);width:44px;height:44px;min-height:44px;min-width:0;max-width:44px;flex:none;border-radius:50%;padding:0;font-size:20px;z-index:4}
+#bh{position:absolute;right:10px;bottom:calc(100% + 6px);max-width:48px;flex:none;z-index:4} /* 見た目は共通の button.ent-hint（lobby.js） */
 :root{--bf:15px} /* 布のルールの字。分けた手・7枚の手でも席にかからない最大 */
 #band{position:absolute;left:50%;top:calc(var(--dw,50px)*1.42 + 44px);transform:translateX(-50%);text-align:center;color:#ffffffc0;font-weight:900;font-size:var(--bf,16px);line-height:1.3;white-space:nowrap;pointer-events:none;border-top:2px solid #e8c25a80;border-bottom:2px solid #e8c25a80;padding:1px 8px}#band small{display:block;font-size:calc(var(--bf,16px)*.75);font-weight:700}
 #bs.row button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:8px;min-height:56px;line-height:1.1}#bs.row .ic{font-style:normal;font-size:18px;line-height:20px;height:20px}
@@ -461,7 +461,7 @@ function hands(p,big){
  }).join('');
 }
 // バストした手：見えてから 2.5 秒で片付ける（手本 Blackjackist は2〜4秒）。見た時刻はこの端末で数える
-const BT={};let WK=null;
+const BT={},BG={};let WK=null;
 function gone(p,k){const h=S.hands[p][k];if(!h||!h.bust)return false;const key=`${S.hand}-${p}-${k}`;if(!BT[key]){BT[key]=Date.now();setTimeout(render,2550)}return Date.now()-BT[key]>=2500}
 // 席の名前の所：番の途中は直前の操作（手本の HIT・STAND）。手が全部片付いたら名前に戻す
 const nmOrAct=p=>{const a=S.sa&&S.sa[p];return a&&(S.phase=='play'||S.phase=='dealer')&&S.hands[p].some((h,k)=>!gone(p,k))?`<b class="sa">${ACT[a]}</b>`:nm(p)};
@@ -508,8 +508,7 @@ function render(){
  }else if(ph=='ins'){msg='ディーラーの表が A です';sub=!(me&&S.ins[ME]==null)?'ほかの人を待っています':isBJ(S.hands[ME][0].c)?'イーブンマネー：今 1：1 で勝ちを確定できます（しなければ 3：2、ディーラーも BJ なら引き分け）':(land?`インシュランス：半分（${fmt(S.bet[ME]/2)}）を出す<br>ディーラーが BJ なら 2：1`:`インシュランス：賭けの半分（${fmt(S.bet[ME]/2)}）を出し、ディーラーがブラックジャックなら 2：1 で払われます`)}
  else if(ph=='play'){
   msg=S.tp==ME?'あなたの番です':`${nm(S.tp)}が考えています…`;
-  if(S.tp==ME&&HINT&&HINT.k==hkey())sub='ヒント：'+HINT.t;
-  else if(S.ins[ME]&&!S.la)sub='インシュランスは外れました（ディーラーはブラックジャックではありません）';
+  if(S.ins[ME]&&!S.la)sub='インシュランスは外れました（ディーラーはブラックジャックではありません）';
   else if(S.tp==ME&&S.hand<=3){const L=legal(S,ME);sub='ヒット＝もう1枚引く<br>スタンド＝ここで止める'+(L.dbl?'<br>ダブル＝2倍賭けて1枚引く':'')+(L.split?'<br>スプリット＝2つの手に分ける':'')+(L.sur?'<br>サレンダー＝半額で降りる':'')}
  if(PRAC&&S.tp==ME&&!(HINT&&HINT.k==hkey())){const bt=bustTx(S.hands[ME][S.th].c);if(bt)sub=(sub?sub+'<br>':'')+'練習：'+bt}
  }else if(ph=='dealer'){msg='ディーラーの番です';sub=S.rev?'16 以下は引き、17 以上で止まります':''}
@@ -524,7 +523,7 @@ function render(){
   if(me&&PRAC){const v=pst();sub+='<br>練習：'+(PM||`基本戦略どおり（今日 ${v.ok}／${v.n}）`)}
  }
  const myt=Date.now()>=dealT&&(ph=='ins'&&me&&S.ins[ME]==null||ph=='play'&&S.tp==ME);
- if(PM&&(ph=='play'||ph=='dealer')&&!(S.tp==ME&&HINT&&HINT.k==hkey()))sub='練習：'+(land?PM.replace(/あなた |ディーラー /g,''):PM);$('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;$('#hbx').innerHTML=myt?'<button id="bh" aria-label="ヒント">💡</button>':''; // 手本と同じく、ボタンの列の右上に電球
+ if(PM&&(ph=='play'||ph=='dealer')&&!(S.tp==ME&&HINT&&HINT.k==hkey()))sub='練習：'+(land?PM.replace(/あなた |ディーラー /g,''):PM);$('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;$('#hbx').innerHTML=myt?'<button id="bh" class="ent-hint" aria-label="ヒント">💡</button>':''; // 手本と同じく、ボタンの列の右上に電球
  // 自分
  const net=R&&me?R.net[ME]:0;
  $('#mine').className=(S.tp==ME?'on':'')+(MH.length>2?' nar':''); // 手が3つ以上なら名前をアイコンの下に置き、名前が札に隠れないようにする
@@ -532,6 +531,8 @@ function render(){
  // 勝った人へディーラーからチップが飛ぶ（ポーカーと同じ演出。結果が出た1回だけ）
  if(ph=='over'&&R&&R.k!=WK&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=$('#dealer').getBoundingClientRect();ALL.filter(q=>R.win[q]>0).forEach(q=>{const t=$('.av.c'+q);if(!t)return;const tr=t.getBoundingClientRect(),c=document.createElement('div');c.innerHTML=bigChip(R.win[q]);c.style.cssText=`position:fixed;left:${r.left+r.width/2-25}px;top:${r.top+r.height/2-25}px;z-index:6;pointer-events:none;transition:transform .6s ease-in .4s,opacity .3s ease-in .9s`;document.body.appendChild(c);requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform=`translate(${tr.left+tr.width/2-r.left-r.width/2}px,${tr.top+tr.height/2-r.top-r.height/2}px)`;c.style.opacity=0}));setTimeout(()=>c.remove(),1500)})}
  WK=ph=='over'&&R?R.k:null;
+ // 自分の手のブラックジャック・バーストは、8ゲーム共通の大きな文字（HUB.big、マッコの形）で1回だけ。配る・引く札の動きの後に
+ if(me&&S.hands[ME])S.hands[ME].forEach((h,k)=>{const e=h.bust?'b':isBJ(h.c)&&S.hands[ME].length==1?'j':'';if(!e)return;const key=`${S.hand}-${k}-${e}`;if(BG[key])return;BG[key]=1;HUB.big(e=='b'?'バースト':'ブラックジャック！',e=='b'?tot(h.c).t+'':'3：2',Math.max(400,dealT-Date.now()+200))});
  $('#my').innerHTML=me&&S.hands[ME].length?hands(ME,1):me&&S.bet[ME]?bigChip(S.bet[ME]):me&&ph=='bet'&&Math.min(BET,MAXB,S.chips[ME])>=MINB?bigChip(Math.min(BET,MAXB,S.chips[ME])):''; // 賭ける前も今の賭け額を席に積んで見せる
  seen0=1;drawCtl();
 }
@@ -540,7 +541,7 @@ function drawCtl(){
  const el=$('#ctl'),me=S.act[ME],ph=S.phase;
  clearTimeout(dct);if(ph!='bet'&&Date.now()<dealT){el.innerHTML='<p class="wait">配っています…</p>';dct=setTimeout(()=>S&&render(),dealT-Date.now());return} // 配り終えてから操作を出す
  const hb=a=>HINT&&HINT.k==hkey()&&HINT.a==a?' hint':'';
- if(ph=='over'){el.innerHTML='<div id="bs"><button id="btop">やめる</button><button class="go" id="bn">次のハンド</button></div>';return} // ほかのゲームの結果の板と同じく、やめてトップへ
+ if(ph=='over'){el.innerHTML='';return} // 結果のボタンは出さない（自動で次のハンドへ。やめるのは左上の ‹）
  if(ph=='bet'&&me&&!S.bet[ME]){
   const b=Math.min(BET,MAXB,S.chips[ME]);
   el.innerHTML=`<div id="cbs">${[[10,'w'],[50,'r'],[100,'b'],[500,'v']].map(([v,c])=>`<button class="ch ${c}" data-b="${v}" aria-label="${v} 足す">${v}</button>`).join('')}</div>
@@ -563,11 +564,11 @@ function drawCtl(){
 function bustP(cs){const{t,soft}=tot(cs);if(soft||t<12)return 0;const u=S.shoe.concat(S.rev?[]:S.dl.slice(1));if(!u.length)return 0;return Math.round(u.filter(c=>t+(val(c)==11?1:val(c))>21).length/u.length*100)}
 const bustTx=cs=>{const p=bustP(cs);return p?`ヒットでバーストする確率 ${p}%`:''};
 function hint(){
- if(S.phase=='ins'){HINT={k:hkey(),a:'n',t:'入らない（基本戦略ではインシュランスは損です）'};return render()}
+ if(S.phase=='ins'){HINT={k:hkey(),a:'n'};HUB.hint('入らない（基本戦略ではインシュランスは損です）');return render()}
  const L=legal(S,ME);if(!L)return;
  const h=S.hands[ME][S.th],a=basic(h.c,S.dl[0],L),c=chart(h.c,S.dl[0],L);
  const why={D:'（ダブルできないのでヒット）',X:'（ダブルできないのでスタンド）',R:'（サレンダーできないのでヒット）'}[c];
- HINT={k:hkey(),a,t:ACT[a]+(a!={D:'d',X:'d',R:'r'}[c]&&why?why:'')+`　あなた ${ttx(h.c)} 対 ディーラー ${val(S.dl[0])==11?'A':val(S.dl[0])}`+(bustTx(h.c)?'<br>'+bustTx(h.c):'')};
+ HINT={k:hkey(),a,t:ACT[a]+(a!={D:'d',X:'d',R:'r'}[c]&&why?why:'')+`　あなた ${ttx(h.c)} 対 ディーラー ${val(S.dl[0])==11?'A':val(S.dl[0])}`+(bustTx(h.c)?'・'+bustTx(h.c):'')};HUB.hint(HINT.t);
  render();
 }
 // 自分の操作 f を状態にかける。卓で同時に書いて負けたときは送り直さない（net.js が押した人に「もう一度」と知らせる。新しい局面ではその操作が出せないことがある）
@@ -582,7 +583,7 @@ function sched(){
  if(ph=='ins'){if(ALL.some(p=>cpu(p)&&S.ins[p]==null))timer=setTimeout(()=>{for(const p of ALL)if(S.phase=='ins'&&cpu(p)&&S.ins[p]==null)insure(S,p,cpuIns(S,p,lvU(p)));go()},Math.max(700,dealT-Date.now()+300));return}
  if(ph=='play'&&cpu(S.tp))timer=setTimeout(()=>{const p=S.tp;if(S.phase=='play'&&cpu(p)){act(S,p,cpuAct(S,p,lvU(p)));go()}},Math.max(1500,dealT-Date.now()+600)); // 手本（Blackjackist）：番から約1.5秒で操作
  if(ph=='dealer')timer=setTimeout(()=>{dealerStep(S);go()},900);
- if(ph=='over'&&ON)timer=setTimeout(next,8000);
+ if(ph=='over')timer=setTimeout(next,3500); // ポーカーと同じ（指示役の決め）：1ハンドごとの結果の板は出さず、卓の上の1行とチップが飛ぶのを見せて約3.5秒で次のハンドの賭けへ
 }
 function next(){if(S.phase!='over')return;startHand(S,actArr());HINT=null;PM=null;go()}
 // 卓の状態が届いた（版が古いものは捨てる。force は自分の書き込みが負けたとき）
@@ -619,9 +620,7 @@ document.addEventListener('click',e=>{
   const mid=!$('#lbcr').hidden,f=()=>{saveName();closeLobby();leave();if(mid){S=newGame(loadLv(),loadNc());startHand(S,actArr())}else if(S.v)resume();go()};
   return mid?HUB.ask('今の対局をやめて、チップを 1,000 に戻して最初から1人で対局しますか？','最初から','続ける').then(ok=>{if(ok)f()}):f()}
  if(b.dataset.t)return join(+b.dataset.t);
- if(b.id=='bn')return next();
  if(b.dataset.b){BET=Math.min(MAXB,S.chips[ME],(BET||0)+ +b.dataset.b);BET-=BET%10;return render()}
- if(b.id=='btop'){HUB.ask('この局をやめてトップへ戻りますか？','やめる','続ける').then(ok=>{if(ok)location.href='./'});return} // 8ゲーム共通の結果の板（左に「やめる」、確かめてから）
  if(b.id=='bclr'){BET=0;return render()}
  if(b.id=='bx2'){BET=Math.min(MAXB,S.chips[ME],BET*2);return render()}
  if(b.id=='bdeal'){try{localStorage.setItem('bj-bet',BET)}catch(e){}if(S.phase=='bet'&&S.act[ME]&&!S.bet[ME])mimRec('bet',BET,{b:BET,nb:1});const b=BET;return mine(S=>placeBet(S,ME,b))}
