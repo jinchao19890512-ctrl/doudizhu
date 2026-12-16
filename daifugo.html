@@ -14,13 +14,16 @@
 <link rel="stylesheet" href="common.css">
 <style>
 #top{flex-wrap:nowrap}
-#table{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto minmax(0,1fr) auto;
- grid-template-areas:"o3 o2 o1" "in in in" "fz fz fz" "ms ms ms";padding:4px 8px;gap:4px;position:relative;min-height:0}
+#table{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto minmax(0,1fr) auto;
+ grid-template-areas:"o3 o2 o1" "in in in" "kp kp kp" "fz fz fz" "ms ms ms";padding:4px 8px;gap:4px;position:relative;min-height:0}
 .opp{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .opp .who{align-items:center}
 .who .l2{display:flex;gap:5px;align-items:baseline;white-space:nowrap} /* 闘地主どおり名札は2行：名前／身分と点 */
 #o1{grid-area:o1}#o2{grid-area:o2}#o3{grid-area:o3}
 #info{grid-area:in;justify-self:center}
+/* 残り札（闘地主の記牌器と同じ形）：まだ出ていない札のうち、自分の手札を除いた枚数 */
+#kp{grid-area:kp;justify-self:center;display:flex;background:#000a;border-radius:8px;padding:2px 4px;gap:1px}#kp[hidden]{display:none}
+#kp div{display:flex;flex-direction:column;align-items:center;width:clamp(20px,5.6vw,26px);line-height:1.05}#kp i{font-style:normal;font-size:10px;color:var(--mut)}#kp b{font-size:14px;font-variant-numeric:tabular-nums}#kp .z b{color:#ffffff55}#kp .hi b{color:#ffd34d}
 #info .rv{color:#ff8a7a}
 .bz{min-height:30px;display:flex;align-items:center;justify-content:center}
 body .bz .bub{background:#ffd34d;color:#3a1d00;border-radius:3px;font-size:13px;padding:2px 12px;letter-spacing:.1em;box-shadow:0 1px 0 #a8801f} /* 手本：名前の近くの黄色の「PASS」札（字は日本向けに「パス」） */
@@ -95,15 +98,15 @@ body #res button.lk{align-self:flex-start;background:none;box-shadow:none;border
 @media (orientation:landscape) and (max-height:560px){
  #top{position:absolute;top:0;right:58px;padding-top:4px} /* 左上・右上の 50×50 は共通の「‹」「≡」の場所（hub-ui 3dbf2bb） */
  #top h1{display:none}
- #info{position:absolute;top:8px;left:58px}
- #table{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"o3 o2 o1" "o3 fz o1" "ms ms ms";padding:4px 16px 0;gap:2px}
+ #info{position:absolute;top:56px;left:8px} /* 上の角は両隣の席なので、回の表示は「‹」の下 */
+ #table{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"o3 o2 o1" "kp kp kp" "fz fz fz" "ms ms ms";padding:4px 16px 0;gap:2px}
  #o2{flex-direction:row;gap:4px}
  #fz{min-width:232px} /* 場は4枚出しても読める幅を取る */
  @media (max-width:960px){#o2{margin-left:-90px}} /* 狭い横画面は右上のボタンが向かいの名前を隠すので左に寄せる */
  #o2 .who{align-items:flex-start;text-align:left;padding-left:16px}
- #o1,#o3{align-self:start}
- #o1{padding-top:56px}
- #o3{padding-top:52px} /* 左上の「‹」（50×50）と回・革命の表示の下から */
+ #o1,#o3{align-self:start;flex-direction:row;gap:14px;padding-top:2px} /* 闘地主どおり両隣は上の角（‹・≡ の横） */
+ #o3{justify-self:start;margin-left:42px}#o3 .who{align-items:flex-start;text-align:left}
+ #o1{justify-self:end;margin-right:42px;flex-direction:row-reverse}#o1 .who{align-items:flex-end;text-align:right}
  .bz{min-height:26px}
  #ms p{font-size:13px}
  #felt::before{top:4%;bottom:24%}
@@ -112,12 +115,13 @@ body #res button.lk{align-self:flex-start;background:none;box-shadow:none;border
 </head>
 <body>
 <div id="felt">
- <div id="top"><h1>大富豪</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">配り直す</button><button class="sm" id="lvb"></button><button class="sm" id="rules">ルール</button></div>
+ <div id="top"><h1>大富豪</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">配り直す</button><button class="sm" id="lvb"></button><button class="sm" id="kpb">残り札</button><button class="sm" id="rules">ルール</button></div>
  <main id="table">
   <section class="opp" id="o3"></section>
   <section class="opp" id="o2"></section>
   <section class="opp" id="o1"></section>
   <div class="chip" id="info"></div>
+  <div id="kp" aria-label="残り札（ほかの人の手にある枚数）" hidden></div>
   <div id="fz"><div id="fc"></div><div id="lk"></div><div id="rvk"></div><div id="fl"></div><div id="xb" hidden></div></div>
   <div id="ms"></div>
  </main>
@@ -139,7 +143,9 @@ body #res button.lk{align-self:flex-start;background:none;box-shadow:none;border
  <p>最初の人（セットの1ゲーム目は♦3を持つ人。♦3が抜かれていたら次に弱い札を持つ人。2ゲーム目からは大貧民）が好きな形で出します。次の人からは、場と<b>同じ形・同じ枚数</b>で、より強い札を出すか「パス」します。<b>一度パスすると、その場が流れるまで出せません。</b></p>
  <p>自分以外の全員が続けてパスしたら<b>場が流れ</b>、最後に出した人が好きな形で出し直します（その人がもう上がっていたら、次の人から）。</p>
  <div id="exl"></div>
- <h3>ジョーカー</h3>
+ <h3>残り札</h3>
+<p>上の「残り札」を押すと、まだ出ていない札のうち、ほかの人の手にある枚数を数字ごとに出します（あなたの手札は数えません）。もう一度押すと隠れます。</p>
+<h3>ジョーカー</h3>
  <p>1枚で出すと、どの1枚にも勝ちます（ジョーカーにジョーカーは重ねられません）。ほかの札と組むと、どの数字・マークの代わりにもなります（例：7・7・ジョーカー＝7が3枚）。階段では2の上（革命中は3の上）にも置けます。</p>
  <p><b>ジョーカー2枚の組</b>は最も強い2枚組です。<b>誰も返せない手</b>（ジョーカー2枚の組・同じ数字4枚＋ジョーカー2枚の6枚・ジョーカーを2の上に置いた階段）を出すと、そこで場が流れ、出した人からもう一度出せます。</p>
  <h3>特別なきまり</h3>
@@ -528,7 +534,8 @@ function render(){
  {if(revSeen&&revSeen.r==S.rnd&&revSeen.v!=S.rev&&S.out.length)fx(S.rev?'革命':'革命返し');revSeen={r:S.rnd,v:S.rev}} // 卓の相手の手でも出るように、描くときに変わったかで見る
  if(msgSeen!==undefined&&S.msg!==msgSeen&&!/革命/.test(S.msg||'')){const m=(S.msg||'').match(/8切り|しばり|都落ち/);if(m)fx(m[0])} msgSeen=S.msg; // 手本（大富豪マスター）はローカルルールが起きると大きな文字を出す
  $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span><span class="l2">${role(ME)}<span class="sc">${S.score[ME]}点</span>${dl(ME)}</span></div>${S.shown[ME]?bub(ME):''}`;
- $('#info').innerHTML=`第${S.rnd}ゲーム／4`; // しばりは手本どおり場の右下（#lk）だけに出す
+ $('#info').innerHTML=`第${S.rnd}ゲーム／4`;
+ {const c=Array(14).fill(0);for(const x of S.out.concat(S.hands[ME]))c[isJ(x)?13:rk(x)]++;$('#kp').innerHTML=[13,12,11,10,9,8,7,6,5,4,3,2,1,0].map(r=>{const v=(r==13?2:4)-c[r];return`<div class="${v?(r>=11||v==4?'hi':''):'z'}"><i>${r==13?'JK':RN[r]}</i><b>${v}</b></div>`}).join('')} // 残り札：ジョーカー・2・A から // しばりは手本どおり場の右下（#lk）だけに出す
  drawField();
  const me=ME;
  let turnTxt='';
@@ -539,10 +546,12 @@ function render(){
  const msg=S.phase=='over'&&S.res?`あなたは${TT[place(me)]}${place(me)<=1?'！':'です'}`:S.msg||gx;
  const xc=S.phase=='xchg';$('#xb').hidden=!xc;
  if(xc){$('#xb').innerHTML=`<b>カード交換</b><p>${turnTxt}</p>${S.turn==me?`<p class="n">${S.sel.length}/${nBack(S,me)}</p>`:''}`;turnTxt=''} // 交換の知らせは帯に出し、下の文と二重にしない
- $('#ms').innerHTML=`<p>${S.phase=='play'&&S.turn==me&&!S.fin.includes(me)?turnTxt:msg||turnTxt}</p>`; // 見直し役 A2：真ん中の文は1行（交換でもらった札は交換の帯、ボタンの意味はヒントで出す）
+ if(S.turn!=me||S.phase!='play')tip='';
+ $('#ms').innerHTML=`<p>${S.phase=='play'&&S.turn==me&&!S.fin.includes(me)?tip||turnTxt:msg||turnTxt}</p>`; // 見直し役 A2：真ん中の文は1行（交換でもらった札は交換の帯、ボタンの意味はヒントで出す）
  drawAct();drawHand();drawRes();
 }
-let fkey=null,fseen=null,fpv=null; // fseen：最後に描いた場（大きさの直しで描き直しても飛ばさない）、fpv：下に重ねる前の札
+let fkey=null,fseen=null,fpv=null;
+let tip=''; // 自分の番で、自分の操作に答える一言（ヒント・出せない理由）。番が移ると消す // fseen：最後に描いた場（大きさの直しで描き直しても飛ばさない）、fpv：下に重ねる前の札
 function drawField(){
  const F=S.fld,el=$('#fz'),key=F?F.cs.join()+(F.dead?'d':''):'';
  el.classList.toggle('dead',!!(F&&F.dead));
@@ -678,19 +687,19 @@ function rec(cs){
 let fw=''; // 反則上がりの確かめ（同じ札でもう一度押せば出す）
 function tryPlay(){
  const tg=S.last?S.last.k:null;
- if(!S.sel.length){S.msg='出す札を選んでください';return render()}
- if(!kinds(S.sel).length){S.msg='その組み合わせは出せません';return render()}
- if(!pick(S.sel,tg,S.rev)){S.msg=`場（${kname(tg,S.last.cs)}）より強い、同じ形・同じ枚数を出してください`;return render()}
- if(S.sel.length==S.hands[ME].length&&foul(S.sel,S.rev)&&fw!=S.sel.join()){fw=S.sel.join();S.msg='この札で上がると反則上がり（最下位）になります。それでも出すなら、もう一度「出す」';return render()}
+ if(!S.sel.length){tip='出す札を選んでください。'+(tg?need(tg,S.last.cs):'場が空なので好きな形で出せます');return render()}
+ if(!kinds(S.sel).length){tip='その組み合わせは出せません（同じ数字の組か、同じマークで3枚以上続く階段）';return render()}
+ if(!pick(S.sel,tg,S.rev)){tip=tg.n!=S.sel.length?`場は${tg.n}枚なので、${tg.n}枚で出してください（今${S.sel.length}枚）`:`出せません。場（${kname(tg,S.last.cs)}）：${need(tg,S.last.cs)}`;return render()} // 何が足りないかを具体的に（闘地主と同じ）
+ if(S.sel.length==S.hands[ME].length&&foul(S.sel,S.rev)&&fw!=S.sel.join()){fw=S.sel.join();tip='この札で上がると反則上がり（最下位）になります。それでも出すなら、もう一度「出す」';return render()}
  const cs=S.sel;S.sel=[];fw='';rec(cs);playStep(ME,cs);
 }
 function hint(){
  const tg=S.last?S.last.k:null,h=S.hands[ME],opts=gen(h,tg,S.rev);
- if(!opts.length){S.msg='出せる札がありません';return render()}
+ if(!opts.length){tip='出せる札がありません。「パス」を押してください';return render()}
  const sc=o=>{const k=pick(o,tg,S.rev);return val(h.filter(x=>!o.includes(x)),S.rev^(isRev(k)?1:0))+str(k,S.rev)*.9+(o.some(isJ)?20:0)};
  const ss=new Map(opts.map(o=>[o,sc(o)]));opts.sort((a,b)=>ss.get(a)-ss.get(b));
  hintI=(hintI+1)%opts.length;S.sel=opts[hintI].slice();
- S.msg=`ヒント ${hintI+1}／${opts.length}：${kname(pick(S.sel,tg,S.rev),S.sel)}（${hintI?`${hintI+1}番目によい出し方`:'出したあとの手札が一番よくなる出し方'}${tg?'':'。場が空なので何でも出せます'}）`;render();
+ tip=`ヒント ${hintI+1}／${opts.length}：${kname(pick(S.sel,tg,S.rev),S.sel)}（${hintI?`${hintI+1}番目によい出し方`:'出したあとの手札が一番よくなる出し方'}${tg?'':'。場が空なので何でも出せます'}）`;render();
 }
 document.addEventListener('click',e=>{
  if(!S&&!e.target.closest('dialog,#lob,#rules,#kpb'))return; // 卓に座って最初の状態が届くまで、盤のボタン・札は押せない
@@ -698,6 +707,7 @@ document.addEventListener('click',e=>{
  if((b.id=='solo'||b.id=='lbc'||b.dataset.t)&&!PRE[CD+'!']){if(b.disabled)return;const t=b.innerHTML;b.disabled=true;b.textContent='札の絵を読み込み中…';preCards(CD).then(()=>{b.disabled=false;b.innerHTML=t;b.click()});return} // 絵が揃うまで配らない
  if(b.dataset.sk!=null){setSkin(b.dataset.sk);fkey=null;return S&&render()}
  if(b.id=='rules')return $('#dr').showModal();
+ if(b.id=='kpb'){const k=$('#kp');k.hidden=!k.hidden;b.classList.toggle('sel',!k.hidden);try{localStorage.setItem('dfg-kp',k.hidden?'':'1')}catch(e){}return}
  if(b.id=='lvb'){drawLv();return $('#dl').showModal()}
  if(b.id=='dlc')return $('#dl').close();
  if(b.dataset.lv!=null){if(!S.lvs)S.lvs=[0,1,2,3].map(p=>lvOf(S,p));S.lvs[+b.dataset.p]=/^[0-3]$/.test(b.dataset.lv)?+b.dataset.lv:b.dataset.lv;try{localStorage.setItem('dfg-lvs',JSON.stringify(S.lvs))}catch(e){}drawLv();return go()}
@@ -714,7 +724,7 @@ document.addEventListener('click',e=>{
  if(b.id=='br'){S.hideRes=0;return render()}
  if(b.id=='rf'){S.fv=1;return render()}
  if(b.id=='rn')return next();
- if(b.id=='bc'){S.sel=[];hintI=-1;if(/の番です。自分/.test(S.msg))S.msg='';return render()} // 選んだ札を全部外す（定番の大富豪マスターと同じ。相手の番でも）
+ if(b.id=='bc'){S.sel=[];hintI=-1;tip='';if(/の番です。自分/.test(S.msg))S.msg='';return render()} // 選んだ札を全部外す（定番の大富豪マスターと同じ。相手の番でも）
  if(b.dataset.why){S.msg=why();return render()} // 相手の番に押したら理由を出す
  if(S.turn!=ME)return;
  if(b.id=='bx'){if(S.phase!='xchg')return;const k=nBack(S,ME),n=S.sel.length;if(n==k)return backStep(ME,S.sel.slice());const t=n<k?`返す札をあと${k-n}枚選んでください（今${n}枚）`:`選びすぎです。${k}枚にしてください（今${n}枚）`;if(window.HUB&&HUB.why)return HUB.why(t);S.msg=t;return render()} // 押せないときも理由を出す
@@ -801,6 +811,7 @@ async function join(t){
  if(o.pd)recv(...o.pd);
 }
 window.claude?.hot?.snapshot?.(()=>S);
+try{if(localStorage.getItem('dfg-kp')){$('#kp').hidden=false;$('#kpb').classList.add('sel')}}catch(e){}
 const start=d=>{if(d&&d.hands&&d.hands.length==4){S=d;S.sel=S.sel||[];if(S.phase=='over')deal(S.score,S.nt,S.rnd,S.bl);go()}else{S=loadSt();resum=!!S&&S.phase!='over';if(!S)deal();render();lobby()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
