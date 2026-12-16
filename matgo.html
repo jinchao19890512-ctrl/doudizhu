@@ -60,6 +60,7 @@
 @media(max-width:420px){.exr{grid-template-columns:1fr}}
 #res table td:first-child{font-size:13px}
 #mul{display:none}
+.chg{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:30;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 18px;border-radius:16px;background:#000c;color:#fff;text-align:center;pointer-events:none;animation:in .3s ease-out}.chg .ex .cd{--w:min(64px,16vw);margin-left:4px}.chg b{font-size:40px;color:#ffd34d;-webkit-text-stroke:1px #5a2a00}.chg span{font-size:15px;font-weight:700}
 .bnr{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;text-align:center;animation:bnr 1.2s ease-out both}
 .bnr b{display:block;font-size:56px;line-height:1.1;color:#ffd34d;-webkit-text-stroke:2px #5a2a00;text-shadow:0 4px 10px #000a}.bnr small{display:block;font-size:16px;color:#fff;text-shadow:0 1px 4px #000}
 @keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
@@ -611,6 +612,10 @@ function drawRes(){
  if(R)window.RANK&&RANK.done('matgo',myName(),{on:!!ON&&seats.some((x,i)=>x&&i!=ME),win:R.w==ME,p:R.w<0?0:R.w==ME?R.pay:-R.pay,id:R.k},S);else window.RANK&&RANK.live('matgo',myName(),!!ON&&seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）
  if(!R||S.hideRes||fcWait()){el.hidden=true;return}
  if(Date.now()<animUntil){el.hidden=true;clearTimeout(drawRes.t);drawRes.t=setTimeout(drawRes,animUntil-Date.now()+600);return} // 最後の手の動きを見せてから結果を出す
+ if(R.rows&&R.rows[0]&&/^총통/.test(R.rows[0][0])&&drawRes.cs!==R.k){ // 総統：4枚を場の真ん中に大きく開いて3秒見せてから結果の板（신맞고と同じ）
+  drawRes.cs=R.k;el.hidden=true;const m=cntM(S.hands[R.w]).indexOf(4),d=document.createElement('div');d.className='chg';
+  d.innerHTML=`<div class="ex">${S.hands[R.w].filter(c=>mo(c)==m).map(c=>card(c)).join('')}</div><b>총통</b><span>${R.w==ME?'あなた':nm(R.w)}の手に${m+1}月の札4枚。${R.w==ME?'あなた':nm(R.w)}の勝ち ＋${R.pay}点</span>`;
+  document.body.appendChild(d);setTimeout(()=>{d.remove();drawRes()},3000);return}
  el.hidden=false;
  const k=JSON.stringify([R.w,R.pay,S.score]);if(el.dataset.k==k)return;el.dataset.k=k;
  if(R.w<0){el.innerHTML=`<h2>流れ（나가리）</h2><p class="sub">誰も上がらないまま札がなくなりました。次の局は点が${Math.min(S.nag*2,8)}倍です</p><div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">次の局</button></div>`;return}
