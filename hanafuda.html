@@ -29,7 +29,7 @@ body #top button,body #top button.sm{min-height:44px}
 .cd.hf.can::before{content:"";position:absolute;inset:-6px} /* 場の札が小さいとき（横画面で枚数が多い）も、取れる札は押す所を44px以上に */
 .cd.hf.nw{box-shadow:0 0 0 2px #ffffffcc,0 2px 4px #0007}
 #tip{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:#000d;color:#fff;font-weight:800;font-size:15px;padding:10px 16px;border-radius:14px;pointer-events:none;max-width:86vw;text-align:center;transition:opacity .3s}#tip.off{opacity:0}
-.pr{display:flex;pointer-events:none}.pr .cd+.cd{margin-left:calc(var(--fw)*-.5)}.cd.hf.tk{box-shadow:0 0 0 3px #ffd34d,0 0 18px #ffd34dcc}
+.pr{display:flex;pointer-events:none}.pr .cd+.cd{margin-left:calc(var(--fw)*-.5)}
 .cd.hf.up{box-shadow:0 0 0 3px var(--acc),0 8px 14px #0006}#fd .cd.up{transform:none} /* 場は overflow:hidden。めくった札を持ち上げると上の段で切れるので、枠だけで示す */
 .cd.hf.mt::after{content:"";position:absolute;left:25%;right:25%;bottom:-7px;height:4px;border-radius:2px;background:#ffd34d}
 .bk.hb{width:var(--w);height:calc(var(--w)*1.64)}
@@ -256,7 +256,8 @@ function take(R,p,c,t){
 }
 function playHand(R,p,c,t){
  R.hands[p]=R.hands[p].filter(x=>x!=c);
- R.act={p,hc:c,hg:take(R,p,c,t).filter(x=>x!=c),dc:-1,dg:[]};
+ const hi=R.field.findIndex(x=>mon(x)==mon(c)); // 取った場の札があった位置（その位置で重ねて見せる。手本どおり）
+ R.act={p,hc:c,hi,hg:take(R,p,c,t).filter(x=>x!=c),dc:-1,dg:[]};
  R.phase='draw';
 }
 function draw(R,p){
@@ -266,7 +267,7 @@ function draw(R,p){
 }
 function finishDraw(R,p,t){
  const d=R.drawn;R.drawn=-1;
- if(R.act&&R.act.p==p){R.act.dc=d;R.act.dg=take(R,p,d,t).filter(x=>x!=d)}else take(R,p,d,t);
+ if(R.act&&R.act.p==p){R.act.dc=d;R.act.di=R.field.findIndex(x=>mon(x)==mon(d));R.act.dg=take(R,p,d,t).filter(x=>x!=d)}else take(R,p,d,t);
  after(R,p);
 }
 function after(R,p){
@@ -407,7 +408,7 @@ function cpuChoices(R,p){
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['ケン','ハナ'],G='hanafuda';
-let S,timer,ME=0,ON=null,run=0,hold=0,holdK='';const HOLD=1100; // hold：めくって取った組を見せ終える時刻 // ME＝自分の席、ON＝卓に座っているときの通信
+let S,timer,ME=0,ON=null,run=0,hold=0,holdK='';const HOLD=700; // hold：めくって取った組を見せ終える時刻 // ME＝自分の席、ON＝卓に座っているときの通信
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
 const human=p=>ON?!!ON.seats[p]:p==0;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); // 名前は他人が付けるので HTML として扱わない
@@ -464,7 +465,7 @@ function sched(){
  clearTimeout(timer);
  if(S.phase=='over')return;
  if(S.phase=='draw'){if(drv())timer=setTimeout(()=>{if(S.phase=='draw'){draw(S,S.turn);go()}},900);return} // 出した組を見せてから、山は自動でめくる（手本どおり。人もCPUも同じ間）
- if(!human(S.turn)&&drv())timer=setTimeout(cpu,Math.max(0,hold-Date.now())+(S.phase=='play'?(S.mon==1&&S.od&&S.deck.length==24?2500:800):600));
+ if(!human(S.turn)&&drv())timer=setTimeout(cpu,Math.max(0,hold-Date.now())+(S.phase=='play'?(S.mon==1&&S.od&&S.deck.length==24?2500:300):600));
 }
 // 上級・達人の読みは別の糸（Worker）で時間を切らずに最後まで読む（画面は止めない）。Worker が使えない環境では今までどおり時間を切って読む
 let AIW,aiTok=0;
@@ -496,11 +497,12 @@ function sizes(){
  r.setProperty('--tw',$('#top').offsetWidth+'px'); // 横画面で右の列を上のボタンの列より広くし、場の札がボタンの下に入らないようにする
  r.setProperty('--pw',Math.floor(land?Math.min(26,H*.065):Math.min(30,W*.075,H*.042))+'px');
 }
-// 取った組を場に重ねて見せる：手札で取った組は山をめくるまで、めくって取った組はそのあと HOLD ms。見せている間は取り札に入れて描かない（二重に見せない）
+// 取った組を、取った場の札の位置で重ねて見せる（手本どおり）：手札で取った組は山をめくるまで、めくって取った組はそのあと HOLD ms。見せている間は取り札に入れて描かない（二重に見せない）
 function shown(){
  const a=S.act;if(!a)return[];
  const ak=JSON.stringify(a);if(a.dc>=0&&ak!=holdK){holdK=ak;hold=Date.now()+HOLD;setTimeout(()=>{render();sched()},HOLD+20)}
- return S.phase=='draw'||S.phase=='pick'||Date.now()<hold?[[a.hc,a.hg],[a.dc,a.dg]].filter(([c,g])=>c>=0&&g.length):[];
+ const o=[];if(S.phase=='draw'&&a.hg.length)o.push(Object.assign([a.hc,a.hg],{i:a.hi}));if(a.dc>=0&&a.dg.length&&Date.now()<hold)o.push(Object.assign([a.dc,a.dg],{i:a.di}));
+ return o; // 手本：手札で取った組はめくる前に取り札へ
 }
 // 役 n を作っている札（取り札 C の中から）
 function ykCards(C,n){
@@ -566,8 +568,9 @@ function drawField(){
  const n=G.reduce((k,g)=>k+1+(g.length-1)*.55,0)+1+(S.drawn>=0?1:0)+sh.reduce((k,[c,g])=>k+(g.length+1)/2,0),Wf=el.clientWidth||300,cs=getComputedStyle(el),Hf=(el.clientHeight||200)-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-4;
  let fw=72;for(;fw>26;fw-=2){const per=Math.max(1,Math.floor((Wf+5)/(fw+5))),rows=Math.ceil(n/per);if(rows*(fw*1.64+5)<=Hf)break}
  el.style.setProperty('--fw',fw+'px');
- const per=Math.max(1,Math.floor((Wf+5)/(fw+5))),half=Math.ceil(n/per)==2?n/2:0;let acc=1+(S.drawn>=0?1:0)+sh.reduce((k,[c,g])=>k+(g.length+1)/2,0),brk=!half||acc>=half; // 2段なら上下が同じくらいになる所で折り返す
- el.innerHTML=`<div class="dk"><div class="bk hb"></div><span class="cnt">${S.deck.length}</span></div>`+(S.drawn>=0?card(S.drawn,'up'):'')+sh.map(([c,g])=>`<div class="pr">${[...g,c].map(x=>card(x,'tk')).join('')}</div>`).join('')+G.map(g=>{const b=!brk&&(acc+=1+(g.length-1)*.55)>half+.3?(brk=1,'<i class="br"></i>'):'';return b+(()=>{const h=g.map(x=>card(x,ct.includes(x)?'can':nw.includes(x)?'nw':'')).join('');return g.length>1?`<div class="mg${g.some(x=>ct.includes(x))?' op':''}">${h}</div>`:h})()}).join('')+(S.turn==ME&&S.phase=='play'&&S.sel>=0&&!ct.length?'<div class="slot" aria-label="ここに出す"></div>':'');
+ const L=G.map(g=>({g}));for(const x of sh){const k=G.findIndex(g=>S.field.indexOf(g[0])>=x.i);L.splice(k<0||x.i<0?L.length:L.indexOf(L.find(e=>e.g==G[k])),0,{pr:[...x[1],x[0]]})} // 取った組は、取った場の札があった位置に重ねて置く（手本どおり）
+ const per=Math.max(1,Math.floor((Wf+5)/(fw+5))),half=Math.ceil(n/per)==2?n/2:0;let acc=1+(S.drawn>=0?1:0),brk=!half||acc>=half; // 2段なら上下が同じくらいになる所で折り返す
+ el.innerHTML=`<div class="dk"><div class="bk hb"></div><span class="cnt">${S.deck.length}</span></div>`+(S.drawn>=0?card(S.drawn,'up'):'')+L.map(({g,pr})=>{const b=!brk&&(acc+=pr?(pr.length+1)/2:1+(g.length-1)*.55)>half+.3?(brk=1,'<i class="br"></i>'):'';return b+(pr?`<div class="pr">${pr.map(x=>card(x)).join('')}</div>`:(()=>{const h=g.map(x=>card(x,ct.includes(x)?'can':nw.includes(x)?'nw':'')).join('');return g.length>1?`<div class="mg${g.some(x=>ct.includes(x))?' op':''}">${h}</div>`:h})())}).join('')+(S.turn==ME&&S.phase=='play'&&S.sel>=0&&!ct.length?'<div class="slot" aria-label="ここに出す"></div>':'');
  while(fw>26&&el.scrollHeight>el.clientHeight+1){fw-=2;el.style.setProperty('--fw',fw+'px')} // 見積もりより段が増えた（山・重ねた組は札1枚より広い）ら、収まるまで小さくする
 }
 function drawHand(){
@@ -607,7 +610,7 @@ function drawMsg(){
    if(S.sel<0||matches(S,S.sel).length<2)s='あなたの番です。札を押すと出します（下に金の線がある札は場の札と合います）';
    else s='取る札を場から選んでください（光っている2枚）';
   }
- }else s=S.phase=='draw'?`${nm(S.turn)}が山をめくります…`:`${nm(S.turn)}が考えています…`;
+ }else if(S.phase!='over'){p=S.kmsg||'';s=''} // 手本：相手の番は文字の案内を出さない
  $('#ms').innerHTML=`<p>${p}<small>${s}</small></p>`;
 }
 function drawRes(){
