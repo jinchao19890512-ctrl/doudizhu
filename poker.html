@@ -802,7 +802,7 @@ function drawTables(v,err){
  $('#tbs').innerHTML=[1,2,3,4].map(t=>{
   const st=v&&v[t]||{},who=ALL.map(n=>st[n]?esc(sn(st[n].nm,n)):null),full=who.every(x=>x),k=who.filter(x=>x).length;
   const txt=err?err:v===undefined?'接続中…':k?who.filter(x=>x).join('・')+`（${k}人）`:'空席（着席するとCPU5人と開始）';
-  return`<button data-t="${t}" ${err||full||v===undefined?'disabled':''}><b>卓${t}${full?'（満席）':''}</b><span>${txt}</span></button>`;
+  return`<button data-t="${t}"${k?'':` data-n="${N}"`} ${err||full||v===undefined?'disabled':''}><b>卓${t}${full?'（満席）':''}</b><span>${txt}</span></button>`;
  }).join('');
 }
 function closeLobby(){if(stopLob){stopLob();stopLob=null}$('#dlb').close()}
