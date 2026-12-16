@@ -183,6 +183,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
 </dialog>
 
 <script src="net.js"></script>
+<script src="sound.js"></script>
 <script src="mimic.js"></script>
 <script src="rank.js"></script>
 <script>
@@ -441,8 +442,14 @@ function lastAct(){
  const L=S.la;if(!L)return'';const h=S.hands[L[0]][L[2]],t=h&&tot(h.c).t;
  return`${L[0]==ME?'あなた':nm(L[0])}は${ACT[L[1]]}`+(h&&h.bust?'（バースト）':h&&t==21&&L[1]!='s'?'（21）':'');
 }
+// 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
+let SK=null;function sfx(){const o=SK,k=SK={h:S.hand,c:S.shoe.length,rv:S.rev,pt:(S.put||[]).reduce((a,b)=>a+b,0),t:S.tp,ph:S.phase,r:S.res&&S.res.k};if(!o||k.h!=o.h)return;
+ if(k.r&&k.r!=o.r){const n=S.res.net[ME];return n&&SND.play(n>0?'win':'lose')}
+ if(k.c<o.c||k.rv!=o.rv)SND.play(o.ph=='bet'?'deal':'draw');else if(k.pt>o.pt)SND.play('chip');
+ if(k.t==ME&&o.t!=ME&&k.ph=='play')setTimeout(()=>SND.play('turn'),250)}
 function render(){
  if(!S)return;
+ sfx();
  $('#lvb').textContent='CPU：'+(S.lvs.every(x=>x===S.lvs[0])&&typeof S.lvs[0]=='number'?LV[S.lvs[0]]:'席ごと');
  $('#top h1').textContent=ON?'卓'+ON.t:'ブラックジャック';$('#rst').hidden=!!ON;
  const land=innerWidth>innerHeight&&innerHeight<=560,P=POS[land?'l':'p'],R=S.res,ph=S.phase;
