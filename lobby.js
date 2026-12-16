@@ -15,6 +15,7 @@ if(top){
  const hm=document.createElement('button');hm.className='sm';hm.id='hm';hm.type='button';hm.textContent='≡';hm.setAttribute('aria-label','メニュー');
  const md=document.createElement('dialog');md.id='hmd';
  for(const id of ['rst','lvb','rules']){const b=top.querySelector('#'+id);if(b)md.appendChild(b)}
+ {const r=md.querySelector('#rst');if(r)r.textContent='最初から'} // 8ゲームで同じ言葉に（大富豪は「配り直す」だった。12-16 指示役）
  top.appendChild(hm);document.body.appendChild(md);
  hm.onclick=()=>md.open?md.close():md.showModal();
  md.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{if(md.open)md.close()},0)}); // 選んだら閉じる
