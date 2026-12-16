@@ -21,6 +21,7 @@
 /* 席：卓の楕円のまわりに置く（位置は JS が % で入れる） */
 .st{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;width:96px;z-index:2;text-align:center}
 .st .av{width:44px;height:44px;font-size:18px}
+#clk{position:fixed;right:12px;bottom:118px;z-index:6;min-width:44px;padding:6px 12px;border-radius:22px;background:#c8321a;color:#fff;font-size:20px;font-weight:900;text-align:center;pointer-events:none}#clk.om{background:#000c;font-size:13px}#clk[hidden]{display:none}
 .st.dn{transform:translate(-50%,-40px)} /* 縦の下の左右：見せた札で席が伸びても顔を動かさない（上へずれて場の札に重なった） */
 .st .nm{font-size:13px;max-width:96px;overflow:hidden;text-overflow:ellipsis}
 .st .sc{font-size:13px;background:#0009;border-radius:9px;padding:0 7px}
@@ -107,7 +108,7 @@
  </main>
  <section id="me">
   <div id="mrow"><div id="mine"></div><div id="my"></div></div>
-  <div id="ctl"></div>
+  <div id="ctl"></div><div id="clk" hidden></div>
  </section>
  <div id="res" hidden></div>
 </div>
@@ -630,8 +631,31 @@ function render(){
  $('#mine').innerHTML=`<div class="av c${ME}">${nm1(ME)}</div><div class="who"><span class="nm">${nm(ME)}</span><span class="sc">${fmt(S.chips[ME])}</span>${over&&R.net[ME]?`<b class="dl ${R.net[ME]>0?'plus':'minus'}">${sgn(R.net[ME])}</b>`:''}</div>`;
  const mine=S.hole[ME],mv=S.board.length?ev(mine.concat(S.board)):null;
  $('#my').innerHTML=mine.map(c=>card(c,S.fold[ME]?'dim':over&&R.sd&&b5&&!b5.includes(c)?'dim':'')).join('')+(mv!=null&&!S.fold[ME]?`<span class="hn">${hname(mv)}</span>`:'');
- drawCtl();drawRes();
+ drawCtl();drawRes();clock();
 }
+// オンラインだけの手番の時計（決定）：20秒。残り5秒から数字。切れたらチェック（できなければフォールド）
+// 2回続けて切れたら「おまかせ中」で CPU の手を代わりに打つ。何か押せば戻る。1人対局には出さない
+const LIM=20;let clk={k:null,t0:0,iv:0},miss=0,omk=0;
+const myNeed=()=>!!(ON&&S&&S.phase=='bet'&&S.turn==ME);
+function clock(){
+ const k=myNeed()?[S.hand,S.board.length,S.bet.join(),S.acted.join()].join('|'):null;
+ if(k!==clk.k){clearInterval(clk.iv);clearTimeout(clk.to);clk={k,t0:Date.now(),iv:0};
+  if(k){if(omk)clk.to=setTimeout(()=>{if(clk.k===k)timeUp(1)},800);else clk.iv=setInterval(()=>{if(clk.k!==k)return;if(Date.now()-clk.t0>=LIM*1000)timeUp(0);else drawClk()},250)}}
+ drawClk();
+}
+function drawClk(){
+ const e=$('#clk'),r=Math.ceil(LIM-(Date.now()-clk.t0)/1000);
+ if(ON&&omk){e.className='om';e.textContent='おまかせ中（何か押すと戻ります）';e.hidden=false;return}
+ e.className='';e.hidden=!(clk.k&&r<=5);e.textContent=r;
+}
+function timeUp(cpu){
+ clearInterval(clk.iv);clk.k='done';
+ if(!myNeed()||cpu&&!omk)return;
+ if(cpu){const d=aiAct(S,ME);act(S,ME,d.a,d.to)}
+ else{if(++miss>=2)omk=1;act(S,ME,legal(S,ME).toCall?'f':'c')}
+ go();
+}
+document.addEventListener('pointerdown',e=>{if(e.isTrusted&&(miss||omk)){miss=0;const w=omk;omk=0;if(S&&w){clk.k=null;clock()}else if(S)drawClk()}},true); // 何か押せば数え直し・おまかせをやめる
 function drawCtl(){
  const el=$('#ctl');
  if(S.phase=='over'){el.innerHTML=S.res.sd&&!S.hideRes?'':`<div id="bs"><button class="go" id="bn">次のハンド</button></div>`;return}
