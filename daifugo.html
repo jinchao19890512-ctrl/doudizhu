@@ -19,6 +19,7 @@
 .opp{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .opp .who{align-items:center}
 .who .l2{display:flex;gap:5px;align-items:baseline;white-space:nowrap} /* 闘地主どおり名札は2行：名前／身分と点 */
+.opp .l2{flex-wrap:wrap;justify-content:center;max-width:110px;row-gap:0} /* 縦画面：「反則上がり・大貧民 4点 ±0」が画面の右からはみ出したので折り返す（hub-ui の ui-check）*/
 #o1{grid-area:o1}#o2{grid-area:o2}#o3{grid-area:o3}
 #info{grid-area:in;justify-self:center}
 /* 残り札（闘地主の記牌器と同じ形）：まだ出ていない札のうち、自分の手札を除いた枚数 */
@@ -41,6 +42,7 @@ body .bz .bub{background:#ffd34d;color:#3a1d00;border-radius:3px;font-size:13px;
 /* 交換は手本（大富豪マスター）と同じく、場の真ん中に黒い帯「カード交換」と選んだ枚数 */
 #xb{width:calc(100% + 16px);background:#000d;color:#fff;text-align:center;padding:12px 10px;border-top:1px solid #c9a24a;border-bottom:1px solid #c9a24a}
 #xb[hidden]{display:none}#xb b{display:block;font-size:17px;color:#f3d48a;margin-bottom:6px}#xb p{margin:0;font-size:14px}#xb .n{margin-top:8px;font-size:20px;font-weight:900}
+#xb small{display:block;margin-top:6px;font-size:11px;line-height:1.4;color:#ddd}
 #fl{display:none} /* 手本（大富豪マスター）は場に名札を出さない。誰の札かは下の文に出る（名札が札に75〜79%重なっていた） */
 #ms{grid-area:ms}
 #ms small.tip{display:block;color:var(--ink);opacity:.8}
@@ -108,6 +110,7 @@ body #res .btns{display:flex;justify-content:center;gap:8px;margin-top:8px;width
  #info{position:absolute;top:56px;left:8px} /* 上の角は両隣の席なので、回の表示は「‹」の下 */
  #table{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"o3 o2 o1" "kp kp kp" "fz fz fz" "ms ms ms";padding:4px 16px 0;gap:2px}
  #o2{flex-direction:row;gap:4px}
+ .opp .l2{max-width:none;flex-wrap:nowrap}
  #fz{min-width:232px} /* 場は4枚出しても読める幅を取る */
  @media (max-width:960px){#o2{margin-left:-90px}} /* 狭い横画面は右上のボタンが向かいの名前を隠すので左に寄せる */
  #o2 .who{align-items:flex-start;text-align:left;padding-left:16px}
@@ -122,7 +125,7 @@ body #res .btns{display:flex;justify-content:center;gap:8px;margin-top:8px;width
 </head>
 <body>
 <div id="felt">
- <div id="top"><h1>大富豪</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">配り直す</button><button class="sm" id="lvb"></button><button class="sm" id="kpb">残り札</button><button class="sm" id="rules">ルール</button></div>
+ <div id="top"><h1>大富豪</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">配り直す</button><button class="sm" id="lvb">CPU：中級</button><button class="sm" id="kpb">残り札</button><button class="sm" id="rules">ルール</button></div>
  <main id="table">
   <section class="opp" id="o3"></section>
   <section class="opp" id="o2"></section>
@@ -552,9 +555,9 @@ function render(){
  else if(S.phase=='play')turnTxt=S.bad&&S.bad.includes(me)?'あなたは反則上がりです。ほかの人を待っています':S.fin.includes(me)||S.ochi==me?`あなたは${TT[place(me)]}です。ほかの人を待っています`:S.turn==me?(S.last?'あなたの番です。'+need(S.last.k,S.last.cs):'あなたの番です。好きな形で出せます'):`${nm(S.turn)}が考えています…`;
  // 交換でやりとりした札（自分の分だけ）
  const gx=S.out.length?'':S.gv.filter(g=>g.f==me||g.t==me).map(g=>g.f==me?`${nm(g.t)}に ${g.cs.map(cname).join('・')} を渡しました`:`${nm(g.f)}から ${g.cs.map(cname).join('・')} をもらいました`).join('。');
- const msg=S.phase=='over'&&S.res?`あなたは${TT[place(me)]}${place(me)<=1?'！':'です'}`:S.msg||gx;
  const xc=S.phase=='xchg';$('#xb').hidden=!xc;
- if(xc){$('#xb').innerHTML=`<b>カード交換</b><p>${turnTxt}</p>${S.turn==me?`<p class="n">${S.sel.length}/${nBack(S,me)}</p>`:''}`;turnTxt=''} // 交換の知らせは帯に出し、下の文と二重にしない
+ const msg=S.phase=='over'&&S.res?`あなたは${TT[place(me)]}${place(me)<=1?'！':'です'}`:xc?'':S.msg||gx; // 交換中の決まりの説明は帯の中へ（帯の後ろに隠れて読めなかった）
+ if(xc){$('#xb').innerHTML=`<b>カード交換</b><p>${turnTxt}</p>${S.turn==me?`<p class="n">${S.sel.length}/${nBack(S,me)}</p>`:''}<small>${S.msg}</small>`;turnTxt=''} // 交換の知らせは帯に出し、下の文と二重にしない
  if(S.turn!=me||S.phase!='play')tip='';
  // 最初の3ゲームだけ、今出ているボタンの意味を小さな1行で（闘地主 7791d5d と同じ形。本人の要望⑭・決まり B8）
  const bt=S.turn==me&&S.phase!='over'&&(+localStorage.getItem('dfg-games')||0)<3?S.phase=='xchg'?'札を押して選ぶ／交換＝選んだ札を相手に渡す':S.sel.length?'出す＝選んだ札を場に出す／キャンセル＝選んだ札を外す':'パス＝この場では出さずに次の人へ／💡＝出せる札を選ぶ':'';
@@ -678,7 +681,17 @@ function sched(){
  // 出せる札がなければ、すぐ自動でパス（席に「パス」の吹き出しが出る）
  if(S.turn==ME&&S.phase=='play'&&S.last&&!gen(S.hands[ME],S.last.k,S.rev).length)timer=setTimeout(()=>{if(S&&S.turn==ME&&S.phase=='play'&&S.last){S.sel=[];playStep(ME,null,1)}},300);
 }
-function cpu(){if(!S)return;const p=S.turn;if(p<0||human(p)||S.phase=='over')return;if(S.phase=='xchg')backStep(p,aiBack(S,p));else playStep(p,aiPlay(S,p))}
+// 裏の計算（闘地主と同じ形）：このページの LOGIC をそのまま Worker で動かす。CW＝CPU の手番、MW＝まね CPU の記録。達人の読みで画面が最大1秒あまり止まっていた（4倍遅い CPU で1.2秒）
+const mkW=(tail,on)=>{try{const M='//LOGIC-',t=[...document.scripts].map(x=>x.text).find(x=>x.includes(M+'END'));
+ const w=new Worker(URL.createObjectURL(new Blob([t.split(M+'START')[1].split(M+'END')[0]+';onmessage=e=>{'+tail+'}'],{type:'text/javascript'})));
+ w.onmessage=on;return w}catch(e){return null}};
+let cwJob=0;
+const cwKey=p=>[S.rnd,S.out.length,S.hands.map(h=>h.length),(S.pd||[]).length,!!S.last,S.fin.length,p].join('|'); // 返ってきた時に局面が変わっていれば捨てる
+const S0=()=>({...S,sel:[],lvs:[0,1,2,3].map(q=>lvOf(S,q))}); // まね CPU の段は画面側で決めて渡す（Worker に MIMIC は無い）
+let CW=mkW('const{S0,id,k}=e.data;postMessage({id,k,cs:aiPlay(S0,S0.turn)})',e=>{const{id,k,cs}=e.data;if(S&&id==cwJob&&S.phase=='play'&&!human(S.turn)&&k==cwKey(S.turn))playStep(S.turn,cs)});
+if(CW)CW.onerror=e=>{e.preventDefault();CW.terminate();CW=null;cpu()}; // Worker で例外が出たら画面側で打ち直す（CPU の番のまま止めない）
+const MW=mkW('const{S0,me,r}=e.data;postMessage({...r,lv:cpuAll(S0,me)})',e=>{const{who,...r}=e.data;MIMIC.record('daifugo',who,r)});
+function cpu(){if(!S)return;const p=S.turn;if(p<0||human(p)||S.phase=='over')return;if(S.phase=='xchg')backStep(p,aiBack(S,p));else if(CW)CW.postMessage({S0:S0(),id:++cwJob,k:cwKey(p)});else playStep(p,aiPlay(S,p))}
 function push(){if(!ON)return save();if(ON.T)ON.T.push(S)}
 // 卓の状態が届いた（force＝自分の送信が負けたので届いた方に合わせる）
 function recv(d,force){
@@ -695,7 +708,7 @@ function next(){deal(S.score,S.nt,S.rnd,S.bl);go()}
 function rec(cs){
  try{const who=((ON?(ON.seats[ME]||{}).nm:myName())||'').trim();if(!who||who=='あなた')return; // mimic.js の record と同じ条件で、各段を計算する前に止める
   if(S.phase=='play'&&S.last?gen(S.hands[ME],S.last.k,S.rev).length:1){const k=cs&&pick(cs,S.last&&S.last.k,S.rev);
-  MIMIC.record('daifugo',who,{human:cs,lv:cpuAll(S,ME),f:{pass:cs?0:1,jk:cs&&cs.some(isJ)?1:0,rev:k&&isRev(k)?1:0}})}}catch(e){} // 4段（初級〜達人）を記録する（Firebase の prof.m は 0〜3、mimic.js c70232b）
+  const r={human:cs,f:{pass:cs?0:1,jk:cs&&cs.some(isJ)?1:0,rev:k&&isRev(k)?1:0}};if(MW)MW.postMessage({S0:S0(),me:ME,r:{...r,who}});else MIMIC.record('daifugo',who,{...r,lv:cpuAll(S,ME)})}}catch(e){} // 4段（初級〜達人）を記録する（Firebase の prof.m は 0〜3、mimic.js c70232b）
 }
 let fw=''; // 反則上がりの確かめ（同じ札でもう一度押せば出す）
 function tryPlay(){
