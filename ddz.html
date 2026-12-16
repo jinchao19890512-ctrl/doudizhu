@@ -219,7 +219,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <h3>操作</h3>
  <p>札をタップするか、指でなぞって選びます。「ヒント」を押すたびに、出せる札を順に選びます（1枚は要らない札から。階段は長さ違いも出ます）。</p>
- <p style="opacity:.6;font-size:12px">版 28</p>
+ <p style="opacity:.6;font-size:12px">版 29</p>
  <div class="btns"><button class="sub" id="reset">点数を0に戻す</button><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
@@ -245,7 +245,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（対局の途中なら手札を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs" id="tbs"></div>
- <p style="opacity:.6;font-size:12px">版 28</p>
+ <p style="opacity:.6;font-size:12px">版 29</p>
 </dialog>
 
 <script src="mimic.js"></script>
@@ -491,11 +491,11 @@ function look(S,p,cands,pro){
  };
  const w=cands.map(()=>0),memo=new Map();
  // 農民は味方の手札も分からないので多めに読む
- // 達人は考える時間に上限（PC で 250ms、iPhone で1手0.5秒以内の目安）。少なくとも2通りは読み、過ぎたら読みかけは数えない
+ // 達人は上級と同じ数（地主12・農民24通り）は必ず読み、その先は 250ms まで読み足す。過ぎたら読みかけは数えない
  const t0=clk(),cut=()=>pro&&clk()-t0>LT;
  // 達人は読みながら弱い候補を半分ずつ外し（6・12・24通り目）、残った候補を多く読む（上限の中で上級より深く読む）
  let al=cands.map((_,i)=>i);
- for(let n=0;n<(me?12:24)*(pro?4:1);n++){const hs=world(),v=[];for(const i of al){if(n>=2&&cut())break;v.push(run(cands[i],hs.map(x=>x.slice())))}if(v.length<al.length)break;v.forEach((x,j)=>{if(x)w[al[j]]++});
+ for(let n=0;n<(me?12:24)*(pro?4:1);n++){const hs=world(),v=[];for(const i of al){if(n>=(me?12:24)&&cut())break;v.push(run(cands[i],hs.map(x=>x.slice())))}if(v.length<al.length)break;v.forEach((x,j)=>{if(x)w[al[j]]++});
   if(pro&&(n==5||n==11||n==23)&&al.length>2){al.sort((a,c)=>w[c]-w[a]||a-c);al=al.slice(0,Math.max(2,Math.ceil(al.length/2))).sort((a,c)=>a-c)}}
  let b=al[0];al.forEach(i=>{if(w[i]>w[b])b=i});  // 同じ勝ち数なら、よい順で先の手
  return cands[b];
