@@ -52,10 +52,10 @@ header{display:flex;align-items:center;gap:8px;text-align:left}header h1{flex:1;
 </head>
 <body>
 <div id="felt">
- <header><h1>みんなの卓</h1><button id="rank" onclick="window.RANK&amp;&amp;RANK.show()">ランキング</button><button id="cfg" aria-label="名前・テーマ">⚙</button></header>
+ <header><h1>みんなの卓</h1><button id="rank" onclick="window.RANK&amp;&amp;RANK.show()">ランキング</button><button id="cfg" aria-label="設定">⚙</button></header>
  <div id="last" hidden><div><b></b>最近遊んだゲーム</div><button class="go">続ける</button></div>
  <main id="gs"></main>
-<dialog id="dcf"><h2>名前・テーマ</h2>
+<dialog id="dcf"><h2>設定</h2>
  <label class="nmr">名前 <input id="nmi" maxlength="8" autocomplete="off" placeholder="あなた"></label>
  <h3>テーマ（卓と札）</h3>
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
@@ -65,6 +65,7 @@ header{display:flex;align-items:center;gap:8px;text-align:left}header h1{flex:1;
 </div>
 <script src="net.js"></script>
 <script src="rank.js"></script>
+<script src="sound.js"></script>
 <script>
 {
 // ゲームの一覧。ready:1 は公開済み（無いものはトップで「準備中」と出し押せない）。id は net.js の GAMES と、各ページの on/<id> と同じ

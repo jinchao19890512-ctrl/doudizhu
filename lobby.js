@@ -15,6 +15,7 @@ if(top){
  const hm=document.createElement('button');hm.className='sm';hm.id='hm';hm.type='button';hm.textContent='≡';hm.setAttribute('aria-label','メニュー');
  const md=document.createElement('dialog');md.id='hmd';
  for(const id of ['rst','lvb','rules']){const b=top.querySelector('#'+id);if(b)md.appendChild(b)}
+ {const r=md.querySelector('#rst');if(r)r.textContent='最初から'} // 8ゲームで同じ言葉に（大富豪は「配り直す」だった。12-16 指示役）
  top.appendChild(hm);document.body.appendChild(md);
  hm.onclick=()=>md.open?md.close():md.showModal();
  md.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{if(md.open)md.close()},0)}); // 選んだら閉じる
@@ -23,6 +24,8 @@ if(top){
  const lb2=top.querySelector('#lob'),mq=matchMedia('(orientation:landscape) and (max-height:500px)');
  const place=()=>{const L=mq.matches;for(const b of [lb2,hm])if(b)b.classList.toggle('ent-fx',L);if(L){if(lb2)document.body.appendChild(lb2);document.body.appendChild(hm)}else{if(lb2)top.insertBefore(lb2,top.firstChild);top.appendChild(hm)}};
  place();if(mq.addEventListener)mq.addEventListener('change',place);else mq.addListener(place); // 古い Safari（13以前）は addListener だけ
+ const mim=()=>{const dl=document.getElementById('dl');if(!dl)return;for(const x of dl.querySelectorAll('button,option'))if(/^[^（]+（CPU）$/.test(x.textContent.trim()))x.textContent=x.textContent.trim().replace(/（CPU）$/,'のまね')};
+ {const dl=document.getElementById('dl');if(dl)new MutationObserver(mim).observe(dl,{childList:true,subtree:true,attributes:true,attributeFilter:['open']})} // 人の打ち方をまねる CPU（mimic.js）。「きん（CPU）」では意味が分からない（本人 13:19）
  HUB.menu('成績',()=>{const r=document.getElementById('rank');if(r)r.click()});
 }
 try{localStorage.setItem('hub-last',location.pathname.split('/').pop()||'')}catch(e){}
@@ -42,10 +45,23 @@ button.ent-go{width:100%;min-height:56px;font-size:19px;border-radius:16px;margi
 .ent-me{margin-top:16px;border-top:1px solid #dde6ee;padding-top:8px}
 .ent-me summary{font-weight:800;color:#1f5f9a;min-height:44px;display:flex;align-items:center;cursor:pointer}
 #res button.ent-top{min-height:44px}
+/* ── 共通部品（12-16 指示役「どの幅でも折り返す・縮む・はみ出さない」）。8ゲームの板（dialog）はこの決まりに従う ──
+   板：画面の幅に収め、横にはみ出さない。押す所：44px 以上。選択の行：名前の行の下に、ボタンを折り返して並べる。
+   点検は test/ui-check.mjs（375×667・390×844・667×375・844×390 で はみ出し・重なり・44px未満 が0件） */
+dialog{max-width:calc(100vw - 16px);box-sizing:border-box;overflow-x:hidden}
+dialog button,dialog select,dialog summary{min-height:44px!important}dialog button{min-width:44px!important} /* 押す所の最小はゲーム側の指定より強い（共通の決まり） */
+dialog :is(.lvrow,.lvr,.lr){display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+dialog :is(.lvrow,.lr)>b,dialog .lvr>span{flex:1 1 100%!important;width:auto!important}
+dialog :is(.lvrow,.lr)>:is(.seg,.ncs,.lvs){flex:1 1 100%!important;display:flex;flex-wrap:wrap;gap:6px}
+dialog :is(.lvrow>.seg,.lvrow>.ncs,.lr>.lvs,.lvr) button{flex:1 1 calc(25% - 6px);min-width:64px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+dialog #lvr label{flex-wrap:wrap}dialog #lvr select{min-height:44px;max-width:100%}
+dialog .rkg{flex-wrap:wrap!important;overflow:visible!important}
+#rkd .mine .st{position:static!important;inset:auto!important;transform:none!important;width:auto!important;display:block!important} /* 成績の .st がポーカー・BJ の席の .st（absolute）を受けて板の外へ出ていた */
+#lob.ent-fx,#hm.ent-fx{min-width:44px!important;min-height:44px!important}
 .ent-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px}.ent-card{min-width:0;min-height:64px;border-radius:14px;border:2px solid #cfdbe8;background:#f4f8fc;color:#1a3a6a;font-size:17px;box-shadow:none;padding:0}.ent-card b{font-weight:800}.ent-card.on{border-color:#f0a020;background:#fff4dc}
 .ent-cards[data-mid="1"]::before{content:'強さを選んで最初から';grid-column:1/-1;font-size:13px;color:#5a6b80}
 button.ent-lv.ent-lv2{min-height:44px;font-size:14px;background:none;border:0;box-shadow:none;color:#1f5f9a;padding:0 4px;justify-content:space-between}
-.ent-on #tbs{display:none!important}
+.ent-on #tbs{display:none!important}.ent-me>summary{display:none}.ent-me{border-top:0;margin-top:0;padding-top:0}.ent-me[open]{margin-top:12px;border-top:1px solid #dde6ee;padding-top:8px}
 @media(orientation:landscape) and (max-height:500px){#dlb[open]{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:start;width:min(96vw,780px);max-width:none}#dlb[open]>*{grid-column:1/-1}#dlb[open]>.ent-1{grid-column:1}#dlb[open]>.ent-on{grid-column:2;grid-row:span 2}}.ent-on:has(.ent-wait:not([hidden])) .ent-onb{display:none}
 #top button.sm{min-height:44px;min-width:44px;border-radius:22px}
 #top h1{display:none}#top #lob{margin-right:auto;font-size:26px;line-height:1;padding:0 14px}#top #lob.ent-wt{font-size:14px}#top #hm{font-size:22px;padding:0 12px}
@@ -68,7 +84,11 @@ const setLv=nm=>{const dl=document.getElementById('dl'),b=document.getElementByI
  for(let i=0;;i++){const x=dl.querySelectorAll('select')[i];if(!x)break;const o=[...x.options].find(o=>o.text.trim().startsWith(nm));if(o&&x.value!=o.value){x.value=o.value;x.dispatchEvent(new Event('change',{bubbles:true}))}}
  for(let i=0;;i++){const x=[...dl.querySelectorAll('button')].filter(x=>x.textContent.trim().startsWith(nm))[i];if(!x)break;x.click()}
  if(dl.open)dl.close()};
-for(const nm of LV){const c=mk('button','ent-card',`<b>${nm}</b>`);c.type='button';c.dataset.elv=nm;c.onclick=()=>{setLv(nm);solo.click()};cards.appendChild(c)}
+for(const nm of LV){const c=mk('button','ent-card',`<b>${nm}</b>`);c.type='button';c.dataset.elv=nm;c.onclick=()=>{const r=document.getElementById('rst');
+ if(!lbcr.hidden&&r&&!r.hidden){ // 1人の対局中：先に確かめ、いいえなら強さも板もそのまま（点検役の指摘）
+  if(!confirm(`強さを「${nm}」にして、今の対局をやめて最初から配り直しますか？`))return;
+  setLv(nm);d.close();const c0=window.confirm;window.confirm=()=>true;try{r.click()}finally{window.confirm=c0}return} // ゲームの「最初から」の確かめは二重に出さない
+ setLv(nm);solo.click()};cards.appendChild(c)}
 lv.classList.add('ent-lv2');solo.hidden=true;
 one.insertBefore(cards,one.children[1]||null);one.insertBefore(lbcr,cards);one.append(solo); // 続ける・強さのカードを「1人で」のすぐ下に、ゲームの設定はその下（12-16 指示役） // lbcr が出ているとき（対局中）は「対局に戻る」が主、「1人で対局」は最初から
 const on=mk('section','ent-on');onH.textContent='オンライン対戦';
