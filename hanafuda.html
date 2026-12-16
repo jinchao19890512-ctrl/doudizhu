@@ -463,12 +463,27 @@ function sched(){
  if(S.phase=='draw'){if(drv())timer=setTimeout(()=>{if(S.phase=='draw'){draw(S,S.turn);go()}},900);return} // 出した組を見せてから、山は自動でめくる（手本どおり。人もCPUも同じ間）
  if(!human(S.turn)&&drv())timer=setTimeout(cpu,Math.max(0,hold-Date.now())+(S.phase=='play'?(S.mon==1&&S.od&&S.deck.length==24?2500:800):600));
 }
+// 上級・達人の読みは別の糸（Worker）で時間を切らずに最後まで読む（画面は止めない）。Worker が使えない環境では今までどおり時間を切って読む
+let AIW,aiTok=0;
+function aiWorker(){
+ if(AIW!==undefined)return AIW;
+ try{const t=[...document.scripts].map(x=>x.textContent).find(x=>x.includes('//LOGIC-'+'START')),L=t.slice(t.indexOf('//LOGIC-'+'START'),t.indexOf('//LOGIC-'+'END'));
+  AIW=new Worker(URL.createObjectURL(new Blob([L+`
+MCT=Infinity;onmessage=e=>{const{R,p,lv,k}=e.data;let r=null;try{r=R.phase=='play'?aiMove(R,p,lv):R.phase=='pick'?aiPick(R,p,lv):aiKoi(R,p,lv)}catch(x){}postMessage({r,k})}`],{type:'text/javascript'})));
+  AIW.onerror=()=>{AIW=false}}catch(e){AIW=false}
+ return AIW;
+}
 function cpu(){
  const p=S.turn;if(human(p)||S.phase=='over')return;
- if(S.phase=='play'){const m=aiMove(S,p,lvOf(p));S.kmsg='';playHand(S,p,m.c,m.t)}
- else if(S.phase=='pick')finishDraw(S,p,aiPick(S,p,lvOf(p)));
- else if(S.phase=='koi'){const y=aiKoi(S,p,lvOf(p));if(y)S.kmsg=`${nm(p)}：こいこい！`;koi(S,p,y)}
- go();
+ const lv=lvOf(p),ph=S.phase,key=[S.mon,ph,p,S.deck.length,S.hands[p].length].join(),
+  act=r=>{if(ph=='play'){S.kmsg='';playHand(S,p,r.c,r.t)}else if(ph=='pick')finishDraw(S,p,r);else if(ph=='koi'){if(r)S.kmsg=`${nm(p)}：こいこい！`;koi(S,p,r)}go()},
+  sync=()=>act(ph=='play'?aiMove(S,p,lv):ph=='pick'?aiPick(S,p,lv):aiKoi(S,p,lv));
+ const w=lv>=2&&['play','pick','koi'].includes(ph)&&aiWorker();
+ if(!w)return sync();
+ const k=++aiTok;
+ w.onmessage=e=>{if(e.data.k!=aiTok||!S||[S.mon,S.phase,S.turn,S.deck.length,S.hands[p].length].join()!=key)return; // 読む間に局面が変わった（やめた・最初から）なら捨てる
+  e.data.r==null?sync():act(e.data.r)};
+ try{w.postMessage({R:JSON.parse(JSON.stringify(S)),p,lv,k})}catch(e){sync()}
 }
 
 // ── 画面 ──
