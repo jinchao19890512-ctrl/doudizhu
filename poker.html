@@ -47,7 +47,7 @@
 #mid{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:1;width:min(330px,62%)}
 #pot{display:flex;align-items:flex-end;gap:4px;min-height:24px}#pot .ch{--chw:22px}#pot .am{font-size:14px}
 #board{display:flex;gap:4px}
-#board .cd{--w:var(--bw,46px)}#board .nw{animation:dealin .25s ease-out backwards}@keyframes dealin{from{opacity:0;transform:translateY(-10px) scale(.85)}}@media(prefers-reduced-motion:reduce){#board .nw{animation:none}}
+#board .cd{--w:var(--bw,46px)}#board .nw{animation:dealin .25s ease-out backwards,glow 1.6s ease-out .25s}@keyframes glow{0%,50%{box-shadow:0 0 0 3px #ffd34d,0 0 14px #ffd34dcc}} /* 直前に開いた札を金色に光らせる（点検役の一覧、8ゲーム共通） */@keyframes dealin{from{opacity:0;transform:translateY(-10px) scale(.85)}}@media(prefers-reduced-motion:reduce){#board .nw{animation:none}}
 .nm.ac{color:#ffd34d;font-weight:800}
 #board .ph{width:var(--bw,46px);height:calc(var(--bw,46px)*1.42);border-radius:5px;border:2px dashed #ffffff33}
 .cd.dim{filter:brightness(.55)}
