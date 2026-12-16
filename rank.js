@@ -35,6 +35,15 @@ const add=(k,nm,n,w,p)=>{const q=ld(Q,{}),c=q[k]||{nm,n:0,w:0,p:0};c.n+=n;c.w+=w
 const LVS=['初級','中級','上級','達人'];
 const lvNow=()=>{const m=/^CPU：(.+)$/.exec(((document.getElementById('lvb')||{}).textContent||'').trim());return m?LVS.indexOf(m[1])+1:0};
 const OLD=12*3600e3;
+// オンラインの局を途中で抜けたら負け1（12-16 決定。負けそうな局を閉じて勝率を守るのを防ぐ）。
+// オンラインの S は通信のたびに入れ替わり、局の見分け（S.rk）が当てにならないので、局の間は描くたびに '<game>#o' の時刻を新しくし、
+// 描かれなくなったら抜けたとみなす：ほかのタブ・前のページの分は2分、このタブの分は15分。負けにした局は c=1 で残し、後から結果が来ても二重に数えない
+const OG=2*60e3,OS=15*60e3;
+const beat=(o,g,nm,nw)=>{const id=g+'#o',r=o[id];if(r&&r.c){if(!nw)return;delete o[id]} // 負けにした局の続きは数えないまま。新しい局で外す
+ if(!o[id])o[id]={ses:ME,k:g+'/o/'+key(nm),nm,t:0};o[id].ses=ME;o[id].t=Date.now()};
+const quit=o=>{let c=0;for(const id in o){const r=o[id];if(!id.endsWith('#o'))continue;
+ if(r.c){if(Date.now()-r.t>OLD){delete o[id];c=1}continue}
+ if(Date.now()-r.t>(r.ses==ME?OS:OG)){add(r.k,r.nm,1,0,0);r.c=1;r.t=Date.now();c=1}}return c};
 const lose=(o,g)=>{const r=o[g];delete o[g];if(r.ch&&!r.x)add(r.k,r.nm,1,0,0)}; // o は呼んだ側が保存する。x＝数えない局
 function live(game,nm,on,S){
  if(S)setTimeout(()=>live2(game,nm,on,S)); // 描いた直後に遊ぶ前の画面を開く・段のボタンを描き直すゲームがあるので、描き終えてから見る
@@ -44,13 +53,14 @@ function live2(game,nm,on,S){
  if(!(nm=okNm(nm))||document.querySelector('dialog#dlb[open]'))return; // 遊ぶ前の画面の裏の配りは数えない
  const lv=lvNow();
  if(S.rk&&S.rk==seen[game]){ // 同じ局：1人対局で段が変わったら、その局は数えない
-  if(!on){const o=ld(OP,{}),r=o[game];if(r&&r.id==S.rk&&r.ch&&!r.x&&r.lv!=lv){r.x=1;sv(OP,o)}}
+  const o=ld(OP,{}),r=o[game];if(r&&r.id==S.rk&&!r.ch){quit(o);beat(o,game,nm);sv(OP,o);return} // オンラインで始まった局の続き
+  if(!on){if(r&&r.id==S.rk&&r.ch&&!r.x&&r.lv!=lv){r.x=1;sv(OP,o)}}
   return;
  }
  S.rk=S.rk||Date.now().toString(36)+Math.random().toString(36).slice(2,6);seen[game]=S.rk;
  const o=ld(OP,{});if(o[game]&&o[game].id==S.rk)return;
  if(o[game])lose(o,game); // 前の局は終局せずに終わった
- o[game]={id:S.rk,k:game+'/'+(on?'o':'s'+lv)+'/'+key(nm),nm,ch:!on,lv,x:!on&&!lv?1:0,t:Date.now()};sv(OP,o);
+ o[game]={id:S.rk,k:game+'/'+(on?'o':'s'+lv)+'/'+key(nm),nm,ch:!on,lv,x:!on&&!lv?1:0,t:Date.now()};quit(o);if(on)beat(o,game,nm,1);sv(OP,o);
  last=null;const e=document.querySelector('.rkr');if(e)e.remove(); // 次の局が始まったら結果の1行を消す
  }catch(e){}
 }
@@ -61,7 +71,8 @@ function done(game,nm,{on,win,p,id},S){
  const ids=ld(IDS,[]),u=game+'/'+id;if(ids.includes(u))return;ids.push(u);sv(IDS,ids.slice(-100));
  const o=ld(OP,{}),r=o[game],me=r&&S&&r.id==S.rk;
  if(me)delete o[game];else if(r)lose(o,game); // 違う局の覚えは、その局が終局せずに終わった印
- sv(OP,o);if(S)delete S.rk;
+ const ob=o[game+'#o'];if(ob&&ob.ses==ME&&(on||me&&!r.ch)){delete o[game+'#o'];if(ob.c){sv(OP,o);if(S)delete S.rk;return}} // 抜けたとして負けにした局の結果は数えない
+ quit(o);sv(OP,o);if(S)delete S.rk;
  const lv=lvNow();
  if(me?r.x||(r.ch&&r.lv!=lv):!on&&!lv)return; // 段が決まらない・途中で段を変えた1人対局は数えない
  const k=me?r.k:game+'/'+(on?'o':'s'+lv)+'/'+key(nm);add(k,nm,1,win?1:0,p);const h=ld(HS,{});h[k]=((h[k]||'')+(win?'W':'L')).slice(-20);sv(HS,h);resLine(k); // 直近20局の勝ち負け（この端末だけ）
@@ -87,7 +98,7 @@ function resLine(k){
  me.put=put;
 }
 // 12時間たっても結果の来ない一人の局は負け1（閉じたまま戻らなかった局）
-function stale(){try{const o=ld(OP,{});let c=0;for(const g in o)if(!(Date.now()-o[g].t<OLD)){lose(o,g);c=1}if(c)sv(OP,o)}catch(e){}}
+function stale(){try{const o=ld(OP,{});let c=quit(o);for(const g in o)if(!g.endsWith('#o')&&!(Date.now()-o[g].t<OLD)){lose(o,g);c=1}if(c)sv(OP,o)}catch(e){}}
 // たまった分を送る。送れた分だけ手元から引く（オフラインなら次に回す）
 let busy=0,again=0;
 const LOCKS=typeof navigator!='undefined'&&navigator.locks;
