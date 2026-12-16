@@ -104,6 +104,13 @@ body:not(.ent-peek):has(#res:not([hidden])) :is(#fz,#info){visibility:hidden} /*
 .ex .cd:first-child{margin-left:0}
 #exs{justify-content:flex-start}#exs .cd{margin-left:-6px}#exs .cd:first-child{margin-left:0}
 @media(max-width:420px){.exr{grid-template-columns:1fr}.exr .ex{justify-content:flex-start}}
+/* 低い横画面：自分の名札とボタンの段を文の行の左右に並べ、空いた48pxを場に回す（指示役の決め。縦は今のまま） */
+@media (orientation:landscape) and (max-height:430px) and (min-width:800px){ /* 幅が狭いと文が何行にも折れて場がかえって小さくなる（667×375 で 69→45px）ので、800px 以上だけ */
+ #me{position:relative}
+ #act{position:absolute;left:6px;right:6px;bottom:100%;pointer-events:none}#act>*{pointer-events:auto}
+ #bs{flex:0 0 auto;margin-left:auto}#bs button:not(.ent-hint){min-width:96px}
+ #ms{min-height:48px;padding:0 var(--bsw,270px) 0 130px;display:flex;flex-direction:column;justify-content:center}
+}
 /* 横画面：右上に操作ボタン、左上に回と革命、上に向かいの人、左右に両隣、真ん中に場、下いっぱいに手札 */
 @media (orientation:landscape) and (max-height:560px){
  #top{position:absolute;top:56px;right:8px;padding-top:4px} /* 上の角は両隣の席なので、上のボタン（残り札など）は「≡」の下 */ /* 左上・右上の 50×50 は共通の「‹」「≡」の場所（hub-ui 3dbf2bb） */
@@ -601,7 +608,7 @@ function drawHand(){
  rs.setProperty('--cw',cw+'px');
  if(!land)rs.setProperty('--fw',Math.round(Math.min(120,Math.max(40,innerWidth*.3),innerHeight*.17))+'px'); /* 場の札は幅の約30%（手本どおり大きく） */ // 縦は高さで決める（文の行数で場の枠の高さが変わるので、枠に合わせると札が描き直されてちらつく） // 場の札は手札に近い大きさ（定番は場の札が手札と同じか大きい）
  // 横画面：場の札は場の枠の高さに収める（667×375 で札が向かいの席と説明の文に重なっていた）
- const fit=()=>{if(!land)return;const f=Math.round(Math.min(76,Math.max(36,innerHeight*.19),($('#fz').clientHeight-22)/1.42));if(f+'px'!=rs.getPropertyValue('--fw')){rs.setProperty('--fw',f+'px');fkey=null;drawField()}};
+ const fit=()=>{if(!land)return;const f=Math.round(Math.min(100,Math.max(36,($('#fz').clientHeight-22)/1.42))); /* 横は場の枠の高さいっぱいまで（手札を少し小さくして場に回した） */if(f+'px'!=rs.getPropertyValue('--fw')){rs.setProperty('--fw',f+'px');fkey=null;drawField()}};
  const n=h.length;if(!n){el.innerHTML='';return fit()}
  const got=S.out.length?[]:S.gv.filter(g=>g.t==ME).flatMap(g=>g.cs);
  // 段の数と重なりは共通部品 HUB.handRows（闘地主の式：重なり30px 以上、足りなければ2段）。横は1段で幅いっぱいに広げる
@@ -726,7 +733,7 @@ function hint(){
  const sc=o=>{const k=pick(o,tg,S.rev);return val(h.filter(x=>!o.includes(x)),S.rev^(isRev(k)?1:0))+str(k,S.rev)*.9+(o.some(isJ)?20:0)};
  const ss=new Map(opts.map(o=>[o,sc(o)]));opts.sort((a,b)=>ss.get(a)-ss.get(b));
  hintI=(hintI+1)%opts.length;S.sel=opts[hintI].slice();
- const ht=`${hintI+1}／${opts.length}：${kname(pick(S.sel,tg,S.rev),S.sel)}（${hintI?`${hintI+1}番目によい出し方`:'出したあとの手札が一番よくなる出し方'}${tg?'':'。場が空なので何でも出せます'}）`;tip='ヒント '+ht;render();if(window.HUB&&HUB.hint)HUB.hint(ht); // 共通のヒントの形（💡の丸＋理由1行）
+ const ht=`${hintI+1}／${opts.length}：${kname(pick(S.sel,tg,S.rev),S.sel)}（${hintI?`${hintI+1}番目によい出し方`:'出したあとの手札が一番よくなる出し方'}${tg?'':'。場が空なので何でも出せます'}）`;tip='ヒント '+ht;render(); // ヒントは文の行だけ（HUB.hint の上の帯は場の札を隠し、同じ文が2か所に出たので出さない。指示役）。共通のヒントの形（💡の丸＋理由1行）
 }
 document.addEventListener('click',e=>{
  if(!S&&!e.target.closest('dialog,#lob,#rules,#kpb'))return; // 卓に座って最初の状態が届くまで、盤のボタン・札は押せない
