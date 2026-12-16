@@ -67,7 +67,7 @@ body #res .rw.me{border-left-color:#ffc83d;background:#ffc83d26}
 body #res .rw b{font-size:15px}body #res .rw span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body #res .rw em{font-style:normal;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}body #res .rw em small{display:block;font-size:12px;opacity:.75}
 body #res .btns{margin-top:12px}
-body #res button.lk{align-self:center;background:none;box-shadow:none;border:0;color:inherit;text-decoration:underline;font-size:14px;min-height:44px;opacity:.75}
+body #res button.lk{align-self:flex-start;background:none;box-shadow:none;border:0;color:inherit;text-decoration:underline;font-size:14px;min-height:44px;opacity:.75}
 #bs button.dim{opacity:.4;box-shadow:none}
 #bs button.glow{animation:glow .9s ease-in-out infinite alternate} /* ヒントのあとは「出す」を光らせる */
 @keyframes glow{from{box-shadow:0 0 0 2px #fff8}to{box-shadow:0 0 0 3px #fff,0 0 16px 5px #ffd34d}}
@@ -548,7 +548,7 @@ function drawField(){
 }
 function drawAct(){
  const a=$('#bs');
- if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="bn">${S.res&&S.res.set?'次のセット':'次のラウンド'}</button>`:'';return}
+ if(S.phase=='over'){a.innerHTML=S.hideRes?'<button class="go" id="br">結果に戻る</button>':'';return} // 場を見ている間は「結果に戻る」（8ゲーム共通）
  // 相手の番もボタンは同じ場所に薄く残し、押したら理由を出す（消すと、押しても何も起きないように見える）
  // ボタンは手本どおり：札を選んでいなければ「パス」（＋ヒント）、選んだら「キャンセル」「出す」
  if(S.turn!=ME){a.innerHTML=S.phase=='play'&&!gone(S,ME)?(S.sel.length?`<button id="bc">キャンセル</button><button class="dim" data-why="1">出す</button>`:['パス','ヒント'].map(t=>`<button class="dim" data-why="1">${t}</button>`).join('')):'';return}
@@ -591,7 +591,7 @@ function drawRes(){
  <p class="sub">第${S.rnd}ゲーム：${S.ochi==ME?'1番に上がれず都落ち':i==3?'最後まで札が残りました':`${i+1}番目に上がりました`}${S.ochi>=0&&S.ochi!=ME?`（${nm(S.ochi)}は都落ち）`:''}</p>
  <div class="rl">${S.fin.map((q,j)=>`<div class="rw${q==ME?' me':''}"><b>${TT[j]}</b><span>${nm(q)}</span><em>${S.score[q]}点<small>${sgn(R.d[q])}点</small></em></div>`).join('')}</div>
  ${R.set?`<p class="sub">セットの結果（4ゲームの合計）</p><table>${R.set.map((q,j)=>`<tr${q==ME?' class="tot"':''}><td>${j+1}位　${nm(q)}</td><td>${S.score[q]}点</td></tr>`).join('')}</table>`:''}
- <button class="lk" id="rv">場を見る</button><div class="btns"><button class="go" id="rn">${R.set?'次のセット':'次のラウンド'}</button></div>`; // 手本（hub-ui 3dbf2bb）：下の列は左に副「やめる」（lobby.js が入れる）、右に主
+ <div class="btns"><button class="go" id="rn">${R.set?'次のセット':'次のラウンド'}</button></div><button class="lk" id="rv">場を見る</button>`; // 「場を見る」は左下に小さく（8ゲーム共通） // 手本（hub-ui 3dbf2bb）：下の列は左に副「やめる」（lobby.js が入れる）、右に主
 }
 
 // rnd：セットの中で何ゲーム目か。4ゲームで1セット（公式ルールブック77条9）。新しいセットは点を0にし、交換・都落ちなしで、ブラインドを選び直す（13・80条）
@@ -698,7 +698,8 @@ document.addEventListener('click',e=>{
  saveName();$('#dlb').close();leave();const d=fr?loadSt():null;if(d)S=d;else if(c||!S)deal([0,0,0,0],null,0);return go()} // 対局があるとき（主が「続ける」）は「最初から1人で対局」＝点0の新しいセット。卓からは1人用の続き
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
- if(b.id=='rn'||b.id=='bn')return next();
+ if(b.id=='br'){S.hideRes=0;return render()}
+ if(b.id=='rn')return next();
  if(b.id=='bc'){S.sel=[];hintI=-1;if(/の番です。自分/.test(S.msg))S.msg='';return render()} // 選んだ札を全部外す（定番の大富豪マスターと同じ。相手の番でも）
  if(b.dataset.why){S.msg=why();return render()} // 相手の番に押したら理由を出す
  if(S.turn!=ME)return;
