@@ -885,7 +885,8 @@ let fbp=null,lobRef=null;
 function fb(){
  return fbp||(fbp=new Promise((ok,ng)=>{
   if(window.claude||!FB.databaseURL)return ng();
-  if((/^(localhost|127\.0\.0\.1|\[::1\]|.*\.localhost)$/.test(location.hostname)||location.protocol=='file:')&&!window.firebase)return ng(Error('手元のページからは本番に書かない')); // 試しの自動対局が本番に入ったため（12-16）
+  if((/^(localhost|127\.0\.0\.1|\[::1\]|.*\.localhost)$/.test(location.hostname)||location.protocol=='file:')&&!window.FAKEFB)return ng(Error('手元のページからは本番に書かない')); // 試しの自動対局が本番に入ったため（12-16）
+  if(window.firebase&&firebase.database)return ok(); // 偽の Firebase（試しの道具）が先に入っていれば本物を読み込まない（net.js と同じ）
   const src=['app','auth','database'].map(x=>`https://www.gstatic.com/firebasejs/10.12.2/firebase-${x}-compat.js`);
   const load=i=>{if(i==src.length)return ok();const el=document.createElement('script');el.src=src[i];el.onload=()=>load(i+1);el.onerror=ng;document.head.appendChild(el)};
   load(0);

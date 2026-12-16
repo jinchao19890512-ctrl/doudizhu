@@ -19,7 +19,7 @@ let dbp=null;
 // 手元（localhost・127.0.0.1・file:）で開いたページは本番に送らない（試しの自動対局が本番に入ったため。偽 DB の試しは RANK_TEST=1）
 const LOCAL=typeof location=='object'&&(/^(localhost|127\.0\.0\.1|\[::1\]|.*\.localhost)$/.test(location.hostname)||location.protocol=='file:');
 function db(){
- return dbp||(dbp=Promise.resolve().then(()=>{if(LOCAL&&!window.RANK_TEST&&!window.firebase)throw Error('手元のページからは本番に送らない');const f=window.NET?NET.fb:window.fb;if(typeof f!='function')throw Error('fb がまだ無い');return f()}).then(async()=>{
+ return dbp||(dbp=Promise.resolve().then(()=>{if(LOCAL&&!window.RANK_TEST&&!window.FAKEFB)throw Error('手元のページからは本番に送らない');const f=window.NET?NET.fb:window.fb;if(typeof f!='function')throw Error('fb がまだ無い');return f()}).then(async()=>{
   const app=firebase.apps.find(a=>a.name=='rank')||firebase.initializeApp(firebase.app().options,'rank'),a=app.auth();
   await a.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
   if(!a.currentUser)await a.signInAnonymously();
