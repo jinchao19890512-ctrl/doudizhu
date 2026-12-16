@@ -541,7 +541,7 @@ function drawCtl(){
  const el=$('#ctl'),me=S.act[ME],ph=S.phase;
  clearTimeout(dct);if(ph!='bet'&&Date.now()<dealT){el.innerHTML='<p class="wait">配っています…</p>';dct=setTimeout(()=>S&&render(),dealT-Date.now());return} // 配り終えてから操作を出す
  const hb=a=>HINT&&HINT.k==hkey()&&HINT.a==a?' hint':'';
- if(ph=='over'){el.innerHTML='';return} // 結果のボタンは出さない（自動で次のハンドへ。やめるのは左上の ‹）
+ if(ph=='over'){el.innerHTML=ON?'':`<div id="bs"><button class="go" id="bn">次のハンド</button></div>`;return} // 1人の時は結果を「次のハンド」を押すまで残す（ポーカー e692646 と同じ、見直し役 N6）。卓では自動で次へ
  if(ph=='bet'&&me&&!S.bet[ME]){
   const b=Math.min(BET,MAXB,S.chips[ME]);
   el.innerHTML=`<div id="cbs">${[[10,'w'],[50,'r'],[100,'b'],[500,'v']].map(([v,c])=>`<button class="ch ${c}" data-b="${v}" aria-label="${v} 足す">${v}</button>`).join('')}</div>
@@ -583,7 +583,7 @@ function sched(){
  if(ph=='ins'){if(ALL.some(p=>cpu(p)&&S.ins[p]==null))timer=setTimeout(()=>{if(!S)return;for(const p of ALL)if(S.phase=='ins'&&cpu(p)&&S.ins[p]==null)insure(S,p,cpuIns(S,p,lvU(p)));go()},Math.max(700,dealT-Date.now()+300));return}
  if(ph=='play'&&cpu(S.tp))timer=setTimeout(()=>{if(!S)return;const p=S.tp;if(S.phase=='play'&&cpu(p)){act(S,p,cpuAct(S,p,lvU(p)));go()}},Math.max(1500,dealT-Date.now()+600)); // 手本（Blackjackist）：番から約1.5秒で操作
  if(ph=='dealer')timer=setTimeout(()=>{if(!S)return;dealerStep(S);go()},900);
- if(ph=='over')timer=setTimeout(next,3500); // ポーカーと同じ（指示役の決め）：1ハンドごとの結果の板は出さず、卓の上の1行とチップが飛ぶのを見せて約3.5秒で次のハンドの賭けへ
+ if(ph=='over'&&ON)timer=setTimeout(next,3500); // 1人の時は「次のハンド」を押すまで待つ（見直し役 N6、ポーカーとそろえる）。 ポーカーと同じ（指示役の決め）：1ハンドごとの結果の板は出さず、卓の上の1行とチップが飛ぶのを見せて約3.5秒で次のハンドの賭けへ
 }
 function next(){if(!S||S.phase!='over')return;for(const k in BT)delete BT[k];for(const k in BG)delete BG[k];startHand(S,actArr());HINT=null;PM=null;go()}
 // 卓の状態が届いた（版が古いものは捨てる。force は自分の書き込みが負けたとき）
@@ -613,6 +613,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.nc!=null){S.nc=+b.dataset.nc;try{localStorage.setItem('bj-nc',S.nc)}catch(e){}drawLv();return go()}
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='lob')return lobby();
+ if(b.id=='bn')return next();
  if(b.id=='rst'){HUB.ask('みんなのチップを 1,000 に戻して、最初から始めますか？','最初から','続ける').then(ok=>{if(ok){S=newGame(S.lvs,S.nc);startHand(S,actArr());mimK='';go()}});return}
  if(b.id=='lbc'){saveName();closeLobby();return render()}
  if(b.id=='home')return location.href='./';
