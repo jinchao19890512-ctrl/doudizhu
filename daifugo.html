@@ -641,7 +641,7 @@ function drawRes(){
  if(el.dataset.k==R.k+(S.fv||''))return;if(!S.fv){el.classList.add('late');clearTimeout(el._lt);el._lt=setTimeout(()=>el.classList.remove('late'),1200)} // タイマーで出す（CSS の動きは裏のタブで止まることがある）el.dataset.k=R.k+(S.fv||''); // fv：セットの終わりの「最終結果」を見ている
  const i=place(ME),win=i<=1;
  if(R.set&&S.fv){const k=R.set.indexOf(ME);el.innerHTML=`<h2 class="${k<=1?'win':'lose'}">最終結果</h2><div class="tot">あなたは<b>${k+1}</b>位</div><p class="sub">4ゲームの合計</p><div class="rl">${R.set.map((q,j)=>`<div class="rw${q==ME?' me':''}"><b>${j+1}位</b><span>${nm(q)}</span><em>${S.score[q]}点</em></div>`).join('')}</div><div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">次のセット</button></div>`;return} // 手本：最後のラウンドの一覧の「最終結果へ」で、合計の順位だけの画面
- el.innerHTML=`<h2 class="${win?'win':'lose'}">${TT[i]}${win?'！':'…'}</h2>
+ el.innerHTML=`<h2 class="${win?'win':'lose'}">${TT[i]}${win?'！':''}</h2>
  <div class="pt">${sgn(R.d[ME])}点</div><div class="tot">合計<b>${S.score[ME]}</b>点</div>
  <p class="sub">第${S.rnd}ゲーム：${S.ochi==ME?'1番に上がれず都落ち':i==3?'最後まで札が残りました':`${i+1}番目に上がりました`}${S.ochi>=0&&S.ochi!=ME?`（${nm(S.ochi)}は都落ち）`:''}</p>
  <div class="rl">${S.fin.map((q,j)=>`<div class="rw${q==ME?' me':''}"><b>${TT[j]}</b><span>${nm(q)}</span><em>${S.score[q]}点<small>${sgn(R.d[q])}点</small></em></div>`).join('')}</div>
