@@ -90,7 +90,7 @@
  /* めくった札は山の横に出す（縦に積むと山の列が伸び、場の札が小さく縮められていた） */
  #dk{display:grid;grid-template-columns:auto auto;grid-auto-flow:column;grid-template-rows:auto auto;column-gap:6px;justify-items:center}#dk>div:not(.bk):not(.cd){grid-row:2;grid-column:2;margin:0!important}#dk>.cd{grid-row:1;grid-column:2}
  /* 結果の板が画面の下にはみ出して「次の局」「やめてトップへ」が押せなかった：高さを画面に収め、ボタンの段を板の下に貼りつける */
- #res{max-height:calc(100dvh - 16px);overflow:auto;padding-top:8px}#res h2{font-size:22px}#res td{padding:2px}
+ #res{max-height:calc(100dvh - 16px - var(--rt,45px));overflow:auto;padding-top:8px} /* 板の上端（約45px）の分も引く。引かないと高い板の下のボタンが画面の外へ出た */#res h2{font-size:22px}#res td{padding:2px}
  #res .btns{position:sticky;bottom:-14px;margin:8px -16px -14px;padding:8px 16px 14px;background:#ffe9c2;z-index:1}
  body #res button.ent-top{min-height:44px}
  /* 2枚から選ぶ間だけ、候補の札を大きく（横では場の札が 24×39px と小さい） */
