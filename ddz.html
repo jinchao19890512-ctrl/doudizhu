@@ -78,6 +78,7 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 .zone{display:flex;align-items:center;min-height:calc(var(--sw)*1.42 + 4px);padding:0 4px}
 .zone .cd{--w:var(--sw);margin-left:var(--ov,calc(var(--sw)*-.5));animation:in .28s ease-out backwards}
 .zone .cd:first-child{margin-left:0}
+.zone.fan{padding:0 calc(var(--sw)*.5)}.zone.fan .cd{--w:calc(var(--sw)*.62);margin-left:calc(var(--sw)*-.44);transform:rotate(calc(var(--i,0)*3deg));transform-origin:50% 120%;animation:none}
 @keyframes in{from{transform:translateY(24px) scale(.85);opacity:0}}
 .fp{position:fixed;z-index:40;transform:translate(-50%,-10%);font-size:22px;font-weight:900;-webkit-text-stroke:1px #0008;pointer-events:none;animation:fpu 1.8s ease-out forwards}
 @keyframes fpu{0%{opacity:0;transform:translate(-50%,10%)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}
@@ -110,7 +111,8 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 /* 結果の板（卓の中央） */
 /* 結果：手本（欢乐斗地主、終局の約2秒後）＝卓を暗くして中央に王冠と帯「勝利／敗北」、この局の点、総点、下中央にボタン1つ */
 #res{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#000b;color:#fff;text-align:center;padding:12px;overflow:auto;animation:in .3s ease-out 1.8s backwards}
-#res[hidden],#lbcr[hidden]{display:none}#res.done{animation:none}
+#res[hidden],#lbcr[hidden]{display:none}
+/* 名札1枚（大富豪とそろえる）：名前・役・点を1行の暗い札に。（CPU）は出さない */.who{flex-direction:column!important;align-items:center!important;gap:1px;background:#0009;border-radius:14px;padding:3px 10px!important;white-space:nowrap;width:max-content}@media (max-width:420px){.who{font-size:11px;gap:4px;padding:2px 7px!important}.who .nm{font-size:12px}} /* 縦375で上の2人の名札が真ん中の3枚に重ならない */.who .l2{display:flex;gap:4px;align-items:center}.who .l2:empty{display:none} /* 大富豪とそろえる：1行目「名前 点」、2行目は役と倍があるときだけ */.who .sc::after{content:'点';font-size:.8em;margin-left:1px}#res.done{animation:none}
 #res h2{margin:0;font-size:34px;line-height:1.2;padding:6px 56px;color:#fff;border-radius:8px;text-shadow:0 2px 0 #0006;position:relative}
 #res h2::before{content:'👑';position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:28px}
 #res h2.win{background:linear-gradient(#e0475f,#a8183a);box-shadow:0 0 0 3px #ffd34d}#res h2.lose{background:linear-gradient(#5c6f8f,#34425c);box-shadow:0 0 0 3px #9fb3d1}
@@ -576,8 +578,8 @@ function multOf(p){
 }
 function setZone(el,p,i){
  const z=S.phase=='over'&&p!=ME&&S.hands[p].length?{cs:S.hands[p]}:S.shown[p],key=z?(z.txt||z.cs.join(',')):'';
- if(zkey[i]===key)return;zkey[i]=key;
- el.innerHTML=!z?'':z.txt?`<span class="bub ${z.y?'y':''}${z.txt=='パス'?(p==ME?' ps me':' ps'):''}">${z.txt}</span>`:z.cs.map(x=>card(x)).join('');
+ if(zkey[i]===key)return;zkey[i]=key;el.classList.toggle('fan',!!(z&&!z.txt&&S.phase=='over'&&p!=ME&&z.cs==S.hands[p])); // 局の終わりの相手の残り札は、席の横に小さな扇（真ん中に大きく広げない）
+ el.innerHTML=!z?'':z.txt?`<span class="bub ${z.y?'y':''}${z.txt=='パス'?(p==ME?' ps me':' ps'):''}">${z.txt}</span>`:z.cs.map((x,j,a)=>card(x).replace('class="cd',`style="--i:${j-(a.length-1)/2}" class="cd`)).join('');
  // 枚数が多い（階段・残り札）ときは重ねを深くして枠からはみ出さない
  const sw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sw'))||44,n=z&&z.cs?z.cs.length:0;
  el.style.setProperty('--ov',n>1?Math.min(-sw*.5,(el.clientWidth-8-sw)/(n-1)-sw)+'px':'');
@@ -611,11 +613,11 @@ function render(){
  for(const i of[1,2]){
   const p=(ME+i)%3,n=S.hands[p].length,el=$('#o'+i);
   el.className='opp'+(S.turn==p&&S.phase!='over'?' on':'');
-  el.innerHTML=`<div class="av c${p}">${nm(p)[0]}${S.land==p?CROWN:''}<span class="cnt ${n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span>${role(p)}<span class="sc">${S.score[p]}</span>${dl(p)}</div>`;
+  el.innerHTML=`<div class="av c${p}">${nm(p)[0]}${S.land==p?CROWN:''}<span class="cnt ${n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)} <span class="sc">${S.score[p]}</span></span><span class="l2">${role(p)}${dl(p)}</span></div>`;
   setZone($('#z'+i),p,i);
  }
  $('#mine').className=S.turn==ME&&S.phase!='over'?'on':'';
- $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}${S.land==ME?CROWN:''}</div><div class="who"><span class="nm">${nm(ME)}</span>${role(ME)}<span class="sc">${S.score[ME]}</span>${dl(ME)}</div>`;
+ $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}${S.land==ME?CROWN:''}</div><div class="who"><span class="nm">${nm(ME)} <span class="sc">${S.score[ME]}</span></span><span class="l2">${role(ME)}${dl(ME)}</span></div>`;
  $('#bot').innerHTML=S.bottom.map(i=>S.land<0?'<div class="bk"></div>':card(i)).join('');
  $('#info').innerHTML=`基本点 <b>${BASE}</b> 倍率 <b>${multOf(ME)}</b>`;
  // 記牌器：4枚（ジョーカーは1枚）から、出た札とあなたの手札を引いた数
@@ -660,7 +662,7 @@ function drawRes(){
  if(!R||S.hideRes){el.hidden=true;return}
  el.hidden=false;
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;el.classList.remove('done');el.onanimationend=()=>el.classList.add('done'); // 出る動き（1.8秒待つ）は新しい結果の時だけ。「場を見る」から戻った時にやり直すと1.8秒見えなかった
- const win=R.d[ME]>0;
+ const win=R.d[ME]>0;if(window.HUB&&HUB.big&&Date.now()-R.k<15000)HUB.big(win?'勝利！':'敗北…',sgn(R.d[ME])+'点'); // 勝ち負けは大きな帯（終わった直後だけ）
  el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利！':'敗北…'}</h2>
  <div class="pt">${sgn(R.d[ME])}</div>
  <div class="tot">総点<b>${S.score[ME]}</b></div>
