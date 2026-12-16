@@ -585,7 +585,7 @@ function sched(){
  if(ph=='dealer')timer=setTimeout(()=>{if(!S)return;dealerStep(S);go()},900);
  if(ph=='over')timer=setTimeout(next,3500); // ポーカーと同じ（指示役の決め）：1ハンドごとの結果の板は出さず、卓の上の1行とチップが飛ぶのを見せて約3.5秒で次のハンドの賭けへ
 }
-function next(){if(!S||S.phase!='over')return;startHand(S,actArr());HINT=null;PM=null;go()}
+function next(){if(!S||S.phase!='over')return;for(const k in BT)delete BT[k];for(const k in BG)delete BG[k];startHand(S,actArr());HINT=null;PM=null;go()}
 // 卓の状態が届いた（版が古いものは捨てる。force は自分の書き込みが負けたとき）
 function recv(d,force){
  if(!d){if(drv()){S=newGame(loadLv(),loadNc());startHand(S,actArr());go()}return}
