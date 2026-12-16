@@ -515,6 +515,8 @@ function aiPro(S,p,lite){
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['タロウ','ケン','リュウ','ハナ','ミキ','ジョー'];
+// 確かめ・知らせは hub-ui の共通の板（HUB.ask）。無い版では confirm・alert（shortcut: HUB.ask が本流に入ったら分岐を消す）
+const ask=(t,y,n)=>window.HUB&&HUB.ask?HUB.ask(t,y,n):Promise.resolve(confirm(t)),note=t=>window.HUB&&HUB.ask?HUB.ask(t,'閉じる',''):(alert(t),Promise.resolve(true));
 let S,timer,ME=0,ON=null,RK='',RZ=0,run=0,stopLob=null;
 const fmt=n=>n.toLocaleString('ja-JP');
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
@@ -755,11 +757,11 @@ document.addEventListener('click',e=>{
  if(b.dataset.lp!=null){const l=/^\d$/.test(b.dataset.lv)?+b.dataset.lv:b.dataset.lv;if(b.dataset.lp=='a')S.lvs=S.lvs.map((x,p)=>human(p)?x:l);else S.lvs[+b.dataset.lp]=l;try{localStorage.setItem('poker-lvs',JSON.stringify(S.lvs))}catch(e){}drawLv();return go()}
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='lob')return lobby();
- if(b.id=='rst'){if(confirm('みんなのチップを 2,000 に戻して、最初から始めますか？')){S=newGame(S.lvs);startHand(S);go()}return}
+ if(b.id=='rst'){ask('みんなのチップを 2,000 に戻して、最初から始めますか？','最初から','やめる').then(ok=>{if(ok){S=newGame(S.lvs);startHand(S);go()}});return}
  if(b.id=='lbc'){saveName();closeLobby();render();return sched()} // 戻した局が CPU の番でも止まらない
  if(b.id=='home')return location.href='./';
  // 対局中（「対局に戻る」が出ている）なら「最初から1人で対局」：確かめてから本当に配り直す。そうでなければ1人用の続き
- if(b.id=='solo'){const mid=!$('#lbcr').hidden;if(mid&&!confirm('チップを 2,000 に戻して、最初から1人で対局しますか？'))return;saveName();closeLobby();leave();if(mid){S=newGame(loadLv());startHand(S)}else S=soloS();return go()}
+ if(b.id=='solo'){const mid=!$('#lbcr').hidden;(mid?ask('チップを 2,000 に戻して、最初から1人で対局しますか？','始める','やめる'):Promise.resolve(true)).then(ok=>{if(!ok)return;saveName();closeLobby();leave();if(mid){S=newGame(loadLv());startHand(S)}else S=soloS();go()});return}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rn'||b.id=='bn')return next();
  if(!S||S.turn!=ME||S.phase!='bet')return;
@@ -817,9 +819,9 @@ async function join(t){
   seats:s=>{o.seats=s;if(ON===o&&o.T&&S){render();sched()}},
   state:(d,f)=>{if(ON!==o)return;if(!o.T){o.pend=[d,f];return}recv(d,f)},
  // 席を取られたら1人用の局に戻す（オンラインの局を1人用として続けると、1人用の保存が上書きされる）
-  lost:()=>{if(ON!==o)return;leave();S=soloS();render();sched();alert('席がほかの人に座られました');lobby()}})}
- catch(e){ON=null;alert('接続できませんでした');return}
- if(T.me==null){ON=null;alert('満席です');return}
+  lost:()=>{if(ON!==o)return;leave();S=soloS();render();sched();note('席がほかの人に座られました');lobby()}})}
+ catch(e){ON=null;note('接続できませんでした');return}
+ if(T.me==null){ON=null;note('満席です');return}
  closeLobby();
  o.T=T;ME=T.me;S=null;
  if(o.pend)recv(...o.pend);
