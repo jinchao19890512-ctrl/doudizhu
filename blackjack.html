@@ -83,6 +83,7 @@
 #ms p{white-space:nowrap;margin:0}#ms{width:auto!important;max-width:94%} /* 1行 */
 #pb{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;max-width:94%;width:max-content;background:rgba(20,30,45,.92);color:#fff;border-radius:14px;padding:4px 4px 4px 14px;font-size:14px;font-weight:700;box-shadow:0 4px 14px #0007}#pb[hidden]{display:none}body:has(#pb:not([hidden])) .ent-why{visibility:hidden}@media (max-height:500px){#pb{position:fixed;left:62%;top:auto;bottom:calc(var(--whyb,134px) + env(safe-area-inset-bottom))}} /* 帯が出ている間は1回限りの説明を隠す（同じ空き場所を使う） */#pb button{min-width:44px;min-height:44px;border-radius:50%;background:#ffffff22;color:#fff;font-size:20px;padding:0;box-shadow:none} /* 練習の指摘：押すまで残る帯（共通の帯が来たら差し替え） */
 .hrs{position:relative}.sab{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:#fff;color:#123a6b;font-weight:900;font-size:12px;padding:1px 7px;border-radius:9px;box-shadow:0 2px 6px #0008;z-index:3;white-space:nowrap;pointer-events:none} /* CPU の直前の操作（手本） */
+.bjbig{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:40;background:radial-gradient(circle,#ffd86b33 0,#0000 60%);animation:bjb 1.6s ease-out both}.bjbig b{font-size:clamp(34px,11vw,64px);font-weight:900;color:#ffd659;text-shadow:0 3px 0 #9a5a00,0 0 18px #ffb300,0 6px 14px #000a;letter-spacing:.02em}@keyframes bjb{0%{opacity:0;transform:scale(.5)}20%{opacity:1;transform:scale(1.12)}35%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}@media (prefers-reduced-motion:reduce){.bjbig{animation:none}}
 #bh{position:absolute;right:6px;bottom:72px;width:36px!important;height:36px!important;min-height:36px!important;min-width:36px!important;max-width:36px;padding:0!important;font-size:18px!important;flex:none;z-index:4} /* 見た目は共通の button.ent-hint（lobby.js） */
 :root{--bf:15px} /* 布のルールの字。分けた手・7枚の手でも席にかからない最大 */
 #band{position:absolute;left:50%;top:calc(var(--dw,50px)*1.42 + 44px);transform:translateX(-50%);text-align:center;color:#ffffffc0;font-weight:900;font-size:var(--bf,16px);line-height:1.3;white-space:nowrap;pointer-events:none;border-top:2px solid #e8c25a80;border-bottom:2px solid #e8c25a80;padding:1px 8px}#band small{display:block;font-size:calc(var(--bf,16px)*.75);font-weight:700}
@@ -398,7 +399,7 @@ const lvMoves=(S,p,kind)=>[0,1,2,3].map(l=>kind=='bet'?cpuBet(S,p,l):kind=='ins'
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['タロウ','ケン','リュウ','ハナ','ミキ'];
-let PBX='',SB=null,PB=null,S,timer,ME=0,ON=null,run=0,stopLob=null,HINT=null,PM=null;
+let BJX=null,PBX='',SB=null,PB=null,S,timer,ME=0,ON=null,run=0,stopLob=null,HINT=null,PM=null;
 // 練習モード（基本戦略からずれたら知らせる・今日の正答）とカウントの表示（1人対局だけ）。≡ で切り替え、既定は切
 let PRAC=localStorage.getItem('bj-prac')=='1',CNT=localStorage.getItem('bj-cnt')=='1';
 const today=()=>new Date().toLocaleDateString('ja-JP'),pst=()=>{try{const v=JSON.parse(localStorage.getItem('bj-prac-st'));if(v&&v.d==today())return v}catch(e){}return{d:today(),ok:0,n:0}};
@@ -521,6 +522,7 @@ function render(){
   </div>`;
  }
  $('#seats').innerHTML=h;
+ {const m=S.act[ME]&&S.hands[ME][0];if(ph!='bet'&&m&&S.hands[ME].length==1&&m.c.length==2&&isBJ(m.c)&&BJX!==S.hand){BJX=S.hand;const e=document.createElement('div');e.className='bjbig';const d=Math.max(0,dealT-Date.now())+300;e.style.animationDelay=d+'ms';e.innerHTML='<b>ブラックジャック！</b>';document.body.appendChild(e);setTimeout(()=>e.remove(),d+1700)}} // 手本：BJ は卓の真ん中に大きく
  // 案内
  let msg='',sub='',pt='';
  const me=S.act[ME];
