@@ -94,6 +94,7 @@ body.land #b0{top:calc(var(--t)*7.9)}body.land #b2{top:calc(var(--t)*4.9)}body.l
 #res .rdr span{margin:0 4px 0 8px}
 #res td small{font-weight:500;opacity:.75}
 #res .why{margin:2px 0 4px;font-weight:700;font-size:15px;color:#3a2a10}#res .myd{margin:0 0 6px;font-size:15px}#res .myd b{font-size:20px}
+#res .rvs{display:block;margin:6px auto 0 0;padding:4px 10px;font-size:12px;min-height:0;background:none;border:1px solid #0003;border-radius:8px;color:#555} /* 8ゲーム共通：結果の板の左下に小さく「場を見る」、見ている間は下に「結果に戻る」 */
 #res .plus{color:#d9661f}#res .minus{color:#2554b8} /* 四川と同じ：増えたら橙・減ったら青 */
 /* 遊び方の役の一覧 */
 .yk{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;border-bottom:1px solid #0000000f;padding:6px 0}
@@ -872,7 +873,7 @@ function render(){
  for(const r of[1,2,3])$('#h'+r).innerHTML='';
  for(let q=0;q<S.n;q++){
   const r=pos(q),ri=S.river[q];
-  const op=S.res&&(S.phase=='over'||S.phase=='end')&&(S.res.t=='ryuu'?!S.res.abort&&S.res.ten&&S.res.ten[q]:[S.res,...(S.res.more||[])].some(x=>x.w==q)); // 雀魂：アガった人・流局でテンパイの人の手を卓上で開ける（実況 3:12:53）
+  const op=S.res&&(S.phase=='over'||S.phase=='end')&&(S.res.t=='ryuu'?false:[S.res,...(S.res.more||[])].some(x=>x.w==q)); // 雀魂：アガった人・流局でテンパイの人の手を卓上で開ける（実況 3:12:53）
   if(r){$('#h'+r).innerHTML=op?S.hands[q].map(x=>tile(x)).join(''):tile(-1).repeat(S.hands[q].length);$('#h'+r).classList.toggle('op',!!op)}
   const lastI=S.last&&S.last.p==q&&ri.length&&ri[ri.length-1].id==S.last.id&&!ri[ri.length-1].c&&!S.ck?ri.length-1:-1; // 最後の捨て牌は次の打牌まで光らせる（加槓・北・鳴かれた牌は除く）
   $('#r'+r).innerHTML=ri.map((e,i)=>(i==6||i==12?'<i class="br"></i>':'')+tile(e.id,(e.c?'cl ':'')+(i==lastI?'ls':''),e.r)).join('');
@@ -934,7 +935,7 @@ function drawMsg(){
  const ask=S.phase=='call'&&S.ask&&S.ask[ME]&&S.ans[ME]===undefined?S.ask[ME]:null;
  if(S.phase=='over'||S.phase=='end'){
   m=S.phase=='end'?'終局':S.res.t=='ryuu'?'流局':'';
-  if(hideRes)b=`<button class="go" id="rsh">結果を見る</button>`;
+  if(hideRes)b=`<button class="go" id="rsh">結果に戻る</button>`;
  }else if(ask){
   const t=S.last.id;
   m=`${nm(S.last.p)}の <b>${TNM(kd(t))}</b>`;s=ask.some(a=>a.t=='ron')?(S.ck==1?'槍槓でロンできます（アガリ）':S.ck==2?'抜いた北でロンできます（アガリ）':'ロンできます（アガリ）'):[...new Set(ask.map(a=>({pon:'ポン',chi:'チー',kan:'カン'})[a.t]))].join('・')+'できます（鳴かないならスキップ）'; // 四川と同じく、できることを下の行に
@@ -1000,7 +1001,7 @@ function drawRes(){
   ${x.honba?`<tr><td><small>${x.honba}本場（${x.tsumo?'1人100':S.n==3?'200':'300'}点ずつ）を含む</small></td><td></td></tr>`:''}${x.kt?`<tr><td>供託（リーチ棒）</td><td>＋${x.kt*1000}</td></tr>`:''}
   ${x.pao>=0?`<tr><td colspan="2"><small>包：${nm(x.pao)}が役満を確定させたので払う</small></td></tr>`:''}</table>`).join('')+`<table>${pl(tot)}</table>`;
  }
- el.innerHTML=h+`<div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">${btn}</button></div>`;
+ el.innerHTML=h+`<div class="btns"><button class="go" id="rn">${btn}</button></div><button id="rv" class="rvs">場を見る</button>`;
 }
 
 // ── 進め方：状態を変えたら go()：送る（1人なら保存）→ 描く → 次を予約 ──
