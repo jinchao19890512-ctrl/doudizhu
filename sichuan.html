@@ -740,8 +740,8 @@ function drawHand(){
  if(dr!=null)h.splice(h.indexOf(dr),1);
  h.sort((a,b)=>((su(a>>2)==q)-(su(b>>2)==q))||a-b); // 欠く色は右端に
  const W=(el.clientWidth||innerWidth-24)-4,g=dr!=null?1.4:0;
- // 縦で1列だと押す所が44pxに届かないときは2段に（上の段に前半、下の段に後半とツモ牌）
- const two=!land&&W/(h.length+g)<44,k=two?Math.ceil(h.length/2):h.length,n=two?Math.max(k,h.length-k+g):h.length+g;
+ const two=false, // 手本（日本麻雀・欢乐麻将）どおり1列で幅いっぱい
+ k=two?Math.ceil(h.length/2):h.length,n=two?Math.max(k,h.length-k+g):h.length+g;
  const tw=Math.floor(Math.max(20,Math.min(land?Math.min(56,innerHeight*.125):two?44:56,W/Math.max(n,land?10:7))));
  el.classList.toggle('two',two);
  const R=document.documentElement.style;R.setProperty('--tw',tw+'px');
