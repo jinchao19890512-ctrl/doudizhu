@@ -70,6 +70,7 @@
 #ms{min-height:36px}
 #bs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:44px}
 #bs button{min-width:84px}
+@media (max-width:420px){#bs{gap:6px}#bs button{min-width:72px;padding-left:10px;padding-right:10px}} /* 縦の狭い画面：ロン・ポン・チー・スキップを1行に */
 #bs button .tl{--w:20px;display:inline-block;vertical-align:middle;margin-left:1px}
 #bs .cp{display:inline-flex;align-items:center;gap:6px}
 /* 手牌 */
@@ -834,7 +835,16 @@ function render(){
  }
  const di=doraInd(S);
  $('#mid').innerHTML=`<div class="rd">${RND(S)}</div><small>${S.honba}本場　供託${S.kyotaku}</small><small>残り ${S.live.length}枚</small><div class="dr">${[0,1,2,3,4].map(i=>tile(i<di.length?di[i]:-1)).join('')}</div><small>ドラ表示</small>`;
- drawHand();drawMsg();drawRes();
+ drawHand();drawMsg();drawRes();fit();
+}
+// 縦画面：案内とボタンが折り返して手牌に掛かるときは、その分だけ卓を縮める
+function fit(){
+ if(innerWidth>innerHeight)return;
+ const R=document.documentElement.style;
+ for(let i=0;i<5;i++){ // 卓は上下の真ん中に寄るので、1回では縮めきれない
+  const o=Math.max($('#side').getBoundingClientRect().bottom-$('#hand').getBoundingClientRect().top+4,$('#tb').getBoundingClientRect().top-$('#sq').getBoundingClientRect().top),t=parseFloat(R.getPropertyValue('--t'));
+  if(o<=0||t<=12)break;R.setProperty('--t',Math.max(12,Math.floor((t-o/17.2)*10)/10)+'px');
+ }
 }
 function layout(){
  const W=innerWidth,H=innerHeight,land=W>H*1.15;
@@ -962,7 +972,7 @@ function nextHand(){
 }
 function tapTile(id){
  const why=t=>{$('#ms').innerHTML=`<small>${t}</small>`}; // 押せない理由を案内に出す（次の描き直しで消える）
- if(S.phase!='turn'||S.turn!=ME)return why(S.phase=='call'?'鳴くかどうかを、下のボタンで選んでください':'いまは相手の番です');
+ if(S.phase!='turn'||S.turn!=ME)return why(S.phase=='call'?'鳴くかどうかを、下のボタンで選んでください':(S.turn>=0&&S.turn!=ME?`いまは${nm(S.turn)}の番です（考えています）`:'いまは相手の番です'));
  if(S.riichi[ME])return why('リーチ中は、引いた牌を自動で切ります');
  if(kpick)return why('カンする牌を、ボタンで選んでください');
  const o=turnOpts(S,ME);
@@ -1009,6 +1019,9 @@ document.addEventListener('click',e=>{
 function doKan(x){sel=null;mimRec(x.t);if(x.t=='ankan')ankan(S,ME,x.k);else kakan(S,ME,x.k);go()}
 addEventListener('resize',()=>S&&render());
 $('#rot').hidden=ls('riichi-rot')=='1';$('#rotx').onclick=()=>{ls('riichi-rot','1');$('#rot').hidden=true};
+// 閉じられる板は、板の外（あいている所）を押しても閉じる（本人の決定）。鳴き・結果など選ばないと進めないものは除く
+document.addEventListener('pointerdown',e=>{if(!$('#rot').hidden&&!e.target.closest('#rot,dialog')){ls('riichi-rot','1');$('#rot').hidden=true}},true);
+for(const id of['#dr','#dl','#dlb'])$(id).addEventListener('click',e=>{const d=e.currentTarget;if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;if(id=='#dlb'&&$('#lbcr').hidden)return;if(id=='#dlb')$('#lbc').click();else d.close()});
 
 // ── ロビーと卓（共通の通信 net.js） ──
 const saveName=()=>ls('ddz-nm',$('#nmi').value.trim().slice(0,8));
