@@ -95,7 +95,7 @@
  #res .btns{position:sticky;bottom:-14px;margin:8px -16px -14px;padding:8px 16px 14px;background:#ffe9c2;z-index:1}
  body #res button.ent-top{min-height:44px}
  /* 2枚から選ぶ間だけ、候補の札を大きく（横では場の札が 24×39px と小さい） */
- #fl .op .cd.hl{transform:scale(1.3);z-index:3;position:relative}
+ #fl .op .cd.hl{transform:scale(1.25);z-index:3;position:relative}
  .mg.op{margin:0 calc(var(--fw)*.2)}.mg.op .cd+.cd{margin-left:calc(var(--fw)*.45)} /* 1.35倍の2枚が互いと山・下の段に重ならないよう開く（場が2段でも行の間8pxに収まる） */
 }
 #res .rvl{margin:6px 0 0;text-align:left}#res .rvl button{min-height:44px;font-size:13px;padding:0 12px}
@@ -656,7 +656,7 @@ function drawRes(){if(!S)return; // オンラインへ移る間（S=null）に�
   const c=$('#kcv');c.hidden=false;document.body.dataset.kw=R.w==ME?'mc':'oc';el.hidden=true;setTimeout(()=>{c.hidden=true;delete document.body.dataset.kw;drawRes()},bEnd-Date.now());return}
  el.hidden=false;
  const k=JSON.stringify([R.w,R.pay,S.score]);if(el.dataset.k==k)return;el.dataset.k=k;
- if(R.w<0){el.innerHTML=`<h2>流れ（나가리）</h2><p class="sub">誰も上がらないまま札がなくなりました。次の局は点が${Math.min(S.nag*2,8)}倍です</p><p class="rvl"><button id="rv" class="sm">場を見る</button></p><div class="btns"><button class="ent-top" id="rq">やめる</button><button class="go" id="rn">次の局</button></div>`;return}
+ if(R.w<0){el.innerHTML=`<h2>流れ（나가리）</h2><p class="sub">誰も上がらないまま札がなくなりました。次の局は点が${Math.min(S.nag*2,8)}倍です</p><div class="btns"><button id="rv" class="sm">場を見る</button><button class="ent-top" id="rq">やめる</button><button class="go" id="rn">次の局</button></div>`;return}
  const win=R.w==ME,bd=S.bon?S.bon[ME]-S.bon[1-ME]:0;
  el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利！':'敗北…'}</h2>
  ${R.rows[0]&&/^총통/.test(R.rows[0][0])?'':`<p class="sub" style="font-weight:800">${win?'あなた':nm(R.w)}が${R.stop?'ストップして':''}上がり：${R.rows.filter(r=>!/倍|ゴー|박/.test(r[0])).filter(r=>typeof r[1]=='number').sort((a,b)=>b[1]-a[1]).slice(0,3).map(r=>r[0]+' '+r[1]+'点').join('・')}</p>`}
@@ -665,7 +665,7 @@ function drawRes(){if(!S)return; // オンラインへ移る間（S=null）に�
  <details><summary>くわしく（点の内訳）</summary>
  <table>${R.rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
  <tr class="tot"><td>あなたの点</td><td style="color:${win?'#d9661f':'#2554b8'}">${sgn(win?R.pay:-R.pay)}</td></tr>${bd?`<tr><td>첫뻑・연뻑（その場で受け渡し済み）</td><td>${sgn(bd)}</td></tr><tr class="tot"><td>この局の通算の増減</td><td>${sgn((win?R.pay:-R.pay)+bd)}</td></tr>`:''}</table></details>
- <p class="rvl"><button id="rv" class="sm">場を見る</button></p><div class="btns"><button class="ent-top" id="rq">やめる</button><button class="go" id="rn">次の局</button></div>`;
+ <div class="btns"><button id="rv" class="sm">場を見る</button><button class="ent-top" id="rq">やめる</button><button class="go" id="rn">次の局</button></div>`;
 }
 
 function newRound(){
@@ -722,7 +722,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rules')return $('#dr').showModal();
  if(b.id=='lvb'){lvDlg();return $('#dl').showModal()}
  if(b.id=='dlc')return $('#dl').close();
- if(b.dataset.lv!=null){const v=b.dataset.lv;S.lvs[lvSeat()]=v.startsWith('p:')?v:+v;try{localStorage.setItem('matgo-lvs',JSON.stringify(S.lvs))}catch(e){}$('#dl').close();return go()}
+ if(b.dataset.lv!=null){const v=b.dataset.lv;S.lvs[lvSeat()]=v.startsWith('p:')?v:+v;try{localStorage.setItem('matgo-lvs',JSON.stringify(S.lvs))}catch(e){}$('#dl').close();return $('#dlb').open?0:go()} // 入口の板では選ぶだけ（始めるのは #solo・#rst）
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='reset'){S.score=[0,0];$('#dr').close();return go()}
  if(b.id=='lob')return lobby();
