@@ -32,7 +32,7 @@
 .tl{--w:var(--tw);display:inline-block;width:var(--w);height:calc(var(--w)*4/3);flex:none;position:relative;background:url(mahjong/Front.svg) 0 0/100% 100%;vertical-align:top;transition:transform .12s}
 .tl img{display:block;width:100%;height:100%;pointer-events:none}
 .tl.up{transform:translateY(calc(var(--w)*-.28))}
-.tl.qe::after{content:"";position:absolute;left:18%;right:18%;bottom:6%;height:7%;border-radius:3px;background:#e0301a}
+.tl.qe::after{content:"";position:absolute;left:12%;right:12%;bottom:5%;height:max(4px,9%);border-radius:3px;background:#e0301a}
 .tl.dim{filter:brightness(.55)}
 .tl.nw{filter:drop-shadow(0 0 3px #ffd34d) drop-shadow(0 0 2px #ffd34d)}
 .tl.bk{background:#244a86;border-radius:calc(var(--w)*.12);box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px #244a86,inset 0 0 0 5px #ffffff66}
@@ -593,7 +593,9 @@ let S,timer,ME=0,ON=null,sel=[],seenHu=0,hideRes=0,run=0;
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
 const human=p=>ON?!!ON.seats[p]:p==0;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const nm=p=>esc(ON?(ON.seats[p]?ON.seats[p].nm:CPU[p]):p==0?myName():CPU[p]);
+// 名前を空のままの人は相手からも「あなた」に見えるので、ほかの人には「ゲスト＋席の番号」と出す
+const gNm=(x,n,me)=>!me&&x.nm=='あなた'?'ゲスト'+(n+1):x.nm;
+const nm=p=>esc(ON?(ON.seats[p]?gNm(ON.seats[p],p,p==ME):CPU[p]):p==0?myName():CPU[p]);
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
 const save=()=>{try{localStorage.setItem('sc-score',JSON.stringify(S.score));localStorage.setItem('sc-st',JSON.stringify(S));localStorage.setItem('sc-sh',seenHu)}catch(e){}};
 // 1人対局の続き：保存した局面（壊れていれば捨てる）
@@ -648,7 +650,7 @@ function seatH(p){
 }
 function evTxt(){
  const e=S.ev;if(!e)return'';
- if(e.k=='swap')return`3枚を${DIR[S.dir]}と交換しました`;
+ if(e.k=='swap')return S.dir==2?'3枚を向かいの人と交換しました（手の中で光っている牌がもらった3枚）':`3枚を${DIR[S.dir]}に渡し、${DIR[4-S.dir]}から3枚もらいました（手の中で光っている牌）`;
  if(e.k=='start')return`${nm(e.p)}（親）から始めます`;
  if(e.k=='dis')return`${nm(e.p)}：${tname(e.id>>2)}を捨てました`;
  const fr=e.from!=null&&e.t!=null?`${nm(e.from)}の${tname(e.t)}を`:'';
@@ -676,7 +678,7 @@ function msgTxt(){
  const ev=evTxt();
  if(S.phase=='over')return'この局は終了です'+`<small>${ev}</small>`;
  if(S.phase=='swap')return S.swp[ME]?'ほかの人を待っています…':`交換する<b>同じ色の3枚</b>を選んでください（${DIR[S.dir]}に渡します）`;
- if(S.phase=='que')return S.que[ME]>=0?'ほかの人を待っています…':`欠く色を選んでください<small>${ev}。その色を全部捨てるまでアガれません。光っている色がおすすめです</small>`;
+ if(S.phase=='que')return S.que[ME]>=0?'ほかの人を待っています…':`欠く色を選んでください<small>${ev}。その色を全部捨てるまでアガれません。おすすめの色のボタンが光っています</small>`;
  const t=S.st=='claim'&&S.cl.op[ME]&&S.cl.an[ME]==null?`${nm(S.cl.from)}の${tname(S.cl.id>>2)}を…`:S.turn==ME&&S.st=='act'?(S.pon?'捨てる牌を選んでください':'あなたの番です。捨てる牌をタップ（もう一度で捨てます）')+(hasQ(cnt27(S.hands[ME]),S.que[ME])?'<br>赤い線の牌（欠く色）から捨てましょう':''):S.won[ME]?'アガったので見ています':S.turn>=0?`${nm(S.turn)}の番です`:'';
  return`${t}<small>${ev}</small>`;
 }
@@ -723,11 +725,11 @@ function drawRes(){
  if(S.phase!='over'||hideRes){el.hidden=true;return}
  el.hidden=false;const key=S.id+'end';if(el.dataset.k==key)return;el.dataset.k=key;
  const kx=[];for(const[w,f,t,a]of S.log)if(['ak','jk','mk'].includes(w)){const g=kx.find(g=>g.w==w&&g.t==t&&g.a==a&&!g.fr.includes(f));g?g.fr.push(f):kx.push({w,t,a,fr:[f]})} // カンの点：誰から誰へ
- const ex=S.log.filter(x=>['hz','dj','tz'].includes(x[0]));
+ const ex=S.log.filter(x=>['zy','hz','dj','tz'].includes(x[0]));
  const dr=!S.wall.length&&S.nwon<3;
  el.innerHTML=`<h2 class="${S.d[ME]>=0?'win':'lose'}">${dr?'流局':'終局'}</h2>
  <p class="sub">${dr?'山がなくなりました':'3人がアガりました'}</p>
- ${S.hus.length?`<table>${S.hus.map((h,i)=>`<tr><td>${i+1}．${nm(h.p)}：${h.how=='ts'?'ツモ':nm(h.from)+'から'+(h.how=='qg'?'搶槓':'ロン')}（${h.f.ys.map(y=>y[0]).join('・')}）</td><td>${h.f.f}番</td></tr>`).join('')}</table>`:''}
+ ${S.hus.length?`<table>${S.hus.map((h,i)=>`<tr><td>${i+1}．${nm(h.p)}：${h.how=='ts'?'ツモ':nm(h.from)+'から'+(h.how=='qg'?'搶槓':'ロン')}（${h.f.ys.map(y=>y[0]).join('・')}）</td><td>${h.f.f}番 ${h.f.pts}点${h.how=='ts'?'ずつ':''}</td></tr>`).join('')}</table>`:''}
  ${kx.length?`<table>${kx.map(g=>`<tr><td>${WHY[g.w]}：${g.fr.map(nm).join('・')} → ${nm(g.t)}</td><td>${g.a}点${g.fr.length>1?'ずつ':''}</td></tr>`).join('')}</table>`:''}
  ${ex.length?`<table>${ex.map(([w,f,t,a])=>`<tr><td>${WHY[w]}：${nm(f)} → ${nm(t)}</td><td>${a}点</td></tr>`).join('')}</table>`:''}
  ${dr?`<p class="sub">${[0,1,2,3].filter(p=>!S.won[p]).map(p=>nm(p)+(S.hz.includes(p)?'：花猪':S.tp[p]!=null?'：テンパイ':'：ノーテン')).join('　')}</p>`:''}
@@ -827,7 +829,7 @@ const TABLES=4;let lobStop=null;
 const saveName=()=>{try{localStorage.setItem('ddz-nm',$('#nmi').value.trim().slice(0,8))}catch(e){}};
 function drawTables(v,err){
  $('#tbs').innerHTML=[...Array(TABLES)].map((_,i)=>{
-  const t=i+1,st=v&&v[t]||{},who=[0,1,2,3].map(n=>st[n]?esc(st[n].nm):null),full=who.every(x=>x);
+  const t=i+1,st=v&&v[t]||{},who=[0,1,2,3].map(n=>st[n]?esc(gNm(st[n],n,st[n].uid==NET.uid())):null),full=who.every(x=>x);
   const txt=err?err:v===undefined?'接続中…':who.some(x=>x)?who.map(x=>x||'CPU').join('・'):'空席（着席するとCPU3人と開始）';
   return`<button data-t="${t}" ${err||full||v===undefined?'disabled':''}><b>卓${t}${full?'（満席）':''}</b><span>${txt}</span></button>`;
  }).join('');
