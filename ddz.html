@@ -814,7 +814,7 @@ document.addEventListener('change',e=>{
  const el=e.target;if(!el.matches('#lvr select'))return;
  const v=/^[0-3]$/.test(el.value)?+el.value:el.value;S.lvs[+el.dataset.p]=v;
  if(!ON)try{localStorage.setItem('ddz-lvs',JSON.stringify(S.lvs))}catch(e){}
- go();
+ if(run||ON)go();else render(); // 入口で強さを選ぶだけでは対局を動かさない（始めるのは「1人で始める」）
 });
 // 板の外（暗いところ）を押しても閉じる。入口の板は「対局に戻る」が出ているときだけ（それと同じ動き）
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{const r=d.getBoundingClientRect();
