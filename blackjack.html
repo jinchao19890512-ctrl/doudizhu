@@ -51,7 +51,7 @@
 .bt{display:flex;align-items:flex-end;gap:3px}
 .cd.nw,.bk.nw{animation:dl .35s ease-out backwards}.cd.fl.nw{animation:fl .4s ease-out}
 @keyframes dl{from{transform:translateY(-90px) scale(.7);opacity:0}}@keyframes fl{from{transform:rotateY(90deg)}}
-#ms{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(250px,50%);z-index:1;flex-direction:column}
+#ms{position:absolute;left:50%;top:calc(var(--dw,50px)*1.42 + 100px);transform:translateX(-50%);width:min(250px,50%);z-index:1;flex-direction:column}
 /* 自分：名前・チップ・手（スプリットなら2つ）・操作 */
 #me{padding:0 8px 6px;display:flex;flex-direction:column;gap:6px;position:relative;z-index:3}
 #mrow{display:flex;align-items:flex-end;justify-content:center;gap:8px;min-height:calc(var(--mw,60px)*1.42 + 22px)}
@@ -67,6 +67,9 @@
 #ctl{display:flex;flex-direction:column;gap:6px;min-height:50px;justify-content:center}
 #bs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #bs button{flex:1 1 28%;max-width:170px;padding:0 6px}
+#bs button.ar{background:linear-gradient(#ef7a72,#c0392b);color:#fff}#bs button.ao{background:linear-gradient(#ffc24a,#e8892a);color:#3a1d00}#bs button.ab{background:linear-gradient(#7fb8ff,#2f6fd8);color:#fff}#bs button.ag{background:linear-gradient(#86dc8f,#2f9a42);color:#fff}
+#bh{position:absolute;right:10px;bottom:calc(100% + 6px);width:44px;height:44px;min-height:44px;min-width:0;max-width:44px;flex:none;border-radius:50%;padding:0;font-size:20px;z-index:4}
+#band{position:absolute;left:50%;top:calc(var(--dw,50px)*1.42 + 44px);transform:translateX(-50%);text-align:center;color:#ffffffb0;font-weight:900;font-size:12px;line-height:1.35;white-space:nowrap;pointer-events:none;border-top:2px solid #e8c25a80;border-bottom:2px solid #e8c25a80;padding:1px 8px}#band small{display:block;font-size:10px;font-weight:700}
 #bs.row{flex-wrap:nowrap;gap:6px}#bs.row button{flex:1 1 0;min-width:0;padding:0 2px;font-size:15px}#bs.row.n5 button{font-size:13px}
 #ms button.hb{margin-top:4px;min-height:44px;padding:0 12px;font-size:13px}
 button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
@@ -93,6 +96,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
  #mrow{flex:none}
  #ctl{flex:1;max-width:520px}
  #bs button{min-height:40px}
+ #band{display:none}
  #ms{top:auto;bottom:2px;transform:translateX(-50%);width:min(440px,52%);flex-direction:row;align-items:center;justify-content:center;gap:8px}#ms small{columns:2;column-gap:12px}#ms button.hb{flex:none;margin:0} /* 案内はディーラーの下・自分の欄の上に寄せ、説明は2列（ディーラーの札に重なっていた） */
  .st .cd{--w:36px}
 }
@@ -104,11 +108,12 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
  <main id="table">
   <div id="dealer"></div>
   <div id="seats"></div>
+  <div id="band">ブラックジャックは 3：2<small>ディーラーはソフト17で止まる</small>インシュランスは 2：1</div>
   <div id="ms"></div>
  </main>
  <section id="me">
   <div id="mrow"><div id="mine"></div><div id="my"></div></div>
-  <div id="ctl"></div>
+  <div id="ctl"></div><div id="hbx"></div>
  </section>
 </div>
 
@@ -448,11 +453,11 @@ function render(){
  const land=innerWidth>innerHeight&&innerHeight<=560,P=POS[land?'l':'p'],R=S.res,ph=S.phase;
  document.documentElement.style.setProperty('--dw',Math.round(land?Math.min(52,innerHeight*.13):Math.min(56,innerWidth*.14,innerHeight*.08))+'px');
  const MH=S.hands[ME]||[],cw=MH.reduce((a,h)=>a+1+.5*(h.c.length-1),0); // 札の幅の合計（重ねて半分ずつ見せる）。分けた手が全部1行に収まる大きさにする
- document.documentElement.style.setProperty('--mw',Math.round(Math.min(land?Math.min(60,innerHeight*.15):Math.min(66,innerWidth*.17,innerHeight*.09),cw?(innerWidth*(land?.5:1)-120-12*MH.length)/cw:99))+'px');
+ document.documentElement.style.setProperty('--mw',Math.round(Math.min(land?Math.min(60,innerHeight*.15):Math.min(84,innerWidth*.22,innerHeight*.11),cw?(innerWidth*(land?.5:1)-120-12*MH.length)/cw:99))+'px');
  // ディーラー
  DO=null;if(PPH=='bet'&&ph!='bet'&&S.dl.length){DO={};const ps=ALL.filter(p=>S.act[p]);let n=0;for(let i=0;i<2;i++){for(const p of ps)DO[`${S.hand}-${p}-0-${i}`]=(n++*.15).toFixed(2);DO[`${S.hand}-d-${i}`]=(n++*.15).toFixed(2)}dealT=Date.now()+n*150+350}PPH=ph;
  const dc=S.dl.length?S.dl.map((c,i)=>i==1&&!S.rev?`<i class="bk${DO?' nw':''}"${dly(`${S.hand}-d-1`)}></i>`:cardK(c,`${S.hand}-d-${i}`,i==1?' fl':'')).join(''):'';
- $('#dealer').innerHTML=`<span class="lb">ディーラー（残り ${S.shoe.length}枚）</span><div class="hd">${dc}</div>${S.dl.length?`<span class="tt">${S.rev?ttx(S.dl,0,1)+(tot(S.dl).t>21?' バースト':''):val(S.dl[0])==11?'A':val(S.dl[0])}</span>`:''}`;
+ $('#dealer').innerHTML=`<span class="lb">ディーラー（残り ${S.shoe.length}枚）</span>${S.dl.length?`<span class="tt">${S.rev?ttx(S.dl,0,1)+(tot(S.dl).t>21?' バースト':''):val(S.dl[0])==11?'A':val(S.dl[0])}</span>`:''}<div class="hd">${dc}</div>`; // 合計は札の上（手本）
  // ほかの席
  let h='';
  for(let i=1;i<N;i++){
@@ -473,7 +478,7 @@ function render(){
  if(ph=='bet'){
   msg=S.rebuy.includes(ME)?'チップを 1,000 に買い直しました':S.shuf&&S.hand>1?'札を混ぜ直しました':'賭けてください';
   sub=!me?'次のハンドから加わります':S.bet[ME]?'ほかの人を待っています':(S.hand>1&&BET>=MINB?`前回と同じ ${fmt(Math.min(BET,MAXB,S.chips[ME]))} が入っています<br>チップ・クリア・2倍で変更`:`チップを押すと賭けに足します<br>決まったら「配る」`)+`<br>賭けは ${MINB}〜${MAXB}`;
-  sub+='<br>ブラックジャックは 3：2<br>インシュランスは 2：1<br>ディーラーはソフト17で止まる'; // 卓に書いてあるルール（定番の卓と同じ）
+  if(land)sub+='<br>ブラックジャックは 3：2<br>インシュランスは 2：1<br>ディーラーはソフト17で止まる'; // 縦は卓の布（#band）に書いてある // 卓に書いてあるルール（定番の卓と同じ）
  }else if(ph=='ins'){msg='ディーラーの表が A です';sub=!(me&&S.ins[ME]==null)?'ほかの人を待っています':isBJ(S.hands[ME][0].c)?'イーブンマネー：今 1：1 で勝ちを確定できます（しなければ 3：2、ディーラーも BJ なら引き分け）':`インシュランス：賭けの半分（${fmt(S.bet[ME]/2)}）を出し、ディーラーがブラックジャックなら 2：1 で払われます`}
  else if(ph=='play'){
   msg=S.tp==ME?'あなたの番です':`${nm(S.tp)}が考えています…`;
@@ -489,7 +494,7 @@ function render(){
   sub=me?(n>0?'あなたは '+sgn(n)+'！':n<0?'あなたは '+sgn(n):'あなたは ±0'):'';
  }
  const myt=Date.now()>=dealT&&(ph=='ins'&&me&&S.ins[ME]==null||ph=='play'&&S.tp==ME);
- $('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>${myt?'<button class="sm hb" id="bh">ヒント</button>':''}`;
+ $('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;$('#hbx').innerHTML=myt?'<button id="bh" aria-label="ヒント">💡</button>':''; // 手本と同じく、ボタンの列の右上に電球
  // 自分
  const net=R&&me?R.net[ME]:0;
  $('#mine').className=(S.tp==ME?'on':'')+(MH.length>2?' nar':''); // 手が3つ以上なら名前をアイコンの下に置き、名前が札に隠れないようにする
@@ -515,7 +520,7 @@ function drawCtl(){
  }
  if(ph=='play'&&S.tp==ME){
   const L=legal(S,ME);
-  const bs=[['h','ヒット','go'],['s','スタンド','bl'],L.dbl&&['d','ダブル',''],L.split&&['p','スプリット',''],L.sur&&['r','サレンダー','']].filter(Boolean); // できる操作だけ出す
+  const bs=[['s','スタンド','ar'],L.split&&['p','スプリット','ao'],L.dbl&&['d','ダブル','ab'],L.sur&&['r','サレンダー',''],['h','ヒット','ag']].filter(Boolean); // できる操作だけ。並びと色は手本（Tripledot）：スタンド赤・スプリット橙・ダブル青・ヒット緑
   el.innerHTML=`<div id="bs" class="row${bs.length>4?' n5':''}">${bs.map(([a,t,c])=>`<button class="${c}${hb(a)}" data-a="${a}">${t}</button>`).join('')}</div>`;
   return;
  }
