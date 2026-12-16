@@ -51,6 +51,8 @@ header{display:flex;align-items:center;gap:8px;text-align:left}header h1{flex:1;
 #cfg{min-width:44px;width:44px;padding:0;border-radius:50%;background:#0008;color:var(--ink);box-shadow:none;font-size:20px}
 #last{display:flex;align-items:center;gap:10px;margin:6px 12px 0;padding:8px 10px;border:2px solid #ffd34d;border-radius:16px;background:#ffffff14}
 #last[hidden]{display:none}#last div{flex:1;font-size:13px;color:var(--mut)}#last b{display:block;font-size:16px;color:var(--ink)}#last button{min-width:0}
+/* 低い横（高さ500以下）は幅に関わらず 4×2 で8つを1画面に（統合役：844 で14px はみ出し、667 は縦1列） */
+@media(orientation:landscape) and (max-height:500px){#gs{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}.g{flex-direction:column!important;align-items:stretch!important}.th{position:relative!important;width:auto!important;margin:0!important;border-radius:0!important;aspect-ratio:3/1!important}.th img{position:absolute!important}.g div.tx{padding:4px 8px 6px!important}.g b{font-size:15px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.g span.d{display:none!important}.th .live{top:4px!important;bottom:auto!important}}
 </style>
 </head>
 <body>
