@@ -115,11 +115,11 @@ body #res .btns button,body #res>button.ent-top{min-height:46px}
 /* 横画面（layout() が body に .land を付ける）：卓は真ん中で横長（河を3段にして高さを詰め、牌を大きく）、
    左の列に上のボタン、右の列（手牌の右上）に案内とボタン、下に手牌。単位は t。
    卓 16.8×12.8：河の奥行き 4.1（3段）、真ん中 8.6×4.6、四隅 5.3×3.3 */
-body.land #top{position:absolute;left:calc(env(safe-area-inset-left,0px) + 4px);top:calc(env(safe-area-inset-top,0px) + 4px);z-index:3;display:grid;grid-template-columns:1fr 1fr;width:var(--sw);gap:4px;padding:0}
+body.land #top{position:absolute;right:calc(env(safe-area-inset-right,0px) + 4px);left:auto;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:3;display:grid;grid-template-columns:1fr 1fr;width:var(--sw);gap:4px;padding:0}
 body.land #top>button.sm{font-size:11px;padding:0 2px;min-width:0}
 body.land #top h1{display:none}
 body.land #tb{flex-direction:row;justify-content:center;padding:4px 0 0}
-body.land #sq{width:calc(var(--t)*16.8);height:calc(var(--t)*12.8)}
+body.land #sq{width:calc(var(--t)*16.8);height:calc(var(--t)*12.8);transform:perspective(calc(var(--t)*40)) rotateX(22deg);transform-origin:50% 100%;margin-top:calc(var(--t)*-12.8*.08)} /* D1：雀魂の写し。奥（上）を狭く見せる斜めの卓 */
 body.land .rv{left:calc(var(--t)*5.4);top:calc(var(--t)*8.7);width:calc(var(--t)*12);height:calc(var(--t)*4.1);transform-origin:calc(var(--t)*3) calc(var(--t)*-2.3);pointer-events:none}
 body.land #r1,body.land #r3{top:calc(var(--t)*10.7);transform-origin:calc(var(--t)*3) calc(var(--t)*-4.3)}
 .rv .br{display:block;flex-basis:100%;height:0;margin:0} /* 河は 6・6・残り の3段 */
@@ -142,7 +142,17 @@ body.land #ms{font-size:14px}
 body.land #auxb{display:none}
 #aux button{min-height:44px;min-width:0;padding:0 10px;font-size:12px;background:#0006;box-shadow:inset 0 0 0 1px #fff5;color:#fffc}
 #aux button.on{background:#ffd34d;color:#222;box-shadow:none}
-body.land #aux{display:flex;background:none;padding:0;position:fixed;left:calc(env(safe-area-inset-left,0px) + 4px);bottom:calc(var(--ht)*1.333 + 24px + env(safe-area-inset-bottom,0px));width:var(--sw);flex-direction:column;gap:4px}
+#aux b{display:none}#auxc{display:none}
+/* 横（雀魂の写し D5）：左の縁の真ん中に1文字のつまみ「和・鳴・切」、◀で畳む */
+body.land #aux{display:flex;background:none;padding:0;position:fixed;left:env(safe-area-inset-left,0px);top:calc(50% + 30px);transform:translateY(-50%);bottom:auto;width:auto;flex-direction:column;gap:3px}
+body.land #aux button{width:44px;padding:0;font-size:16px;border-radius:0 10px 10px 0}
+body.land #aux b{display:inline}body.land #aux span{display:none}body.land #auxc{display:block;font-size:12px}
+body.land #aux.fold button[data-x]{display:none}
+/* 横（D2）：局・本場・供託・ドラは左上の箱。真ん中の板は風・名前・点数だけ（D6：上のボタンは右上） */
+#info{display:none}
+body.land #info{display:flex;position:absolute;left:calc(env(safe-area-inset-left,0px) + 4px);top:calc(env(safe-area-inset-top,0px) + 4px);z-index:3;flex-direction:column;align-items:flex-start;gap:2px;background:#0009;border-radius:10px;padding:6px 8px;box-shadow:inset 0 0 0 1px #fff3;font-size:12px;line-height:1.2}
+body.land #info .rd{font-size:16px;font-weight:900}body.land #info small{color:var(--mut)}body.land #info .dr{display:flex;gap:1px;--w:22px}
+body.land #mid>:not(:nth-child(3)){display:none}body.land #mid{font-size:calc(var(--t)*.6)} /* 真ん中は残り枚数だけ */
 body.land #bs{gap:6px}body.land #bs button{min-width:0;padding-left:10px;padding-right:10px}
 </style>
 </head>
@@ -150,6 +160,7 @@ body.land #bs{gap:6px}body.land #bs button{min-width:0;padding-left:10px;padding
 <div id="felt">
  <div id="rot" hidden>横向きにすると、卓が広く見えます<button id="rotx" aria-label="閉じる">×</button></div>
  <div id="top"><h1>日本麻雀</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">ルール</button></div>
+ <div id="info"></div>
  <main id="tb">
   <div id="sq">
    <div class="rv" id="r0"></div><div class="rv" id="r1"></div><div class="rv" id="r2"></div><div class="rv" id="r3"></div>
@@ -157,7 +168,7 @@ body.land #bs{gap:6px}body.land #bs button{min-width:0;padding-left:10px;padding
    <div class="cor" id="c0"></div><div class="cor" id="c1"></div><div class="cor" id="c2"></div><div class="cor" id="c3"></div>
    <div class="bb bub y" id="b0" hidden></div><div class="bb bub y" id="b1" hidden></div><div class="bb bub y" id="b2" hidden></div><div class="bb bub y" id="b3" hidden></div>
   </div>
-  <div id="side"><div id="ms"></div><div id="clk" hidden></div><div id="bs"></div><button id="auxb" aria-label="補助の切り替え">補助</button><div id="aux"><button data-x="ag">自動和了</button><button data-x="nc">鳴きなし</button><button data-x="tg">ツモ切り</button></div></div>
+  <div id="side"><div id="ms"></div><div id="clk" hidden></div><div id="bs"></div><button id="auxb" aria-label="補助の切り替え">補助</button><div id="aux"><button id="auxc" aria-label="補助を畳む">◀</button><button data-x="ag"><b>和</b><span>自動和了</span></button><button data-x="nc"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg"><b>切</b><span>ツモ切り</span></button></div></div>
  </main>
  <section id="me"><div id="hand"></div></section>
  <div id="res" hidden></div>
@@ -866,7 +877,7 @@ function render(){
   }else el.innerHTML=sh+(r==1?ml+hd:hd+ml);
  }
  const di=doraInd(S);
- $('#mid').innerHTML=`<div class="rd">${RND(S)}</div><small>${S.honba}本場　供託${S.kyotaku}</small><small>残り ${S.live.length}枚</small><div class="dr">${[0,1,2,3,4].map(i=>tile(i<di.length?di[i]:-1)).join('')}</div><small>ドラ表示</small>`;
+ $('#info').innerHTML=$('#mid').innerHTML=`<div class="rd">${RND(S)}</div><small>${S.honba}本場　供託${S.kyotaku}</small><small>残り ${S.live.length}枚</small><div class="dr">${[0,1,2,3,4].map(i=>tile(i<di.length?di[i]:-1)).join('')}</div><small>ドラ表示</small>`;
  drawHand();drawMsg();drawRes();drawAux();fit();
 }
 // 縦画面：案内とボタンが折り返して手牌に掛かるときは、その分だけ卓を縮める
@@ -888,7 +899,7 @@ function layout(){
  // 縦画面で1列だと押しにくい（40px 未満）ときは2段にする。1段目に手牌の半分、2段目に残り・ツモ牌・鳴き
  if(!land&&ht<40){const m=n%3==2?n-1:n,a=Math.ceil(m/2),w=Math.max(a,m-a+1.35+mt)+.1;ht=Math.floor(Math.min(56,(W-10-gp)/w));rows=2;R0.setProperty('--hw',Math.ceil(w*ht+gp)+'px')}else R0.setProperty('--hw','100%'); // m＝ツモ牌を除いた枚数。2段目はツモ牌（前に .35ht）と鳴き
  const hh=rows*ht*1.333+(rows-1)*ht*.3+20,top=land?0:40;
- const t=land?Math.min((H-hh-8)/12.8,(W-2*130)/16.8):Math.min((W-8)/14.6,(H-top-hh-110)/14.6);
+ const t=land?Math.min((H-hh-8)/(12.8*.9),(W-2*130)/16.8):Math.min((W-8)/14.6,(H-top-hh-110)/14.6);
  const R=document.documentElement.style;R.setProperty('--ht',ht+'px');if(land)R.setProperty('--sw',Math.floor((W-16.8*Math.max(12,Math.floor(t*10)/10))/2)-6+'px');R.setProperty('--t',Math.max(12,Math.floor(t*10)/10)+'px');
 }
 function drawHand(){
@@ -1050,6 +1061,7 @@ document.addEventListener('click',e=>{
  if(!S&&!e.target.closest('dialog,#lob,#rules,#kpb'))return; // 卓に座って最初の状態が届くまで、盤のボタン・札は押せない
  const t=e.target.closest('#hand>.tl');if(t)return tapTile(+t.dataset.id);
  if(e.target.closest('#auxb'))return $('#aux').classList.toggle('op');
+ if(e.target.closest('#auxc')){const f=$('#aux').classList.toggle('fold');$('#auxc').textContent=f?'▶':'◀';return}
  if(!e.target.closest('#aux'))$('#aux').classList.remove('op');
  {const x=e.target.closest('#aux button');if(x){AUX[x.dataset.x]=!AUX[x.dataset.x];ls('riichi-aux',JSON.stringify(AUX));drawAux();return sched()}}
  const b=e.target.closest('button');if(!b)return;
