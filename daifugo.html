@@ -76,15 +76,20 @@ body #top button.sm,body #res button.ent-top{min-height:44px}
  #info{position:absolute;top:8px;left:12px}
  #table{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"o3 o2 o1" "o3 fz o1" "ms ms ms";padding:4px 16px 0;gap:2px}
  #o2{flex-direction:row;gap:4px}
+ #fz{min-width:232px} /* 場は4枚出しても読める幅を取る */
+ @media (max-width:720px){#o2{margin-left:-90px}#o2 .fan{display:none}} /* 狭い横画面は右上のボタンが向かいの名前を隠すので、裏の札を省いて左に寄せる（枚数は数字で出る） */
  #o2 .who{align-items:flex-start;text-align:left;padding-left:16px}
  #o1,#o3{align-self:start}
  #o1{padding-top:56px}
  #o3{padding-top:34px} /* 左上の回・革命の表示の下から */
  /* 横画面は高さが足りないので、ボタンは手札の右に縦に並べる */
- #me{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"act bs" "hand bs";column-gap:8px}
+ /* 自分の名札は手札の左に（上に置くと名札だけの段が横幅いっぱいに空き、場が狭くなる） */
+ #me{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"act hand bs";column-gap:8px;align-items:end}
+ #act{padding-bottom:8px}#mine{flex-direction:column;align-items:flex-start}
  #act{grid-area:act}#hand{grid-area:hand}
- #bs{grid-area:bs;flex-direction:column;justify-content:flex-end;padding:0 0 4px}
- #bs button{flex:none;width:96px}
+ /* ボタンは2×2（縦1列だと4つで約204pxになり、場の高さを食っていた） */
+ #bs{grid-area:bs;display:grid;grid-template-columns:repeat(2,96px);align-content:end;gap:6px;padding:0 0 6px}
+ #bs button{width:96px;max-width:none}
  .bz{min-height:26px}
  #ms p{font-size:13px}
  #felt::before{top:4%;bottom:24%}
@@ -535,14 +540,16 @@ function drawHand(){
  const cw=Math.round(land?Math.min(92,Math.max(48,innerHeight*.19)):Math.min(86,Math.max(44,innerWidth*.19),innerHeight*.115));
  const rs=document.documentElement.style;
  rs.setProperty('--cw',cw+'px');
- rs.setProperty('--fw',Math.round(land?Math.min(64,Math.max(36,innerHeight*.12)):Math.min(66,Math.max(40,innerWidth*.15),innerHeight*.085))+'px');
+ if(!land)rs.setProperty('--fw',Math.round(Math.min(84,Math.max(40,innerWidth*.2),innerHeight*.1))+'px'); // 縦は高さで決める（文の行数で場の枠の高さが変わるので、枠に合わせると札が描き直されてちらつく） // 場の札は手札に近い大きさ（定番は場の札が手札と同じか大きい）
  const n=h.length;if(!n){el.innerHTML='';return}
  const got=S.out.length?[]:S.gv.filter(g=>g.t==ME).flatMap(g=>g.cs);
- const maxPer=Math.max(1,Math.floor((W-cw-8)/(land?30:18))+1),rows=Math.ceil(n/maxPer),per=Math.ceil(n/rows);
+ const maxPer=Math.max(1,Math.floor((W-cw-8)/(land?24:18))+1),rows=Math.ceil(n/maxPer),per=Math.ceil(n/rows);
  const step=Math.min(cw*.62,per>1?(W-cw-8)/(per-1):cw);
  let html='';
  for(let i=0;i<rows;i++)html+=`<div class="row">${h.slice(i*per,(i+1)*per).map((id,j)=>card(id,(S.sel.includes(id)?'up ':'')+(got.includes(id)?'nw':'')).replace('class="cd',`style="margin-left:${j?step-cw:0}px" class="cd`)).join('')}</div>`;
  el.innerHTML=html;
+ // 横画面：場の札は場の枠の高さに収める（667×375 で札が向かいの席と説明の文に重なっていた）
+ if(land){const f=Math.round(Math.min(76,Math.max(36,innerHeight*.19),($('#fz').clientHeight-22)/1.42));if(f+'px'!=rs.getPropertyValue('--fw')){rs.setProperty('--fw',f+'px');fkey=null;drawField()}}
 }
 // 難易度の画面：人が座っていない席ごとに 初級・中級・上級・達人・まねできる人（MIMIC.MIN 手以上たまった人）
 let MIM=[];try{MIMIC.list('daifugo',a=>{MIM=a;if($('#dl').open)drawLv()})}catch(e){}
