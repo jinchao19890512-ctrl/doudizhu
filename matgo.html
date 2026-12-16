@@ -156,6 +156,7 @@
 </dialog>
 
 <script src="net.js"></script>
+<script src="sound.js"></script>
 <script src="mimic.js"></script>
 <script src="rank.js"></script>
 <script>
@@ -461,7 +462,14 @@ function badges(p){
  return`<div class="bdg">${b.join('')}</div>`;
 }
 const dl=p=>S.res&&S.res.w>=0?`<b class="dl ${S.res.w==p?'plus':'minus'}">${sgn(S.res.w==p?S.res.pay:-S.res.pay)}</b>`:'';
+// 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
+let SK=null;function sfx(){const o=SK,k=SK={hd:S.hands[0].length+S.hands[1].length,dk:S.deck.length,ev:S.ev.join(),t:S.turn,ph:S.phase,r:S.res&&S.res.k};if(!o)return;
+ if(k.dk>o.dk)return SND.play('deal');
+ if(k.r&&k.r!=o.r)return S.res.w>=0&&SND.play(S.res.w==ME?'win':'lose');
+ if(k.ev&&k.ev!=o.ev)SND.play(/폭탄/.test(k.ev)?'bomb':'yaku');else if(k.ph=='go'&&o.ph!='go')SND.play('yaku');else if(k.hd<o.hd)SND.play('play');else if(k.dk<o.dk)SND.play('draw');
+ if(k.t==ME&&k.ph=='play'&&(o.t!=ME||o.ph!='play'))setTimeout(()=>SND.play('turn'),250)}
 function render(){
+ sfx();
  {const v=S.lvs[lvSeat()];$('#lvb').textContent='CPU：'+(typeof v=='string'?v.slice(2):lvNm(v));$('#lvb').classList.toggle('mm',typeof v=='string')} // 幅の上限は人まねの名前のときだけ（段名は切らない）
  $('#top h1').textContent=ON?'卓'+ON.t:'マッコ';$('#rst').hidden=!!ON;
  const o=1-ME,on=p=>S.turn==p&&S.phase!='over';
@@ -622,8 +630,10 @@ function go(){run=1;clearTimeout(timer);push();render();sched()}
 function sched(){
  clearTimeout(timer);clock();
  if(S.phase=='over'||S.turn<0)return;
- if(!human(S.turn)&&drv())timer=setTimeout(cpu,Math.max(0,animUntil-Date.now())+(S.phase=='go'?900:S.phase=='chong'?2500:1000)); // 前の手の動きを見終わってから
-}
+ if(!human(S.turn)&&drv())timer=setTimeout(cpu,Math.max(0,animUntil-Date.now())+(S.phase=='go'?900:S.phase=='chong'?2500:1000)); // 前の手の動きを見終わってから
+
+}
+
 // オンラインだけの手番の時計（決定）：前の手の動きを見終わってから20秒。残り5秒から数字。切れたら代わりに打つ（出す札は CPU と同じ選び方・ゴーかストップはストップ・総統は続ける）
 // 2回続けて切れたら「おまかせ中」で1秒後に CPU の手を打つ。何か押せば戻る。1人対局には出さない
 let tmT=0,tmIv=0,tmEnd=0,tmMiss=0,tmOmk=0;
@@ -638,6 +648,7 @@ function tmDraw(){
  const e=$('#clk'),r=Math.ceil((tmEnd-Date.now())/1000);
  if(ON&&tmOmk){e.className='om';e.textContent='おまかせ中（何か押すと戻ります）';e.hidden=false;return}
  e.className='';e.hidden=!(tmEnd&&r<=5);e.textContent=r;
+ if(tmEnd&&r<=5&&r>0&&r!=tmDraw.r)SND.play('tick');tmDraw.r=r; // 残り5秒から1秒ごと
 }
 function tmFire(auto){
  clearInterval(tmIv);tmEnd=0;
