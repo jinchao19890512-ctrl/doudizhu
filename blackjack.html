@@ -195,6 +195,7 @@ button.off{opacity:.35;box-shadow:none}
 </dialog>
 
 <script src="net.js"></script>
+<script src="sound.js"></script>
 <script src="mimic.js"></script>
 <script src="rank.js"></script>
 <script>
@@ -461,8 +462,16 @@ const BT={};
 function gone(p,k){const h=S.hands[p][k];if(!h||!h.bust)return false;const key=`${S.hand}-${p}-${k}`;if(!BT[key]){BT[key]=Date.now();setTimeout(render,2550)}return Date.now()-BT[key]>=2500}
 // 席の名前の所：番の途中は直前の操作（手本の HIT・STAND）。手が全部片付いたら名前に戻す
 const nmOrAct=p=>{const a=S.sa&&S.sa[p];return a&&(S.phase=='play'||S.phase=='dealer')&&S.hands[p].some((h,k)=>!gone(p,k))?`<b class="sa">${ACT[a]}</b>`:nm(p)};
+// 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
+const bjs=(c,one)=>one&&isBJ(c)?'blackjack':tot(c).t>21?'bust':''; // 英語の短い声（12-16 本人「Blackjack・Bust」）
+let SK=null;function sfx(){const o=SK,k=SK={v:ALL.map(p=>S.hands[p].map(h=>bjs(h.c,S.hands[p].length==1)).join()).concat(S.rev?bjs(S.dl,1):''),h:S.hand,c:S.shoe.length,rv:S.rev,pt:(S.put||[]).reduce((a,b)=>a+b,0),t:S.tp,ph:S.phase,r:S.res&&S.res.k};if(!o||k.h!=o.h)return;
+ if(k.r&&k.r!=o.r){const n=S.res.net[ME];return n&&SND.play(n>0?'win':'lose')}
+ for(let q=0;q<k.v.length;q++){const a=k.v[q].split(','),b=(o.v[q]||'').split(','),w=a.find((x,i)=>x&&x!=b[i]);if(w){SND.say(w,'en',q);break}} // 新しく Blackjack・Bust になった手（最後の要素はディーラー）
+ if(k.c<o.c||k.rv!=o.rv)SND.play(o.ph=='bet'?'deal':'draw');else if(k.pt>o.pt)SND.play('chip');
+ if(k.t==ME&&o.t!=ME&&k.ph=='play')setTimeout(()=>SND.play('turn'),250)}
 function render(){
  if(!S)return;
+ sfx();
  $('#lvb').textContent='CPU：'+(S.lvs.every(x=>x===S.lvs[0])&&typeof S.lvs[0]=='number'?LV[S.lvs[0]]:'席ごと');
  $('#top h1').textContent=ON?'卓'+ON.t:'ブラックジャック';$('#rst').hidden=!!ON;
  const land=innerWidth>innerHeight&&innerHeight<=560,P=POS[land?innerWidth<720?'n':'l':'p'],R=S.res,ph=S.phase;
