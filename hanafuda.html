@@ -81,7 +81,6 @@ body #top button,body #top button.sm{min-height:44px}
 .mons{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mons button{min-width:0;border-radius:14px;background:#eef3f8;color:#14212c;box-shadow:none;border:2px solid transparent}
 .mons button.sel{border-color:#1f5f9a;background:#fff}
-#res .rvl{position:absolute;left:10px;bottom:0;min-height:0;height:14px;line-height:13px;padding:0 4px;font-size:11px;background:none;border:0;color:#666;text-decoration:underline} /* 8ゲーム共通：場を見るは左下に小さく */
 #res .why{text-align:center;font-weight:800;font-size:14px;margin:2px 0}
 #res .amt{font-size:34px;font-weight:900;text-align:center;margin:4px 0}#res details{margin:4px 0}#res summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#6b4a1f}
 #res .rh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}#res .rh .av{width:30px;height:30px;font-size:14px}
@@ -112,7 +111,7 @@ body #top button,body #top button.sm{min-height:44px}
 </head>
 <body>
 <div id="felt">
- <div id="top"><h1>花札</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">ルール</button></div>
+ <div id="top"><h1>花札</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb">CPU</button><button class="sm" id="rules">ルール</button></div>
  <main id="table">
   <section id="o"></section>
   <section id="oc" class="pl"></section>
@@ -542,7 +541,27 @@ let SK=null;function sfx(){const o=SK,k=SK={h:S.mon+'|'+S.od,hd:S.hands[0].lengt
  if(k.r&&k.r!=o.r)return S.res.w>=0&&SND.play(S.res.w==ME?'win':'lose');
  if(k.ph=='koi'&&o.ph!='koi')SND.play('yaku');else if(k.hd<o.hd)SND.play('play');else if(k.dk<o.dk)SND.play('draw');
  if(k.t==ME&&k.ph=='play'&&(o.t!=ME||o.ph!='play'))setTimeout(()=>SND.play('turn'),250)}
+// 札の動き（手本どおり各段0.4秒）：描き直す前の位置を覚え、動いた札の写しを前の位置から新しい位置へ動かす。相手の手札から出た札は相手の裏の列から、めくった札は山から
+function snapPos(){
+ const m={},r=e=>e&&e.getBoundingClientRect();
+ for(const e of document.querySelectorAll('.cd.hf[data-id]'))if(e.offsetParent)m[e.dataset.id]=Object.assign(r(e).toJSON(),{z:e.closest('#fd,#oc,#mc,#hand')?.id});
+ return{m,w:innerWidth,h:innerHeight,ob:r($('#o .ohd .bk:last-child')),dk:r($('#fd .dk'))};
+}
+function flyCards(P){
+ if(!P||P.w!=innerWidth||P.h!=innerHeight||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const a=S.act;
+ for(const e of document.querySelectorAll('#fd .cd.hf[data-id],#oc .cd.hf[data-id],#mc .cd.hf[data-id]')){
+  const id=+e.dataset.id,n=e.getBoundingClientRect(),z=e.closest('#fd,#oc,#mc').id;
+  let o=P.m[id];if(o&&o.z==z)continue; // 同じ場所の中の並び直しは動かさない（手本：ほかの札は動かない）
+  if(!o&&e.closest('#fd'))o=id==S.drawn||a&&a.dc==id?P.dk:a&&a.hc==id&&a.p!=ME?P.ob:null;
+  if(!o||!n.width||Math.abs(o.left-n.left)+Math.abs(o.top-n.top)<4)continue;
+  const c=e.cloneNode(true),done=()=>{c.remove();e.style.visibility=''};Object.assign(c.style,{position:'fixed',left:n.left+'px',top:n.top+'px',width:n.width+'px',height:n.height+'px',margin:0,zIndex:30,pointerEvents:'none',transformOrigin:'0 0'});
+  document.body.appendChild(c);e.style.visibility='hidden';
+  c.animate([{transform:`translate(${o.left-n.left}px,${o.top-n.top}px) scale(${o.width/n.width})`},{transform:'none'}],{duration:400,easing:'ease-out'}).finished.then(done,done);
+ }
+}
 function render(){
+ const P=S&&run?snapPos():null;
  sizes();
  sfx();
  const o=1-ME,me=S.turn==ME&&S.phase!='over';
@@ -553,7 +572,7 @@ function render(){
  $('#mine').className=me?'on':'';
  $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div>${who(ME)}`;
  for(const[el,p]of[[$('#oc'),o],[$('#mc'),ME]]){el.innerHTML=caps(p);fitCaps(el,S.caps[p].length)}
- drawHand();drawAct();drawMsg();drawField();drawRes(); // 案内の行数で場の箱の高さが変わるので、案内を先に書いてから場の札の大きさを決める
+ drawHand();drawAct();drawMsg();drawField();drawRes();flyCards(P); // 案内の行数で場の箱の高さが変わるので、案内を先に書いてから場の札の大きさを決める
 }
 function canTake(){ // 今タップで取れる場の札
  if(S.turn!=ME)return[];
@@ -586,7 +605,7 @@ function koiBoard(){
 }
 function drawAct(){
  const a=$('#bs');koiBoard();
- if(S.phase=='over'){a.innerHTML=S.hideRes?`<button id="rb">結果に戻る</button><button class="go" id="rn">${S.mon>=S.months?'もう一度':'次の月'}</button>`:'';return}
+ if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="rn">${S.mon>=S.months?'もう一度':'次の月'}</button>`:'';return}
  if(S.turn!=ME){a.innerHTML='';return}
  if(S.phase=='koi'){a.innerHTML='';return}
  
@@ -633,7 +652,7 @@ function drawRes(){
  <details><summary>くわしく（役と点）</summary><div class="rh"><div class="av c${w}">${nm(w)[0]}</div><span>${nm(w)}の役</span></div>
  <table>${rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
  <tr class="tot"><td>あなたの点</td><td style="color:${col}">${sgn(d)}</td></tr></table></details>`}${fin}
- <div class="btns"><button class="go" id="rn">${S.mon>=S.months?'もう一度':'次の月'}</button></div><button id="rv" class="rvl">場を見る</button>`; // 8ゲーム共通の型：見出し・理由の1行・点・下に「やめる」（hub-ui が足す）と「次の月」。マッコと同じく、大きな点数1つ＋「くわしく」で内訳
+ <div class="btns"><button class="go" id="rn">${S.mon>=S.months?'もう一度':'次の月'}</button><button id="rv">場を見る</button></div>`; // 場を見る：8ゲーム共通の部品（lobby.js）が下の行の左に置き、押すと「結果に戻る」を出す // 8ゲーム共通の型：見出し・理由の1行・点・下に「やめる」（hub-ui が足す）と「次の月」。マッコと同じく、大きな点数1つ＋「くわしく」で内訳
 }
 
 // ── 操作 ──
@@ -678,7 +697,6 @@ document.addEventListener('click',e=>{
  if(b.id=='solo'){if(!$('#lbcr').hidden&&!confirm('今の対局をやめて、最初から1人で対局しますか？'))return;saveName();$('#dlb').close();leave();newSeries();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
- if(b.id=='rb'){S.hideRes=0;return render()}
  if(b.id=='rn')return nextMonth();
  if(S.turn!=ME)return;
  if((b.id=='ky'||b.id=='kn')&&S.phase=='koi'){S.kmsg=b.id=='ky'?'あなた：こいこい！':'';mimRec(b.id=='ky');koi(S,ME,b.id=='ky');return go()}
