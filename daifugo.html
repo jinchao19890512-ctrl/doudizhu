@@ -494,7 +494,7 @@ const A4=v=>Array.isArray(v)&&v.length==4,okSt=d=>{
  const all=[...d.hands.flat(),...d.out,...d.bl];
  return all.length==54&&new Set(all).size==54&&all.every(x=>Number.isInteger(x)&&x>=0&&x<54);
 };
-const loadSt=()=>{try{const d=JSON.parse(localStorage.getItem('dfg-st'));if(okSt(d)){d.score=d.score.map(Number);d.sel=[];d.rnd=Math.min(+d.rnd||1,4);return d}}catch(e){}return null};
+const loadSt=()=>{try{const d=JSON.parse(localStorage.getItem('dfg-st'));if(okSt(d)){d.score=d.score.map(Number);d.sel=[];d.hideRes=0;d.rnd=Math.min(+d.rnd||1,4);return d}}catch(e){}return null};
 
 // 札の絵は Adrian Kennard さんの SVG トランプ（CC0、www.me.uk/cards）
 const CR=['3','4','5','6','7','8','9','T','J','Q','K','A','2'],CS='SHCD';
