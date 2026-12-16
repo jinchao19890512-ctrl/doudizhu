@@ -35,6 +35,16 @@ body #top button,body #top button.sm{min-height:44px}
 .bk.hb{width:var(--w);height:calc(var(--w)*1.64)}
 #o .who{flex:none}.ohd{display:flex;flex:1 1 0;justify-content:center;min-width:0;overflow:hidden}.ohd .bk{--w:calc(var(--pw)*.8);flex:none}.ohd .bk+.bk{margin-left:calc(var(--pw)*-.35)} /* 手本：相手の手札は上の端に裏向きで1列 */
 #fd .hf,#fd .dk{--w:var(--fw)}
+#kob{position:fixed;inset:0;z-index:20;background:#000a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px}
+#kob[hidden]{display:none}
+.kn1{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 18px;animation:kpop .35s ease-out}
+.kn1 b{font-size:clamp(28px,7vmin,48px);color:#fff;text-shadow:0 2px 8px #000,0 0 18px #ffd34d88;letter-spacing:.08em}
+.kn1 span{font-size:18px;font-weight:800;color:#ffd34d}
+.kb{background:#0d2346ee;border:1px solid #ffffff33;border-radius:14px;padding:10px 16px;max-width:560px;text-align:center;animation:kin .3s 1.2s both} /* 役名を約1.2秒見せてから板 */
+.kb p{margin:0 0 6px}.kb .ks{font-size:12px;color:var(--mut);line-height:1.5}
+.kbt{display:flex;justify-content:center;gap:16px;margin-top:6px}.kbt button{min-width:120px;min-height:44px}
+@keyframes kpop{from{transform:scale(.6);opacity:0}}
+@keyframes kin{from{opacity:0}} /* 動きが止まっていても板は見える */
 #fd .slot{width:var(--fw);height:calc(var(--fw)*1.64);border:2px dashed #fff;border-radius:5px;box-sizing:border-box;opacity:.85;cursor:pointer;position:relative}#fd .slot::before{content:"";position:absolute;inset:-6px} /* 手本：合う札が無いときは場の空き場所に空の枠。押すと出す */
 .dk{position:relative;display:flex;gap:5px;align-items:center}
 .dk .cnt{position:absolute;left:calc(var(--w)*.5 - 14px);bottom:-6px;min-width:28px;border-radius:9px;background:#000c;font-size:13px;font-weight:800;text-align:center;padding:0 4px}
@@ -144,6 +154,7 @@ body #top button,body #top button.sm{min-height:44px}
  <p>変更は現在の対局から反映されます。</p>
  <div class="btns"><button id="dlc">閉じる</button></div>
 </dialog>
+<div id="kob" hidden></div>
 <dialog id="dlb">
  <h2>花札（こいこい）</h2>
  <label class="nmr">名前 <input id="nmi" maxlength="8" autocomplete="off" placeholder="あなた"></label>
@@ -525,11 +536,18 @@ function drawHand(){
  const h=S.hands[ME],my=S.turn==ME&&S.phase=='play';
  $('#hand').innerHTML=h.map(x=>card(x,(S.sel==x?'up ':'')+(my&&matches(S,x).length?'mt':''))).join('');
 }
+// 手本：役ができたら画面を暗くして中央に大きく役名、続けて板に「勝負」（左）と「こいこい」（右）
+function koiBoard(){
+ const el=$('#kob'),on=S.phase=='koi'&&S.turn==ME;el.hidden=!on;if(!on)return el.dataset.k='';
+ const y=yaku(S.caps[ME]),t=total(S.caps[ME]),o=1-ME,m7=t>=7,kk=S.koi[o]>0,g=t*(m7?2:1)*(kk?2:1),k=y.map(x=>x[0]).join()+S.koi[ME];
+ if(el.dataset.k==k)return;el.dataset.k=k; // 描き直しで出方の動きを繰り返さない
+ el.innerHTML=`<div class="kn1">${y.map(x=>`<b>${x[0]}</b>`).join('')}<span>${t}点</span></div><div class="kb"><p>続けて「こいこい」しますか？</p><p class="ks"><b>勝負</b>：ここで上がり <b>${g}点</b>${m7||kk?`（${t}点${m7?'×2（7点以上）':''}${kk?`×2（${nm(o)}がこいこい中）`:''}）`:''}<br><b>こいこい</b>：続けて役を増やせます。ただし${nm(o)}が先に上がると、${nm(o)}の点が2倍</p><div class="kbt"><button id="kn">勝負</button><button class="go" id="ky">こいこい</button></div></div>`;
+}
 function drawAct(){
- const a=$('#bs');
+ const a=$('#bs');koiBoard();
  if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="rn">${S.mon>=S.months?'もう一度':'次の月へ'}</button>`:'';return}
  if(S.turn!=ME){a.innerHTML='';return}
- if(S.phase=='koi'){a.innerHTML=`<button id="kn">勝負</button><button class="go" id="ky">こいこい</button>`;return}
+ if(S.phase=='koi'){a.innerHTML='';return}
  if(S.phase=='play'){a.innerHTML=`<button class="go" id="bo" ${S.sel<0?'style="opacity:.45"':''}>出す</button>`;return}
  a.innerHTML='';
 }
@@ -544,9 +562,7 @@ function drawMsg(){
   p=`親決め：${nm(0)}${im(S.od[0])}${mon(S.od[0])+1}月・${nm(1)}${im(S.od[1])}${mon(S.od[1])+1}月 → 月の早い${nm(S.oya)}が親（先に打つ）`}
  if(S.phase=='over'&&S.res){const w=S.res.w;p=w<0?'流れ（誰も上がりませんでした）':w==ME?'あなたの上がり！':`${nm(w)}の上がり`}
  else if(S.turn==ME){
-  if(S.phase=='koi'){const y=yaku(S.caps[ME]),t=total(S.caps[ME]),o=1-ME,m7=t>=7,kk=S.koi[o]>0,g=t*(m7?2:1)*(kk?2:1);
-   p=`役ができました！ ${y.map(x=>x[0]+' '+x[1]+'点').join('・')}`;
-   s=`<b>勝負</b>：ここで上がり <b>${g}点</b>${m7||kk?`（${t}点${m7?'×2（7点以上）':''}${kk?`×2（${nm(o)}がこいこい中）`:''}）`:''}<br><b>こいこい</b>：続けて役を増やせます。ただし${nm(o)}が先に上がると、${nm(o)}の点が2倍`}
+  if(S.phase=='koi'){p='';s=''} // こいこいの選び方は中央の板（drawAct の koiBoard）
   else if(S.phase=='draw')s='山をめくります…';
   else if(S.phase=='pick')s=`山から ${cname(S.drawn)}。取る札を場から選んでください（光っている2枚）`;
   else if(S.phase=='play'){
