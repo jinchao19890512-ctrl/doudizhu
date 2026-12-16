@@ -26,7 +26,7 @@
 .opp{display:flex;align-items:center;gap:8px}
 .who{padding:0 6px 0 14px}
 .bdg{display:flex;gap:4px;flex-wrap:wrap}
-.bdg .chip{padding:1px 8px}.chip.gj{min-height:36px;border:1px solid #ffd34d;color:inherit;background:#0006;font:inherit;cursor:pointer}
+.bdg .chip{padding:1px 8px}
 .chip.pt b{font-size:18px}
 /* 取った札：光・たね・短冊・かすの4つに分けて並べる */
 .cap{display:flex;flex-wrap:wrap;gap:2px 10px;min-height:calc(var(--kw)*1.64 + 2px);align-items:flex-end}
@@ -93,6 +93,7 @@
  /* 2枚から選ぶ間だけ、候補の札を大きく（横では場の札が 24×39px と小さい） */
  #fl .op .cd.hl{transform:scale(1.5);z-index:3;position:relative}
 }
+#res .rvl{margin:6px 0 0;text-align:left}#res .rvl button{min-height:44px;font-size:13px;padding:0 12px}
 </style>
 </head>
 <body>
@@ -192,7 +193,7 @@ function pts(caps,gj){
  o.sum=o.gw+o.t+o.r+o.p+o.godori+o.hong+o.cheong+o.cho;
  return o;
 }
-const gjs=caps=>{if(!caps.includes(GUK))return[0];const p=typeof S=='object'&&S&&S.caps?S.caps.indexOf(caps):-1;return p>=0&&S.gjc&&S.gjc[p]!=null?[S.gjc[p]]:[0,1]}; // 국진：本人が選んだらその数え方、選ぶ前は得な方
+const gjs=caps=>caps.includes(GUK)?[0,1]:[0];
 function best(caps){let b=null;for(const g of gjs(caps)){const o=pts(caps,g);if(!b||o.sum>b.sum)b=o}return b}
 const shuf=(a,rnd=Math.random)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function deal(first,nag,rnd=Math.random){
@@ -454,16 +455,15 @@ function card(id,x=''){
 const sgn=v=>(v>0?'＋':v<0?'−':'±')+Math.abs(v);
 // 取った札を種類ごとに
 function caps(el,p){
- const c=S.caps[p],gp=c.includes(GUK)?gjs(c).length==1?gjs(c)[0]:+(pts(c,1).sum>pts(c,0).sum):0,G=[['光',x=>ty(x)=='h'],['たね',x=>ty(x)=='t'&&!(x==GUK&&gp)],['短冊',x=>ty(x)=='r'],['かす',x=>ty(x)=='k'||x==GUK&&gp]]; // 국진を쌍피で数えるときはかすの欄へ
+ const c=S.caps[p],G=[['光',x=>ty(x)=='h'],['たね',x=>ty(x)=='t'],['短冊',x=>ty(x)=='r'],['かす',x=>ty(x)=='k']];
  const kw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--kw'))||24;
  const isNew=x=>p==S.lastP&&S.took.includes(x);
  el.innerHTML=G.map(([n,f])=>{const cs=c.filter(f).sort((a,b)=>piv(b)-piv(a)||a-b);if(!cs.length)return'';
-  const k=n=='かす'?cs.reduce((a,x)=>a+(x==GUK?2:piv(x)),0):cs.length;
+  const k=n=='かす'?cs.reduce((a,x)=>a+piv(x),0):cs.length;
   return`<div class="grp" style="--ov:${cs.length>7?-kw*.72:-kw*.5}px"><i>${n}${k}</i>${cs.map(x=>card(x,isNew(x)?'nw':'')).join('')}</div>`}).join('');
 }
 function badges(p){
- const o=best(S.caps[p]),b=[`<span class="chip pt">今<b>${o.sum}</b>点</span>`],gj=S.caps[p].includes(GUK)?(S.gjc&&S.gjc[p]!=null?S.gjc[p]:+(pts(S.caps[p],1).sum>pts(S.caps[p],0).sum)):-1,need=Math.max(7,S.gs[p]+1)-o.sum;
- if(gj>=0)b.push(p==ME&&S.phase!='over'?`<button class="chip gj" aria-label="국진の数え方を変える">菊の盃：<b>${gj?'쌍피':'열끗'}</b> ⇄</button>`:`<span class="chip">菊の盃：<b>${gj?'쌍피':'열끗'}</b></span>`);
+ const o=best(S.caps[p]),b=[`<span class="chip pt">今<b>${o.sum}</b>点</span>`],need=Math.max(7,S.gs[p]+1)-o.sum;
  if(S.phase!='over'&&need>0)b.push(`<span class="chip">上がりまで<b>${need}</b>点</span>`);
  if(S.go[p])b.push(`<span class="chip">ゴー<b>${S.go[p]}</b></span>`);
  if(S.shake[p])b.push(`<span class="chip">흔들기<b>${S.shake[p]}</b></span>`);
@@ -591,7 +591,7 @@ const myActs=()=>S.turn==ME&&S.phase=='play'?acts(S):[];
 function drawAct(){
  const a=$('#bs');
  if(fcWait()){a.innerHTML=`<button class="go" id="bsr">結果を見る</button>`;return}
- if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="bn">次の局</button>`:'';return}
+ if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="rb">結果に戻る</button>`:'';return}
  if(S.turn!=ME){a.innerHTML='';return}
  if(S.phase=='chong'){a.innerHTML=`<button class="bl" id="bcn">続ける</button><button class="go" id="bcy">上がる（10点）</button>`;return}
  if(S.phase=='go'){a.innerHTML=`<button class="bl" id="bstop">ストップ（스톱）</button><button class="go" id="bgo">ゴー（고）</button>`;return}
@@ -630,7 +630,7 @@ function drawRes(){
   document.body.appendChild(d);setTimeout(()=>{d.remove();drawRes()},3000);return}
  el.hidden=false;
  const k=JSON.stringify([R.w,R.pay,S.score]);if(el.dataset.k==k)return;el.dataset.k=k;
- if(R.w<0){el.innerHTML=`<h2>流れ（나가리）</h2><p class="sub">誰も上がらないまま札がなくなりました。次の局は点が${Math.min(S.nag*2,8)}倍です</p><div class="btns"><button class="ent-top" id="rq">やめる</button><button class="go" id="rn">次の局</button></div>`;return}
+ if(R.w<0){el.innerHTML=`<h2>流れ（나가리）</h2><p class="sub">誰も上がらないまま札がなくなりました。次の局は点が${Math.min(S.nag*2,8)}倍です</p><p class="rvl"><button id="rv" class="sm">場を見る</button></p><div class="btns"><button class="ent-top" id="rq">やめる</button><button class="go" id="rn">次の局</button></div>`;return}
  const win=R.w==ME,bd=S.bon?S.bon[ME]-S.bon[1-ME]:0;
  el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利！':'敗北…'}</h2>
  ${R.rows[0]&&/^총통/.test(R.rows[0][0])?'':`<p class="sub" style="font-weight:800">${win?'あなた':nm(R.w)}が${R.stop?'ストップして':''}上がり：${R.rows.filter(r=>!/倍|ゴー|박/.test(r[0])).filter(r=>typeof r[1]=='number').sort((a,b)=>b[1]-a[1]).slice(0,3).map(r=>r[0]+' '+r[1]+'点').join('・')}</p>`}
@@ -639,7 +639,7 @@ function drawRes(){
  <details><summary>くわしく（点の内訳）</summary>
  <table>${R.rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
  <tr class="tot"><td>あなたの点</td><td style="color:${win?'#d9661f':'#2554b8'}">${sgn(win?R.pay:-R.pay)}</td></tr>${bd?`<tr><td>첫뻑・연뻑（その場で受け渡し済み）</td><td>${sgn(bd)}</td></tr><tr class="tot"><td>この局の通算の増減</td><td>${sgn((win?R.pay:-R.pay)+bd)}</td></tr>`:''}</table></details>
- <div class="btns"><button class="ent-top" id="rq">やめる</button><button class="go" id="rn">次の局</button></div>`;
+ <p class="rvl"><button id="rv" class="sm">場を見る</button></p><div class="btns"><button class="ent-top" id="rq">やめる</button><button class="go" id="rn">次の局</button></div>`;
 }
 
 function newRound(){
@@ -686,7 +686,6 @@ function tap(id){
 }
 document.addEventListener('click',e=>{
  const rs=$('#res');if(!rs.hidden&&!e.target.closest('#res,button,dialog')){S.hideRes=1;return render()} // 結果の板の外：「場を見る」と同じ（下の「次の局」で進む）
- if(e.target.closest('.gj')){const g=e.target.closest('.gj').querySelector('b').textContent=='쌍피'?1:0;S.gjc=S.gjc||[null,null];S.gjc[ME]=1-g;push();return render()} // shortcut: 対戦中は相手の番でも S を書き換える。食い違ったら次の push で揃う
  const c=e.target.closest('.cd[data-id]');
  if(c&&c.closest('#hand,#fl')&&!e.target.closest('dialog'))return tap(+c.dataset.id);
  // 閉じられる板は、板の外を押しても閉じる（本人の決定。ルール・CPU の強さ・結果の板。選ばないと進めない場面は板でなく下のボタンなので当たらない）
@@ -708,6 +707,7 @@ document.addEventListener('click',e=>{
   saveName();$('#dlb').close();leave();solo();if(mid){S.res=null;newRound()}return go()}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
+ if(b.id=='rb'){S.hideRes=0;return render()}
  if(b.id=='rq'){if(confirm('この局をやめてトップへ戻りますか？'))location.href='./';return}
  if(b.id=='bsr'){fcSeen=S.res.k;return render()}
  if(b.id=='rn'||b.id=='bn'){newRound();return go()}
@@ -737,7 +737,7 @@ const EX=[
  ['고도리','梅・藤・すすきの鳥3枚で5点',GODORI],['홍단','赤い字の短冊3枚で3点',HONG],['청단','青い短冊3枚で3点',CHEONG],['초단','藤・菖蒲・萩の短冊3枚で3点',CHO],
  ['たね（열끗）','5枚で1点、1枚ごとに＋1点',[4,12,16,20,24]],['短冊（띠）','5枚で1点、1枚ごとに＋1点',[1,5,9,13,42]],
  ['かす（피）','10枚分で1点、1枚分ごとに＋1点。柳の雷と桐の1枚は쌍피で2枚分',[2,3,43,47]],
- ['菊のさかずき（국진）','たねにも、かす2枚分（쌍피）にも数えられる。取ると「菊の盃：열끗 ⇄」のボタンが出て、押すたびに数え方を変えられます（押すまでは得な方）',[GUK]]];
+ ['菊のさかずき（국진）','たねにも、かす2枚分（쌍피）にも数えられる。上がった時に得な方で数えます',[GUK]]];
 const row=([t,d,cs])=>`<div class="exr"><div><b>${t}</b><span>${d}</span></div><div class="ex">${cs.map(x=>card(x)).join('')}</div></div>`;
 $('#exsp').innerHTML=SP.map(row).join('');$('#exl').innerHTML=EX.map(row).join('');
 $('#mon').innerHTML=[...Array(12).keys()].map(m=>`<div class="exr"><b>${m+1}月</b><div class="ex">${[0,1,2,3].map(i=>card(m*4+i)).join('')}</div><span>${[0,1,2,3].map(i=>{const c=m*4+i;return c==GUK?'たね／쌍피':SSANG.includes(c)?'쌍피':TN[ty(c)]}).join('・')}</span></div>`).join('');

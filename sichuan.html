@@ -66,7 +66,7 @@
 #felt #top button.sm{min-height:44px;min-width:44px;border-radius:22px}
 #rot{display:none}
 #tip{position:absolute;left:50%;bottom:calc(var(--tw)*1.4 + 70px);transform:translateX(-50%);z-index:6;max-width:90%;padding:8px 14px;border-radius:12px;background:#000d;color:#fff;font-size:14px;font-weight:700;text-align:center;pointer-events:none}#tip[hidden]{display:none}
-@media (orientation:portrait){#rot:not([hidden]){display:flex;align-items:center;justify-content:center;position:absolute;left:8px;right:8px;top:54px;z-index:4;min-height:44px;padding:0 10px;border-radius:12px;background:#000c;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;animation:in .3s ease-out}}
+@media (orientation:portrait){#rot:not([hidden]){display:flex;align-items:center;justify-content:center;position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);z-index:4;min-height:44px;padding:0 10px;border-radius:12px;background:#000c;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;animation:in .3s ease-out}}
 #res .yk{display:flex;flex-wrap:wrap;justify-content:center;margin:2px 0 6px}
 #res .yk .tl{--w:20px}
 #res td.n{white-space:nowrap}
@@ -93,7 +93,7 @@ body #res button.ent-top{min-height:44px}
 .ex{display:flex;flex-wrap:wrap;gap:4px;padding-top:4px}.ex .tl{--w:22px}.ex .g{display:flex}
 dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
 #lvr label{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin:6px 0;border-radius:12px;background:#eef3f8;font-weight:700}
-#lvr select{font:inherit;font-size:16px;padding:4px 8px;border-radius:8px}
+#lvr select{font:inherit;font-size:16px;padding:4px 8px;border-radius:8px;min-height:44px}
 .lvd{font-size:13px;margin:8px 0}.lvd dt{font-weight:700;margin-top:4px}.lvd dd{margin:0 0 0 1em}
 #lbcr[hidden]{display:none}
 .skr i{display:flex;justify-content:center;align-items:center;gap:6px}.skr .tl img{height:100%;border-radius:0}
@@ -123,6 +123,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
 }
 #res .amt{font-size:30px;font-weight:900;margin:2px 0;text-align:center}
 .fp{position:fixed;z-index:40;transform:translate(-50%,-10%);font-size:22px;font-weight:900;-webkit-text-stroke:1px #0008;pointer-events:none;animation:fpu 1.8s ease-out forwards}@keyframes fpu{0%{opacity:0;transform:translate(-50%,10%)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}
+#res .rvl{margin:6px 0 0;text-align:left}#res .rvl button{min-height:44px;font-size:13px;padding:0 12px}
 </style>
 </head>
 <body>
@@ -748,7 +749,7 @@ function msgTxt(){
 function drawAct(){
  const a=$('#bs');let h='';
  if(auxPick()){a.innerHTML='';return} // 補助で代わりに押す間はボタンを出さない（うっかり押さないように）
- if(S.phase=='over')h=hideRes?'<button class="go" id="bn">次の局</button>':'';
+ if(S.phase=='over')h=hideRes?'<button class="go" id="rb">結果に戻る</button>':'';
  else if(S.phase=='swap'&&!S.swp[ME])h=`<button class="bl" id="bauto">おまかせ</button><button class="go" id="bsw" ${okSwap(S,ME,sel)?'':'disabled'}>3枚を渡す</button>`;
  else if(S.phase=='que'&&S.que[ME]<0){const r=queVal(cnt27(S.hands[ME]),cnt27(S.hands[ME])).q;h=`<div class="qs">${[0,1,2].map(s=>`<button data-q="${s}" class="${s==r?'go rec':''}">${SUN[s]}</button>`).join('')}</div>`}
  else if(S.st=='claim'&&S.cl.op[ME]&&S.cl.an[ME]==null){const o=S.cl.op[ME];h=(o.includes('hu')?'<button class="go" data-c="hu">ロン</button>':'')+(o.includes('kan')?`<button data-c="kan" class="cp">カン ${tile(S.cl.id)}</button>`:'')+(o.includes('pon')?`<button data-c="pon" class="cp">ポン ${tile(S.cl.id)}</button>`:'')+'<button data-c="pass">スキップ</button>'}
@@ -812,7 +813,7 @@ function drawRes(){
  ${ex.length?`<table>${ex.map(([w,f,t,a])=>`<tr><td>${WHY[w]}：${nm(f)} → ${nm(t)}</td><td>${a}点</td></tr>`).join('')}</table>`:''}
  ${dr?`<p class="sub">${[0,1,2,3].filter(p=>!S.won[p]).map(p=>nm(p)+(S.hz.includes(p)?'：花猪':S.tp[p]!=null?'：テンパイ':'：ノーテン')).join('　')}</p>`:''}
  <table>${[0,1,2,3].map(p=>`<tr><td>${nm(p)}${p==ME&&nm(p)!='あなた'?'（あなた）':''}</td><td class="${S.d[p]>0?'plus':''}" style="color:${S.d[p]>0?'#d9661f':S.d[p]<0?'#2554b8':''}">${sgn(S.d[p])}</td></tr>`).join('')}</table>
- <div class="btns"><button class="ent-top" id="rq">やめる</button><button class="go" id="rn">次の局</button></div>`;
+ <p class="rvl"><button id="rv" class="sm">場を見る</button></p><div class="btns"><button class="ent-top" id="rq">やめる</button><button class="go" id="rn">次の局</button></div>`;
 }
 function deal(keep,dealer){
  S=Object.assign(newHand(keep||(ON?[0,0,0,0]:loadScore()),dealer??Math.floor(Math.random()*4),1),{v:S&&S.v||0,lvs:ON&&S&&S.lvs||loadLvs()});
@@ -884,6 +885,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rh'){seenHu++;if(!ON)save();render();return sched()}
  if(b.id=='rv'){hideRes=1;return render()}
+ if(b.id=='rb'){hideRes=0;return render()}
  if(b.id=='rq'){if(confirm('この局をやめてトップへ戻りますか？'))location.href='./';return}
  if(b.id=='rn'||b.id=='bn')return next();
  if(b.id=='bauto'){sel=aiSwap({...S,lvs:[3,3,3,3]},ME);return render()}
