@@ -22,7 +22,7 @@ button.ent-go{width:100%;min-height:56px;font-size:19px;border-radius:16px;margi
 button.ent-home{display:block;border:0;width:100%;margin-top:8px;background:none;box-shadow:none;color:#1f5f9a}
 .ent-foot{display:flex;gap:8px}.ent-foot button{flex:1}
 #res button.ent-top{display:block;margin:8px auto 0;min-height:40px;background:none;box-shadow:none;border:0;color:#7a5a2a;font-size:14px;text-decoration:underline}
-#top button.sm{min-height:40px;border-radius:20px}`));
+#top button.sm{min-height:44px;min-width:44px;border-radius:22px}`));
 // 1人で：ゲームの設定（名前とテーマの間にある h3＋.lvs）をそのまま移す
 const one=mk('section','ent-1','<h3>1人で（CPU戦）</h3>');
 for(let e=nmr.nextElementSibling;e&&e!==skH;){const n=e.nextElementSibling;one.appendChild(e);e=n}
@@ -43,6 +43,9 @@ for(const e of rest)if(!e.textContent.trim())e.remove();else d.appendChild(e);
 // 強さの表示は上の列の「CPU：○○」と同じにする（開くたびに写す）
 const sync=()=>{const b=document.getElementById('lvb');solo.textContent=lbcr.hidden?'1人で対局':'最初から1人で対局';lv.innerHTML=`CPU の強さ<b>${b?b.textContent.replace(/^CPU：/,''):''}</b>`;lv.hidden=!b};
 new MutationObserver(sync).observe(d,{attributes:true,attributeFilter:['open']});document.addEventListener('close',sync,true);sync(); // 強さの板を閉じたら写し直す
+// 麻雀は横向きを勧める（強制しない。12-16 台帳「縦でも最低限遊べる」）。縦のときだけ入口の板に1行
+if(/^(riichi|sichuan)\.html$/.test(location.pathname.split('/').pop())){const p=mk('p','ent-rot','横向きにすると牌が大きくなります');one.insertBefore(p,one.children[1]);const mq=matchMedia('(orientation:portrait)'),f=()=>p.hidden=!mq.matches;mq.addEventListener('change',f);f();
+ document.head.appendChild(mk('style','','.ent-rot{margin:4px 0 0;padding:8px 10px;border-radius:10px;background:#fff6dc;color:#5a4200;font-size:14px}'))}
 // ── オンラインの待ち合わせ（12-16 本人「自動で CPU と始めるな、人を待て、待つ間 CPU は選べてよい」）──
 // 空席の卓を押したら、すぐ座らずに待つ画面。人数がそろうか、最初に来た人（主催）が「CPU を入れて始める」を押したら、
 // 全員がゲームのもとの卓のボタンを押し直す（座る・配るはゲームの join のまま）。ゲームの中は触らない
