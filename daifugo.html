@@ -23,11 +23,15 @@
 #info .rv{color:#ff8a7a}
 .bz{min-height:30px;display:flex;align-items:center;justify-content:center}
 #fz{grid-area:fz;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0}
-#fc{display:flex;min-height:calc(var(--fw,56px)*1.42)}
+#fc{display:flex;min-height:calc(var(--fw,56px)*1.42);position:relative;isolation:isolate}
+/* 手本（大富豪マスター）：前に出た札は左上にずらして下に重ね、出たばかりの札は黄色の枠で少し光る。空の場は丸い印 */
+#fc .pv{position:absolute;left:calc(var(--fw,56px)*-.22);top:calc(var(--fw,56px)*-.2);display:flex;z-index:-1;filter:brightness(.9)}
+#fc.nw>.cd{box-shadow:0 0 0 3px #ffd34d,0 0 14px 2px #ffd34dcc;transition:box-shadow .4s}
+#fz{position:relative}#fz::before{content:'';position:absolute;left:50%;top:50%;width:calc(var(--fw,56px)*1.9);height:calc(var(--fw,56px)*1.9);margin:calc(var(--fw,56px)*-.95);border:2px solid #ffffff22;border-radius:50%;pointer-events:none}
+#lk{position:absolute;right:2px;bottom:2px;font-size:12px;font-weight:800;color:#fff;background:#0007;border-radius:8px;padding:2px 8px}#lk:empty{display:none}
 #fc:empty{min-height:0} /* 場が空なら札の高さを取らない（375×667 の交換中、3行の説明に「場に札はありません」が重なった） */
-#fc .cd{--w:var(--fw,56px);margin-left:var(--ov,0);animation:in .28s ease-out backwards}
+#fc .cd{--w:var(--fw,56px);margin-left:var(--ov,0)}
 #fc .cd:first-child{margin-left:0}
-#fz.dead #fc{opacity:.4}
 /* 交換は手本（大富豪マスター）と同じく、場の真ん中に黒い帯「カード交換」と選んだ枚数 */
 #xb{width:calc(100% + 16px);background:#000d;color:#fff;text-align:center;padding:12px 10px;border-top:1px solid #c9a24a;border-bottom:1px solid #c9a24a}
 #xb[hidden]{display:none}#xb b{display:block;font-size:17px;color:#f3d48a;margin-bottom:6px}#xb p{margin:0;font-size:14px}#xb .n{margin-top:8px;font-size:20px;font-weight:900}
@@ -49,8 +53,9 @@
 .revon #felt{box-shadow:inset 0 0 0 3px #ff5a4a,inset 0 0 90px #ff2a1acc}
 .revon #info{background:#b3261e;color:#fff}.revon #info .rv{color:#fff}
 #fx{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
-#fx b{font-size:40px;font-weight:900;color:#fff;background:linear-gradient(#ff6b4a,#c8321a);padding:6px 28px;border-radius:18px;box-shadow:0 0 0 4px #ffd34d,0 12px 30px #000a;animation:in .25s ease-out,fxo .3s ease-in .95s forwards}
-@keyframes fxo{to{opacity:0;transform:scale(1.15)}}
+#fx b{width:100%;text-align:center;font-size:24px;font-weight:800;letter-spacing:.12em;color:#fff;background:linear-gradient(90deg,#3a0c0800,#5a1410f0 12%,#7a2018 50%,#5a1410f0 88%,#3a0c0800);border-top:1px solid #d9a06699;border-bottom:1px solid #d9a06699;padding:10px 0;animation:bin .2s ease-out,fxo .3s ease-in .8s forwards} /* 手本：場を横切る暗い赤の帯の文字 */
+@keyframes bin{from{transform:scaleY(0)}}
+@keyframes fxo{to{opacity:0;transform:scaleY(0)}}
 #fx[hidden]{display:none}
 #hand{touch-action:none;padding-top:14px;position:relative}
 .row{display:flex;justify-content:center}
@@ -120,7 +125,7 @@ body #res button.lk{align-self:flex-start;background:none;box-shadow:none;border
   <section class="opp" id="o2"></section>
   <section class="opp" id="o1"></section>
   <div class="chip" id="info"></div>
-  <div id="fz"><div id="fc"></div><div id="fl"></div><div id="xb" hidden></div></div>
+  <div id="fz"><div id="fc"></div><div id="lk"></div><div id="fl"></div><div id="xb" hidden></div></div>
   <div id="ms"></div>
  </main>
  <section id="me">
@@ -528,10 +533,10 @@ function render(){
  }
  $('#mine').className=S.turn==ME&&S.phase!='over'?'on':'';
  document.body.classList.toggle('revon',!!S.rev&&S.phase!='over');
- {if(revSeen&&revSeen.r==S.rnd&&revSeen.v!=S.rev&&S.out.length)fx(S.rev?'革命！':'革命返し！');revSeen={r:S.rnd,v:S.rev}} // 卓の相手の手でも出るように、描くときに変わったかで見る
- if(msgSeen!==undefined&&S.msg!==msgSeen&&!/革命/.test(S.msg||'')){const m=(S.msg||'').match(/8切り|スペ3返し|しばり|都落ち/);if(m)fx(m[0]+'！')} msgSeen=S.msg; // 手本（大富豪マスター）はローカルルールが起きると大きな文字を出す
+ {if(revSeen&&revSeen.r==S.rnd&&revSeen.v!=S.rev&&S.out.length)fx(S.rev?'革命':'革命返し');revSeen={r:S.rnd,v:S.rev}} // 卓の相手の手でも出るように、描くときに変わったかで見る
+ if(msgSeen!==undefined&&S.msg!==msgSeen&&!/革命/.test(S.msg||'')){const m=(S.msg||'').match(/8切り|しばり/);if(m)fx(m[0])} msgSeen=S.msg; // 手本（大富豪マスター）はローカルルールが起きると大きな文字を出す
  $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span>${role(ME)}<span class="sc">${S.score[ME]}点</span>${dl(ME)}</div>${S.shown[ME]?bub(ME):''}`;
- $('#info').innerHTML=`第${S.rnd}ゲーム／4${S.rev?'　<b class="rv">革命中（強さが逆）</b>':''}${S.last&&S.last.k.b?`　<b class="rv">${S.last.k.b.split(',').map(x=>SU[x]).join('')}しばり</b>`:''}`;
+ $('#info').innerHTML=`第${S.rnd}ゲーム／4${S.rev?'　<b class="rv">革命中（強さが逆）</b>':''}`; // しばりは手本どおり場の右下（#lk）だけに出す
  drawField();
  const me=ME;
  let turnTxt='';
@@ -547,13 +552,20 @@ function render(){
  $('#ms').innerHTML=`<p>${msg}<small>${S.msg&&gx?gx+'<br>':''}${turnTxt}</small></p>`;
  drawAct();drawHand();drawRes();
 }
-let fkey=null;
+let fkey=null,fseen=null,fpv=null; // fseen：最後に描いた場（大きさの直しで描き直しても飛ばさない）、fpv：下に重ねる前の札
 function drawField(){
  const F=S.fld,el=$('#fz'),key=F?F.cs.join()+(F.dead?'d':''):'';
  el.classList.toggle('dead',!!(F&&F.dead));
  $('#fl').innerHTML=F?nm(F.p)+(F.dead?'の札（流れました）':'の札'):'場に札はありません';
+ $('#lk').textContent=S.last&&S.last.k.b?S.last.k.b.split(',').map(i=>SU[i]).join('')+'縛り':''; // 手本：縛りの間は場の右下に小さく残す
  if(fkey===key)return;fkey=key;
- const fc=$('#fc');fc.innerHTML=F?F.cs.map(x=>card(x)).join(''):'';
+ const fc=$('#fc'),nw=key!==fseen;fseen=key;
+ if(F&&F.dead){fpv=null;if(!nw)return fc.innerHTML='';const a=fc.animate([{transform:'none',opacity:1},{transform:'translateX(-60%)',opacity:0}],{duration:380,easing:'ease-in',fill:'forwards'});a.onfinish=()=>{if(fkey===key){fc.innerHTML='';a.cancel()}};return} // 手本：流れたら札が横へ滑って消え、空の場を見せる
+ const pv=nw?fpv:fc.dataset.pv?fc.dataset.pv.split(',').map(Number):null;if(nw)fpv=F?F.cs.slice():null;fc.dataset.pv=pv?pv.join():'';
+ fc.innerHTML=F?(pv?`<div class="pv">${pv.map(x=>card(x)).join('')}</div>`:'')+F.cs.map(x=>card(x)).join(''):'';
+ if(F&&nw){const i=(F.p-ME+4)%4,src=$(i?'#o'+i:'#hand').getBoundingClientRect(),r=fc.getBoundingClientRect(),dx=src.left+src.width/2-(r.left+r.width/2),dy=src.top+src.height/2-(r.top+r.height/2);
+  fc.animate([{transform:`translate(${dx}px,${dy}px) scale(.45)`,opacity:.5},{transform:'none',opacity:1}],{duration:450,easing:'cubic-bezier(.2,.7,.3,1)'}); // 手本：出した人の席から場へ約0.5秒で飛ぶ
+  fc.classList.add('nw');clearTimeout(fc.t);fc.t=setTimeout(()=>fc.classList.remove('nw'),900)}
  const fw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fw'))||56,n=F?F.cs.length:0,W=el.clientWidth-8;
  fc.style.setProperty('--ov',n>1?Math.min(-fw*.3,(W-fw)/(n-1)-fw)+'px':'0px');
 }
@@ -611,7 +623,7 @@ function deal(keep,title,rnd,bl){
  const R=newRound(title,bl);
  S={v:S&&S.v||0,score:keep||(ON?[0,0,0,0]:loadScore()),lvs:ON&&S&&S.lvs||loadLvs(),rnd:(rnd||0)+1,...R,shown:[null,null,null,null],sel:[],res:null,msg:''};
  S.msg=title?'札の交換：大貧民は大富豪に最も強い2枚、貧民は富豪に最も強い1枚を渡します。大富豪・富豪は受け取る前に返す札を選び、同時に入れ替えます':`${nm(S.turn)}（${cname(S.f0)}を持つ人）から始めます`;
- hintI=-1;fkey=null;
+ hintI=-1;fkey=null;fpv=null;
 }
 function backStep(p,cs){
  S.sel=[];giveBack(S,p,cs);
@@ -623,14 +635,14 @@ function playStep(p,cs,auto){
  if(E.pass){S.shown[p]={txt:auto?'パス（出せる札なし）':'パス'};S.msg=`${nm(p)}：パス${auto?'（出せる札がありません）':''}。この場はもう出せません`;if(E.flow){S.shown=[null,null,null,null];S.msg=`場が流れました。${nm(S.turn)}から出します`}}
  else{
   const k=E.k,t=[];
-  S.shown=S.shown.map((z,q)=>q==p?{txt:kname(k,cs),y:1}:z&&z.txt=='パス'?z:null);
+  S.shown=S.shown.map((z,q)=>q!=p&&z&&z.txt=='パス'?z:null); // 手本は出した札を場にだけ見せ、席の吹き出しは出さない（パスは流れるまで残す）
   if(E.rev)t.push(E.rev==1?'革命！ 強さが逆になります':'革命返し！ 強さが元に戻ります');
   if(E.lock)t.push(`${E.lock.split(',').map(x=>SU[x]).join('')}しばり！ 場が流れるまで同じマークだけ`);
   if(E.cut)t.push(E.cut=='8'?'8切り！ 8を出すと場が流れます':E.cut=='s3'?'スペ3返し！ ジョーカー1枚には♠3で勝ち、場が流れます':'返せる札が無いので場が流れます'); // 初めての人にも意味が分かるように、名前に短い説明を添える
   if(E.fin)t.push(`${nm(p)}が上がり！`);
   if(E.foul)t.push(`${nm(p)}は反則上がり（最後に 2・ジョーカー・8切り・♠3 を出した）`);
   if(E.ochi!=null)t.push(`${nm(E.ochi)}は都落ち…（前の大富豪が1番に上がれず、大貧民に）`);
-  if(E.cut&&!E.over){S.shown=[null,null,null,null];S.shown[p]={txt:kname(k,cs),y:1};t.push(`${nm(S.turn)}から出し直します`)}
+  if(E.cut&&!E.over){S.shown=[null,null,null,null];t.push(`${nm(S.turn)}から出し直します`)}
   S.msg=`${nm(p)}：${kname(k,cs)}${t.length?'。'+t.join(' '):''}`;
  }
  hintI=-1;
