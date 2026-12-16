@@ -216,12 +216,12 @@ window.HUB=Object.assign(window.HUB||{},{ask(t,y='はい',n='いいえ'){if(HUB.
  d.addEventListener('cancel',e=>{e.preventDefault();done(false)});document.body.appendChild(d);d.showModal()})}});
 // ── 対局中の確かめ ──
 const QT='この局をやめてトップへ戻りますか？（1人対局は途中から続けられます／オンラインは席を離れます）';
-home.addEventListener('click',e=>{if(!lbcr.hidden&&!HUB._yes){e.stopImmediatePropagation();e.preventDefault();HUB.ask(QT,'やめてトップへ','続ける').then(ok=>{if(ok)location.href='./'})}},true);
+home.addEventListener('click',e=>{if(!lbcr.hidden&&!HUB._yes){e.stopImmediatePropagation();e.preventDefault();HUB.ask(QT,'やめてトップへ','このまま続ける').then(ok=>{if(ok)location.href='./'})}},true);
 // 副「最初から1人で対局」：1人対局中はゲームの「最初から」（確かめの一言つきで配り直す）、オンライン中はゲームの 1人で対局（席を離れる）
 solo.addEventListener('click',e=>{const r=document.getElementById('rst');if(lbcr.hidden||!r||r.hidden){if(nextLv){setLv(nextLv);nextLv=''}return} // 局が終わってから始める時も、選んであった強さでe.stopImmediatePropagation();e.preventDefault();
  if(!nextLv){d.close();r.click();return}
  // 強さを変えて最初から：先に確かめ、はいの時だけ強さを変えて配り直す（いいえなら今の局も強さもそのまま）
- const nm=nextLv;HUB.ask(`今の対局をやめて、強さ「${nm}」で最初から配り直しますか？`,'配り直す','続ける').then(ok=>{if(!ok)return;nextLv='';setLv(nm);d.close();const c0=window.confirm;window.confirm=()=>true;HUB._yes=1;try{r.click()}finally{window.confirm=c0;HUB._yes=0}})},true);
+ const nm=nextLv;HUB.ask(`今の対局をやめて、強さ「${nm}」で最初から配り直しますか？`,'配り直す（新しい強さで）','このまま続ける').then(ok=>{if(!ok)return;nextLv='';setLv(nm);d.close();const c0=window.confirm;window.confirm=()=>true;HUB._yes=1;try{r.click()}finally{window.confirm=c0;HUB._yes=0}})},true);
 // ── 押しても何も起きないときの理由（各ゲームの tap の頭で HUB.why('相手の番です') のように呼ぶ）──
 let whyT=0,whyE=null;
 window.HUB=Object.assign(window.HUB||{},{why(t,ms=1400){if(!whyE){whyE=mk('div','ent-why');whyE.setAttribute('role','status');document.body.appendChild(whyE)}
@@ -237,7 +237,7 @@ const res=document.getElementById('res');
 // 手本（欢乐斗地主の結果）：下の列の左が副、右が主。ゲームの .btns の左端に副「やめる」を入れる
 const addTop=()=>{const bs=res.querySelector('.btns'),rv=res.querySelector('#rv');if(bs&&!res.hidden){const pb=getComputedStyle(res).paddingBottom;bs.style.bottom='-'+pb;bs.style.marginBottom='-'+pb;bs.style.paddingBottom=pb} // 下に貼りつけたボタンの下から、板の下の余白のぶん中身が透けないように（日本麻雀の担当）
 if(bs&&rv&&rv.parentElement!==bs)bs.appendChild(rv); // 場を見る が .btns の外（マッコは上の行）でも、下の左に小さく並べる
-if(!res.hidden&&bs&&!res.querySelector('.ent-top')){const b=mk('button','ent-top','やめる');b.type='button';b.title='やめてトップへ';b.onclick=()=>HUB.ask(QT,'やめてトップへ','続ける').then(ok=>{if(ok)location.href='./'});bs.insertBefore(b,bs.firstChild)}};
+if(!res.hidden&&bs&&!res.querySelector('.ent-top')){const b=mk('button','ent-top','やめる');b.type='button';b.title='やめてトップへ';b.onclick=()=>HUB.ask(QT,'やめてトップへ','このまま続ける').then(ok=>{if(ok)location.href='./'});bs.insertBefore(b,bs.firstChild)}};
 // 「場を見る」は lobby.js が受け持つ（ゲームの状態は { } の中で触れないので、板を class で隠すだけ。ゲームは結果の画面のまま）
 if(res){const back=mk('button','ent-back','結果に戻る');back.type='button';back.hidden=true;document.body.appendChild(back);
  const peek=on=>{document.body.classList.toggle('ent-peek',on);back.hidden=!on};
