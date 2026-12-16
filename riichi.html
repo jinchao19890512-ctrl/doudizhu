@@ -74,7 +74,7 @@
 #bs .cp{display:inline-flex;align-items:center;gap:6px}
 /* 手牌 */
 #me{padding:0 4px calc(6px + env(safe-area-inset-bottom,0));display:flex;justify-content:center}
-#hand{display:flex;align-items:flex-end;padding-top:10px;touch-action:manipulation;max-width:100%}
+#hand{display:flex;flex-wrap:wrap;justify-content:center;row-gap:calc(var(--ht)*.3);align-items:flex-end;padding-top:10px;touch-action:manipulation;max-width:min(100%,var(--hw,100%))} /* 縦の狭い画面では --hw で2段に折る */
 #hand>.tl{--w:var(--ht);cursor:pointer;transition:transform .1s}
 #hand>.tl.up{transform:translateY(calc(var(--ht)*-.25));box-shadow:0 0 0 3px var(--acc),0 6px 10px #0007}
 #hand>.tl.dim{filter:brightness(.55)}
@@ -99,6 +99,13 @@ dialog table{border-collapse:collapse;font-size:13px;margin:4px 0}dialog td,dial
 .sk-cool .tl.b{background:repeating-linear-gradient(45deg,#d9ad4f22 0 2px,transparent 2px 5px),#121722;box-shadow:inset 0 0 0 1px #d9ad4f,inset 0 0 0 2px #121722,inset 0 0 0 3px #3fd2ff66,0 1px 2px #0008}
 /* 縦の狭い画面：上のボタン列を1行に収める */
 @media (max-width:420px){#top{gap:3px;padding:6px 5px 0;flex-wrap:nowrap}#top h1{font-size:15px;margin:0;white-space:nowrap}button.sm{padding:0 7px;font-size:12px;white-space:nowrap}}
+/* 押す所は 44px 以上（lobby.js の 40px より強く当てる） */
+body #top>button.sm{min-height:44px;min-width:44px}
+body #res .btns button,body #res>button.ent-top{min-height:46px}
+/* 縦画面のときだけ、横向きを勧める一言（閉じたら出さない） */
+#rot{position:absolute;left:50%;top:46px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;background:#000a;border-radius:16px;padding:0 0 0 12px}
+#rot button{min-width:44px;min-height:44px;padding:0;background:none;box-shadow:none;color:#fff;font-size:18px}
+@media (orientation:landscape){#rot{display:none}}
 /* 横画面：左に卓、右に案内とボタン、下に手牌 */
 @media (orientation:landscape){
  #top{position:absolute;right:6px;top:0;z-index:3;justify-content:flex-end;max-width:40%}
@@ -110,6 +117,7 @@ dialog table{border-collapse:collapse;font-size:13px;margin:4px 0}dialog td,dial
 </head>
 <body>
 <div id="felt">
+ <div id="rot" hidden>横向きにすると、卓が広く見えます<button id="rotx" aria-label="閉じる">×</button></div>
  <div id="top"><h1>日本麻雀</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">ルール</button></div>
  <main id="tb">
   <div id="sq">
@@ -171,8 +179,8 @@ dialog table{border-collapse:collapse;font-size:13px;margin:4px 0}dialog td,dial
  <div id="lvr"></div>
  <p><b>初級</b>：テンパイに近づくことだけ考えて打ちます。役がなくても鳴き、危ない牌も気にしません。</p>
  <p><b>中級</b>：受け入れの多い牌を残し、役牌や喰いタンで鳴きます。リーチされても降りずに、自分の手を進めます。</p>
- <p><b>上級</b>：見えている牌を数えて受け入れと待ちの広さで選びます。リーチされて手が遠いときは通った牌を切り、テンパイしない鳴きはしません。</p>
- <p><b>達人</b>：上級の打ち方に加えて、リーチや3つ鳴いた相手には、通った牌・すじ・壁から危ない度合いを見積もり、自分の手の近さと打点で押すか降りるかを決めます。</p>
+ <p><b>上級</b>：見えている牌を数えて受け入れと待ちの広さで選びます。リーチされて手が遠い（2向聴以上）ときは、通った牌・すじ・壁から一番安全な牌を切って降ります。テンパイしない鳴きはしません。</p>
+ <p><b>達人</b>：上級の打ち方に加えて、リーチや3つ鳴いた相手には危ない度合いを見積もります。テンパイなら押し、1向聴は打点（ドラ・親）と危なさで押すか降りるかを決め、手が遠ければ形を残しながら降ります。</p>
  <p>どの段も、相手の手牌・山・裏ドラはのぞきません。</p>
  <p>変更は現在の局から反映されます。</p>
  <div class="btns"><button id="dlc">閉じる</button></div>
@@ -487,7 +495,7 @@ function resolve(S,ai=aiCall){
  if(rqs.length){rqs.forEach((q,i)=>agari(S,q,p,id,S.ck,i>0));return} // ダブロン：本場・供託は打った人から近い順の最初の人
  // 見逃し：同巡内フリテン（リーチ中はずっと）
  for(const q of ord)if(waits(cnt34(S.hands[q]),S.melds[q]).includes(k)){S.tf[q]=1;if(S.riichi[q])S.rf[q]=1}
- if(S.ck==2){S.ck=0;return draw(S,p,true)} // 抜いた北が通った：嶺上から補充
+ if(S.ck==2){S.ck=0;S.first=Z(S);S.ipp=Z(S);return draw(S,p,true)} // 抜いた北が通った：一発・第一打を消して嶺上から補充（天鳳：巡消しはロンの打診の後）
  if(S.ck){S.ck=0;S.kans++;S.kanP++;S.ipp=Z(S);return draw(S,p,true)}
  if(S.rpend>=0){const q=S.rpend;S.riichi[q]=S.rdbl;S.score[q]-=1000;S.kyotaku++;S.ipp[q]=1;S.rpend=-1;S.rAt=S.rAt||[-1,-1,-1,-1];S.rAt[q]=S.nd-1}
  if(S.n==4&&S.riichi.every(x=>x))return abort(S,'四家立直');
@@ -516,7 +524,7 @@ function ankan(S,p,k){
 }
 // 北抜き（三麻）：北を横に出して抜きドラ1枚、補充を引く
 function kita(S,p){
- const h=S.hands[p],id=h.find(x=>kd(x)==30);h.splice(h.indexOf(id),1);S.kita[p].push(id);S.shout={p,txt:'北'};S.first=Z(S);S.ipp=Z(S);S.drawn=null;
+ const h=S.hands[p],id=h.find(x=>kd(x)==30);h.splice(h.indexOf(id),1);S.kita[p].push(id);S.shout={p,txt:'北'};S.drawn=null;
  S.last={p,id};S.ck=2;askAll(S,p,id,2); // 天鳳：抜いた北でロンできる。通れば resolve が嶺上から補充
 }
 function kakan(S,p,k){
@@ -568,7 +576,7 @@ function gameOver(S,a,k0){
  const last=S.len*S.n-1,top=rank(S)[0],ok=S.score[top]>=goal(S);
  if(S.score.some(x=>x<0))return true;
  if(k0<last)return false;
- if(k0==last&&a.ren)return top==S.oya&&ok; // オーラスの親の和了やめ・テンパイやめ
+ if(a.ren)return top==S.oya&&ok; // オーラスと延長：親の連荘が先。親がトップで届いていれば和了やめ・テンパイやめ（天鳳）
  return ok||S.kyoku>(S.len+1)*S.n-1;
 }
 function nextKyoku(S,rnd=Math.random){
@@ -685,12 +693,12 @@ function aiDiscard(S,p){
  const risk=k=>th.reduce((s,q)=>s+dangerOf(S,p,q,k,V)*(S.riichi[q]?1:.5),0);
  for(const x of cand)x.r=risk(x.k);
  const best=cand[0];
- if(lv<=2){ // 上級：リーチに対し、手が遠ければ現物だけ切る。中級は降りない
-  if(lv==2&&best.sh>=2){const g=cand.find(x=>x.r==0);if(g)return g.id}
+ if(lv<=2){ // 上級：リーチに対し、2向聴以上なら降り、1向聴・テンパイは押す。中級は降りない
+  if(lv==2&&best.sh>=2)return cand.slice().sort((a,b)=>a.r-b.r||a.sh-b.sh||b.u-a.u)[0].id; // 上級：2向聴以上は筋・壁も見て一番安全な牌で降りる
   return best.id;
  }
  const dn=h.filter(x=>doraInd(S).some(d=>doraOf(kd(d),S.n==3)==kd(x))).length+h.filter(isRed).length+S.melds[p].flatMap(m=>m.ids).filter(isRed).length;
- const big=dn>=2||p==S.oya,lim=best.sh==0?(best.u>=4||big?13:7):best.sh==1?(big?5:2.5):1;
+ const big=dn>=2||p==S.oya,lim=best.sh==0?1e9:best.sh==1?(big?5:2.5):1;
  if(best.r<=lim)return best.id;
  const keep=cand.filter(x=>x.sh<=best.sh).sort((a,b)=>a.r-b.r||b.u-a.u)[0];
  if(keep.r<=lim)return keep.id;
@@ -827,9 +835,13 @@ function render(){
 }
 function layout(){
  const W=innerWidth,H=innerHeight,land=W>H*1.15;
+ const R0=document.documentElement.style;
  const n=S?S.hands[ME].length:14,nk=S&&S.kita?S.kita[ME].length:0,mt=S?S.melds[ME].reduce((a,m)=>a+(m.t=='ankan'?4*.72:m.t=='kakan'?2*.72+.96:m.ids.length==4?3*.72+.96:2*.72+.96),0)+nk*.96+(S.melds[ME].length||nk?.35:0):0; // 鳴きの牌は .72ht、横向きは .96ht、組の前に .35ht
- const ht=Math.floor(Math.min(land?Math.min(54,H*.13):56,(W-10-4*(S?S.melds[ME].length+(S.kita&&S.kita[ME].length?1:0):0))/(n+.5+mt))); // 鳴きの組の間は 4px 固定
- const hh=ht*1.333+20,top=land?0:40;
+ const gp=4*(S?S.melds[ME].length+(nk?1:0):0); // 鳴きの組の間は 4px 固定
+ let ht=Math.floor(Math.min(land?Math.min(54,H*.13):56,(W-10-gp)/(n+.5+mt))),rows=1;
+ // 縦画面で1列だと押しにくい（40px 未満）ときは2段にする。1段目に手牌の半分、2段目に残り・ツモ牌・鳴き
+ if(!land&&ht<40){const m=n%3==2?n-1:n,a=Math.ceil(m/2),w=Math.max(a,m-a+1.35+mt)+.1;ht=Math.floor(Math.min(56,(W-10-gp)/w));rows=2;R0.setProperty('--hw',Math.ceil(w*ht+gp)+'px')}else R0.setProperty('--hw','100%'); // m＝ツモ牌を除いた枚数。2段目はツモ牌（前に .35ht）と鳴き
+ const hh=rows*ht*1.333+(rows-1)*ht*.3+20,top=land?0:40;
  const t=land?Math.min((H-hh-10)/17.2,(W-250)/17.2):Math.min((W-8)/17.2,(H-top-hh-110)/17.2);
  const R=document.documentElement.style;R.setProperty('--ht',ht+'px');R.setProperty('--t',Math.max(12,Math.floor(t*10)/10)+'px');
 }
@@ -891,7 +903,7 @@ function nextTxt(){
 function drawRes(){
  const el=$('#res');
  const R=S.phase=='end'?S.fin:S.phase=='over'?S.res:null;
- if(S.phase=='over'&&R)window.RANK&&RANK.done(S.n==3?'riichi3':'riichi',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.t=='agari'&&[R,...(R.more||[])].some(x=>x.w==ME),p:[R,...(R.more||[])].reduce((a,x)=>a+x.d[ME],0),id:R.k},S);else if(S.phase=='turn'||S.phase=='call') window.RANK&&RANK.live(S.n==3?'riichi3':'riichi',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。1局、勝ち＝和了。三麻は別に数える // 人の成績（rank.js）。ダブロンは2人目のアガリも数える
+ if(S.phase=='over'&&R)window.RANK&&RANK.done(S.n==3?'riichi3':'riichi',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.t=='agari'&&[R,...(R.more||[])].some(x=>x.w==ME),p:[R,...(R.more||[])].reduce((a,x)=>a+x.d[ME],0),id:R.k},S);else if(S.phase=='turn'||S.phase=='call') window.RANK&&RANK.live(S.n==3?'riichi3':'riichi',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。1局、勝ち＝和了（ダブロンの2人目も）。三麻は別に数える
  if(!R||hideRes){el.hidden=true;return}
  el.hidden=false;if(el.dataset.k==R.k)return;el.dataset.k=R.k;
  const pl=d=>[...Array(S.n).keys()].map(q=>`<tr><td>${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}</td><td class="${d[q]>0?'plus':''}">${sgn(d[q])}</td></tr>`).join('');
@@ -968,7 +980,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rst'){if(confirm('この対局をやめて、最初から始めますか？'))newSolo();return}
  if(b.id=='lbc'){saveName();$('#dlb').close();render();return sched()} // 戻した局が CPU の番でも止まらない
  if(b.id=='home')return location.href='./';
- if(b.id=='solo'){saveName();$('#dlb').close();leave();return newSolo()}
+ if(b.id=='solo'){if(!$('#lbcr').hidden&&!confirm('いまの対局をやめて、最初から1人で対局しますか？'))return;saveName();$('#dlb').close();leave();return newSolo()} // 対局中は確かめてから配り直す（全ゲーム共通の決まり）
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){hideRes=1;return render()}
  if(b.id=='rsh'){hideRes=0;return render()}
@@ -988,6 +1000,7 @@ document.addEventListener('click',e=>{
 });
 function doKan(x){sel=null;mimRec(x.t);if(x.t=='ankan')ankan(S,ME,x.k);else kakan(S,ME,x.k);go()}
 addEventListener('resize',()=>S&&render());
+$('#rot').hidden=ls('riichi-rot')=='1';$('#rotx').onclick=()=>{ls('riichi-rot','1');$('#rot').hidden=true};
 
 // ── ロビーと卓（共通の通信 net.js） ──
 const saveName=()=>ls('ddz-nm',$('#nmi').value.trim().slice(0,8));
