@@ -86,7 +86,7 @@ function menu(){
 // トップの ⚙（#dcf。題は hub-ui が「設定」にする）にも同じ2つを置く。保存は全ゲーム共通の snd-se・snd-bgm（12-16 本人「トップの歯車でオン/オフ」）
 function topCfg(){
  const d=document.getElementById('dcf'),f=d&&d.querySelector('.btns');if(!f||d.querySelector('.snd-t'))return;
- const w=document.createElement('div');w.className='snd-t';w.innerHTML='<h3>音</h3>'+ITEMS.map((it,i)=>`<label><input type="checkbox" data-i="${i}"> ${['効果音','音楽'][i]}</label>`).join('')+'<p>既定はオフ。オンにすると、どのゲームでも鳴ります。</p>';
+ const w=document.createElement('div');w.className='snd-t';w.innerHTML='<h3>音</h3>'+ITEMS.map((it,i)=>`<label><input type="checkbox" data-i="${i}"> ${['効果音','音楽'][i]}</label>`).join('')+'<p>既定はオフ。オンにすると、どのゲームでも鳴ります。iPhone の消音スイッチ中は鳴りません。</p>';
  const st=document.createElement('style');st.textContent='.snd-t label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer}.snd-t input{width:22px;height:22px;margin:0}';
  document.head.appendChild(st);d.insertBefore(w,f);
  const ks=['se','bgm'],sync=()=>w.querySelectorAll('input').forEach(x=>x.checked=on(ks[x.dataset.i]));
