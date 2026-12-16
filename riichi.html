@@ -265,6 +265,7 @@ body.land #bs{gap:6px}body.land #bs button{min-width:0;padding-left:10px;padding
  <div class="lvs tbs" id="tbs"></div>
 </dialog>
 <script src="net.js"></script>
+<script src="sound.js"></script>
 <script src="mimic.js"></script>
 <script src="rank.js"></script>
 <script>
@@ -871,8 +872,16 @@ const sgn=v=>(v>0?'＋':v<0?'−':'±')+Math.abs(v);
 let ryT={k:0,t:0};
 // 雀魂の流局：結果の前に約3秒、卓の上で「荒牌流局」とテンパイの人の手・待ちを見せる（実況 2:47:14〜17）
 function ryHold(){const R=S&&S.phase=='over'&&S.res;if(!R||R.t!='ryuu'||R.abort)return 0;if(ryT.k!=R.k){ryT={k:R.k,t:Date.now()};setTimeout(()=>S&&render(),3050)}return Date.now()-ryT.t<3000}
+// 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
+let SK=null;function sfx(){if(!S.dead)return;const o=SK,k=SK={h:S.dead[0]+'|'+S.dead[13],rv:S.river.reduce((a,r)=>a+r.length,0),lv:S.live.length,sh:S.shout?S.shout.p+S.shout.txt:'',t:S.turn,ph:S.phase,r:S.res&&S.res.k};if(!o)return;
+ if(k.h!=o.h)return SND.play('deal');
+ const sy=k.sh&&k.sh!=o.sh;if(sy)SND.say({リーチ:'riichi',ポン:'pon',チー:'chi',カン:'kan',ロン:'ron',ツモ:'tsumo'}[S.shout.txt],'ja',S.shout.p); // 掛け声（席ごとの声）（北は声なしで yaku の音）
+ if(k.r&&k.r!=o.r){const d=S.res.d&&S.res.d[ME];return setTimeout(()=>SND.play(d>0?'win':d<0?'lose':S.res.t=='agari'?'yaku':'pass'),sy?700:0)}
+ if(sy);else if(k.rv>o.rv)SND.play('play');else if(k.lv<o.lv&&S.turn==ME)SND.play('draw');
+ if(k.t==ME&&k.ph=='turn'&&(o.t!=ME||o.ph!='turn'))setTimeout(()=>SND.play('turn'),250)}
 function render(){
  if(!S)return;
+ sfx();
  layout();
  $('#lvb').textContent=lvLabel();
  if(S.n==3){for(const x of['#r2','#l2','#c2'])$(x).innerHTML='';$('#b2').hidden=true;$('#c2').className='cor';$('#l2').className='sl'}
@@ -1003,7 +1012,7 @@ function drawRes(){
   btn='もう一度';
  }else if(R.t=='ryuu'){
   const why=R.abort?`途中流局（${R.abort}）。点は動かず、`:R.ng&&R.ng.length?`流し満貫：${R.ng.map(nm).join('・')}（満貫ツモと同じ点）。`:'';
-  h=`<h2>${R.abort?'途中流局':'流局'}</h2><p class="why">${R.abort?`途中流局：${R.abort}`:`流局：聴牌は${[...Array(S.n).keys()].filter(q=>R.ten[q]).map(nm).join('と')||'だれもいません'}`}</p>${R.abort?'':myd(R.d[ME])}<p class="sub">${why}${nextTxt()}</p><table>${[...Array(S.n).keys()].map(q=>`<tr><td>${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}${R.abort?'':'　'+(R.ten[q]?'テンパイ':'ノーテン')}</td><td class="${R.d[q]>0?'plus':R.d[q]<0?'minus':''}">${sgn(R.d[q])}</td></tr>`).join('')}</table>`;
+  h=`<h2>${R.abort?'途中流局':'流局'}</h2><p class="why">${R.abort?`途中流局：${R.abort}`:`流局：聴牌は${[...Array(S.n).keys()].filter(q=>R.ten[q]).map(nm).join('と')||'誰もいません'}`}</p>${R.abort?'':myd(R.d[ME])}<p class="sub">${why}${nextTxt()}</p><table>${[...Array(S.n).keys()].map(q=>`<tr><td>${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}${R.abort?'':'　'+(R.ten[q]?'テンパイ':'ノーテン')}</td><td class="${R.d[q]>0?'plus':R.d[q]<0?'minus':''}">${sgn(R.d[q])}</td></tr>`).join('')}</table>`;
  }else{
   const all=[R,...(R.more||[])],me=all.some(x=>x.w==ME),tot=Z(S);for(const x of all)x.d.forEach((v,q)=>tot[q]+=v);
   h=`<h2 class="${me?'win':'lose'}">${all.length>1?'ダブロン':R.tsumo?'ツモ':'ロン'}${me?'！':''}</h2><p class="why">${all.map(x=>`${nm(x.w)}の${x.tsumo?'ツモ':'ロン'}：${x.yaku.map(([a,b])=>/ドラ/.test(a)?a+b:a).join('・')}（${x.pts}）`).join('<br>')}</p>${myd(tot[ME])}<p class="sub">${R.tsumo?'':`${nm(R.from)}から。`}${nextTxt()}</p>`+all.map(x=>`
@@ -1092,7 +1101,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.lq!=null){const q=+b.dataset.lq,v=/^\d$/.test(b.dataset.lv)?+b.dataset.lv:b.dataset.lv;S.lvs=S.lvs||Array(S.n).fill(1);S.lvs[q]=v;const a=loadLvs();a[q]=v;ls('riichi-lvs',JSON.stringify(a));drawLv();return go()}
  if(b.id=='lob')return lobby();
  if(b.id=='rst'){if(confirm('この対局をやめて、最初から始めますか？'))newSolo();return}
- if(b.id=='lbc'){saveName();$('#dlb').close();return render()}
+ if(b.id=='lbc'){saveName();$('#dlb').close();render();return sched()} // 戻した局が CPU の番でも止まらない
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){if(!preOk){if(!b.disabled){const t=b.textContent;b.disabled=true;b.textContent='牌の絵を読み込み中…';PRE.then(()=>{b.disabled=false;b.textContent=t;b.click()})}return} // 絵を読み終えるまでロビーを閉じない（初回に白い牌が出ないように）
  if(!$('#lbcr').hidden&&!confirm('いまの対局をやめて、最初から1人で対局しますか？'))return;saveName();$('#dlb').close();leave();return newSolo()} // 対局中は確かめてから配り直す（全ゲーム共通の決まり）
@@ -1160,7 +1169,7 @@ async function join(t){
   seats:s=>{if(ON!==me)return;me.seats=s;if(S){render();sched()}},
   state:(d,f)=>{if(ON===me)recv(d,f)},
  // 席を取られたら1人用の局に戻す（オンラインの局を1人用として続けると、1人用の保存が上書きされる）
-  lost:()=>{if(ON!==me)return;leave();let d=null;try{d=JSON.parse(ls('riichi-st'))}catch(e){}try{S=d&&d.hands&&d.n&&d.phase!='end'?d:fresh(loadN());render()}catch(e){S=fresh(loadN());render()}alert('席がほかの人に座られました');lobby()}})}catch(e){}
+  lost:()=>{if(ON!==me)return;leave();let d=null;try{d=JSON.parse(ls('riichi-st'))}catch(e){}try{S=d&&d.hands&&d.n&&d.phase!='end'?d:fresh(loadN());render()}catch(e){S=fresh(loadN());render()}sched();alert('席がほかの人に座られました');lobby()}})}catch(e){}
  if(!T||T.me==null){ON=null;alert(T?'満席です':'接続できませんでした');return lobby()}
  me.T=T;ME=T.me;$('#dlb').close();
 }
