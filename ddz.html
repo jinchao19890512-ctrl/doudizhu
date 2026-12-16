@@ -32,8 +32,8 @@ button.go{background:linear-gradient(#ffc24a,var(--acc));color:#3a1d00}
 button.bl{background:linear-gradient(#7fd3ff,#2f8fd8);color:#fff}
 body #top button.sm,body #res button.ent-top,body #res .btns button{min-height:44px} /* 押せる大きさ 44px（lobby.js の 40px より強く） */
 button.sm{white-space:nowrap;min-height:44px;min-width:44px;padding:0 12px;font-size:13px;background:#0008;color:var(--ink);box-shadow:none;border-radius:16px}
-#table{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto minmax(0,1fr);
- grid-template-areas:"o2 bt o1" "kp kp kp" ". . ." "z2 z2 z2" "z1 z1 z1" "ms ms ms" ". . .";padding:4px 10px;gap:4px;position:relative;min-height:0}
+#table{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto minmax(0,1fr);
+ grid-template-areas:"bt bt bt" "kp kp kp" ". . ." "o2 . o1" "z2 z2 z2" "z1 z1 z1" "ms ms ms" ". . ."; /* 相手は左右の中ほど（手本どおり） */padding:4px 10px;gap:4px;position:relative;min-height:0}
 #o1{grid-area:o1;justify-self:end}#o2{grid-area:o2;justify-self:start}
 #bt{grid-area:bt;display:flex;flex-direction:column;align-items:center;gap:4px}
 #kp{grid-area:kp;justify-self:center}
@@ -78,6 +78,7 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 .zone{display:flex;align-items:center;min-height:calc(var(--sw)*1.42 + 4px);padding:0 4px}
 .zone .cd{--w:var(--sw);margin-left:var(--ov,calc(var(--sw)*-.5));animation:in .28s ease-out backwards}
 .zone .cd:first-child{margin-left:0}
+.zone.fan{padding:0 calc(var(--sw)*.5)}.zone.fan .cd{--w:calc(var(--sw)*.62);margin-left:calc(var(--sw)*-.44);transform:rotate(calc(var(--i,0)*3deg));transform-origin:50% 120%;animation:none}
 @keyframes in{from{transform:translateY(24px) scale(.85);opacity:0}}
 .fp{position:fixed;z-index:40;transform:translate(-50%,-10%);font-size:22px;font-weight:900;-webkit-text-stroke:1px #0008;pointer-events:none;animation:fpu 1.8s ease-out forwards}
 @keyframes fpu{0%{opacity:0;transform:translate(-50%,10%)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}
@@ -86,14 +87,14 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 .bub.ps.me{font-size:17px;color:#ffd34d;-webkit-text-stroke:0;text-shadow:0 1px 2px #000a;letter-spacing:1px} /* 自分のパスは手本（jRPFIdINhGU 60秒）どおり中央下の小さな金文字 */
 .bub{background:#fff;color:#123;font-weight:800;border-radius:14px;padding:5px 14px;font-size:15px;animation:in .2s ease-out;white-space:nowrap}
 .bub.y{background:#ffd34d;color:#3a1d00}
-#ms p{margin:0;font-size:14px;font-weight:700;color:var(--ink);max-width:30em}
+#ms p{margin:0;font-size:15px;font-weight:800;color:#fff;text-shadow:0 1px 3px #0009;max-width:30em} /* 案内の文＝卓の真ん中・箱なし白い太字（8ゲーム共通の決め） */
 #ms small{display:block;font-size:12px;color:var(--mut);font-weight:500;margin-top:1px}
 #me{padding:0 6px 6px;display:flex;flex-direction:column;gap:4px}
-#act{display:flex;align-items:center;gap:8px;min-height:calc(var(--sw)*1.42 + 4px);position:relative}
+#act{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px; /* ボタンは手札のすぐ上の真ん中（手本どおり。幅が足りなければ名札に押されて右へ） */min-height:calc(var(--sw)*1.42 + 4px);position:relative}
 #mine{display:flex;align-items:center;gap:4px;position:relative;flex:none}
 #mine .av{width:40px;height:40px;font-size:17px}
 #mine .av .crown{top:-12px;width:22px;height:22px;margin-left:-11px}
-#bs{flex:1;display:flex;justify-content:center;gap:10px}
+#bs{grid-column:2;display:flex;justify-content:center;gap:10px}#mz{grid-column:2/4}#mine{justify-self:start}
 #hand{touch-action:none;padding-top:14px;position:relative}
 .row{display:flex;justify-content:center}
 .row+.row{margin-top:calc(var(--cw)*-.55)}
@@ -111,6 +112,8 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 /* 結果：手本（欢乐斗地主、終局の約2秒後）＝卓を暗くして中央に王冠と帯「勝利／敗北」、この局の点、総点、下中央にボタン1つ */
 #res{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#000b;color:#fff;text-align:center;padding:12px;overflow:auto;animation:in .3s ease-out 1.8s backwards}
 #res[hidden],#lbcr[hidden]{display:none}#res.done{animation:none}
+body:not(.ent-peek):has(#res:not([hidden])) #ms{visibility:hidden} /* 結果の板の下に真ん中の文の行（「あなたの勝利！」）が透けていた。「場を見る」で板を隠せば戻る（大富豪 f0b702d と同じ形） */
+/* 名札1枚（大富豪とそろえる）：名前・役・点を1行の暗い札に。（CPU）は出さない */.who{flex-direction:column!important;align-items:center!important;gap:1px;background:#0009;border-radius:14px;padding:3px 10px!important;white-space:nowrap;width:max-content}@media (max-width:420px){.who{font-size:11px;gap:4px;padding:2px 7px!important}.who .nm{font-size:12px}} /* 縦375で上の2人の名札が真ん中の3枚に重ならない */.who .l2{display:flex;gap:4px;align-items:center}.who .l2:empty{display:none} /* 大富豪とそろえる：1行目「名前 点」、2行目は役と倍があるときだけ */.who .sc::after{content:'点';font-size:.8em;margin-left:1px}#res.done{animation:none}
 #res h2{margin:0;font-size:34px;line-height:1.2;padding:6px 56px;color:#fff;border-radius:8px;text-shadow:0 2px 0 #0006;position:relative}
 #res h2::before{content:'👑';position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:28px}
 #res h2.win{background:linear-gradient(#e0475f,#a8183a);box-shadow:0 0 0 3px #ffd34d}#res h2.lose{background:linear-gradient(#5c6f8f,#34425c);box-shadow:0 0 0 3px #9fb3d1}
@@ -150,9 +153,10 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
 @media (orientation:landscape) and (max-height:560px){
  #top{position:absolute;top:0;left:50%;transform:translateX(-50%);padding-top:4px}
  #top h1{display:none}
- #table{grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"o2 bt o1" "z2 kp z1" "z2 ms z1";padding:4px 16px 0}
+ #table{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"bt bt bt bt" "kp kp kp kp" "o2 z2 z1 o1" "ms ms ms ms";padding:4px 16px 0} /* 相手は左右の中ほど、出した札はその前（手本どおり） */
  #bt{padding-top:36px;flex-direction:row;gap:10px}
- #o1,#o2{align-self:end}
+ #o1,#o2{align-self:center}
+ #z1,#z2{align-self:center}
  #ms p{font-size:13px}
  #felt::before{top:4%;bottom:24%}
 }
@@ -253,7 +257,6 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（対局の途中なら手札を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs" id="tbs"></div>
- <p style="opacity:.6;font-size:12px">版 45</p>
 </dialog>
 
 <script src="sound.js"></script>
@@ -576,11 +579,11 @@ function multOf(p){
 }
 function setZone(el,p,i){
  const z=S.phase=='over'&&p!=ME&&S.hands[p].length?{cs:S.hands[p]}:S.shown[p],key=z?(z.txt||z.cs.join(',')):'';
- if(zkey[i]===key)return;zkey[i]=key;
- el.innerHTML=!z?'':z.txt?`<span class="bub ${z.y?'y':''}${z.txt=='パス'?(p==ME?' ps me':' ps'):''}">${z.txt}</span>`:z.cs.map(x=>card(x)).join('');
+ if(zkey[i]===key)return;zkey[i]=key;el.classList.toggle('fan',!!(z&&!z.txt&&S.phase=='over'&&p!=ME&&z.cs==S.hands[p])); // 局の終わりの相手の残り札は、席の横に小さな扇（真ん中に大きく広げない）
+ el.innerHTML=!z?'':z.txt?`<span class="bub ${z.y?'y':''}${z.txt=='パス'?(p==ME?' ps me':' ps'):''}">${z.txt}</span>`:z.cs.map((x,j,a)=>card(x).replace('class="cd',`style="--i:${j-(a.length-1)/2}" class="cd`)).join('');
  // 枚数が多い（階段・残り札）ときは重ねを深くして枠からはみ出さない
  const sw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sw'))||44,n=z&&z.cs?z.cs.length:0;
- el.style.setProperty('--ov',n>1?Math.min(-sw*.5,(el.clientWidth-8-sw)/(n-1)-sw)+'px':'');
+ el.style.setProperty('--ov',n>1?Math.min(-sw*.5,((el._w||el.clientWidth)-8-sw)/(n-1)-sw)+'px':'');
 }
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
 // 掛け声（本場の中国語、12-16 本人「闘地主なら抢地主」）：入札の吹き出し・パス・爆弾などの形・春天。席ごとに声を替える
@@ -598,7 +601,7 @@ let BK=null;function bomb(){const n=S.bombs||0,t=S.last&&S.last.k&&S.last.k.t;
  RK=rk}
 let RK=-1; // -1＝まだ描いていない（読み込み時に終わった局の春天は出さない）
 let SK=null;function sfx(){const o=SK,k=SK={h:S.bottom.join(),n:S.out.length,b:S.bombs,ps:S.passes,t:S.turn,ph:S.phase,r:S.res&&S.res.k,sh:S.shown.map(x=>x&&x.txt||'')};if(!o)return;
- if(k.t==ME&&(o.t!=ME||k.ph!=o.ph)&&TIP[k.ph]&&window.HUB&&HUB.tip)HUB.tip('ddz-'+k.ph,TIP[k.ph]); // 配った直後・自分が地主で出す番に変わった時も（最初の3回）
+  // 配った直後・自分が地主で出す番に変わった時も（最初の3回）
  if(k.h!=o.h)return SND.play('deal');
  if(k.r&&k.r!=o.r){const sp=S.res.rows.some(r=>/完封/.test(r[0]));if(sp)SND.say('chuntian','zh',S.res.w);const wl=S.res.d[ME]>0?'win':'lose';return setTimeout(()=>SND.play(wl),sp?900:0)} // 先に決める（すぐ次の局を押すと S.res が null）
  const bp=[0,1,2].find(p=>k.sh[p]&&k.sh[p]!=o.sh[p]&&BIDV[k.sh[p]]);if(bp!=null)SND.say(BIDV[k.sh[bp]],'zh',bp);
@@ -611,11 +614,11 @@ function render(){
  for(const i of[1,2]){
   const p=(ME+i)%3,n=S.hands[p].length,el=$('#o'+i);
   el.className='opp'+(S.turn==p&&S.phase!='over'?' on':'');
-  el.innerHTML=`<div class="av c${p}">${nm(p)[0]}${S.land==p?CROWN:''}<span class="cnt ${n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span>${role(p)}<span class="sc">${S.score[p]}</span>${dl(p)}</div>`;
+  el.innerHTML=`<div class="av c${p}">${nm(p)[0]}${S.land==p?CROWN:''}<span class="cnt ${n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)} <span class="sc">${S.score[p]}</span></span><span class="l2">${role(p)}${dl(p)}</span></div>`;
   setZone($('#z'+i),p,i);
  }
  $('#mine').className=S.turn==ME&&S.phase!='over'?'on':'';
- $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}${S.land==ME?CROWN:''}</div><div class="who"><span class="nm">${nm(ME)}</span>${role(ME)}<span class="sc">${S.score[ME]}</span>${dl(ME)}</div>`;
+ $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}${S.land==ME?CROWN:''}</div><div class="who"><span class="nm">${nm(ME)} <span class="sc">${S.score[ME]}</span></span><span class="l2">${role(ME)}${dl(ME)}</span></div>`;
  $('#bot').innerHTML=S.bottom.map(i=>S.land<0?'<div class="bk"></div>':card(i)).join('');
  $('#info').innerHTML=`基本点 <b>${BASE}</b> 倍率 <b>${multOf(ME)}</b>`;
  // 記牌器：4枚（ジョーカーは1枚）から、出た札とあなたの手札を引いた数
@@ -625,12 +628,11 @@ function render(){
  const Q={call:'地主になりますか？',rob:'地主を奪いますか？（倍率×2）',dbl:'倍にしますか？'};
  const turnTxt=S.phase=='over'?'':S.turn==ME?(Q[S.phase]||(S.last?(gen(S.hands[ME],S.last.k).length?`${want()}を出すか、パス`:'出せる札がありません。パスしてください'):'あなたの番です（自由に出せます）')):S.turn>=0?`${nm(S.turn)}が考え中…`:'';
  const msg=S.phase=='over'&&S.res?(S.res.d[ME]>0?'あなたの勝利！':'あなたの敗北…'):S.phase=='dbl'&&S.land==ME&&S.msg==nm(ME)+'が地主になりました'?'あなたが地主です（もらった3枚を浮かせています）':S.msg||'';
- $('#ms').innerHTML=`<p>${msg}<small>${turnTxt}</small></p>`;
+ const urgent=/^(ヒント|出す札を|選んだ札は)|組みになりません|を出してください$/.test(msg),line=urgent?msg:S.turn==ME&&turnTxt?turnTxt:msg||turnTxt; // 案内は卓の真ん中に1行（8ゲーム共通の決め）。自分の番は問いかけ、ヒントと出せない知らせはそれより先
+ $('#ms').innerHTML=`<p>${line}</p>`;
  drawAct();drawHand();drawRes();
 }
 // 操作の意味（HUB.tip で場面ごとに最初の3回）
-
-const TIP={call:'地主になる＝残りの3枚をもらい、1人で2人と戦う（点が大きく動く）',rob:'奪う＝ほかの人の地主を横取りする（この局の倍率×2）',dbl:'倍にする＝自分の勝ち負けの点を2倍にする',play:'パス＝今回は出さない／💡＝出せる札を選ぶ／出す＝選んだ札を出す'}; // 最初の3回だけ HUB.tip で（自分の番になったとき）
 function drawAct(){
  const a=$('#bs');
  if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="bn">次の局</button>`:'';return}
@@ -642,11 +644,11 @@ function drawAct(){
  a.innerHTML=`${S.sel.length?`<button id="bc">キャンセル</button>`:`<button id="bp" ${S.last?'':'disabled'} class="${can?'':'go'}">パス</button>`}<button id="bh" class="ent-hint" aria-label="ヒント" ${can?'':'disabled'}><span class="vh">ヒント</span>💡</button><button class="go${hintI<0?'':' hl'}" id="bo" ${can?'':'disabled'}>出す</button>`;
 }
 function drawHand(){
- const el=$('#hand'),h=S.hands[ME],W=HW||el.clientWidth||320,land=innerWidth>innerHeight;
+ const el=$('#hand'),h=S.hands[ME],W=HW||el.clientWidth||320,vw=VW||innerWidth,vh=VH||innerHeight,land=vw>vh;
  // 横画面は手札を大きく1列、縦画面は幅に合わせて2段まで
- const cw=Math.round(land?Math.min(92,Math.max(48,innerHeight*.19)):Math.min(86,Math.max(44,innerWidth*.19),innerHeight*.115));
+ const cw=Math.round(land?Math.min(92,Math.max(48,vh*.19)):Math.min(86,Math.max(44,vw*.19),vh*.115));
  document.documentElement.style.setProperty('--cw',cw+'px');
- document.documentElement.style.setProperty('--sw',Math.round(land?Math.min(60,Math.max(34,innerHeight*.11)):Math.min(66,Math.max(36,innerWidth*.15),innerHeight*.09))+'px');
+ document.documentElement.style.setProperty('--sw',Math.round(land?Math.min(60,Math.max(34,vh*.11)):Math.min(66,Math.max(36,vw*.15),vh*.09))+'px');
  const n=h.length;if(!n){el.innerHTML='';return}
  const maxPer=Math.max(1,Math.floor((W-cw-8)/30)+1),rows=Math.ceil(n/maxPer),per=Math.ceil(n/rows);
  const step=Math.min(cw*.62,per>1?(W-cw-8)/(per-1):cw);
@@ -660,7 +662,7 @@ function drawRes(){
  if(!R||S.hideRes){el.hidden=true;return}
  el.hidden=false;
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;el.classList.remove('done');el.onanimationend=()=>el.classList.add('done'); // 出る動き（1.8秒待つ）は新しい結果の時だけ。「場を見る」から戻った時にやり直すと1.8秒見えなかった
- const win=R.d[ME]>0;
+ const win=R.d[ME]>0;if(window.HUB&&HUB.big&&Date.now()-R.k<15000)HUB.big(win?'勝利！':'敗北…',sgn(R.d[ME])+'点'); // 勝ち負けは大きな帯（終わった直後だけ）
  el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利！':'敗北…'}</h2>
  <div class="pt">${sgn(R.d[ME])}</div>
  <div class="tot">総点<b>${S.score[ME]}</b></div>
@@ -765,7 +767,7 @@ function go(){run=1;clearTimeout(timer);push();render();sched()}
 function sched(){
  clearTimeout(timer);
  if(S.phase=='over')return;
- if(S.turn<0){if(drv())timer=setTimeout(()=>{deal(S.score);go()},1400);return}
+ if(S.turn<0){if(drv())timer=setTimeout(()=>{const rk=S.rk;deal(S.score);if(rk)S.rk=rk;go()},1400);return} // 全員辞退の配り直しは同じ局として数える（S.rk を引き継がないと rank.js が前の配りを抜けた局＝負け1にしていた）
  if(!human(S.turn)){if(drv())timer=setTimeout(cpu,S.phase=='play'?900:700);return}
  // 出せる札がなければ、すぐ自動でパス（席に「パス」の吹き出しが出る）
  if(S.turn==ME&&S.phase=='play'&&S.last&&!gen(S.hands[ME],S.last.k).length)timer=setTimeout(()=>{if(S.turn==ME&&S.phase=='play'){S.sel=[];playStep(ME,null)}},300);
@@ -808,7 +810,7 @@ function hint(){
  opts.sort((a,b)=>(loose(b)-loose(a))||sc(a)-sc(b));
  hintI=(hintI+1)%opts.length;S.sel=opts[hintI].slice();
  const k=cls(S.sel,S.last&&S.last.k),why=k.t=='bomb'||k.t=='rocket'?'強い札。通常は取っておく':loose(S.sel)?'出すと残りの手数が減る札':'出せる中で最も弱い組';
-HUB.hint(`${hintI+1}／${opts.length}：${desc(k)}（${why}）`);render(); // 共通のヒント（💡の丸と1行の理由）
+S.msg=`ヒント ${hintI+1}／${opts.length}：${desc(k)}（${why}）`;render(); // ヒントは真ん中の文の行だけに出す（上の帯は縦で名札とボタンにかぶった。大富豪と同じ形）
 }
 document.addEventListener('change',e=>{
  const el=e.target;if(!el.matches('#lvr select'))return;
@@ -856,6 +858,8 @@ const finish=()=>{if(!drag)return;const add=[...drag].filter(id=>!S.sel.includes
   if(!k||tg&&!beats(k,tg)){const o=gen(S.sel,tg).sort((a,b)=>b.length-a.length)[0];if(o)S.sel=o.slice()}}
  if(/ヒント|選んで|出せません|強い|浮かせて|組み|形/.test(S.msg))S.msg='';render()};
 hand.addEventListener('pointerup',finish);hand.addEventListener('pointercancel',finish);
+const zro=new ResizeObserver(es=>es.forEach(e=>e.target._w=e.contentRect.width+parseFloat(getComputedStyle(e.target).paddingLeft)*2));['#z1','#z2','#mz'].forEach(s=>zro.observe($(s))); // 場の幅も ResizeObserver から（札を書いた直後に clientWidth を読むと、4倍遅くで1回 0.27秒止まった）
+var VW=0,VH=0;addEventListener('resize',()=>{VW=innerWidth;VH=innerHeight});VW=innerWidth;VH=innerHeight; // 画面の大きさは変わった時だけ読む（札を書いた直後に innerWidth を読むと、4倍遅くで1回 0.44秒止まった）
 var HW=0; // 手札の幅は ResizeObserver から受け取る（描くたびに clientWidth を読むと、場の札を書き換えた直後の配置の計算をその場でやらせ、4倍遅くで1回 0.4秒止まった）
 const ro=new ResizeObserver(es=>{HW=es[0].contentRect.width;S&&drawHand()});ro.observe(hand);
 addEventListener('resize',()=>{if(S){zkey.fill('');render()}});
