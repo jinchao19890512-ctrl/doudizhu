@@ -621,7 +621,7 @@ function drawHand(){
 }
 function drawRes(){
  const el=$('#res'),R=S.res;
- if(R)window.RANK&&RANK.done('matgo',myName(),{on:!!ON&&seats.some((x,i)=>x&&i!=ME),win:R.w==ME,p:R.w<0?0:R.w==ME?R.pay:-R.pay,id:R.k},S);else window.RANK&&RANK.live('matgo',myName(),!!ON&&seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）
+ if(R)window.RANK&&RANK.done('matgo',myName(),{on:!!ON&&seats.some((x,i)=>x&&i!=ME),win:R.w==ME,p:R.w<0?0:R.w==ME?R.pay:-R.pay,id:R.k,nc:R.w<0},S);else window.RANK&&RANK.live('matgo',myName(),!!ON&&seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）
  if(!R||S.hideRes||fcWait()){el.hidden=true;return}
  if(Date.now()<animUntil){el.hidden=true;clearTimeout(drawRes.t);drawRes.t=setTimeout(drawRes,animUntil-Date.now()+600);return} // 最後の手の動きを見せてから結果を出す
  if(R.rows&&R.rows[0]&&/^총통/.test(R.rows[0][0])&&drawRes.cs!==R.k){ // 総統：4枚を場の真ん中に大きく開いて3秒見せてから結果の板（신맞고と同じ）
