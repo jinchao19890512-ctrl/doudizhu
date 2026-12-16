@@ -701,8 +701,9 @@ function evTxt(){
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
 let SK=null;function sfx(){const o=SK,my=S.turn==ME&&S.st=='act'||S.st=='claim'&&S.cl&&S.cl.op[ME]&&S.cl.an[ME]==null,k=SK={id:S.id,rv:S.river.reduce((a,r)=>a+r.length,0),w:S.wall.length,ev:S.ev&&/^(pon|kan|ankan|kakan|ron|ts)$/.test(S.ev.k)?S.ev.k+S.ev.p:'',ph:S.phase,my:!!my};if(!o)return;
  if(k.id!=o.id)return SND.play('deal');
- if(k.ph=='over'&&o.ph!='over')return S.d[ME]&&SND.play(S.d[ME]>0?'win':'lose');
- if(k.ev&&k.ev!=o.ev)SND.play('yaku');else if(k.rv>o.rv)SND.play('play');else if(k.w<o.w&&S.turn==ME)SND.play('draw');
+ const sy=k.ev&&k.ev!=o.ev;if(sy)SND.say({pon:'pon',kan:'kan',ankan:'kan',kakan:'kan',ron:'ron',ts:'tsumo'}[S.ev.k]); // 掛け声は日本語（12-16 本人「日本向け」）
+ if(k.ph=='over'&&o.ph!='over')return S.d[ME]&&setTimeout(()=>SND.play(S.d[ME]>0?'win':'lose'),sy?700:0);
+ if(sy);else if(k.rv>o.rv)SND.play('play');else if(k.w<o.w&&S.turn==ME)SND.play('draw');
  if(k.my&&!o.my)setTimeout(()=>SND.play('turn'),250)}
 function render(){
  sfx();

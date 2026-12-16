@@ -1,16 +1,16 @@
 // 効果音と背景音楽（8ゲーム共通）。既定はどちらもオフ。上の列の右端の ≡ で切り替え、localStorage に覚える
 // ゲームからは SND.play('deal') の1行で呼ぶ。オフのときは何もしない（音のファイルも取りに行かない）
-// 札の音：Kenney「Casino Audio」CC0（snd/*.wav）。ほかは WebAudio で合成。出典は _台帳\資料\音.md
+// 札の音：Kenney「Casino Audio」CC0（snd/*.wav）。背景音楽：OpenGameArt の CC0 2曲（snd/bgm-*.mp3）。掛け声：端末の日本語の読み上げ。ほかは WebAudio で合成。出典は _台帳\資料\音.md
 (()=>{
 const K={se:'snd-se',bgm:'snd-bgm'},on=k=>localStorage.getItem(K[k])=='1';
 const FILE={deal:'fan',play:'place',draw:'slide',chip:'chip'}; // 名前→snd/<ファイル>.wav
 let ac=null,buf={},bg=null;
 const ctx=()=>{if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A()}if(ac.state=='suspended')ac.resume();return ac};
 // iPhone Safari は人のタップの中で鳴らし始めるまで音が出ないので、最初のタップで空の音を鳴らして開ける
-const unlock=()=>{if(!on('se')&&!on('bgm'))return;const c=ctx();if(!c)return;const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start();if(on('bgm'))bgOn()};
+const unlock=()=>{if(!on('se')&&!on('bgm'))return;const c=ctx();if(!c)return;const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start();if(on('bgm'))bgOn();if(on('se')&&SY&&!unlock.sy){unlock.sy=1;SY.speak(new SpeechSynthesisUtterance(''))}}; // 読み上げも最初のタップで開ける
 addEventListener('pointerdown',unlock,true);addEventListener('touchend',unlock,true);
 document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend();else if(on('se')||on('bgm'))ac.resume()});
-const load=n=>buf[n]||(buf[n]=fetch('snd/'+n+'.wav').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ng)=>ctx().decodeAudioData(a,ok,ng))).catch(()=>{delete buf[n]}));
+const load=(n,x='wav')=>buf[n]||(buf[n]=fetch('snd/'+n+'.'+x).then(r=>{if(!r.ok)throw r;return r.arrayBuffer()}).then(a=>new Promise((ok,ng)=>ctx().decodeAudioData(a,ok,ng))).catch(()=>{delete buf[n]}));
 const tone=(c,t,f,d,v,type='sine',f2)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)};
 const noise=(c,t,d,v,hz)=>{const b=c.createBuffer(1,c.sampleRate*d|0,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**2;
@@ -24,25 +24,39 @@ const SYN={
  win:(c,t)=>[523,659,784,1047].forEach((f,i)=>tone(c,t+i*.12,f,i==3?.7:.25,.16,'triangle')),
  lose:(c,t)=>[392,330,262].forEach((f,i)=>tone(c,t+i*.18,f,i==2?.6:.3,.14,'triangle')),
 };
+// 掛け声：端末の日本語の読み上げ（ファイルなし、iPhone は日本語の声が入っている）。鳴らす名前と言語ごとの言葉を分けて持つ。効果音の設定に従う
+// 日本語の声が無い端末では、合成の yaku の音にする。中国語の声は使わない（12-16 本人「日本向け」）
+const VOICE={ja:{pon:'ポン',chi:'チー',kan:'カン',ron:'ロン',tsumo:'ツモ',riichi:'リーチ'}},LANG='ja',SY=window.speechSynthesis;
+const jv=()=>SY&&SY.getVoices().find(v=>/^ja/i.test(v.lang));if(SY){SY.getVoices();SY.addEventListener&&SY.addEventListener('voiceschanged',jv)}
+function say(n){
+ if(!on('se'))return;const t=(VOICE[LANG]||{})[n],v=jv();
+ if(!t||!v)return play('yaku');
+ const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=1.15;u.pitch=1.05;SY.cancel();SY.speak(u);
+}
 function play(n){
  if(!on('se'))return;const c=ctx();if(!c)return;
  if(SYN[n])return SYN[n](c,c.currentTime+.01);
  const f=FILE[n];if(!f)return;
  Promise.resolve(load(f)).then(b=>{if(!b)return;const s=c.createBufferSource(),g=c.createGain();s.buffer=b;g.gain.value=.7;s.connect(g).connect(c.destination);s.start()});
 }
-// 背景音楽：ファイルを使わず、静かな和音と5音の旋律をその場で鳴らし続ける（容量0）
+// 背景音楽：ゲームの種類ごとに1曲（CC0、OpenGameArt）。トランプ＝bgm-card（JRPG Piano）、花札・麻雀＝bgm-wa（Menu Music）。音楽オンのときだけ取りに行く
+// 取れないとき（電波なしで未保存など）は、静かな和音と5音の旋律をその場で鳴らす
+const BGF=/^(ddz|daifugo|poker|blackjack)\.html$/.test(location.pathname.split('/').pop())?'card':'wa';
 const PROG=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],PENT=[0,2,4,7,9],hz=m=>440*2**((m-69)/12),BEAT=.5;
-function bgOn(){
- if(bg||!on('bgm'))return;const c=ctx();if(!c)return;
- const out=c.createGain();out.gain.value=.05;out.connect(c.destination);
- let step=0,t0=c.currentTime+.1;
+function synth(c,out){
+ let step=0,t0=c.currentTime+.1;out.gain.value=.05;
  const tick=()=>{while(t0<c.currentTime+1){const ch=PROG[(step>>3)%4],t=t0;
    if(step%8==0)ch.forEach(m=>{const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=hz(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.4);g.gain.linearRampToValueAtTime(0,t+BEAT*8);o.connect(g).connect(out);o.start(t);o.stop(t+BEAT*8+.05)});
    if(Math.random()<.6){const m=72+PENT[Math.random()*5|0]+(Math.random()<.3?-12:0),o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=hz(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+BEAT*1.8);o.connect(g).connect(out);o.start(t);o.stop(t+BEAT*2)}
    step++;t0+=BEAT}};
- tick();bg={out,iv:setInterval(tick,250)};
+ tick();bg.iv=setInterval(tick,250);
 }
-function bgOff(){if(!bg)return;clearInterval(bg.iv);bg.out.disconnect();bg=null}
+function bgOn(){
+ if(bg||!on('bgm'))return;const c=ctx();if(!c)return;
+ const out=c.createGain();out.gain.value=BGF=='card'?.5:.15;out.connect(c.destination);const me=bg={out}; // 2曲の大きさをそろえる（山の高さ .28 と .95）
+ load('bgm-'+BGF,'mp3').then(b=>{if(bg!==me)return;if(!b)return synth(c,out);const s=c.createBufferSource();s.buffer=b;s.loop=true;s.connect(out);s.start();me.src=s});
+}
+function bgOff(){if(!bg)return;clearInterval(bg.iv);if(bg.src)bg.src.stop();bg.out.disconnect();bg=null}
 // ≡ に足す2項目。hub-ui の共通の ≡（HUB.menu(名前, 関数)）があればそこへ入れる。押すと切り替えて、新しい名前を返す
 const set=(k,v)=>{localStorage.setItem(K[k],v?'1':'0');if(k=='bgm')v?bgOn():bgOff();else if(v)play('play')};
 const ITEMS=[['se','効果音'],['bgm','音楽']].map(([k,t])=>{const name=()=>`${t}：${on(k)?'オン':'オフ'}`;return{name,fn:()=>{set(k,!on(k));return name()}}});
@@ -60,5 +74,5 @@ function menu(){
  document.addEventListener('pointerdown',e=>{if(!p.hidden&&!p.contains(e.target)&&e.target!==b)p.hidden=true},true);
 }
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',menu);else menu();
-window.SND={play,menu:ITEMS};
+window.SND={play,say,menu:ITEMS};
 })();
