@@ -123,7 +123,8 @@ async function send(){
  let more=false;
   const q=ld(Q,{}),ks=Object.keys(q);if(!ks.length)return more;
   const{D,uid}=await db();
-  for(const k of ks){
+  let bad=null; // 1件が弾かれても（ルールの違い・通信）、その1件だけ列に残してほかのゲームの分は送る
+  for(const k of ks)try{
    if(!LOCKS)sv(LK,{me:ME,t:Date.now()});
    const nk=k.split('/')[2],nm=q[k].nm;
    const ro=D.ref('ru/'+nk),o=(await ro.once('value')).val();
@@ -140,7 +141,8 @@ async function send(){
    const sub=()=>{const q4=ld(Q,{}),e=q4[k]||{nm,n:0,w:0,p:0};e.n+=x.n;e.w+=x.w;e.p+=x.p;if(x.s)e.s=(e.s||0)+x.s;for(const j of ['c2','c3'])if(x[j])e[j]=(e[j]||0)+x[j];q4[k]=e;sv(Q,q4)};
    try{const rr=D.ref(base(k)),c=(await rr.once('value')).val()||{},v={nm,n:(c.n||0)+x.n,w:(c.w||0)+x.w,p:(c.p||0)+x.p};if(lastP(k)){v.s=(c.s||0)+x.s;for(const j of ['c2','c3'])if(c[j]||x[j])v[j]=(c[j]||0)+x[j]}await rr.set(v)}
    catch(e){sub();throw e}
-  }
+  }catch(e){bad=e}
+  if(bad)throw bad;
  return more;
 }
 function list(game,m,cb){
