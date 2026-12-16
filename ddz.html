@@ -644,7 +644,7 @@ function render(){
  const c=cnt(S.out.concat(S.hands[ME]));
  $('#kp').innerHTML=[14,13,12,11,10,9,8,7,6,5,4,3,2,1,0].map(r=>{const v=(r>=13?1:4)-c[r];return`<div class="${v?(r>=12||v==4?'hi':''):'z'}"><i>${RN[r]}</i><b>${v}</b></div>`}).join('');
  setZone($('#mz'),ME,0);
- const Q={call:'地主になりますか？',rob:'地主を奪いますか？（倍率×2）',dbl:'倍にしますか？'};
+ const Q={call:'地主になりますか？（3枚をもらい1人で2人と戦う）',rob:'地主を奪いますか？（倍率×2）',dbl:'倍にしますか？（この局の点が×2）'}; // 初めての人に言葉の意味を1行で
  const turnTxt=S.phase=='over'?'':S.turn==ME?(Q[S.phase]||(S.last?(gen(S.hands[ME],S.last.k).length?`${want()}を出すか、パス`:'出せる札がありません。パスしてください'):'あなたの番です（自由に出せます）')):S.turn>=0?`${nm(S.turn)}が考え中…`:'';
  const msg=S.phase=='over'&&S.res?(S.res.d[ME]>0?'あなたの勝利！':'あなたの敗北'):S.phase=='dbl'&&S.land==ME&&S.msg==nm(ME)+'が地主になりました'?'あなたが地主です（もらった3枚を浮かせています）':S.msg||'';
  const urgent=/^(ヒント|出す札を|選んだ札は)|組みになりません|を出してください$/.test(msg),line=urgent?msg:S.turn==ME&&turnTxt?turnTxt:msg||turnTxt; // 案内は卓の真ん中に1行（8ゲーム共通の決め）。自分の番は問いかけ、ヒントと出せない知らせはそれより先
@@ -687,7 +687,7 @@ function drawRes(){
  el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利！':'敗北'}</h2>
  <div class="pt">${sgn(R.d[ME])}</div>
  <div class="tot">総点<b>${S.score[ME]}</b></div>
- <p class="sub">${R.lw?'地主':'農民'}の${R.wn}が先に上がった（${[...R.rows.slice(1).map(([a,b])=>a.replace(/（[^）]*）/g,'').replace('爆弾・ロケット','爆弾')+b.replace(/（.*/,'')),'倍率'+multOf(ME)].join('・')}）</p>
+ <p class="sub">${R.lw?'地主':'農民'}の${R.wn}が先に上がった（${[...R.rows.slice(1).map(([a,b])=>({完封:'完封（農民が1枚も出せず）',逆完封:'逆完封（地主が1回しか出せず）'}[a]||a.replace(/（[^）]*）/g,'').replace('爆弾・ロケット','爆弾'))+b.replace(/（.*/,'')),'倍率'+multOf(ME)].join('・')}）</p>
  <div class="btns"><button class="go" id="rn">次の局</button><button id="rv">場を見る</button></div>`;
 }
 
