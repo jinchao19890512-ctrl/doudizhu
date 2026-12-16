@@ -29,7 +29,8 @@ dialog table{border-collapse:collapse;font-size:13px;margin:4px 0}dialog td,dial
 body #top>button.sm{min-height:44px;min-width:44px}
 body #res .btns button,body #res>button.ent-top{min-height:46px}
 /* 縦画面のときだけ、横向きを勧める一言（閉じたら出さない） */
-#rot{position:absolute;left:50%;top:46px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;background:#000a;border-radius:16px;padding:0 0 0 12px}
+/* 「横向きにすると…」は ‹ と ≡ の間の帯に出す（卓・上の名札にかぶらない）。自分の最初の番で消す */
+#rot{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);max-width:calc(100% - 112px);overflow:hidden;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;background:#000a;border-radius:16px;padding:0 0 0 12px}
 #rot button{min-width:44px;min-height:44px;padding:0;background:none;box-shadow:none;color:#fff;font-size:18px}
 @media (orientation:landscape){#rot{display:none}}
 #hand .hb{flex-basis:100%;height:0} /* 縦2段：1段目の終わり。2段目は残りの手牌＋ツモ牌＋鳴いた面子（四川と同じ） */
@@ -903,7 +904,7 @@ function drawRes(){
   <table>${x.yaku.map(([a,b])=>`<tr><td>${a}</td><td>${b=='役満'?b:b+'翻'}</td></tr>`).join('')}
   <tr class="tot"><td>${x.ym?x.label:`${x.fu}符 ${x.han}翻 ${x.label}`}</td><td>${x.pts}点</td></tr>
   ${x.honba?`<tr><td><small>${x.honba}本場（${x.tsumo?'1人100':S.n==3?'200':'300'}点ずつ）を含む</small></td><td></td></tr>`:''}${x.kt?`<tr><td>供託（リーチ棒）</td><td>＋${x.kt*1000}</td></tr>`:''}
-  ${x.pao>=0?`<tr><td colspan="2"><small>包：${nm(x.pao)}が役満を確定させたので払う</small></td></tr>`:''}</table>`).join('')+`<table>${pl(tot)}</table>`;
+  ${x.pao>=0?`<tr><td colspan="2"><small>包：${nm(x.pao)}が役満を確定させたので払う</small></td></tr>`:''}</table>`).join('')+`<table class="tot4">${pl(tot)}</table>`;
  }
  el.innerHTML=h+`<div class="btns"><button class="go" id="rn">${btn}</button><button id="rv">場を見る</button></div>`; // 場を見る・結果に戻る・やめるは lobby.js の結果の板の型が受け持つ
 }
