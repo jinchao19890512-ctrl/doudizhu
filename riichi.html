@@ -945,7 +945,7 @@ function nextHand(){
  nextKyoku(S);hideRes=0;sel=null;go();
 }
 function tapTile(id){
- const why=t=>{$('#ms').innerHTML=`<small>${t}</small>`}; // 押せない理由を案内に出す（次の描き直しで消える）
+ const why=t=>{if(window.HUB&&HUB.why)return HUB.why(t);$('#ms').innerHTML=`<small>${t}</small>`}; // 押せない理由は共通の HUB.why で1行（案内を書き換えると「ユキの 9索」など何の話かが消えていた）
  if(S.phase!='turn'||S.turn!=ME)return why(S.phase=='call'?'鳴くかどうかを、下のボタンで選んでください':(S.turn>=0&&S.turn!=ME?`いまは${nm(S.turn)}の番です（考えています）`:'いまは相手の番です'));
  if(S.riichi[ME])return why('リーチ中は、引いた牌を自動で切ります');
  if(kpick)return why('カンする牌を、ボタンで選んでください');
@@ -1090,6 +1090,7 @@ setSkin(ls('ddz-skin')||'');
 // 起動：1人の対局が途中なら続きから（ロビーの「閉じて対局に戻る」）
 {
  let d=null;try{d=JSON.parse(ls('riichi-st'))}catch(e){}
+ try{if(d&&d.phase=='over')nextKyoku(d)}catch(e){d=null} // 局の結果の場面で閉じた保存は、開いた時に次の局から（前の局の結果の板を出さない。花札・四川と同じ）。点は結果の時に動いている
  try{if(d&&d.hands&&d.n&&d.phase!='end'){S=d;run=1;render();sched();clearTimeout(timer)}else{S=fresh(loadN());render()}}
  catch(e){S=fresh(loadN());run=0;render()} // 保存が壊れていたら捨てて新しく始める（ロビーは必ず出す）
  lobby();
