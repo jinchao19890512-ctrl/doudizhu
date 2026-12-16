@@ -125,7 +125,7 @@ body #res .btns{display:flex;justify-content:center;gap:8px;margin-top:8px;width
 </head>
 <body>
 <div id="felt">
- <div id="top"><h1>大富豪</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">配り直す</button><button class="sm" id="lvb">CPU：中級</button><button class="sm" id="kpb">残り札</button><button class="sm" id="rules">ルール</button></div>
+ <div id="top"><h1>大富豪</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst" data-ask="今の対局をやめて、点数も0に戻して第1ゲームから配り直しますか？">最初から</button><button class="sm" id="lvb">CPU：中級</button><button class="sm" id="kpb">残り札</button><button class="sm" id="rules">ルール</button></div>
  <main id="table">
   <section class="opp" id="o3"></section>
   <section class="opp" id="o2"></section>
@@ -534,7 +534,7 @@ function render(){
  sfx();
  if(S.phase=='xchg'&&S.turn==ME&&xpre!==S.rnd){xpre=S.rnd;S.sel=aiBack(S,ME).slice()} // 交換で返す札のおすすめを先に浮かせる（四川の換三張と同じ）。キャンセルしたら浮かせ直さない
  {const cs=[0,1,2,3].filter(p=>!human(p)),ls=[...new Set(cs.map(p=>lvName(lvRaw(p))))];$('#lvb').textContent='CPU：'+(ls.length==1?ls[0]:ls.length?'席ごと':lvName(lvRaw((ME+1)%4)))}
- $('#top h1').textContent=ON?'卓'+ON.t:'大富豪';$('#rst').hidden=!!ON||S.phase=='over'; // 結果の画面で配り直すと、足した点のまま同じゲームをやり直すので出さない
+ $('#top h1').textContent=ON?'卓'+ON.t:'大富豪';$('#rst').hidden=!!ON; // 「最初から」は点0の新しいセットなので、結果の画面でも出してよい
  $('#reset').hidden=!!ON; // 卓では全員の対局なので出さない
  for(const i of[1,2,3]){
   const p=(ME+i)%4,n=S.hands[p].length,el=$('#o'+i);
@@ -738,14 +738,14 @@ document.addEventListener('click',e=>{
  if(b.id=='dlc')return $('#dl').close();
  if(b.dataset.lv!=null){if(!S.lvs)S.lvs=[0,1,2,3].map(p=>lvOf(S,p));S.lvs[+b.dataset.p]=/^[0-3]$/.test(b.dataset.lv)?+b.dataset.lv:b.dataset.lv;try{localStorage.setItem('dfg-lvs',JSON.stringify(S.lvs))}catch(e){}drawLv();if(run)return go();push();return render()} // 強さは選ぶだけ。始めるのは #solo・#rst だけ（hub-ui 12-16）
  if(b.id=='dc')return $('#dr').close();
- if(b.id=='reset'){if(ON)return;HUB.ask('点数を0にして、セットを最初からやり直しますか？','やり直す','やめない').then(ok=>{if(ok){deal([0,0,0,0],null,0);$('#dr').close();go()}});return} // ブラウザの確かめの窓はアプリの中では出ないので hub-ui の HUB.ask // オンラインでは全員の点が消えるので押せない
+ if(b.id=='reset'){if(ON)return;HUB.ask('点数を0にして、セットを最初からやり直しますか？','やり直す','戻る').then(ok=>{if(ok){deal([0,0,0,0],null,0);$('#dr').close();go()}});return} // ブラウザの確かめの窓はアプリの中では出ないので hub-ui の HUB.ask // オンラインでは全員の点が消えるので押せない
  if(b.id=='lob')return lobby();
- if(b.id=='rst'){if(S.phase!='over')HUB.ask(`この回をやめて、第${S.rnd}ゲームを配り直しますか？点は今のまま（この回のぶんは増えも減りもしません）`,'配り直す','続ける').then(ok=>{if(ok&&S.phase!='over'){deal(S.score,S.title,S.rnd-1,S.bl);go()}});return}
+ if(b.id=='rst'){HUB.ask(b.dataset.ask,'配り直す','このまま続ける').then(ok=>{if(ok){deal([0,0,0,0],null,0);go()}});return} // lobby.js が「最初から」と名づけ、入口の「配り直す（新しい強さで）」もこれを押すので、点0・第1ゲーム・身分なしから（見直し役 v53）
  if(b.id=='lbc'){saveName();$('#dlb').close();if(!run)return go();render();return sched()} // 開き直したあとの「続ける」は、残した局をここから動かす
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){const fr=!!ON,c=!$('#lbcr').hidden;
  const st=()=>{saveName();$('#dlb').close();leave();const d=fr?loadSt():null;if(d)S=d;else if(c||!S)deal([0,0,0,0],null,0);else if(S.phase=='over')deal(S.score,S.nt,S.rnd,S.bl);go()};
- if(c&&!fr)HUB.ask('今の対局をやめて、点数も0に戻して最初から配り直しますか？','配り直す','続ける').then(ok=>{if(ok)st()});else st();return} // ほかのゲームと同じく、今の局を捨てる前に確かめる // 見直し役 C2：終わった局が残っていると前の結果が出ていた→次のラウンドを配る（オンラインの start と同じ） // 対局があるとき（主が「続ける」）は「最初から1人で対局」＝点0の新しいセット。卓からは1人用の続き
+ if(c&&!fr)HUB.ask('今の対局をやめて、点数も0に戻して最初から配り直しますか？','配り直す','このまま続ける').then(ok=>{if(ok)st()});else st();return} // ほかのゲームと同じく、今の局を捨てる前に確かめる // 見直し役 C2：終わった局が残っていると前の結果が出ていた→次のラウンドを配る（オンラインの start と同じ） // 対局があるとき（主が「続ける」）は「最初から1人で対局」＝点0の新しいセット。卓からは1人用の続き
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='br'){S.hideRes=0;return render()}
