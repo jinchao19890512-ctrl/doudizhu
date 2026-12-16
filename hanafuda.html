@@ -28,7 +28,7 @@ body #top button,body #top button.sm{min-height:44px}
 .cd.hf.can{box-shadow:0 0 0 3px #ffd34d,0 0 16px #ffd34d;cursor:pointer}
 .cd.hf.can::before{content:"";position:absolute;inset:-6px} /* 場の札が小さいとき（横画面で枚数が多い）も、取れる札は押す所を44px以上に */
 .cd.hf.nw{box-shadow:0 0 0 2px #ffffffcc,0 2px 4px #0007}
-#tip{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:30;background:#000d;color:#fff;font-weight:800;font-size:15px;padding:10px 16px;border-radius:14px;pointer-events:none;max-width:86vw;text-align:center;transition:opacity .3s}#tip.off{opacity:0}
+#tip{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:#000d;color:#fff;font-weight:800;font-size:15px;padding:10px 16px;border-radius:14px;pointer-events:none;max-width:86vw;text-align:center;transition:opacity .3s}#tip.off{opacity:0}
 .pr{display:flex;pointer-events:none}.pr .cd+.cd{margin-left:calc(var(--fw)*-.5)}.cd.hf.tk{box-shadow:0 0 0 3px #ffd34d,0 0 18px #ffd34dcc}
 .cd.hf.up{box-shadow:0 0 0 3px var(--acc),0 8px 14px #0006}#fd .cd.up{transform:none} /* 場は overflow:hidden。めくった札を持ち上げると上の段で切れるので、枠だけで示す */
 .cd.hf.mt::after{content:"";position:absolute;left:25%;right:25%;bottom:-7px;height:4px;border-radius:2px;background:#ffd34d}
@@ -76,6 +76,7 @@ body #top button,body #top button.sm{min-height:44px}
  #top h1{display:none}
  #table{grid-template-columns:minmax(0,.75fr) minmax(0,2fr) minmax(0,.75fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"o o ." "oc fd mc" "oc ms mc";padding:4px 12px 0} /* 手本（アソビ大全）：相手の取り札は左、場は中央、自分の取り札は右の縦の区画 */
  #o{padding-right:var(--tw,300px)}
+ #bo{display:none} /* 手本に「出す」ボタンは無い。札をもう一度押して出す */
  #o .chip{margin-left:8px}
  #ms{min-height:auto;align-self:end}
  #hand{padding:8px 4px 4px}
@@ -576,7 +577,8 @@ function why(){
  return'';
 }
 function tip(t){
- if(!t)return;let el=$('#tip');if(!el){el=document.createElement('div');el.id='tip';document.body.appendChild(el)}
+ if(!t)return;if(window.HUB&&HUB.why)return HUB.why(t); // hub-ui の共通部品があればそれで出す
+ let el=$('#tip');if(!el){el=document.createElement('div');el.id='tip';document.body.appendChild(el)}
  el.textContent=t;el.className='';clearTimeout(tip.t);tip.t=setTimeout(()=>el.className='off',1600);
 }
 function tryPlay(t=-1){
