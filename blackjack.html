@@ -34,7 +34,7 @@
 
 
 .st .wait{font-size:12px;line-height:1.2}
-.st .cd{--w:34px}.st.sp2 .hrs,.st.sp3 .hrs{display:grid;grid-auto-flow:column;gap:1px}.st.sp2 .cd{--w:24px}.st.sp3 .cd{--w:17px}.st.sp2 .hd .cd+.cd,.st.sp3 .hd .cd+.cd{margin-left:calc(var(--w)*-.85)}.st.sp2 .hr,.st.sp3 .hr{padding:1px}.st.sp2 .ln,.st.sp3 .ln{font-size:10px;flex-direction:column;align-items:center;gap:0}.st.sp3 .ln .rs{display:none} /* CPU が手を分けたら小さく横1列に。席の高さを変えず、下の席・布にかからない（3手以上は勝ち負けを席の増減で見せる） */
+.st .cd{--w:34px}.st.sp2 .hrs,.st.sp3 .hrs{display:grid;grid-auto-flow:column;gap:1px}.st.sp2 .cd{--w:24px}.st.sp3 .cd{--w:17px}.st.sp2 .hd .cd+.cd,.st.sp3 .hd .cd+.cd{margin-left:calc(var(--w)*-.85)}.st.sp2 .hr,.st.sp3 .hr{padding:1px}.st.sp2 .ln,.st.sp3 .ln{font-size:12px;flex-direction:column;align-items:center;gap:0}.st.sp3 .ln .rs{display:none} /* CPU が手を分けたら小さく横1列に。席の高さを変えず、下の席・布にかからない（3手以上は勝ち負けを席の増減で見せる） */
 .st .hr{display:flex;flex-direction:column;align-items:center;gap:1px;padding:1px 3px;border-radius:6px}
 .st .hd .cd+.cd{margin-left:calc(var(--w)*-.6)}.st .hd.many .cd+.cd{margin-left:calc(var(--w)*-.78)} /* 5枚以上は詰めて、布のルール・ディーラーにかからない */
 .st .ln{display:flex;gap:3px}
@@ -115,9 +115,9 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
  #mrow{flex:none}
  #ctl{flex:1;max-width:520px}
  #bs button{min-height:44px}
- #ms p{flex:none;font-size:15px}#ms small{font-size:11px} /* 案内は幅いっぱいに2段組で、布のルールにかからない */
+ #ms p{flex:none;font-size:15px}#ms small{font-size:12px} /* 案内は幅いっぱいに2段組で、布のルールにかからない */
  #band{--bf:clamp(9px,1.35vw,10px);top:calc(var(--dw,50px)*1.42 + 46px)}#band small{display:inline;font-size:var(--bf);margin:0 .6em} /* 横も縦と同じく布にルール */
- #bs.row button{min-height:44px;flex-direction:row;gap:4px}.bc{--chw:28px;font-size:11px}
+ #bs.row button{min-height:44px;flex-direction:row;gap:4px}.bc{--chw:28px;font-size:12px}
  #ms{top:auto;bottom:2px;transform:translateX(-50%);width:min(384px,52%);flex-direction:row;align-items:center;justify-content:center;gap:8px}#ms small{columns:2;column-gap:12px}#ms button.hb{flex:none;margin:0} /* 案内はディーラーの下・自分の欄の上に寄せ、説明は2列（ディーラーの札に重なっていた） */
  .st .cd{--w:44px}
 }
