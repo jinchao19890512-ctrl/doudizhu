@@ -43,6 +43,7 @@ body .bz .bub{background:#ffd34d;color:#3a1d00;border-radius:3px;font-size:13px;
 #xb[hidden]{display:none}#xb b{display:block;font-size:17px;color:#f3d48a;margin-bottom:6px}#xb p{margin:0;font-size:14px}#xb .n{margin-top:8px;font-size:20px;font-weight:900}
 #fl{display:none} /* 手本（大富豪マスター）は場に名札を出さない。誰の札かは下の文に出る（名札が札に75〜79%重なっていた） */
 #ms{grid-area:ms}
+#ms small.tip{display:block;color:var(--ink);opacity:.8}
 #me{padding:0 6px 6px;display:flex;flex-direction:column;gap:4px}
 #act{display:flex;align-items:center;gap:8px;min-height:44px}
 #mine{display:flex;align-items:center;gap:6px;flex:none}
@@ -69,14 +70,20 @@ body .bz .bub{background:#ffd34d;color:#3a1d00;border-radius:3px;font-size:13px;
 #lbcr[hidden]{display:none}
 body #top button.sm,body #res button.ent-top{min-height:44px}
 /* 結果は手本（大富豪マスター）と同じく画面いっぱいの一覧：階級・名前・合計点と増えた点、自分の行に印、下にボタン */
-body #res{inset:0;left:0;top:0;transform:none;width:auto;max-height:none;border-radius:0;display:flex;flex-direction:column;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
-body #res .rl{flex:1;display:flex;flex-direction:column;gap:8px;margin-top:10px}
-body #res .rw{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 10px;border-radius:10px;background:#0000000d;border-left:6px solid transparent}
-body #res .rw.me{border-left-color:#ffc83d;background:#ffc83d26}
-body #res .rw b{font-size:15px}body #res .rw span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 結果の板：闘地主と同じ「卓の上に浮かぶ板」（hub-ui の共通の形。lobby.js が .btns に「やめる」を足し、#rv で場を見る） */
+body #res{position:fixed;inset:0;left:0;top:0;transform:none;width:auto;max-height:none;border-radius:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#000b;color:#fff;text-align:center;padding:12px;overflow:auto;box-shadow:none}
+body #res h2{margin:0;font-size:32px;line-height:1.2;padding:6px 40px;color:#fff;border-radius:8px;text-shadow:0 2px 0 #0006}
+body #res h2.win{background:linear-gradient(#e0475f,#a8183a);box-shadow:0 0 0 3px #ffd34d}body #res h2.lose{background:linear-gradient(#5c6f8f,#34425c);box-shadow:0 0 0 3px #9fb3d1}
+body #res .pt{font-size:15px;font-weight:800;background:#0006;border-radius:99px;padding:2px 14px}
+body #res .tot{font-size:16px}body #res .tot b{font-size:30px;color:#ffd34d;margin:0 4px 0 8px;font-variant-numeric:tabular-nums}
+body #res .sub{font-size:13px;opacity:.85;margin:0}
+body #res details{width:min(420px,100%)}body #res summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:14px;opacity:.85}
+body #res .rl{display:flex;flex-direction:column;gap:4px;width:min(420px,100%)}
+body #res .rw{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:#ffffff14;border-left:5px solid transparent;text-align:left}
+body #res .rw.me{border-left-color:#ffd34d;background:#ffd34d26}
+body #res .rw span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body #res .rw em{font-style:normal;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}body #res .rw em small{display:block;font-size:12px;opacity:.75}
-body #res .btns{margin-top:12px}
-body #res button.lk{align-self:flex-start;background:none;box-shadow:none;border:0;color:inherit;text-decoration:underline;font-size:14px;min-height:44px;opacity:.75}
+body #res .btns{display:flex;justify-content:center;gap:8px;margin-top:8px;width:min(420px,100%);background:none}body #res .btns .go{min-width:140px}
 #bs button.dim{opacity:.4;box-shadow:none}
 #bs button.glow{animation:glow .9s ease-in-out infinite alternate} /* ヒントのあとは「出す」を光らせる */
 @keyframes glow{from{box-shadow:0 0 0 2px #fff8}to{box-shadow:0 0 0 3px #fff,0 0 16px 5px #ffd34d}}
@@ -96,7 +103,7 @@ body #res button.lk{align-self:flex-start;background:none;box-shadow:none;border
 @media(max-width:420px){.exr{grid-template-columns:1fr}.exr .ex{justify-content:flex-start}}
 /* 横画面：右上に操作ボタン、左上に回と革命、上に向かいの人、左右に両隣、真ん中に場、下いっぱいに手札 */
 @media (orientation:landscape) and (max-height:560px){
- #top{position:absolute;top:0;right:58px;padding-top:4px} /* 左上・右上の 50×50 は共通の「‹」「≡」の場所（hub-ui 3dbf2bb） */
+ #top{position:absolute;top:56px;right:8px;padding-top:4px} /* 上の角は両隣の席なので、上のボタン（残り札など）は「≡」の下 */ /* 左上・右上の 50×50 は共通の「‹」「≡」の場所（hub-ui 3dbf2bb） */
  #top h1{display:none}
  #info{position:absolute;top:56px;left:8px} /* 上の角は両隣の席なので、回の表示は「‹」の下 */
  #table{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"o3 o2 o1" "kp kp kp" "fz fz fz" "ms ms ms";padding:4px 16px 0;gap:2px}
@@ -537,7 +544,9 @@ function render(){
  const xc=S.phase=='xchg';$('#xb').hidden=!xc;
  if(xc){$('#xb').innerHTML=`<b>カード交換</b><p>${turnTxt}</p>${S.turn==me?`<p class="n">${S.sel.length}/${nBack(S,me)}</p>`:''}`;turnTxt=''} // 交換の知らせは帯に出し、下の文と二重にしない
  if(S.turn!=me||S.phase!='play')tip='';
- $('#ms').innerHTML=`<p>${S.phase=='play'&&S.turn==me&&!S.fin.includes(me)?tip||turnTxt:msg||turnTxt}</p>`; // 見直し役 A2：真ん中の文は1行（交換でもらった札は交換の帯、ボタンの意味はヒントで出す）
+ // 最初の3ゲームだけ、今出ているボタンの意味を小さな1行で（闘地主 7791d5d と同じ形。本人の要望⑭・決まり B8）
+ const bt=S.turn==me&&S.phase!='over'&&(+localStorage.getItem('dfg-games')||0)<3?S.phase=='xchg'?'札を押して選ぶ／交換＝選んだ札を相手に渡す':S.sel.length?'出す＝選んだ札を場に出す／キャンセル＝選んだ札を外す':'パス＝この場では出さずに次の人へ／ヒント＝出せる札を選ぶ':'';
+ $('#ms').innerHTML=`<p>${S.phase=='play'&&S.turn==me&&!S.fin.includes(me)?tip||turnTxt:msg||turnTxt}${bt?`<small class="tip">${bt}</small>`:''}</p>`; // 見直し役 A2：真ん中の文は1行（交換でもらった札は交換の帯、ボタンの意味はヒントで出す）
  drawAct();drawHand();drawRes();
 }
 let fkey=null,fseen=null,fpv=null;
@@ -599,11 +608,12 @@ function drawRes(){
  el.hidden=false;
  if(el.dataset.k==R.k+(S.fv||''))return;el.dataset.k=R.k+(S.fv||''); // fv：セットの終わりの「最終結果」を見ている
  const i=place(ME),win=i<=1;
- if(R.set&&S.fv){el.innerHTML=`<h2>最終結果</h2><p class="sub">4ゲームの合計</p><div class="rl">${R.set.map((q,j)=>`<div class="rw${q==ME?' me':''}"><b>${j+1}位</b><span>${nm(q)}</span><em>${S.score[q]}点</em></div>`).join('')}</div><div class="btns"><button class="go" id="rn">次のセット</button></div>`;return} // 手本：最後のラウンドの一覧の「最終結果へ」で、合計の順位だけの画面
+ if(R.set&&S.fv){const k=R.set.indexOf(ME);el.innerHTML=`<h2 class="${k<=1?'win':'lose'}">最終結果</h2><div class="tot">あなたは<b>${k+1}</b>位</div><p class="sub">4ゲームの合計</p><div class="rl">${R.set.map((q,j)=>`<div class="rw${q==ME?' me':''}"><b>${j+1}位</b><span>${nm(q)}</span><em>${S.score[q]}点</em></div>`).join('')}</div><div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">次のセット</button></div>`;return} // 手本：最後のラウンドの一覧の「最終結果へ」で、合計の順位だけの画面
  el.innerHTML=`<h2 class="${win?'win':'lose'}">${TT[i]}${win?'！':'…'}</h2>
+ <div class="pt">${sgn(R.d[ME])}点</div><div class="tot">合計<b>${S.score[ME]}</b>点</div>
  <p class="sub">第${S.rnd}ゲーム：${S.ochi==ME?'1番に上がれず都落ち':i==3?'最後まで札が残りました':`${i+1}番目に上がりました`}${S.ochi>=0&&S.ochi!=ME?`（${nm(S.ochi)}は都落ち）`:''}</p>
- <div class="rl">${S.fin.map((q,j)=>`<div class="rw${q==ME?' me':''}"><b>${TT[j]}</b><span>${nm(q)}</span><em>${S.score[q]}点<small>${sgn(R.d[q])}点</small></em></div>`).join('')}</div>
-  <div class="btns">${R.set?'<button class="go" id="rf">最終結果へ</button>':'<button class="go" id="rn">次のラウンド</button>'}</div><button class="lk" id="rv">場を見る</button>`; // 「場を見る」は左下に小さく（8ゲーム共通） // 手本（hub-ui 3dbf2bb）：下の列は左に副「やめる」（lobby.js が入れる）、右に主
+ <details><summary>くわしく（4人の点）</summary><div class="rl">${S.fin.map((q,j)=>`<div class="rw${q==ME?' me':''}"><b>${TT[j]}</b><span>${nm(q)}</span><em>${S.score[q]}点<small>${sgn(R.d[q])}点</small></em></div>`).join('')}</div></details>
+ <div class="btns"><button id="rv">場を見る</button>${R.set?'<button class="go" id="rf">最終結果へ</button>':'<button class="go" id="rn">次のラウンド</button>'}</div>`; // 花札の型：見出し・大きな点・合計・理由1行・くわしく。#rv は .btns の中（lobby.js が左下に小さく並べ替える） // 「場を見る」は左下に小さく（8ゲーム共通） // 手本（hub-ui 3dbf2bb）：下の列は左に副「やめる」（lobby.js が入れる）、右に主
 }
 
 // rnd：セットの中で何ゲーム目か。4ゲームで1セット（公式ルールブック77条9）。新しいセットは点を0にし、交換・都落ちなしで、ブラインドを選び直す（13・80条）
