@@ -59,6 +59,9 @@
 #mon .exr{grid-template-columns:4.5em auto minmax(0,1fr)}#mon .ex .cd{margin-left:2px}
 @media(max-width:420px){.exr{grid-template-columns:1fr}}
 #res table td:first-child{font-size:13px}
+.bnr{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;text-align:center;animation:bnr 1.2s ease-out both}
+.bnr b{display:block;font-size:56px;line-height:1.1;color:#ffd34d;-webkit-text-stroke:2px #5a2a00;text-shadow:0 4px 10px #000a}.bnr small{display:block;font-size:16px;color:#fff;text-shadow:0 1px 4px #000}
+@keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
 #res .btns button{min-height:44px} /* 指で押せる高さ */
 /* 横画面：左に相手と自分の取り札、右に場、下に手札 */
 @media (orientation:landscape) and (max-height:560px){
@@ -489,7 +492,7 @@ function render(){
  }else if(S.phase=='chong'&&S.turn>=0){msg=`${nm(S.turn)}の手に同じ月の4枚がそろいました（총통）`;sub=`${nm(S.turn)}が、上がる（10点）か続けるかを選んでいます…`}
  else if(S.turn>=0)sub=`${nm(S.turn)}が考えています…`;
  $('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;
- drawAct();drawHand();fitFloor();flyFlip();drawRes();
+ drawAct();drawHand();fitFloor();flyFlip();{const g=S.go,s=gseen;if(s&&S.deck.length<=s.dl)for(let q=0;q<2;q++)if(g[q]>s.go[q])banner([`${g[q]}고`,`ゴー${g[q]}回`+(q==ME?'':'（'+nm(q)+'）')]);gseen={go:g.slice(),dl:S.deck.length}}drawRes();
 }
 // 場の束（と山・めくった札の欄）が多くて取った札にかぶるときは、場の札を小さくする
 function fitFloor(){
@@ -499,6 +502,14 @@ function fitFloor(){
 // 1手を1段ずつ見せる：出した札→めくった札→取った札→もらったかす（ハンゲームと同じ順。一度に描くと何が起きたか追えない）
 // 手を打つ前に札の位置を覚え（mark）、描き直したあと、前の位置から今の位置へ時間差で動かす
 let pre=null,animUntil=0;
+const BN={'쪽':['쪽','チョク'],'따닥':['따닥','タダク'],'뻑':['뻑','ポク'],'뻑먹기':['뻑 먹기','ポクを取った'],'자뻑':['자뻑','自分のポクを取った'],'쓸':['싹쓸이','場を一掃'],'폭탄':['폭탄','爆弾'],'흔들기':['흔들기','振った'],'첫뻑':['첫뻑','相手から7点'],'연뻑':['연뻑','相手から14点'],'3뻑':['쓰리뻑','ポク3回で上がり']};
+const YN={'오광':'五光','사광':'四光','삼광':'三光','비삼광':'雨入り三光','고도리':'五鳥','홍단':'赤短','청단':'青短','초단':'草短'};
+const yk=c=>{const o=best(c),r=[];if(o.nh>=3)r.push(o.nh==5?'오광':o.nh==4?'사광':o.gw==2?'비삼광':'삼광');if(o.godori)r.push('고도리');if(o.hong)r.push('홍단');if(o.cheong)r.push('청단');if(o.cho)r.push('초단');return r};
+let bEnd=0,gseen=null;
+function banner([k,j]){ // 札が降りてから1つずつ1.2秒出す。CPU も結果の板もこれを待つ（animUntil を先に延ばす）
+ const now=Date.now(),st=Math.max(now,animUntil-300,bEnd);bEnd=st+1250;animUntil=Math.max(animUntil,bEnd+100);
+ setTimeout(()=>{const e=document.createElement('div');e.className='bnr';e.innerHTML=`<b>${k}</b><small>${j}</small>`;document.body.appendChild(e);setTimeout(()=>e.remove(),1200)},st-now);
+}
 // 配った場に同じ月が4枚（総統）：配った場を先に見せ、案内と「結果を見る」を出す（配った瞬間に「勝利！」の板で隠さない）
 let fcSeen=null;const fcWait=()=>S&&S.res&&S.res.fc!=null&&fcSeen!==S.res.k;
 const AT={a:[0,500],hold:1100,c:[1100,1500],d:[1500,1800],T:1800};
@@ -521,12 +532,16 @@ function flyFlip(){ // 名前は前のまま（render から呼ぶ）
    const src=o?o.b:P.opp,m=mid(mo(id),1);any=1;
    fly(e,src,toCap&&m?[[src,0],[m,AT.a[1]/AT.T],[m,AT.c[0]/AT.T],[null,AT.c[1]/AT.T],[null,1]]:[[src,0],[null,AT.a[1]/AT.T],[null,1]],AT.T)}
   else if(id===f&&!(o&&o.w=='dk')){ // めくった札：少し待って山に出し、場の同じ月へ、そのあと取り札へ
-   const d=P.deck,m=mid(mo(id),2),s1=AT.a[1]/AT.T;any=1;
-   fly(e,d,toCap&&m?[[d,0,{opacity:0}],[d,s1,{opacity:0}],[d,s1+.05,{opacity:1}],[m,.55],[m,AT.c[0]/AT.T],[null,AT.c[1]/AT.T],[null,1]]:[[d,0,{opacity:0}],[d,s1,{opacity:0}],[d,s1+.05,{opacity:1}],[null,.58],[null,1]],AT.T)}
+   const d0=P.deck,d=d0&&{left:d0.left-d0.width*.25,top:d0.top-d0.height*.25,width:d0.width*1.5,height:d0.height*1.5},m=mid(mo(id),2),s1=AT.a[1]/AT.T;any=1; // めくった札は山の上で大きく見せる（ハンゲームと同じ）
+   fly(e,d,toCap&&m?[[d,0,{opacity:0}],[d,s1,{opacity:0}],[d,s1+.05,{opacity:1}],[d,s1+.2],[m,.6],[m,AT.c[0]/AT.T],[null,AT.c[1]/AT.T],[null,1]]:[[d,0,{opacity:0}],[d,s1,{opacity:0}],[d,s1+.05,{opacity:1}],[d,s1+.2],[null,.62],[null,1]],AT.T)}
   else if(o&&(wasF||o.w=='dk')&&toCap){any=1;fly(e,o.b,[[o.b,0],[o.b,AT.c[0]/AT.T],[null,AT.c[1]/AT.T],[null,1]],AT.T)} // 場から取った札
   else if(o&&toCap&&o.w!=e.closest('[id]').id&&o.w!='dk'){any=1;fly(e,o.b,[[o.b,0],[o.b,AT.d[0]/AT.T],[null,1]],AT.T)} // 相手からもらったかす
  }
  if(any)animUntil=Date.now()+AT.T;
+ // 起きたこと（쪽・뻑・役ができた）を真ん中に大きく出す（ハンゲームは「1고」「삼광」を約1.2秒大きく出す）
+ const bs=(S.ev||[]).map(x=>BN[x]).filter(Boolean);
+ for(let q=0;q<2;q++){const a=yk(P.caps[q]),b=yk(S.caps[q]);for(const n of b)if(!a.includes(n))bs.push([n,YN[n]+(q==ME?'':'（'+nm(q)+'）')])}
+ for(const x of bs)banner(x);
 }
 const needPick=c=>{const f=S.floor.filter(x=>mo(x)==mo(c));return f.length==2&&diff(f)};
 const myActs=()=>S.turn==ME&&S.phase=='play'?acts(S):[];
