@@ -386,7 +386,7 @@ const lvMoves=(S,p,kind)=>[0,1,2,3].map(l=>kind=='bet'?cpuBet(S,p,l):kind=='ins'
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['タロウ','ケン','リュウ','ハナ','ミキ'];
-let SB=null,S,timer,ME=0,ON=null,run=0,stopLob=null,HINT=null,PM=null;
+let SB=null,PB=null,S,timer,ME=0,ON=null,run=0,stopLob=null,HINT=null,PM=null;
 // 練習モード（基本戦略からずれたら知らせる・今日の正答）とカウントの表示（1人対局だけ）。≡ で切り替え、既定は切
 let PRAC=localStorage.getItem('bj-prac')=='1',CNT=localStorage.getItem('bj-cnt')=='1';
 const today=()=>new Date().toLocaleDateString('ja-JP'),pst=()=>{try{const v=JSON.parse(localStorage.getItem('bj-prac-st'));if(v&&v.d==today())return v}catch(e){}return{d:today(),ok:0,n:0}};
@@ -600,6 +600,8 @@ function recv(d,force){
  if(!d){if(drv()){S=newGame(loadLv(),loadNc());startHand(S,actArr());go()}return}
  if(S&&S.v!=null&&d.v<=S.v&&!force)return;
  S=JSON.parse(d.j);S.v=d.v;
+ // 卓で同時に「配る」を押して負けた時だけ、賭けを自動で送り直す（賭けの局面のままなら何度送っても安全。上限3回、net.js の「もう一度」の知らせは消す。指示役の決め）
+ if(force&&ON&&PB&&PB.h==S.hand&&PB.n<3&&S.phase=='bet'&&S.act[ME]&&!S.bet[ME]&&S.chips[ME]>=PB.b){PB.n++;setTimeout(()=>document.querySelectorAll('[role=status]').forEach(e=>/重なった/.test(e.textContent)&&e.remove()));if(placeBet(S,ME,PB.b)!==false)return go()}
  render();sched();
 }
 // 難易度の画面：人の座っていない席ごとに 初級・中級・上級・達人 を選ぶ
@@ -633,7 +635,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.b){BET=Math.min(MAXB,S.chips[ME],(BET||0)+ +b.dataset.b);BET-=BET%10;return render()}
  if(b.id=='bclr'){BET=0;return render()}
  if(b.id=='bx2'){BET=Math.min(MAXB,S.chips[ME],BET*2);return render()}
- if(b.id=='bdeal'){try{localStorage.setItem('bj-bet',BET)}catch(e){}if(S.phase=='bet'&&S.act[ME]&&!S.bet[ME])mimRec('bet',BET,{b:BET,nb:1});const b=BET;return mine(S=>placeBet(S,ME,b))}
+ if(b.id=='bdeal'){try{localStorage.setItem('bj-bet',BET)}catch(e){}if(S.phase=='bet'&&S.act[ME]&&!S.bet[ME])mimRec('bet',BET,{b:BET,nb:1});const b=BET;if(ON)PB={h:S.hand,b,n:0};return mine(S=>placeBet(S,ME,b))}
  if(b.id=='bh')return hint();
  if(b.id=='iy'){if(S.ins[ME]==null){mimRec('ins',true,{ins:1});if(PRAC)judge('n','y','基本戦略ではインシュランスに入らない')}return mine(S=>insure(S,ME,true))}
  if(b.id=='in'){if(S.ins[ME]==null){mimRec('ins',false,{});if(PRAC)judge('n','n')}return mine(S=>insure(S,ME,false))}
