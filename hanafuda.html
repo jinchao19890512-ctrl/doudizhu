@@ -77,6 +77,10 @@ body #top button,body #top button.sm{min-height:44px}
  #table{grid-template-columns:minmax(0,.75fr) minmax(0,2fr) minmax(0,.75fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"o o ." "oc fd mc" "oc ms mc";padding:4px 12px 0} /* 手本（アソビ大全）：相手の取り札は左、場は中央、自分の取り札は右の縦の区画 */
  #o{padding-right:var(--tw,300px)}
  #bo{display:none} /* 手本に「出す」ボタンは無い。札をもう一度押して出す */
+ #oc,#mc{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px} /* 手本：取り札は縦の区画に種類ごとの段 */
+ #oc .grp,#mc .grp{flex-direction:row;align-items:center;gap:4px}#oc .grp b,#mc .grp b{width:3.2em;flex:none} /* 段の名前は左に置き、高さを札だけにする */
+ #oc .grp .hf,#mc .grp .hf{--w:var(--cpw,var(--pw))}
+ #oc .yk,#mc .yk{gap:2px;font-size:10px}#oc .yk span,#mc .yk span{padding:0 5px}
  #o .chip{margin-left:8px}
  #ms{min-height:auto;align-self:end}
  #hand{padding:8px 4px 4px}
@@ -154,6 +158,7 @@ body #top button,body #top button.sm{min-height:44px}
 </dialog>
 
 <script src="net.js"></script>
+<script src="sound.js"></script>
 <script src="mimic.js"></script>
 <script src="rank.js"></script>
 <script>
@@ -475,6 +480,7 @@ function caps(p){
 // 取った札を1列に収める：札が多いほど重ねを深くする
 function fitCaps(el,n){
  const pw=parseFloat(document.documentElement.style.getPropertyValue('--pw'))||24,g=el.querySelectorAll('.grp').length,W=el.clientWidth||300;
+ const pl=el.querySelector('.pl')||el;if(getComputedStyle(pl).flexDirection=='column'){const m=Math.max(1,...[...el.querySelectorAll('.grp div')].map(d=>d.children.length));el.style.removeProperty('--cpw');const yk=el.querySelector('.yk'),H=el.clientHeight-(yk?yk.offsetHeight+2:0),cw=Math.max(14,Math.min(pw,(H-(g-1)*2-4)/(g*1.64)/1.0)),Wc=W-el.querySelector('.grp b')?.offsetWidth-8||W;el.style.setProperty('--cpw',cw+'px');return el.style.setProperty('--ov',(m>1?Math.max(-cw*.8,Math.min(0,(Wc-cw)/(m-1)-cw)):0)+'px')} // 種類ごとの段：いちばん多い段が区画の幅に入る重ね
  el.style.setProperty('--ov',(n>g?Math.max(-pw*.8,Math.min(-pw*.45,(W-g*pw-(g-1)*8-4)/(n-g)-pw)):0)+'px');
 }
 function who(p){
@@ -487,8 +493,15 @@ function drawLv(){
  const cs=cpus();
  $('#lvrows').innerHTML=cs.length?cs.map(p=>`<h3>${nm(p)}（CPU）</h3><div class="lvs">${LVD.map((d,i)=>`<button data-p="${p}" data-lv="${i}" class="${S.lvs[p]===i?'sel':''}"><b>${LV[i]}</b><span>${d}</span></button>`).join('')}${(v=>MIM.some(x=>'p:'+x.nm==v)||typeof v!='string'?[]:[v.slice(2)])(S.lvs[p]).concat(MIM.map(x=>x.nm)).map(n=>`<button data-p="${p}" data-lv="${esc('p:'+n)}" class="${S.lvs[p]==='p:'+n?'sel':''}"><b>${esc(n)}（人まね）</b><span>${esc(n)}さんの打ち方に近い段で打ちます</span></button>`).join('')}</div>`).join(''):'<p>この卓にCPUはいません。</p>';
 }
+// 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
+let SK=null;function sfx(){const o=SK,k=SK={h:S.mon+'|'+S.od,hd:S.hands[0].length+S.hands[1].length,dk:S.deck.length,t:S.turn,ph:S.phase,r:S.res&&S.res.k};if(!o)return;
+ if(k.h!=o.h)return SND.play('deal');
+ if(k.r&&k.r!=o.r)return S.res.w>=0&&SND.play(S.res.w==ME?'win':'lose');
+ if(k.ph=='koi'&&o.ph!='koi')SND.play('yaku');else if(k.hd<o.hd)SND.play('play');else if(k.dk<o.dk)SND.play('draw');
+ if(k.t==ME&&k.ph=='play'&&(o.t!=ME||o.ph!='play'))setTimeout(()=>SND.play('turn'),250)}
 function render(){
  sizes();
+ sfx();
  const o=1-ME,me=S.turn==ME&&S.phase!='over';
  const cs=cpus();$('#lvb').textContent='CPU：'+(cs.length?cs.map(p=>lvName(S.lvs[p])).join('・'):'なし');
  $('#top h1').textContent=ON?'卓'+ON.t:'花札';$('#rst').hidden=!!ON;
@@ -551,7 +564,7 @@ function drawMsg(){
 }
 function drawRes(){
  const el=$('#res'),R=S.res;
- if(S.phase=='over'&&R)window.RANK&&RANK.done('hanafuda',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.w==ME,p:R.w<0?0:R.w==ME?R.tot:-R.tot,id:R.k},S);else if(S.phase!='over') window.RANK&&RANK.live('hanafuda',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。1局＝1か月
+ if(S.phase=='over'&&R&&S.mon>=S.months)window.RANK&&RANK.done('hanafuda',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),place:S.score[ME]>=S.score[1-ME]?1:2,p:S.score[ME]-S.score[1-ME],id:R.k},S);else if(S.phase!='over') window.RANK&&RANK.live('hanafuda',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。決めた月数の終わりに1戦、順位で（引き分けは両方1位）
  if(S.phase!='over'||!R||S.hideRes||Date.now()<hold){el.hidden=true;return} // 最後に取った組を見せ終えてから出す
  el.hidden=false;
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;
