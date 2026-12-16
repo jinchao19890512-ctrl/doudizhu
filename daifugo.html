@@ -95,7 +95,7 @@ body #res .rw span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body #res .rw em{font-style:normal;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}body #res .rw em small{display:block;font-size:12px;opacity:.75}
 body #res .btns{display:flex;justify-content:center;gap:8px;margin-top:8px;width:min(420px,100%);background:none}body #res .btns .go{min-width:140px}
 body:not(.ent-peek):has(#res:not([hidden]):not(.late)) :is(#fz,#info,#hand,#mine){visibility:hidden} /* 結果の板の字の後ろに場の札・「第1ゲーム／4」が透けて読みにくかった（39回目の確かめ）。「場を見る」で板を隠せば戻る */
-#bs button.dim{opacity:.4;box-shadow:none}
+#bs button.dim,#bs button:disabled{opacity:.4;box-shadow:none} /* 押せないボタンは薄く。「出す」は札を選ぶまで薄いまま常に出す（見直し役：最初の番に札を押せばよいと分からなかった） */
 #bs button.glow{animation:glow .9s ease-in-out infinite alternate} /* ヒントのあとは「出す」を光らせる */
 @keyframes glow{from{box-shadow:0 0 0 2px #fff8}to{box-shadow:0 0 0 3px #fff,0 0 16px 5px #ffd34d}}
 /* 指が触れている札は、離す前に少し浮かせて見せる（隣を押したら離す前に気づける） */
@@ -564,7 +564,7 @@ function render(){
  const me=ME;
  let turnTxt='';
  if(S.phase=='xchg')turnTxt=S.turn==me?`${nm(S.title.indexOf(3-S.title[me]))}に返す札を${nBack(S,me)}枚選んでください`:`${nm(S.turn)}が返す札を選んでいます…`;
- else if(S.phase=='play')turnTxt=S.bad&&S.bad.includes(me)?'あなたは反則上がりです。ほかの人を待っています':S.fin.includes(me)||S.ochi==me?`あなたは${TT[place(me)]}です。ほかの人を待っています`:S.turn==me?(S.last?'あなたの番：'+need(S.last.k,S.last.cs).replace(/を出すか、パス$/,' か パス'):'あなたの番：好きな形で出せます'):`${nm(S.turn)}が考えています…`;
+ else if(S.phase=='play')turnTxt=S.bad&&S.bad.includes(me)?'あなたは反則上がりです。ほかの人を待っています':S.fin.includes(me)||S.ochi==me?`あなたは${TT[place(me)]}です。ほかの人を待っています`:S.turn==me?(S.last?'あなたの番：'+need(S.last.k,S.last.cs).replace(/を出すか、パス$/,' か パス'):'あなたの番：出す札を押して「出す」'):`${nm(S.turn)}が考えています…`;
  // 交換でやりとりした札（自分の分だけ）
  const gx=S.out.length?'':S.gv.filter(g=>g.f==me||g.t==me).map(g=>g.f==me?`${nm(g.t)}に ${g.cs.map(cname).join('・')} を渡しました`:`${nm(g.f)}から ${g.cs.map(cname).join('・')} をもらいました`).join('。');
  const xc=S.phase=='xchg';$('#xb').hidden=!xc;
@@ -573,7 +573,7 @@ function render(){
  if(S.turn!=me||S.phase!='play')tip='';
  // 最初の3ゲームだけ、今出ているボタンの意味を小さな1行で（闘地主 7791d5d と同じ形。本人の要望⑭・決まり B8）
  const bt=S.turn==me&&S.phase!='over'&&(+localStorage.getItem('dfg-games')||0)<3?S.phase=='xchg'?'札を押して選ぶ／交換＝選んだ札を相手に渡す':S.sel.length?'出す＝選んだ札を場に出す／キャンセル＝選んだ札を外す':'パス＝この場では出さずに次の人へ／💡＝出せる札を選ぶ':'';
- $('#ms').innerHTML=`<p>${S.phase=='play'&&S.turn==me&&!S.fin.includes(me)?tip||turnTxt:msg||turnTxt}${bt?`<small class="tip">${bt}</small>`:''}</p>`; // 見直し役 A2：真ん中の文は1行（交換でもらった札は交換の帯、ボタンの意味はヒントで出す）
+ $('#ms').innerHTML=`<p>${S.phase=='play'&&S.turn==me&&!S.fin.includes(me)?tip||turnTxt:msg||turnTxt}</p>`; // 見直し役 A2：真ん中の文は1行（交換でもらった札は交換の帯、ボタンの意味はヒントで出す）
  drawAct();drawHand();drawRes();
 }
 let fkey=null,fseen=null,fpv=null;
@@ -602,7 +602,7 @@ function drawAct(){
  if(S.turn!=ME){a.innerHTML=S.phase=='play'&&!gone(S,ME)?(S.sel.length?`<button id="bc">キャンセル</button><button class="dim" data-why="1">出す</button>`:'<button class="dim" data-why="1">パス</button><button class="ent-hint dim" data-why="1" aria-label="ヒント" title="ヒント">💡</button>'):'';return}
  if(S.phase=='xchg'){const k=nBack(S,ME);a.innerHTML=`${S.sel.length?'<button id="bc">キャンセル</button>':''}<button class="go${S.sel.length==k?'':' dim'}" id="bx">交換</button>`;return} // 手本：カード交換は「キャンセル」「交換」
  const can=!S.last||gen(S.hands[ME],S.last.k,S.rev).length;
- a.innerHTML=S.sel.length?`<button id="bc">キャンセル</button>${hintI>=0?'<button id="bh" class="ent-hint" aria-label="次のヒント" title="次のヒント">💡</button>':''}<button class="go${hintI>=0?' glow':''}" id="bo">出す</button>`:`<button id="bp" ${S.last?'':'hidden'} class="${can?'':'go'}">パス</button><button id="bh" class="ent-hint" aria-label="ヒント" title="ヒント" ${can?'':'disabled'}>💡</button>`;
+ a.innerHTML=S.sel.length?`<button id="bc">キャンセル</button>${hintI>=0?'<button id="bh" class="ent-hint" aria-label="次のヒント" title="次のヒント">💡</button>':''}<button class="go${hintI>=0?' glow':''}" id="bo">出す</button>`:`<button id="bp" ${S.last?'':'disabled'} class="${S.last&&!can?'go':''}">パス</button><button id="bh" class="ent-hint" aria-label="ヒント" title="ヒント" ${can?'':'disabled'}>💡</button><button id="bo" disabled>出す</button>`;
 }
 function drawHand(){
  const el=$('#hand'),h=S.hands[ME],W=el.clientWidth||320,land=innerWidth>innerHeight;
