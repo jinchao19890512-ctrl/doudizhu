@@ -101,6 +101,7 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 .row+.row{margin-top:calc(var(--cw)*-.55)}.row+.row .cd.up{transform:translateY(calc(var(--cw)*-.1))} /* 上の段の字にかぶった */
 .cd{--w:var(--cw);width:var(--w);height:calc(var(--w)*1.42);flex:none;position:relative;background:var(--card);color:#1d2330;border-radius:calc(var(--w)*.06);
  box-shadow:-1px 0 1px #0004,0 1px 3px #0005;transition:transform .12s}
+.cd.ld{background:#244a86;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 5px #244a86}.cd.ld img{visibility:hidden} /* shortcut: 裏はクラシックの青だけ、スキンの裏に合わせるなら .bk の色を使う */
 .cd img{display:block;width:100%;height:100%;pointer-events:none;image-rendering:-webkit-optimize-contrast}
 .cd.up{transform:translateY(calc(var(--w)*-.2));box-shadow:0 0 0 3px var(--acc),0 8px 14px #0006}
 .cd.hv{filter:brightness(.8)}
@@ -581,7 +582,7 @@ function multOf(p){
 function setZone(el,p,i){
  const two=S.phase=='over'&&p!=ME&&S.hands[p].length>8,z=S.phase=='over'&&p!=ME&&S.hands[p].length?{cs:S.hands[p]}:S.shown[p],key=z?(z.txt||z.cs.join(',')):'';
  if(zkey[i]===key)return;zkey[i]=key;
- el.innerHTML=!z?'':z.txt?`<span class="bub ${z.y?'y':''}${z.txt=='パス'?(p==ME?' ps me':' ps'):''}">${z.txt}</span>`:two?[z.cs.slice(0,Math.ceil(z.cs.length/2)),z.cs.slice(Math.ceil(z.cs.length/2))].map(r=>`<div class="zr">${r.map(x=>card(x)).join('')}</div>`).join(''):z.cs.map(x=>card(x)).join('');el.classList.toggle('two',two); // 局の終わりの相手の残り札が多いときは2段にして字を読めるように
+ el.innerHTML=!z?'':z.txt?`<span class="bub ${z.y?'y':''}${z.txt=='パス'?(p==ME?' ps me':' ps'):''}">${z.txt}</span>`:two?[z.cs.slice(0,Math.ceil(z.cs.length/2)),z.cs.slice(Math.ceil(z.cs.length/2))].map(r=>`<div class="zr">${r.map(x=>card(x)).join('')}</div>`).join(''):z.cs.map(x=>card(x)).join('');el.classList.toggle('two',two);ld(el); // 局の終わりの相手の残り札が多いときは2段にして字を読めるように
  // 枚数が多い（階段・残り札）ときは重ねを深くして枠からはみ出さない
  const sw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sw'))||44,n=z&&z.cs?(two?Math.ceil(z.cs.length/2):z.cs.length):0;
  el.style.setProperty('--ov',n>1?Math.min(-sw*.5,((el._w||el.clientWidth)-8-sw)/(n-1)-sw)+'px':'');
@@ -655,8 +656,10 @@ function drawHand(){
  const step=Math.min(cw*.62,per>1?(W-cw-8)/(per-1):cw);
  let html='';
  for(let i=0;i<rows;i++)html+=`<div class="row">${h.slice(i*per,(i+1)*per).map((id,j)=>card(id,S.sel.includes(id)?'up':'').replace('class="cd',`style="margin-left:${j?step-cw:0}px" class="cd`)).join('')}</div>`;
- el.innerHTML=html;
+ el.innerHTML=html;ld(el);
 }
+// 絵が読めていない札は読めるまで裏を見せる（初めて開いた1局目、配った直後に白い札が0.7秒ほど出た）
+function ld(el){for(const i of el.querySelectorAll('.cd img'))if(!i.complete){i.parentNode.classList.add('ld');i.onload=i.onerror=()=>i.parentNode.classList.remove('ld')}}
 function drawRes(){
  const el=$('#res'),R=S.res;if(el.parentNode!=document.body)document.body.appendChild(el); // 卓の transform の外に出して画面全体を暗くする
  if(R)window.RANK&&RANK.done('ddz',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.d[ME]>0,p:R.d[ME],id:R.k},S);else window.RANK&&RANK.live('ddz',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。同じ局は id で1回
