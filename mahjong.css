@@ -156,3 +156,5 @@ body.land #res .rh,body.land #res .rdr{margin-top:2px;margin-bottom:2px} /* 667�
 /* 名札に風（真ん中の板の東西南北と同じ字。親は橙）。縦は名札を河の外側へ：自分は卓の下（手牌の上の左）、対面は上の真ん中、左右の相手は上の左右の角（指示役 12-17 案B） */
 .cor .wd{display:inline-grid;place-items:center;width:16px;height:16px;margin-right:3px;border-radius:3px;background:#fff3;font-size:11px;vertical-align:1px}.cor .wd.oy{background:#d9661f}
 @media (orientation:portrait){#auxb{left:auto;right:4px}#c2{left:50%;right:auto;transform:translateX(-50%);align-items:center}#c1{top:0;bottom:auto;justify-content:flex-start}#c0{bottom:auto;top:calc(100% + 2px);justify-content:flex-start}}
+/* 相手の手牌の枚数：縦は裏の手牌（.oh）を出さないので、名札の丸に枚数を出す。横は裏の手牌があるので出さない */
+.cor .av .cnt{height:22px;min-width:20px;font-size:12px;bottom:-4px;right:-10px}#c3 .av .cnt{right:auto;left:-8px} /* 左の相手は名前と点が丸の右にあるので、枚数は丸の左へ */body.land .cor .av .cnt{display:none}
