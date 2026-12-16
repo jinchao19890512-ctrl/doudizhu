@@ -713,8 +713,8 @@ function drawCtl(){
 }
 const rzLabel=()=>{const b=$('#br');if(b&&!b.classList.contains('off'))b.innerHTML=(RZ>=S.bet[ME]+S.chips[ME]?'オールイン '+fmt(RZ):S.cur?fmt(RZ)+' までレイズ':'ベット '+fmt(RZ))+tip(S.cur?'額を上げて、相手にもっと出させる':'先に賭けて、相手に出させる')};
 // 最初の3ハンドだけ、ボタンの下に意味を1行（要望⑭）
-const tip=t=>!(window.HUB&&HUB.tip)&&S&&S.hand<=3?`<small class="tp">${t}</small>`:''; // 共通の HUB.tip がある版では、押した時に最初の3回だけ1行（htip）
-const htip=id=>{if(!(window.HUB&&HUB.tip))return;const L=legal(S,ME);const ai=id=='bc'&&L.toCall>=S.chips[ME]||id=='br'&&RZ>=S.bet[ME]+S.chips[ME];HUB.tip('poker-'+(ai?'ai':id=='bc'&&!L.toCall?'bk':id=='br'&&!S.cur?'bb':id),ai?'オールイン：持っているチップを全部出す':{bf:'フォールド：手を捨てて、このハンドを降りる',bc:L.toCall?'コール：同じ額を出して続ける':'チェック：賭けずに次へ回す',br:S.cur?'レイズ：額を上げて、相手にもっと出させる':'ベット：先に賭けて、相手に出させる'}[id])};
+const tip=t=>S&&S.hand<=3?`<small class="tp">${t}</small>`:''; // 押す前に読めるよう、最初の3ハンドはいつもボタンの下に（見直し役 N7）。4ハンド目からは押した時に HUB.tip（htip）
+const htip=id=>{if(!(window.HUB&&HUB.tip)||S.hand<=3)return;const L=legal(S,ME);const ai=id=='bc'&&L.toCall>=S.chips[ME]||id=='br'&&RZ>=S.bet[ME]+S.chips[ME];HUB.tip('poker-'+(ai?'ai':id=='bc'&&!L.toCall?'bk':id=='br'&&!S.cur?'bb':id),ai?'オールイン：持っているチップを全部出す':{bf:'フォールド：手を捨てて、このハンドを降りる',bc:L.toCall?'コール：同じ額を出して続ける':'チェック：賭けずに次へ回す',br:S.cur?'レイズ：額を上げて、相手にもっと出させる':'ベット：先に賭けて、相手に出させる'}[id])};
 function drawRes(){
  const el=$('#res'),R=S.res;
  if(R)window.RANK&&RANK.done('poker',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.net[ME]>0,p:R.net[ME],id:R.k},S);else window.RANK&&RANK.live('poker',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S,S.put&&S.put[ME]||0); // 人の成績（rank.js）。降りて終わったハンドも数える
@@ -725,9 +725,10 @@ function go(){run=1;clearTimeout(timer);if(ON)ON.T.push(S);else save();render();
 function sched(){
  clearTimeout(timer);
  if(!S)return;
- if(S.phase=='over'){if(drv())timer=setTimeout(next,S.res.sd?3500:2200);return} // 手本：勝負のあと約3秒で次のハンド
- if(S.turn==-2){if(drv())timer=setTimeout(()=>{if(S&&S.turn==-2&&S.phase!='over'){nextStreet(S);go()}},runout(S)&&S.board.length?1000:500);return} // オールイン同士は札を表にして、残りの場札を約1秒ずつ // 手本：最後の人が動いてから約0.5秒で賭けを集め、続けて札を出す
- if(!human(S.turn)&&drv()){const fast=!ALL.some(q=>human(q)&&!S.fold[q]&&S.chips[q]>0);timer=setTimeout(cpu,fast?500:900)}
+ const idle=!ALL.some(q=>human(q)&&!S.fold[q]&&S.chips[q]>0); // 人が誰も打てない（自分が降りた等）なら残りは早送り（見直し役 N6）
+ if(S.phase=='over'){if(ON&&drv())timer=setTimeout(next,S.res.sd?3500:2200);return} // 1人の時は結果を「次のハンド」を押すまで残す（見直し役 N6）。卓ではほかの人を待たせないよう約3秒で次へ
+ if(S.turn==-2){if(drv())timer=setTimeout(()=>{if(S&&S.turn==-2&&S.phase!='over'){nextStreet(S);go()}},runout(S)&&S.board.length?1000:idle?150:500);return} // オールイン同士は札を表にして、残りの場札を約1秒ずつ // 手本：最後の人が動いてから約0.5秒で賭けを集め、続けて札を出す
+ if(!human(S.turn)&&drv())timer=setTimeout(cpu,idle?80:900)
 }
 function cpu(){if(!S)return;const p=S.turn;if(p<0||human(p)||S.phase!='bet')return;const v=S.lvs[p],d=typeof v=='string'?mimAct(S,p,v.slice(2)):aiAct(S,p);act(S,p,d.a,d.to);go()}
 function next(){if(!S||S.phase!='over')return;PM=null;startHand(S);S.hideRes=0;go()}
