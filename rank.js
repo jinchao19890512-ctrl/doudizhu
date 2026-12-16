@@ -51,6 +51,7 @@ function live2(game,nm,on,S){
  const o=ld(OP,{});if(o[game]&&o[game].id==S.rk)return;
  if(o[game])lose(o,game); // 前の局は終局せずに終わった
  o[game]={id:S.rk,k:game+'/'+(on?'o':'s'+lv)+'/'+key(nm),nm,ch:!on,lv,x:!on&&!lv?1:0,t:Date.now()};sv(OP,o);
+ last=null;const e=document.querySelector('.rkr');if(e)e.remove(); // 次の局が始まったら結果の1行を消す
  }catch(e){}
 }
 const seen={};
@@ -63,8 +64,25 @@ function done(game,nm,{on,win,p,id},S){
  sv(OP,o);if(S)delete S.rk;
  const lv=lvNow();
  if(me?r.x||(r.ch&&r.lv!=lv):!on&&!lv)return; // 段が決まらない・途中で段を変えた1人対局は数えない
- add(me?r.k:game+'/'+(on?'o':'s'+lv)+'/'+key(nm),nm,1,win?1:0,p);
+ const k=me?r.k:game+'/'+(on?'o':'s'+lv)+'/'+key(nm);add(k,nm,1,win?1:0,p);resLine(k);
  }catch(e){} // 記録に失敗しても対局は続ける
+}
+// 結果の画面に、今の段（オンライン）の自分の成績1行と「ランキングを見る」を出す（定番アプリの結果画面と同じ）。
+// 置き場は結果の板 #res（ブラックジャックは案内の #ms）。ゲームが描き直しても消えないよう、変わるたびに付け直す
+let last=null,obs=null;
+function resLine(k){
+ const [g,m]=k.split('/'),box=document.getElementById('res')||document.getElementById('ms');if(!box)return;
+ last={g,m,h:''};const me=last,lab=m=='o'?'オンライン':LVS[m[1]-1];
+ const put=()=>{if(last!=me||!me.h||box.hidden||box.querySelector('.rkr'))return; const d=document.createElement('div');d.className='rkr';
+  d.style.cssText='display:flex;flex-basis:100%;width:100%;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;font-size:14px;font-weight:700';
+  d.innerHTML=me.h+'<button type="button" style="border:1px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;min-height:0;width:auto;margin:0;box-shadow:none">ランキングを見る</button>';
+  d.querySelector('button').onclick=e=>{e.stopPropagation();show(g,m=='o'?'o':'s',m=='o'?0:+m[1])};
+  const b=box.querySelector('.btns');b?box.insertBefore(d,b):(box.id=='ms'&&box.querySelector('p')||box).appendChild(d)}; // #ms は横並びなので文の段落の中へ
+ const fill=c=>{const q=ld(Q,{})[k]||{n:0,w:0},n=(c.n||0)+q.n,w=(c.w||0)+q.w; // 送る前の分も足す
+  me.h=`<span>${lab}：${n.toLocaleString()}戦 ${w.toLocaleString()}勝（${n?Math.round(100*w/n):0}%）</span>`;put()};
+ db().then(({D})=>D.ref('rk/'+k).once('value')).then(s=>fill(s.val()||{}),()=>fill({}));
+ if(!obs){obs=new MutationObserver(()=>last&&last.put&&last.put());obs.observe(box,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})}
+ me.put=put;
 }
 // 12時間たっても結果の来ない一人の局は負け1（閉じたまま戻らなかった局）
 function stale(){try{const o=ld(OP,{});let c=0;for(const g in o)if(!(Date.now()-o[g].t<OLD)){lose(o,g);c=1}if(c)sv(OP,o)}catch(e){}}
