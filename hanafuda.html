@@ -33,6 +33,7 @@ body #top button,body #top button.sm{min-height:44px}
 .cd.hf.up{box-shadow:0 0 0 3px var(--acc),0 8px 14px #0006}#fd .cd.up{transform:none} /* 場は overflow:hidden。めくった札を持ち上げると上の段で切れるので、枠だけで示す */
 .cd.hf.mt::after{content:"";position:absolute;left:25%;right:25%;bottom:-7px;height:4px;border-radius:2px;background:#ffd34d}
 .bk.hb{width:var(--w);height:calc(var(--w)*1.64)}
+#o .who{flex:none}.ohd{display:flex;flex:1 1 0;justify-content:center;min-width:0;overflow:hidden}.ohd .bk{--w:calc(var(--pw)*.8);flex:none}.ohd .bk+.bk{margin-left:calc(var(--pw)*-.35)} /* 手本：相手の手札は上の端に裏向きで1列 */
 #fd .hf,#fd .dk{--w:var(--fw)}
 .dk{position:relative;display:flex;gap:5px;align-items:center}
 .dk .cnt{position:absolute;left:calc(var(--w)*.5 - 14px);bottom:-6px;min-width:28px;border-radius:9px;background:#000c;font-size:13px;font-weight:800;text-align:center;padding:0 4px}
@@ -491,7 +492,7 @@ function render(){
  const cs=cpus();$('#lvb').textContent='CPU：'+(cs.length?cs.map(p=>lvName(S.lvs[p])).join('・'):'なし');
  $('#top h1').textContent=ON?'卓'+ON.t:'花札';$('#rst').hidden=!!ON;
  $('#o').className=S.turn==o&&S.phase!='over'?'on':'';
- $('#o').innerHTML=`<div class="av c${o}">${nm(o)[0]}<span class="cnt">${S.hands[o].length}</span></div>${who(o)}<span class="chip"><b>${S.mon}</b>月目／${S.months}か月</span>`;
+ $('#o').innerHTML=`<div class="av c${o}">${nm(o)[0]}<span class="cnt">${S.hands[o].length}</span></div>${who(o)}<div class="ohd">${'<div class="bk hb"></div>'.repeat(S.hands[o].length)}</div><span class="chip"><b>${S.mon}</b>月目／${S.months}か月</span>`;
  $('#mine').className=me?'on':'';
  $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div>${who(ME)}`;
  for(const[el,p]of[[$('#oc'),o],[$('#mc'),ME]]){el.innerHTML=caps(p);fitCaps(el,S.caps[p].length)}
