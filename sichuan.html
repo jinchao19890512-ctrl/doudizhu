@@ -71,7 +71,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
    <div class="oh" id="h1"></div><div class="oh" id="h2"></div><div class="oh" id="h3"></div>
    <div class="bb" id="b0" hidden></div><div class="bb" id="b1" hidden></div><div class="bb" id="b2" hidden></div><div class="bb" id="b3" hidden></div>
   </div>
-  <div id="side"><div id="ms"></div><div id="bs"></div><button id="auxb" aria-label="補助の切り替え">補助</button><div id="aux"><button id="auxc" aria-label="補助を畳む">◀</button><button data-x="hu" title="和了れる牌が来たら自動で和了る"><b>和</b><span>自動和了</span></button><button data-x="nc" title="ポン・カンを聞かずに見送る"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg" title="引いた牌をそのまま捨てる"><b>切</b><span>ツモ切り</span></button></div></div>
+  <div id="side"><div id="ms"></div><div id="bs"></div><button id="auxb" class="ent-hint" aria-label="補助（自動和了・鳴きなし・ツモ切り）">💡</button><div id="aux"><button id="auxc" aria-label="補助を畳む">◀</button><button data-x="hu" title="和了れる牌が来たら自動で和了る"><b>和</b><span>自動和了</span></button><button data-x="nc" title="ポン・カンを聞かずに見送る"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg" title="引いた牌をそのまま捨てる"><b>切</b><span>ツモ切り</span></button></div></div>
  </main>
  <section id="me"><div id="hand"></div></section>
  <div id="res" hidden></div>
@@ -612,8 +612,8 @@ function meldH(m){
  return`<span class="mld">${a.map((_,i)=>m.an&&(i==0||i==3)?back():tt(m.t)).join('')}</span>`;
 }
 const pos=q=>(q-ME+4)%4; // 0＝自分・1＝右（次）・2＝向かい・3＝左
-// 席の札の四角：欠く色（決まるまでは …、選び終えたら ✓）
-const queB=p=>S.que[p]>=0&&(S.phase!='que'||p==ME)?`<b class="q${S.que[p]}" title="欠く色">${SUN[S.que[p]]}</b>`:`<b>${S.phase=='swap'&&S.swp[p]||S.phase=='que'&&S.que[p]>=0?'✓':'…'}</b>`;
+// 席の札の四角：欠く色（決まるまでは出さない。✓・… は意味が通じなかった、見直し役 v56）
+const queB=p=>S.que[p]>=0&&(S.phase!='que'||p==ME)?`<b class="q${S.que[p]}" title="欠く色">${SUN[S.que[p]]}</b>`:'';
 const wonB=p=>S.won[p]?`<i class="wn">${S.won[p].how=='ts'?'ツモ':'ロン'}</i>`:'';
 // 河：6・6・残り の3段。最後に捨てた牌に印、鳴かれた・ロンされた牌は元の場所に薄く残す
 const rivH=p=>{const r=S.river[p],l=S.last&&S.last.p==p&&r[r.length-1]==S.last.id,a=r.map((x,i)=>tile(x,l&&i==r.length-1?'ls':''));for(const[i,x]of(S.tk&&S.tk[p])||[])a.splice(i,0,tile(x,'tk'));const n=a.length>18?9:6;return a.map((x,i)=>(i&&i%n==0&&i<n*3?'<i class="br"></i>':'')+x).join('')}; // 18枚を超えたら1段9枚（牌は2/3、.rv.many）。3段に収め卓からはみ出さない
@@ -658,7 +658,8 @@ function render(){if(S&&S.river&&S.river.some(x=>x.length))$('#rot').hidden=true
   const show=!!S.won[q]||S.phase=='over';
   if(r){$('#h'+r).innerHTML=show?S.hands[q].map(x=>tile(x)).join(''):back().repeat(S.hands[q].length);$('#h'+r).classList.toggle('op',show)}
   const el=$('#c'+r);el.className='cor'+(S.turn==q&&play?' on':'');
-  el.innerHTML=r?`<div class="ml">${S.melds[q].map(meldH).join('')}${S.won[q]?`<span class="mld hu">${tile(S.won[q].id)}</span>`:''}</div>`:tingH();
+  const hd=`<div class="hd"><div class="av c${q}">${nm(q)[0]}</div><div class="who"><span class="nm">${nm(q)}</span><span class="sc">${S.score[q]}</span></div></div>`,ml=`<div class="ml">${S.melds[q].map(meldH).join('')}${S.won[q]?`<span class="mld hu">${tile(S.won[q].id)}</span>`:''}</div>`; // 名札：四隅に丸い顔＋名前＋点（日本麻雀 13f0c9a と同じ）
+  el.innerHTML=r?(r==1?ml+hd:hd+ml):tingH()+hd;
  }
  {const a=`<div class="rd">血戦到底</div><small>${S.phase=='swap'?'交換：'+DIR[S.dir]+'へ':'アガリ '+S.won.filter(x=>x).length+'人'}</small>`;$('#info').innerHTML=a;$('#mid').innerHTML=a+`<small>残り ${S.wall.length}枚</small>`} // 残り枚数は真ん中だけ（左上と二重だった）
  $('#ms').innerHTML=msgTxt();
@@ -885,7 +886,7 @@ document.addEventListener('click',e=>{ // アガリの板の外は「続ける�
  const b=r.querySelector(S.hus[seenHu]?'#rn':'#rv');if(!b)return;
  e.stopPropagation();e.preventDefault();b.click();
 },true);
-{const r=$('#rot');try{r.hidden=localStorage.getItem('sc-rot')=='1'}catch(e){}r.onclick=()=>{r.hidden=true;try{localStorage.setItem('sc-rot','1')}catch(e){}};setTimeout(()=>r.hidden=true,8000)} // 縦のとき横向きを勧める一言（押せば消え、次から出さない）
+{const r=$('#rot');try{r.hidden=localStorage.getItem('sc-rot')=='1'}catch(e){}r.onclick=()=>{r.hidden=true;try{localStorage.setItem('sc-rot','1')}catch(e){}};setTimeout(()=>r.hidden=true,8000);$('#dlb').addEventListener('close',()=>r.hidden=true)} // 縦のとき横向きを勧める一言（押せば消え、次から出さない）
 
 // ルール：役の一覧（牌の絵つき）
 const H=s=>s.split(' ').map(g=>{const su0=TF.indexOf({m:'Man',p:'Pin',s:'Sou'}[g.slice(-1)]);return`<span class="g">${[...g.slice(0,-1)].map(d=>tt(su0*9+ +d-1)).join('')}</span>`}).join('');
