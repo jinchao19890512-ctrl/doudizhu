@@ -59,7 +59,7 @@ body.ent-peek #res{display:none!important}#res>.btns{position:sticky;bottom:0;z-
 /* ── 共通部品（12-16 指示役「どの幅でも折り返す・縮む・はみ出さない」）。8ゲームの板（dialog）はこの決まりに従う ──
    板：画面の幅に収め、横にはみ出さない。押す所：44px 以上。選択の行：名前の行の下に、ボタンを折り返して並べる。
    点検は test/ui-check.mjs（375×667・390×844・667×375・844×390 で はみ出し・重なり・44px未満 が0件） */
-dialog{max-width:calc(100vw - 16px);box-sizing:border-box;overflow-x:hidden}
+dialog{max-width:calc(100vw - 16px);max-height:calc(100vh - 16px)!important;max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;box-sizing:border-box;overflow-x:hidden;overflow-y:auto!important;overscroll-behavior:contain} /* 高さも画面に収めて中を巻く（WebKit 390×844 で閉じるが切れていた） */
 dialog button,dialog select,dialog summary{min-height:44px!important}dialog button{min-width:44px!important} /* 押す所の最小はゲーム側の指定より強い（共通の決まり） */
 dialog :is(.lvrow,.lvr,.lr){display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 dialog :is(.lvrow,.lr)>b,dialog .lvr>span{flex:1 1 100%!important;width:auto!important}
@@ -219,7 +219,7 @@ window.HUB=Object.assign(window.HUB||{},{why(t){if(!whyE){whyE=mk('div','ent-why
  whyE.textContent=t;whyE.classList.add('on');clearTimeout(whyT);whyT=setTimeout(()=>whyE.classList.remove('on'),1400);return false}});
 document.head.appendChild(mk('style','',`.ent-head{display:flex;gap:6px;margin:-4px 0 4px}.ent-head button{flex:1;min-height:44px;padding:0 6px;background:#eef3f8;color:#1f5f9a;box-shadow:none;border:0;border-radius:22px;font-size:14px;white-space:nowrap}
 .ent-head button:first-child{flex:1.3}
-.ent-why{position:fixed;left:50%;bottom:calc(30% + env(safe-area-inset-bottom));transform:translate(-50%,8px);opacity:0;pointer-events:none;z-index:60;background:rgba(20,30,45,.9);color:#fff;border-radius:18px;padding:8px 16px;font-size:15px;font-weight:700;transition:opacity .15s,transform .15s;white-space:nowrap}
+.ent-why{position:fixed;left:50%;bottom:calc(30% + env(safe-area-inset-bottom));transform:translate(-50%,8px);opacity:0;pointer-events:none;z-index:60;background:rgba(20,30,45,.9);color:#fff;border-radius:18px;padding:8px 16px;font-size:15px;font-weight:700;transition:opacity .15s,transform .15s;white-space:normal;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;text-align:center}
 .ent-why.on{opacity:1;transform:translate(-50%,0)}`));
 // 結果の板：やめてトップへ
 const res=document.getElementById('res');

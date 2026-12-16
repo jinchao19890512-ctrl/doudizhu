@@ -1,11 +1,13 @@
 // 画面の使い方の自動点検（8ゲーム×4つの大きさ）。はみ出し・重なり・44px 未満の押す所を数える。0件でないと公開しない（12-16 指示役）
 // 使い方：Chrome を --headless=new --remote-debugging-port=9351 で開き、python test/serve.py 8798 . でリポジトリの直下を配信して
 //   node test/ui-check.mjs [配信の URL（既定 http://127.0.0.1:8798）] [ゲーム名…]
+//   Safari の描画で測るときは --webkit（Playwright の WebKit。Chrome は要らない。playwright は %LOCALAPPDATA%\minna-pw に npm i -D playwright、別の場所なら PW=そのフォルダ）
 // 本番の Firebase には書かない（test/fake-firebase.js を先に入れる）。確かめの窓は自動で「はい」
 // 見る画面：入口の板／対局中／≡ の中／CPU の強さの板／ルール／成績。結果の板は対局を進める必要があるので別（auto.js）
 import fs from 'fs';
 const BASE = process.argv[2] && process.argv[2].startsWith('http') ? process.argv[2] : 'http://127.0.0.1:8798';
-const GAMES = process.argv.slice(2).filter(a => !a.startsWith('http'));
+const WK = process.argv.includes('--webkit');
+const GAMES = process.argv.slice(2).filter(a => !a.startsWith('http') && !a.startsWith('--'));
 const ALL = ['ddz', 'daifugo', 'poker', 'hanafuda', 'matgo', 'riichi', 'sichuan', 'blackjack'];
 const SIZES = [[375, 667], [390, 844], [667, 375], [844, 390], [932, 430]];
 const PRE = fs.readFileSync(new URL('./fake-firebase.js', import.meta.url), 'utf8') + ';window.confirm=()=>true;window.alert=()=>{};';
@@ -35,6 +37,16 @@ const MEASURE = `(()=>{
  return out})()`;
 
 const sl = ms => new Promise(r => setTimeout(r, ms));
+async function tabWebkit() { // 中身は tab() と同じ呼び方（call は大きさと移動だけ）
+  const { createRequire } = await import('module'); const req = createRequire((process.env.PW || (process.env.LOCALAPPDATA + '/minna-pw')).replace(/[\/]?$/, '/') + 'x.js');
+  const { webkit } = req('playwright'); const br = await webkit.launch();
+  const cx = await br.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
+  await cx.addInitScript(PRE + ';window.AudioContext=window.AudioContext||window.webkitAudioContext||function(){return{state:"running",resume(){return Promise.resolve()},createGain(){return{gain:{value:0,setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){}}},createOscillator(){return{frequency:{value:0,setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},start(){},stop(){}}},currentTime:0,destination:{}}};'); // Windows の WebKit には AudioContext が無い（hub-automate）
+  const pg = await cx.newPage(); pg.on('dialog', d => d.accept().catch(() => {})); pg.setDefaultTimeout(30000);
+  const call = async (m, p) => { if (m == 'Emulation.setDeviceMetricsOverride') await pg.setViewportSize({ width: p.width, height: p.height }); else if (m == 'Page.navigate') await pg.goto(p.url, { waitUntil: 'commit' }).catch(() => {}); return {} };
+  const ev = e => Promise.race([pg.evaluate(e).catch(x => ({ err: String(x.message || x).slice(0, 120) })), sl(30000).then(() => ({ err: '30秒で返らない（ページが止まった）' }))]);
+  return { call, ev, close: () => br.close() };
+}
 async function tab() {
   const t = await (await fetch('http://127.0.0.1:9351/json/new?about:blank', { method: 'PUT' })).json();
   const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
@@ -47,7 +59,7 @@ async function tab() {
   const ev = async e => { const r = await call('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true }); if (r.result?.exceptionDetails) return { err: (r.result.exceptionDetails.exception?.description || r.result.exceptionDetails.text || '').slice(0, 120) }; return r.result?.result?.value };
   return { t, call, ev, close: () => fetch('http://127.0.0.1:9351/json/close/' + t.id) };
 }
-const T = await tab(); let total = 0; const rows = [], seen = {}; // seen：場面ごとに測れた大きさの数（開けなかった場面は0のまま・「開けない」行が出る）
+const T = WK ? await tabWebkit() : await tab(); let total = 0; const rows = [], seen = {}; // seen：場面ごとに測れた大きさの数（開けなかった場面は0のまま・「開けない」行が出る）
 for (const g of (GAMES.length ? GAMES : ALL)) for (const [w, h] of SIZES) {
   await T.call('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true });
   await T.call('Page.navigate', { url: `${BASE}/${g}.html` }); await sl(1800);
