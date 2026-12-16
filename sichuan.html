@@ -203,6 +203,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
 </dialog>
 
 <script src="net.js"></script>
+<script src="sound.js"></script>
 <script src="mimic.js"></script>
 <script src="rank.js"></script>
 <script>
@@ -697,7 +698,14 @@ function evTxt(){
  if(e.k=='ron')return`${e.p.map(nm).join('と')}：${fr?fr.slice(0,-1)+(e.kk?'（加カン）':'')+'で':''}ロン！`;
  return'';
 }
+// 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
+let SK=null;function sfx(){const o=SK,my=S.turn==ME&&S.st=='act'||S.st=='claim'&&S.cl&&S.cl.op[ME]&&S.cl.an[ME]==null,k=SK={id:S.id,rv:S.river.reduce((a,r)=>a+r.length,0),w:S.wall.length,ev:S.ev&&/^(pon|kan|ankan|kakan|ron|ts)$/.test(S.ev.k)?S.ev.k+S.ev.p:'',ph:S.phase,my:!!my};if(!o)return;
+ if(k.id!=o.id)return SND.play('deal');
+ if(k.ph=='over'&&o.ph!='over')return S.d[ME]&&SND.play(S.d[ME]>0?'win':'lose');
+ if(k.ev&&k.ev!=o.ev)SND.play('yaku');else if(k.rv>o.rv)SND.play('play');else if(k.w<o.w&&S.turn==ME)SND.play('draw');
+ if(k.my&&!o.my)setTimeout(()=>SND.play('turn'),250)}
 function render(){
+ sfx();
  {const v=[0,1,2,3].filter(p=>p!=ME&&!human(p)).map(p=>lvNm(S.lvs[p]));$('#lvb').textContent='CPU：'+(v.length&&v.every(x=>x==v[0])?v[0]:v.length?'席ごと':'なし')}
  $('#top h1').textContent=ON?'卓'+ON.t:'四川麻雀';$('#rst').hidden=!!ON;$('#reset').hidden=!!ON;
  for(const i of[1,2,3]){const p=(ME+i)%4,el=$('#o'+i);el.className='seat'+(S.turn==p&&S.phase=='play'?' on':'');el.innerHTML=seatH(p)}
