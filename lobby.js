@@ -115,9 +115,10 @@ const on=mk('section','ent-on');onH.textContent='オンライン対戦';
 // 手本（快速开始）：「オンラインで遊ぶ」1つ。待っている人がいる卓 → 空いている卓 → 途中で入れる卓の順に選ぶ。卓の番号は見せない（12-16 本人）
 const onb=mk('button','go ent-go ent-onb','オンラインで遊ぶ');onb.type='button';
 // 人数を選ぶゲーム（日本麻雀の [data-pn].sel）は、その人数の卓だけから選ぶ。卓の人数は空席なら data-n、座っていれば名前の数
+const occ=b=>{const t=((b.querySelector('span')||{}).textContent||'').trim();return !!t&&!/^(空席|接続|この版)/.test(t)}; // 人が座って遊んでいる卓（BJ・ポーカーは空きがあれば途中から座れる。BJ は座っていても data-n を付ける）
 const seatsOf=b=>+b.dataset.n||((b.querySelector('span')||b).textContent.split('・').length);
 onb.onclick=()=>{const pe=document.querySelector('[data-pn].sel'),pn=pe?+pe.dataset.pn:0,bs=[...tbs.querySelectorAll('[data-t]')].filter(b=>!b.disabled&&(!pn||seatsOf(b)==pn)),wt=b=>WN[b.dataset.t]||0;
- const b=bs.filter(b=>b.dataset.n&&wt(b)).sort((x,y)=>wt(y)-wt(x))[0]||bs.find(b=>b.dataset.n)||bs[0];
+ const b=bs.filter(b=>b.dataset.n&&!occ(b)&&wt(b)).sort((x,y)=>wt(y)-wt(x))[0]||(/blackjack|poker/.test(location.pathname)&&bs.find(occ))||bs.find(b=>b.dataset.n)||bs[0]; // 待っている人の卓 → 人が遊んでいる途中で入れる卓（押せる＝空きがある）→ 空いている卓（指示役 12-17）
  if(!b)return HUB.why('いま入れる卓がありません。少し待ってからもう一度押してください');b.click()};
 on.append(onH,onP,onb,tbs);
 const me=mk('details','ent-me','<summary>名前・テーマ</summary>');me.append(nmr,skH,skr);
@@ -180,7 +181,7 @@ async function wait(t,n){
 tbs.addEventListener('click',e=>{
  const b=e.target.closest('[data-t]');if(!b||pass)return;if(b===rj){rj=null;return}
  if(!wDone){e.stopPropagation();e.preventDefault();return HUB.why('準備中です。少し待ってからもう一度押してください')} // 待ち合わせが使えるか分かる前に押すと、待たずに CPU と始まっていた（hub-rank）
- if(!wOK||!b.dataset.n)return; // 人がいる卓・待ち合わせのルールが無い版は、今までどおりすぐ座る
+ if(!wOK||!b.dataset.n||occ(b))return; /* 人が遊んでいる卓は待たずにそのまま座る（BJ：待ち合わせになって座れなかった） */ // 人がいる卓・待ち合わせのルールが無い版は、今までどおりすぐ座る
  e.stopPropagation();e.preventDefault();
  wait(+b.dataset.t,+b.dataset.n).catch(()=>{quit();N0('この版では待ち合わせが使えないため、CPU と始めます');realJoin(+b.dataset.t)});
 },true);
