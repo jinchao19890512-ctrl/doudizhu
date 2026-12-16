@@ -28,7 +28,9 @@
 .qs button.rec{box-shadow:0 0 0 3px #ffd34d,0 3px 0 #0007}
 #ms p{margin:0;text-align:center}#ms small{display:block;font-size:12px;opacity:.85}
 #tip{position:absolute;left:50%;bottom:calc(var(--ht)*1.4 + 70px);transform:translateX(-50%);z-index:6;max-width:90%;padding:8px 14px;border-radius:12px;background:#000d;color:#fff;font-size:14px;font-weight:700;text-align:center;pointer-events:none}#tip[hidden]{display:none}
-#hand .myml{order:1}#mid .rd,#info .rd{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px} /* 押すと血戦到底の1行の説明 */.ent-rot{display:none!important} /* 入口の黄色い帯（横向きの勧め）は出さない（指示役 12-17） */#hand .hb{flex-basis:100%;height:0}
+#hand .myml{order:1}#mid .rd,#info .rd{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px} /* 押すと血戦到底の1行の説明 */.ent-rot{display:none!important}
+body.land #res table:not(.tot4) tbody{grid-template-columns:1fr 1fr} /* 四川の明細は「花猪：ハナ → ケン」のように長く、3列（mahjong.css 63d0e3b、日本麻雀の役向け）だと折れて 844 で 421/374 にはみ出した。2列に戻す */
+body.land #res td:last-child{white-space:nowrap}body.land #res tr:has(+tr.hh){grid-column:1/-1}body.land #res td{font-size:13px} /* 667×375：点が「4/点」と折れ、アガリの行が半分の幅で2行になっていた */ /* 入口の黄色い帯（横向きの勧め）は出さない（指示役 12-17） */#hand .hb{flex-basis:100%;height:0}
 #res .yk{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;margin:2px 0 6px;--w:20px}#res .yk .gap{width:6px}#res tr.hh td{border-top:0;padding-top:0}#res tr.hh .yk{justify-content:flex-start;--w:16px;margin:0 0 4px} /* 終局の板：アガった人ごとの手牌（見直し役：文字だけで上がった牌が無い） */
 #res td.n{white-space:nowrap}
 #res .btns button{min-height:44px}body #res button.ent-top{min-height:44px}
