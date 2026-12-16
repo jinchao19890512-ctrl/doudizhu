@@ -692,7 +692,7 @@ function msgTxt(){
  else if(S.phase=='swap'){if(S.swp[ME])m='ほかの人を待っています…';else{m=`同じ色の3枚を${DIR[S.dir]}に渡します`;s='おすすめが浮いています。変えるなら牌をタップ'}}
  else if(S.phase=='que'){if(S.que[ME]>=0)m='ほかの人を待っています…';else{m='欠く色を選んでください';s=(ev?ev+'。':'')+'その色を全部捨てるまでアガれません。おすすめの色が光っています'}}
  else if(S.st=='claim'&&S.cl.op[ME]&&S.cl.an[ME]==null){m=`${nm(S.cl.from)}の <b>${tname(S.cl.id>>2)}</b>`;s=S.cl.op[ME].includes('hu')?'ロンできます（アガリ）':S.cl.op[ME].includes('kan')?'鳴きますか？（四川はチーがありません）':'ポンできます（鳴かないならスキップ）'}
- else if(S.turn==ME&&S.st=='act'){m=S.pon?'捨てる牌を選んでください':'あなたの番です';s=(sel.length==1?'もう一度タップで捨てます':'捨てる牌をタップ')+(hasQ(cnt27(S.hands[ME]),S.que[ME])?'。赤い線の牌（欠く色）から捨てましょう':'')}
+ else if(S.turn==ME&&S.st=='act'){m=S.pon?'捨てる牌を選んでください':'あなたの番です';s=hasQ(cnt27(S.hands[ME]),S.que[ME])?'赤い線（欠く色）から捨てる':sel.length==1?'もう一度タップで捨てます':'捨てる牌をタップ'}
  else if(S.won[ME])m='アガったので見ています';
  else if(S.turn>=0)m=`${nm(S.turn)}の番です`;
  return`<p>${m}<small>${s}</small></p>`;
@@ -717,9 +717,10 @@ function tingH(){
 function drawHand(){
  const el=$('#hand'),q=S.que[ME],my=S.phase=='play'&&S.st=='act'&&S.turn==ME&&!S.won[ME];
  let h=S.hands[ME].slice();
- const dr=S.won[ME]?S.won[ME].id:my&&S.drawn!=null&&h.includes(S.drawn)?S.drawn:null; // アガリ牌・ツモ牌は右に離す
+ let dr=S.won[ME]?S.won[ME].id:my&&S.drawn!=null&&h.includes(S.drawn)?S.drawn:null; // アガリ牌・ツモ牌は右に離す
  if(dr!=null)h.splice(h.indexOf(dr),1);
  h.sort((a,b)=>((su(a>>2)==q)-(su(b>>2)==q))||a-b); // 欠く色は右端に
+ if(dr==null&&my&&h.length%3==2)dr=h.pop(); // 親の最初の手番（ツモ牌が無い14枚）も、最後の1枚を離す（日本麻雀と同じ）
  const tp=my?new Set(S.hands[ME].map(x=>x>>2).filter(k=>{const c=cnt27(S.hands[ME]);c[k]--;return waits(c,S.melds[ME].length,q).length})):new Set(); // 切るとテンパイになる牌を明るく（日本麻雀と同じ）
  const cls=x=>(sel.includes(x)?'up ':'')+(q>=0&&su(x>>2)==q?'qe ':'')+(S.phase=='que'&&S.got[ME].includes(x)||S.won[ME]&&x==S.won[ME].id?'gt ':'')+(tp.has(x>>2)?'tp ':'');
  el.innerHTML=(S.melds[ME].length?`<span class="myml">${S.melds[ME].map(meldH).join('')}</span>`:'')+h.map(x=>tile(x,cls(x))).join('')+(dr!=null?tile(dr,cls(dr)+'nw'):''); // 鳴きは DOM の先頭・見た目は右端（#hand の最後の子をいつも牌にする）
@@ -825,7 +826,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rst'){HUB.ask('この局をやめて、最初から配り直しますか？（この局の点の受け渡しは取り消しません）','配り直す','続ける').then(ok=>ok&&next());return}
  if(b.id=='lbc'){saveName();$('#dlb').close();render();return sched()}
  if(b.id=='home')return location.href='./';
- if(b.id=='solo'){const go1=()=>{saveName();$('#dlb').close();leave();deal();go()};if((run||ON)&&S.phase!='over')HUB.ask(ON?'卓を離れて、1人で最初から配り直しますか？':'この局をやめて、最初から配り直しますか？（この局の点の受け渡しは取り消しません）','最初から','やめる').then(ok=>ok&&go1());else go1();return}
+ if(b.id=='solo'){const go1=()=>{saveName();$('#dlb').close();leave();deal();go()};if((run||ON)&&S.phase!='over')HUB.ask(ON?'卓を離れて、1人で最初から配り直しますか？':'この局をやめて、最初から配り直しますか？（この局の点の受け渡しは取り消しません）','配り直す','このまま続ける').then(ok=>ok&&go1());else go1();return}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rn'&&S.hus[seenHu]){seenHu++;if(!ON)save();render();return sched()}
  if(b.id=='rv'){hideRes=1;return render()}
