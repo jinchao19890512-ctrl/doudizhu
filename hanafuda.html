@@ -602,7 +602,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rst'){if(confirm('この勝負をやめて、最初から始めますか？')){newSeries();go()}return}
  if(b.id=='lbc'){saveName();$('#dlb').close();render();return sched()}
  if(b.id=='home')return location.href='./';
- if(b.id=='solo'){saveName();$('#dlb').close();leave();newSeries();return go()}
+ if(b.id=='solo'){if(!$('#lbcr').hidden&&!confirm('今の対局をやめて、最初から1人で対局しますか？'))return;saveName();$('#dlb').close();leave();newSeries();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rn')return nextMonth();
