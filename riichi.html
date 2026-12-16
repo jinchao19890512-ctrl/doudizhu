@@ -40,6 +40,7 @@
 #l1{transform:rotate(-90deg)}#l2{transform:rotate(180deg)}#l3{transform:rotate(90deg)}
 .sl b{display:grid;place-items:center;width:calc(var(--t)*.85);height:calc(var(--t)*.85);border-radius:4px;background:#fff2;color:#fff}
 .sl.oy b{background:#d9661f}
+.sl .pl{font-style:normal;font-weight:900;color:#fff;background:#2554b8;border-radius:6px;padding:0 .4em;font-size:calc(var(--t)*.6)}.sl .pl.p1{background:linear-gradient(#ffd34d,#f5a400);color:#5a3500}.sl.fin b{display:none} /* 雀魂の終局：各席に順位・名前・持ち点（実況 3:13:00） */
 .sl span{color:#ffe27a}
 .sl em{font-style:normal;font-size:calc(var(--t)*.45);font-weight:700;color:#fff;max-width:calc(var(--t)*2.2);overflow:hidden;text-overflow:ellipsis}
 .sl i.st{display:block;width:calc(var(--t)*1.1);height:calc(var(--t)*.22);background:radial-gradient(circle,#c8321a 0 30%,#fff 34%);border-radius:3px;padding:0} /* リーチ棒 */
@@ -92,6 +93,7 @@ body.land #b0{top:calc(var(--t)*7.9)}body.land #b2{top:calc(var(--t)*4.9)}body.l
 #res .rdr{display:flex;justify-content:center;align-items:center;gap:2px;font-size:12px;margin-bottom:4px;--w:18px}
 #res .rdr span{margin:0 4px 0 8px}
 #res td small{font-weight:500;opacity:.75}
+#res .why{margin:2px 0 4px;font-weight:700;font-size:15px;color:#3a2a10}#res .myd{margin:0 0 6px;font-size:15px}#res .myd b{font-size:20px}
 #res .plus{color:#d9661f}#res .minus{color:#2554b8} /* 四川と同じ：増えたら橙・減ったら青 */
 /* 遊び方の役の一覧 */
 .yk{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;border-bottom:1px solid #0000000f;padding:6px 0}
@@ -252,7 +254,7 @@ body.land #bs{gap:6px}body.land #bs button{min-width:0;padding-left:10px;padding
  <div class="btns"><button class="sub" id="home">← ほかのゲーム</button><button class="sub" id="solo">1人で対局（CPU戦）</button></div>
  <div class="btns"><button class="sub" id="rank" onclick="window.RANK&amp;&amp;RANK.show(localStorage.getItem('riichi-n')=='3'?'riichi3':'riichi')">成績・ランキング</button></div>
  <h3>オンライン対戦：卓を選ぶ</h3>
- <p>卓1・卓2は4人打ち、卓3・卓4は3人打ちです。空席に着くと、その席のCPUと交代します（途中からなら手牌を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
+ <p>オンラインは、選んだ人数（4人打ち・3人打ち）の卓に入ります。空席に着くと、その席のCPUと交代します（途中からなら手牌を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs tbs" id="tbs"></div>
 </dialog>
 <script src="net.js"></script>
@@ -882,8 +884,8 @@ function render(){
   const lastI=S.last&&S.last.p==q&&ri.length&&ri[ri.length-1].id==S.last.id&&!ri[ri.length-1].c&&!S.ck?ri.length-1:-1; // 最後の捨て牌は次の打牌まで光らせる（加槓・北・鳴かれた牌は除く）
   $('#r'+r).innerHTML=ri.map((e,i)=>(i==6||i==12?'<i class="br"></i>':'')+tile(e.id,(e.c?'cl ':'')+(i==lastI?'ls':''),e.r)).join('');
   const w=(q-S.oya+S.n)%S.n;
-  $('#l'+r).className='sl'+(w==0?' oy':'')+(S.turn==q&&live?' tn':'');
-  $('#l'+r).innerHTML=`<b>${WN[w]}</b><em>${nm(q)}</em><span>${S.score[q]}</span>${S.riichi[q]?'<i class="st" title="リーチ"></i>':''}`;
+  $('#l'+r).className='sl'+(w==0?' oy':'')+(S.turn==q&&live?' tn':'')+(S.phase=='end'?' fin':'');
+  $('#l'+r).innerHTML=`<b>${WN[w]}</b><em>${nm(q)}</em><span>${S.score[q]}</span>${S.riichi[q]?'<i class="st" title="リーチ"></i>':''}${S.phase=='end'&&S.fin?`<i class="pl p${S.fin.rank.indexOf(q)+1}">${S.fin.rank.indexOf(q)+1}位</i>`:''}`;
   $('#b'+r).hidden=!(S.shout&&S.shout.p==q);if(S.shout&&S.shout.p==q)$('#b'+r).textContent=S.shout.txt;
   const sh='';
   const ml=`<div class="ml">${meldsHTML(q)}${kitaHTML(q)}</div>`;
@@ -942,12 +944,12 @@ function drawMsg(){
   if(hideRes)b=`<button class="go" id="rsh">結果を見る</button>`;
  }else if(ask){
   const t=S.last.id;
-  m=`${nm(S.last.p)}の <b>${TNM(kd(t))}</b>`;s=ask.some(a=>a.t=='ron')?(S.ck==1?'槍槓でロンできます（アガリ）':S.ck==2?'抜いた北でロンできます（アガリ）':'ロンできます（アガリ）'):'鳴きますか？';
+  m=`${nm(S.last.p)}の <b>${TNM(kd(t))}</b>`;s=ask.some(a=>a.t=='ron')?(S.ck==1?'槍槓でロンできます（アガリ）':S.ck==2?'抜いた北でロンできます（アガリ）':'ロンできます（アガリ）'):[...new Set(ask.map(a=>({pon:'ポン',chi:'チー',kan:'カン'})[a.t]))].join('・')+'できます（鳴かないならスキップ）'; // 四川と同じく、できることを下の行に
   const B=[];
   for(const[i,a]of ask.entries()){
    if(a.t=='ron')B.push(`<button class="go" data-a="${i}">ロン</button>`);
-   if(a.t=='pon')B.push(`<button data-a="${i}">ポン</button>`);
-   if(a.t=='kan')B.push(`<button data-a="${i}">カン</button>`);
+   if(a.t=='pon')B.push(`<button data-a="${i}" class="cp">ポン ${tile(t)}</button>`); // 四川と同じく牌の絵つき
+   if(a.t=='kan')B.push(`<button data-a="${i}" class="cp">カン ${tile(t)}</button>`);
    if(a.t=='chi')B.push(`<button data-a="${i}" class="cp">チー ${a.u.map(x=>tile(x)).join('')}</button>`);
   }
   B.push(`<button class="bl" data-a="-1">スキップ</button>`);b=B.join('');
@@ -982,21 +984,22 @@ function nextTxt(){
 function drawRes(){
  const el=$('#res');
  const R=S.phase=='end'?S.fin:S.phase=='over'?S.res:null;
- if(S.phase=='end'&&S.fin)window.RANK&&RANK.done(S.n==3?'riichi3':'riichi',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),place:S.fin.rank.indexOf(ME)+1,win:S.fin.rank[0]==ME,p:S.fin.score[ME]-(S.n==3?35000:25000),id:S.fin.k},S);else // 成績は半荘（東風戦）の終わりに1回、順位で（本人「麻雀は半荘で1戦、順位で」） if(S.phase=='turn'||S.phase=='call') window.RANK&&RANK.live(S.n==3?'riichi3':'riichi',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。1局、勝ち＝和了（ダブロンの2人目も）。三麻は別に数える
+ if(S.phase=='end'&&S.fin)window.RANK&&RANK.done(S.n==3?'riichi3':'riichi',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),place:S.fin.rank.indexOf(ME)+1,win:S.fin.rank[0]==ME,p:S.fin.score[ME]-(S.n==3?35000:25000),id:S.fin.k},S); // 成績は半荘（東風戦）の終わりに1回、順位で（本人「麻雀は半荘で1戦、順位で」）
+ else if(S.phase=='turn'||S.phase=='call') window.RANK&&RANK.live(S.n==3?'riichi3':'riichi',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）：局の間は live（途中でやめたら抜け）、終局で done
  if(!R||hideRes){el.hidden=true;return}
  el.hidden=false;if(el.dataset.k==R.k)return;el.dataset.k=R.k;
  const pl=d=>[...Array(S.n).keys()].map(q=>`<tr><td>${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}</td><td class="${d[q]>0?'plus':d[q]<0?'minus':''}">${sgn(d[q])}</td></tr>`).join('');
- let h='',btn='次の局へ';
+ let h='',btn='次の局';const myd=d=>`<p class="myd">あなた <b class="${d>0?'plus':d<0?'minus':''}">${sgn(d)}点</b></p>`; // 共通の結果の板：見出し＋理由1行＋点＋ボタン
  if(S.phase=='end'){
   const r=R.rank.indexOf(ME)+1;
   h=`<h2 class="${r==1?'win':'lose'}">終局（${r}位）</h2><p class="sub">${S.len==1?'東風戦':'半荘戦'}が終わりました</p><table>${R.rank.map((q,i)=>`<tr><td>${i+1}位　${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}</td><td>${R.score[q]}　<small class="${R.score[q]>(S.n==3?35000:25000)?'plus':R.score[q]<(S.n==3?35000:25000)?'minus':''}">${sgn(R.score[q]-(S.n==3?35000:25000))}</small></td></tr>`).join('')}</table>`; // 雀魂の終局の表：順位・名前・点数・増減（実況 YT JQp0Nbz7uAc 3:13:09）
   btn='もう一度';
  }else if(R.t=='ryuu'){
   const why=R.abort?`途中流局（${R.abort}）。点は動かず、`:R.ng&&R.ng.length?`流し満貫：${R.ng.map(nm).join('・')}（満貫ツモと同じ点）。`:'';
-  h=`<h2>${R.abort?'途中流局':'流局'}</h2><p class="sub">${why}${nextTxt()}</p><table>${[...Array(S.n).keys()].map(q=>`<tr><td>${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}${R.abort?'':'　'+(R.ten[q]?'テンパイ':'ノーテン')}</td><td class="${R.d[q]>0?'plus':R.d[q]<0?'minus':''}">${sgn(R.d[q])}</td></tr>`).join('')}</table>`;
+  h=`<h2>${R.abort?'途中流局':'流局'}</h2><p class="why">${R.abort?`途中流局：${R.abort}`:`流局：聴牌は${[...Array(S.n).keys()].filter(q=>R.ten[q]).map(nm).join('と')||'だれもいません'}`}</p>${R.abort?'':myd(R.d[ME])}<p class="sub">${why}${nextTxt()}</p><table>${[...Array(S.n).keys()].map(q=>`<tr><td>${nm(q)}${q==ME&&nm(q)!='あなた'?'（あなた）':''}${R.abort?'':'　'+(R.ten[q]?'テンパイ':'ノーテン')}</td><td class="${R.d[q]>0?'plus':R.d[q]<0?'minus':''}">${sgn(R.d[q])}</td></tr>`).join('')}</table>`;
  }else{
   const all=[R,...(R.more||[])],me=all.some(x=>x.w==ME),tot=Z(S);for(const x of all)x.d.forEach((v,q)=>tot[q]+=v);
-  h=`<h2 class="${me?'win':'lose'}">${all.length>1?'ダブロン':R.tsumo?'ツモ':'ロン'}${me?'！':''}</h2><p class="sub">${all.map(x=>nm(x.w)).join('と')}のアガリ${R.tsumo?'':`（${nm(R.from)}から）`}。${nextTxt()}</p>`+all.map(x=>`
+  h=`<h2 class="${me?'win':'lose'}">${all.length>1?'ダブロン':R.tsumo?'ツモ':'ロン'}${me?'！':''}</h2><p class="why">${all.map(x=>`${nm(x.w)}の${x.tsumo?'ツモ':'ロン'}：${x.yaku.map(([a,b])=>/ドラ/.test(a)?a+b:a).join('・')}（${x.pts}）`).join('<br>')}</p>${myd(tot[ME])}<p class="sub">${R.tsumo?'':`${nm(R.from)}から。`}${nextTxt()}</p>`+all.map(x=>`
   ${all.length>1?`<h3>${nm(x.w)}</h3>`:''}<div class="rh">${x.hand.map(y=>tile(y)).join('')}<span class="gap"></span>${tile(x.win)}<span class="gap"></span>${x.melds.map(m=>meldHTML(m,x.w)).join('<span class="gap"></span>')}</div>
   <div class="rdr">ドラ表示${x.dora.map(y=>tile(y)).join('')}${x.ura.length?`<span>裏</span>${x.ura.map(y=>tile(y)).join('')}`:''}</div>
   <table>${x.yaku.map(([a,b])=>`<tr><td>${a}</td><td>${b=='役満'?b:b+'翻'}</td></tr>`).join('')}
