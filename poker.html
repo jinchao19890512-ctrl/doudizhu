@@ -582,6 +582,7 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 let SK=null;function sfx(){const sm=a=>(a||[]).reduce((x,y)=>x+y,0),o=SK,k=SK={h:S.hand,b:(S.board||[]).length,pt:sm(S.put),f:(S.fold||[]).filter(x=>x).length,t:S.turn,ph:S.phase,r:S.res&&S.res.k};if(!o)return;
  if(k.h!=o.h)return SND.play('deal');
  if(k.r&&k.r!=o.r){const n=S.res.net[ME];return n&&!S.fold[ME]&&SND.play(n>0?'win':'lose')}
+ if(k.h==o.h&&o.ph=='bet'&&(k.t!=o.t||k.r&&!o.r)&&o.t>=0&&S.shown[o.t]){const v={'チェック':'check','コール':'call','レイズ':'raise','ベット':'bet','オールイン':'allin','フォールド':'fold'}[S.shown[o.t].txt];if(v)SND.say(v,'en',o.t)} // 英語の短い声（12-16 本人）。動いたのは前の手番の人
  if(k.b>o.b)SND.play('draw');else if(k.pt>o.pt)SND.play('chip');else if(k.f>o.f)SND.play('pass');
  if(k.t==ME&&o.t!=ME&&k.ph=='bet')setTimeout(()=>SND.play('turn'),250)}
 function render(){

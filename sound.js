@@ -30,6 +30,7 @@ const SYN={
 const VOICE={
  ja:{pon:'ポン',chi:'チー',kan:'カン',ron:'ロン',tsumo:'ツモ',riichi:'リーチ',kakumei:'革命',kakumeigaeshi:'革命返し',yagiri:'はちぎり',supe3:'スペさん返し',shibari:'しばり',agari:'あがり',miyakoochi:'都落ち',koikoi:'こいこい',shoubu:'勝負',goko:'ごこう',shiko:'しこう',ameshiko:'あめしこう',sanko:'さんこう',inoshikacho:'いのしかちょう',akaao:'あかたん あおたん',akatan:'あかたん',aotan:'あおたん',hanami:'はなみでいっぱい',tsukimi:'つきみでいっぱい',tane:'たね',tan:'たん',kasu:'かす'},
  zh:{jiao:'叫地主',bujiao:'不叫',qiang:'抢地主',buqiang:'不抢',jiabei:'加倍',bujiabei:'不加倍',buyao:'不要',zhadan:'炸弹',wangzha:'王炸',feiji:'飞机',shunzi:'顺子',liandui:'连对',chuntian:'春天',peng:'碰',gang:'杠',hu:'胡',zimo:'自摸'},
+ en:{check:'Check',call:'Call',raise:'Raise',bet:'Bet',allin:'All in',fold:'Fold',blackjack:'Blackjack',bust:'Bust'},
  ko:{go1:'원 고',go2:'투 고',go3:'쓰리 고',go:'고',stop:'스톱',godori:'고도리',hongdan:'홍단',cheongdan:'청단',chodan:'초단',jjok:'쪽',ppeok:'뻑',ttadak:'따닥',poktan:'폭탄',heundeulgi:'흔들기',chongtong:'총통',sseul:'쓸',ppeokmeokgi:'뻑 먹기',jappeok:'자뻑'}
 },SY=window.speechSynthesis;
 const vs=l=>SY?SY.getVoices().filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(l)):[];if(SY){SY.getVoices();SY.addEventListener&&SY.addEventListener('voiceschanged',()=>SY.getVoices())}
