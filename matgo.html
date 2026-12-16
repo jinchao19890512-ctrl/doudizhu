@@ -71,7 +71,7 @@
 .bnr b{display:block;font-size:56px;line-height:1.1;color:#ffd34d;-webkit-text-stroke:2px #5a2a00;text-shadow:0 4px 10px #000a}.bnr small{display:block;font-size:16px;color:#fff;text-shadow:0 1px 4px #000}
 @keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
 #res .btns button{min-height:44px} /* 指で押せる高さ */
-#res .amt{font-size:34px;font-weight:900;text-align:center;margin:4px 0}#res details{margin:4px 0;max-height:calc(100dvh - 230px);overflow:auto}#res summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#6b4a1f} /* 신맞고と同じく、結果は勝敗と点だけ。役の内訳は「くわしく」で開く */
+#res .amt{font-size:34px;font-weight:900;text-align:center;margin:4px 0}#res details{margin:4px 0} /* 内訳は箱の中で巻かない（横で倍の行が下に隠れた）。板全体が巻き、ボタンの帯は下に貼りつく */#res summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#6b4a1f} /* 신맞고と同じく、結果は勝敗と点だけ。役の内訳は「くわしく」で開く */
 /* 横画面：左に相手と自分の取り札、右に場、下に手札 */
 @media (orientation:landscape) and (max-height:560px){
  /* 신맞고（スマホ版・横）の並びを写す：上の帯に相手の取り札、真ん中に山と場、手札の上に自分の取り札、下いっぱいに手札。右の帯（約26%）に相手・この局の倍・操作ボタン・自分 */
