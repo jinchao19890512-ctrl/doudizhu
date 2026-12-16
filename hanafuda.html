@@ -74,7 +74,7 @@ body #top button,body #top button.sm{min-height:44px}
 /* 横画面：左に相手と取った札、右に場、下いっぱいに手札 */
 @media (orientation:landscape) and (max-height:560px){
  .yk{flex-basis:auto;align-self:center}
- #top{position:absolute;top:0;right:0;padding:4px 8px 0}
+ #top{position:absolute;top:env(safe-area-inset-top,0);right:env(safe-area-inset-right,0);padding:4px 8px 0}
  #top h1{display:none}
  #table{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"o fd" "oc fd" ". fd" "mc fd" "ms ms";padding:4px 12px 0}
  #fd{padding-top:40px}
@@ -452,7 +452,7 @@ function cpu(){
 
 // ── 画面 ──
 function sizes(){
- const W=innerWidth,H=innerHeight,land=W>H&&H<=560,r=document.documentElement.style;
+ const f=$('#felt'),c=getComputedStyle(f),W=f.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight),H=f.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom),land=W>H&&H<=560,r=document.documentElement.style; // 安全域（ノッチ・ホームバー）を引いた幅で測る
  r.setProperty('--cw',Math.floor(land?Math.min(74,H*.19,(W-200)/8.6):Math.min(72,(W-22)/8,H*.1))+'px');
  r.setProperty('--pw',Math.floor(land?Math.min(26,H*.065):Math.min(30,W*.075,H*.042))+'px');
 }
@@ -652,6 +652,8 @@ function lobby(){
  if(stopLob)stopLob();
  stopLob=NET.lobby(G,(v,err)=>drawTables(v||null,err));
 }
+// 閉じられる板は、板の外（暗い所）を押しても閉じる。入口の板は対局中だけ（Esc と同じ）。こいこい・2枚選び・結果の板は dialog ではないので当たらない
+document.addEventListener('click',e=>{const d=e.target;if(d.tagName!='DIALOG'||!d.open)return;const r=d.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;if(d.id!='dlb')return d.close();if(run||ON)$('#lbc').click()});
 $('#dlb').addEventListener('cancel',e=>{if(run||ON){saveName();setTimeout(()=>{render();sched()})}else e.preventDefault()});
 $('#dlb').addEventListener('close',()=>{if(stopLob){stopLob();stopLob=null}});
 // 卓を抜けたら1人用の局に戻す（オンラインの局を1人用として続けると、相手の手札が見え、hf-st も上書きされる）
