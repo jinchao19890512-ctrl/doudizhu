@@ -51,7 +51,7 @@
 .bt{display:flex;align-items:flex-end;gap:3px}
 .cd.nw,.bk.nw{animation:dl .35s ease-out backwards}.cd.fl.nw{animation:fl .4s ease-out}
 @keyframes dl{from{transform:translateY(-90px) scale(.7);opacity:0}}@keyframes fl{from{transform:rotateY(90deg)}}
-#ms{position:absolute;left:50%;top:calc(var(--dw,50px)*1.42 + 100px);transform:translateX(-50%);width:min(250px,50%);z-index:1;flex-direction:column}
+#ms{position:absolute;left:50%;top:calc(var(--dw,50px)*1.42 + 54px + var(--bf,16px)*3.7);transform:translateX(-50%);width:min(230px,44%);z-index:1;flex-direction:column}
 /* 自分：名前・チップ・手（スプリットなら2つ）・操作 */
 #me{padding:0 8px 6px;display:flex;flex-direction:column;gap:6px;position:relative;z-index:3}
 #mrow{display:flex;align-items:flex-end;justify-content:center;gap:8px;min-height:calc(var(--mw,60px)*1.42 + 22px)}
@@ -69,7 +69,9 @@
 #bs button{flex:1 1 28%;max-width:170px;padding:0 6px}
 #bs button.ar{background:linear-gradient(#ef7a72,#c0392b);color:#fff}#bs button.ao{background:linear-gradient(#ffc24a,#e8892a);color:#3a1d00}#bs button.ab{background:linear-gradient(#7fb8ff,#2f6fd8);color:#fff}#bs button.ag{background:linear-gradient(#86dc8f,#2f9a42);color:#fff}
 #bh{position:absolute;right:10px;bottom:calc(100% + 6px);width:44px;height:44px;min-height:44px;min-width:0;max-width:44px;flex:none;border-radius:50%;padding:0;font-size:20px;z-index:4}
-#band{position:absolute;left:50%;top:calc(var(--dw,50px)*1.42 + 44px);transform:translateX(-50%);text-align:center;color:#ffffffb0;font-weight:900;font-size:12px;line-height:1.35;white-space:nowrap;pointer-events:none;border-top:2px solid #e8c25a80;border-bottom:2px solid #e8c25a80;padding:1px 8px}#band small{display:block;font-size:10px;font-weight:700}
+#band{position:absolute;left:50%;top:calc(var(--dw,50px)*1.42 + 44px);transform:translateX(-50%);text-align:center;color:#ffffffc0;font-weight:900;font-size:var(--bf,16px);line-height:1.3;white-space:nowrap;pointer-events:none;border-top:2px solid #e8c25a80;border-bottom:2px solid #e8c25a80;padding:1px 8px}#band small{display:block;font-size:calc(var(--bf,16px)*.75);font-weight:700}
+#bs.row button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:8px;min-height:56px;line-height:1.1}#bs.row .ic{font-style:normal;font-size:18px;line-height:20px;height:20px}
+.bc{--chw:calc(var(--mw,60px)*.78);display:grid;place-items:center;color:#fff;font-size:calc(var(--mw,60px)*.22);font-weight:900;font-style:normal;text-shadow:0 1px 2px #000}.bc.w{color:#123;text-shadow:none}
 #bs.row{flex-wrap:nowrap;gap:6px}#bs.row button{flex:1 1 0;min-width:0;padding:0 2px;font-size:15px}#bs.row.n5 button{font-size:13px}
 #ms button.hb{margin-top:4px;min-height:44px;padding:0 12px;font-size:13px}
 button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
@@ -97,6 +99,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
  #ctl{flex:1;max-width:520px}
  #bs button{min-height:40px}
  #band{display:none}
+ #bs.row button{min-height:44px;flex-direction:row;gap:4px}.bc{--chw:28px;font-size:11px}
  #ms{top:auto;bottom:2px;transform:translateX(-50%);width:min(440px,52%);flex-direction:row;align-items:center;justify-content:center;gap:8px}#ms small{columns:2;column-gap:12px}#ms button.hb{flex:none;margin:0} /* 案内はディーラーの下・自分の欄の上に寄せ、説明は2列（ディーラーの札に重なっていた） */
  .st .cd{--w:36px}
 }
@@ -421,6 +424,7 @@ const dly=k=>DO&&DO[k]!=null?` style="animation-delay:${DO[k]}s"`:'';
 const cardK=(id,k,x='')=>{const n=nw(k);return card(id).replace('class="cd"',`class="cd${n}${x}"${n?dly(k):''}`)};
 const card=id=>`<div class="cd"><img src="${CD}/${RC[id>>2]}${'SHCD'[id&3]}.svg" alt="${SU[id&3]}${RL[id>>2]}" draggable="false"></div>`;
 const DEN=[[1000,'k'],[500,'v'],[100,'b'],[50,'r'],[10,'w']];
+const bigChip=n=>n?`<b class="ch ${(DEN.find(([d])=>d<=n)||DEN[DEN.length-1])[1]} bc">${fmt(n)}</b>`:''; // 自分の賭けは手本と同じく札の下に大きなチップ1枚（額を中に）
 function chips(n){
  if(!n)return'';let r=n,h='';
  for(const[d,c]of DEN){const k=Math.floor(r/d);r-=k*d;if(k)h+=`<i class="cs">${`<b class="ch ${c}"></b>`.repeat(Math.min(k,5))}</i>`}
@@ -429,6 +433,7 @@ function chips(n){
 const sgn=v=>(v>0?'＋':v<0?'−':'±')+fmt(Math.abs(v));
 const ttx=(cs,sp,fin)=>{const T=tot(cs);return !sp&&isBJ(cs)?'BJ':!fin&&T.soft&&T.t<21?`${T.t-10}／${T.t}`:''+T.t};
 const RW={bj:'ブラックジャック！',win:'勝ち',lose:'負け',push:'引き分け',bust:'バースト',sur:'降りた'};
+const ICO={s:'✋',p:'<svg viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="5" width="11" height="15" rx="2" fill="#fff" stroke="#0006"/><rect x="10" y="3" width="11" height="15" rx="2" fill="#fff" stroke="#0006"/></svg>',d:'<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="10" fill="#fff"/><circle cx="12" cy="12" r="7" fill="none" stroke="#2f6fd8" stroke-width="2" stroke-dasharray="3 2"/><text x="12" y="16" font-size="10" font-weight="900" text-anchor="middle" fill="#2f6fd8">2</text></svg>',r:'⚑',h:'▼'}; // ボタンの絵（手本：手・札・チップ・矢印）
 const ACT={h:'ヒット',s:'スタンド',d:'ダブル',p:'スプリット',r:'サレンダー'};
 // ほかの席の位置（卓の中の %）。自分（下）から時計回り
 const POS={p:[null,[17,66],[17,30],[83,30],[83,66]],l:[null,[10,58],[24,40],[76,40],[90,58]]};
@@ -437,7 +442,7 @@ function hands(p,big){
  return H.map((h,k)=>{
   const cur=S.phase=='play'&&S.tp==p&&S.th==k&&H.length>1,r=R&&R.r[p][k];
   const info=`<span class="tt">${ttx(h.c,h.sp,h.done||S.phase=='over')}</span>${r?`<span class="rs ${r}">${big||r!='bj'?RW[r]:'勝ち'}</span>`:h.bust?'<span class="rs">バースト</span>':h.sur?'<span class="rs">降りた</span>':h.dbl?'<span class="rs">ダブル</span>':''}`;
-  return big?`<div class="mh${cur?' cur':''}"><div class="hd">${h.c.map((c,i)=>cardK(c,`${S.hand}-${p}-${k}-${i}`)).join('')}</div><div class="ln">${info}${chips(h.b)}</div></div>`
+  return big?`<div class="mh${cur?' cur':''}"><div class="hd">${h.c.map((c,i)=>cardK(c,`${S.hand}-${p}-${k}-${i}`)).join('')}</div><div class="ln">${info}</div>${bigChip(h.b)}</div>`
    :`<div class="hr${cur?' cur':''}"><div class="hd">${h.c.map((c,i)=>cardK(c,`${S.hand}-${p}-${k}-${i}`)).join('')}</div><div class="ln">${info}</div></div>`;
  }).join('');
 }
@@ -485,7 +490,7 @@ function render(){
   if(S.tp!=ME)sub=lastAct();
   if(S.tp==ME&&HINT&&HINT.k==hkey())sub='ヒント：'+HINT.t;
   else if(S.ins[ME]&&!S.la)sub='インシュランスは外れました（ディーラーはブラックジャックではありません）';
-  else if(S.tp==ME){const L=legal(S,ME);sub='ヒット＝もう1枚引く<br>スタンド＝ここで止める'+(L.dbl?'<br>ダブル＝2倍賭けて1枚引く':'')+(L.split?'<br>スプリット＝2つの手に分ける':'')+(L.sur?'<br>サレンダー＝半額で降りる':'')}
+  else if(S.tp==ME&&S.hand<=3){const L=legal(S,ME);sub='ヒット＝もう1枚引く<br>スタンド＝ここで止める'+(L.dbl?'<br>ダブル＝2倍賭けて1枚引く':'')+(L.split?'<br>スプリット＝2つの手に分ける':'')+(L.sur?'<br>サレンダー＝半額で降りる':'')}
  }else if(ph=='dealer'){msg='ディーラーの番です';sub=S.rev?'16 以下は引き、17 以上で止まります':lastAct()}
  else{
   const n=me?R.net[ME]:0;
@@ -499,7 +504,7 @@ function render(){
  const net=R&&me?R.net[ME]:0;
  $('#mine').className=(S.tp==ME?'on':'')+(MH.length>2?' nar':''); // 手が3つ以上なら名前をアイコンの下に置き、名前が札に隠れないようにする
  $('#mine').innerHTML=`<div class="av c${ME}">${nm1(ME)}</div><div class="who"><span class="nm">${nm(ME)}</span><span class="sc">${fmt(S.chips[ME])}</span>${net?`<b class="dl ${net>0?'plus':'minus'}">${sgn(net)}</b>`:''}</div>`;
- $('#my').innerHTML=me&&S.hands[ME].length?hands(ME,1):me&&S.bet[ME]?chips(S.bet[ME]):me&&ph=='bet'&&Math.min(BET,MAXB,S.chips[ME])>=MINB?chips(Math.min(BET,MAXB,S.chips[ME])):''; // 賭ける前も今の賭け額を席に積んで見せる
+ $('#my').innerHTML=me&&S.hands[ME].length?hands(ME,1):me&&S.bet[ME]?bigChip(S.bet[ME]):me&&ph=='bet'&&Math.min(BET,MAXB,S.chips[ME])>=MINB?bigChip(Math.min(BET,MAXB,S.chips[ME])):''; // 賭ける前も今の賭け額を席に積んで見せる
  seen0=1;drawCtl();
 }
 const hkey=()=>S.hand+'-'+S.phase+'-'+S.th+'-'+(S.hands[ME]||[]).map(x=>x.c.length).join();
@@ -521,7 +526,7 @@ function drawCtl(){
  if(ph=='play'&&S.tp==ME){
   const L=legal(S,ME);
   const bs=[['s','スタンド','ar'],L.split&&['p','スプリット','ao'],L.dbl&&['d','ダブル','ab'],L.sur&&['r','サレンダー',''],['h','ヒット','ag']].filter(Boolean); // できる操作だけ。並びと色は手本（Tripledot）：スタンド赤・スプリット橙・ダブル青・ヒット緑
-  el.innerHTML=`<div id="bs" class="row${bs.length>4?' n5':''}">${bs.map(([a,t,c])=>`<button class="${c}${hb(a)}" data-a="${a}">${t}</button>`).join('')}</div>`;
+  el.innerHTML=`<div id="bs" class="row${bs.length>4?' n5':''}">${bs.map(([a,t,c])=>`<button class="${c}${hb(a)}" data-a="${a}"><i class="ic">${ICO[a]}</i>${t}</button>`).join('')}</div>`;
   return;
  }
  el.innerHTML=`<p class="wait">${!me?'このハンドは見ています':ph=='bet'?'配るのを待っています':ph=='ins'?'ほかの人がインシュランスを決めています':ph=='play'?(S.tp<ME?'自分の番を待っています':'ほかの人の番です'):'ディーラーが引いています'}</p>`;
