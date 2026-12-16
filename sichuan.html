@@ -55,8 +55,9 @@
 #mine{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0}
 #mine .av{width:40px;height:40px;font-size:17px}
 #mine .who{padding-left:2px}
-#ting{display:flex;gap:6px;align-items:center;padding:3px 8px;border-radius:10px;background:#fff8e6;color:#5a3a10;font-size:11px;line-height:1.15}#ting[hidden]{display:none}#ting>b{font-size:18px;color:#c33}#ting span{display:flex;gap:3px;align-items:center}#ting .tl{--w:20px}
-#bs{flex:1;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.rv .tk{opacity:.4}
+#ting{display:flex;margin-left:auto;gap:6px;align-items:center;padding:3px 8px;border-radius:10px;background:#fff8e6;color:#5a3a10;font-size:11px;line-height:1.15}#ting[hidden]{display:none}#ting>b{font-size:18px;color:#c33}#ting span{display:flex;gap:3px;align-items:center}#ting .tl{--w:20px}
+#bs{flex:1 0 auto;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 #bs button{min-width:0;padding:0 12px}#bs .cp{display:flex;align-items:center;gap:4px}#bs .cp .tl{--w:22px}
 #mm{display:flex;justify-content:center}
 #mm:empty{display:none}
@@ -66,7 +67,7 @@
 #felt #top button.sm{min-height:44px;min-width:44px;border-radius:22px}
 #rot{display:none}
 #tip{position:absolute;left:50%;bottom:calc(var(--tw)*1.4 + 70px);transform:translateX(-50%);z-index:6;max-width:90%;padding:8px 14px;border-radius:12px;background:#000d;color:#fff;font-size:14px;font-weight:700;text-align:center;pointer-events:none}#tip[hidden]{display:none}
-@media (orientation:portrait){#rot:not([hidden]){display:flex;align-items:center;justify-content:center;position:fixed;left:58px;right:58px;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:4;min-height:44px;padding:0 10px;border-radius:12px;background:#000c;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;animation:in .3s ease-out}}
+@media (orientation:portrait){#rot:not([hidden]){display:flex;align-items:center;justify-content:center;position:fixed;left:58px;right:58px;top:calc(env(safe-area-inset-top,0px) + 150px);z-index:4;min-height:44px;padding:0 10px;border-radius:12px;background:#000c;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;animation:in .3s ease-out}}
 #res .yk{display:flex;flex-wrap:wrap;justify-content:center;margin:2px 0 6px}
 #res .yk .tl{--w:20px}
 #res td.n{white-space:nowrap}
@@ -367,6 +368,8 @@ function drawFor(S,p,kan){
  const id=S.wall.pop();S.hands[p].push(id);srt(S.hands[p]);
  S.turn=p;S.st='act';S.drawn=id;S.kanDraw=kan?1:0;S.pon=0;
 }
+// 鳴かれた捨て牌は河から外す（残り枚数の数えはこのまま）。画面に薄く残すため、元の並びの位置と牌を S.tk に覚える
+const takeRv=(S,f)=>{const r=S.river[f],t=(S.tk=S.tk||[[],[],[],[]])[f];t.push([r.length-1+t.length,r.pop()])};
 const nextDraw=(S,p)=>S.wall.length?drawFor(S,nxt(S,p),0):finish(S);
 function win(S,p,f,how,from,id){
  S.won[p]={o:++S.nwon,f,how,from,id};
@@ -430,7 +433,7 @@ function resolve(S){
  const cl=S.cl,t=cl.id>>2;S.st='';S.cl=null;
  const hs=[1,2,3].map(i=>(cl.from+i)%4).filter(q=>cl.an[q]=='hu');
  if(hs.length){
-  if(!cl.kk)S.river[cl.from].pop();
+  if(!cl.kk)takeRv(S,cl.from);
   for(const q of hs){
    S.lg0=S.log.length;
    S.hands[q].push(cl.id);srt(S.hands[q]);
@@ -449,7 +452,7 @@ function resolve(S){
  if(cl.kk){S.hands[cl.from].push(cl.id);srt(S.hands[cl.from]);S.hands[cl.from].splice(S.hands[cl.from].indexOf(cl.id),1);return kakanDone(S,cl.from,t)}
  const k=[0,1,2,3].find(q=>cl.an[q]=='pon'||cl.an[q]=='kan');
  if(k==null)return nextDraw(S,cl.from);
- S.river[cl.from].pop();S.afterKan=0;
+ takeRv(S,cl.from);S.afterKan=0;
  const h=S.hands[k];
  if(cl.an[k]=='pon'){
   for(let n=0;n<2;n++)h.splice(h.findIndex(x=>x>>2==t),1);
@@ -680,7 +683,7 @@ function meldH(m){
 const queB=p=>S.que[p]>=0&&(S.phase!='que'||p==ME)?`<span class="qb q${S.que[p]}">欠 ${SUN[S.que[p]]}</span>`:S.phase=='swap'?`<span class="qb">${S.swp[p]?'交換済み':p==ME?'交換を選択中':'選択中'}</span>`:S.phase=='que'?`<span class="qb">${S.que[p]>=0?'決定済み':p==ME?'欠く色を選択中':'選択中'}</span>`:'';
 const wonB=p=>S.won[p]?`<span class="wn">${S.won[p].o}番目に${S.won[p].how=='ts'?'ツモ':'ロン'}</span>`:'';
 // 最後に捨てた牌に印（次の牌が捨てられるか、鳴かれて河から消えるまで）
-const rivH=p=>{const r=S.river[p],l=S.last&&S.last.p==p&&r[r.length-1]==S.last.id;return`<div class="rv">${r.map((x,i)=>tile(x,l&&i==r.length-1?'ls':'')).join('')}</div>`};
+const rivH=p=>{const r=S.river[p],l=S.last&&S.last.p==p&&r[r.length-1]==S.last.id,a=r.map((x,i)=>tile(x,l&&i==r.length-1?'ls':''));for(const[i,x]of(S.tk&&S.tk[p])||[])a.splice(i,0,tile(x,'tk'));return`<div class="rv">${a.join('')}</div>`}; // 鳴かれた・ロンされた牌も、元の場所に薄く残す（日本麻雀と同じ）
 function seatH(p){
  const n=S.hands[p].length,show=S.won[p]||S.phase=='over';
  const w=S.won[p]?S.won[p].id:-1,hand=show?S.hands[p].filter(x=>x!=w).map(x=>tile(x)).join('')+(w>=0?'<span class="gap"></span>'+tile(w,'nw'):''):'';
@@ -690,7 +693,7 @@ function seatH(p){
 }
 function evTxt(){
  const e=S.ev;if(!e)return'';
- if(e.k=='swap')return S.dir==2?'3枚を向かいの人と交換しました（手の中で光っている牌がもらった3枚）':`3枚を${DIR[S.dir]}に渡し、${DIR[4-S.dir]}から3枚もらいました（手の中で光っている牌）`;
+ if(e.k=='swap'){const to=(ME+S.dir)%4,fr=(ME-S.dir+4)%4;return`あなた → ${nm(to)}（${DIR[S.dir]}）に3枚、${nm(fr)}（${DIR[4-S.dir]}）→ あなたに3枚（手の中で光っている牌がもらった3枚）`} // 大富豪の交換と同じく、誰が誰に何枚かを書く
  if(e.k=='start')return`${nm(e.p)}（親）から始めます`;
  if(e.k=='dis')return`${nm(e.p)}：${tname(e.id>>2)}を捨てました`;
  const fr=e.from!=null&&e.t!=null?`${nm(e.from)}の${tname(e.t)}を`:'';
@@ -764,7 +767,7 @@ function drawTing(){
  const el=$('#ting'),h=S.hands[ME];let c=null;
  if(S.phase=='play'&&!S.won[ME]){if(h.length%3==1)c=cnt27(h);else if(S.turn==ME&&sel.length==1){c=cnt27(h);c[sel[0]>>2]--}}
  const w=c?waits(c,S.melds[ME].length,S.que[ME]):[],v=seen(S,ME);
- el.innerHTML=w.length?'<b>胡</b>'+w.map(t=>{c[t]++;const f=fanOf(c,S.melds[ME]);c[t]--;return`<span>${tile(t*4)}<small>${f?f.f:0}番<br>残り${4-v[t]}</small></span>`}).join(''):'';
+ el.innerHTML=w.length?'<b>胡</b>'+w.map(t=>{c[t]++;const f=fanOf(c,S.melds[ME]);c[t]--;return`<span>${tile(t*4)}<small>${f?Math.min(32,2**(f.f-1)):0}倍<br>${4-v[t]}枚</small></span>`}).join(''):'';
  el.hidden=!w.length;
 }
 function drawHand(){
@@ -774,7 +777,7 @@ function drawHand(){
  if(dr!=null)h.splice(h.indexOf(dr),1);
  h.sort((a,b)=>((su(a>>2)==q)-(su(b>>2)==q))||a-b); // 欠く色は右端に
  const W=(el.clientWidth||innerWidth-24)-4,g=dr!=null?1.4:0;
- const two=false, // 手本（日本麻雀・欢乐麻将）どおり1列で幅いっぱい
+ const two=!land&&h.length>9, // 縦は2段で大きく（1段だと24×32pxで押しにくい。12-16 指示役：押しやすさを優先）。横は1段
  k=two?Math.ceil(h.length/2):h.length,n=two?Math.max(k,h.length-k+g):h.length+g;
  const tw=Math.floor(Math.max(20,Math.min(land?Math.min(56,innerHeight*.125):two?44:56,W/Math.max(n,land?10:7))));
  el.classList.toggle('two',two);
@@ -816,7 +819,7 @@ function drawRes(){
  ${ex.length?`<table>${ex.map(([w,f,t,a])=>`<tr><td>${WHY[w]}：${nm(f)} → ${nm(t)}</td><td>${a}点</td></tr>`).join('')}</table>`:''}
  ${dr?`<p class="sub">${[0,1,2,3].filter(p=>!S.won[p]).map(p=>nm(p)+(S.hz.includes(p)?'：花猪':S.tp[p]!=null?'：テンパイ':'：ノーテン')).join('　')}</p>`:''}
  <table>${[0,1,2,3].map(p=>`<tr><td>${nm(p)}${p==ME&&nm(p)!='あなた'?'（あなた）':''}</td><td class="${S.d[p]>0?'plus':''}" style="color:${S.d[p]>0?'#d9661f':S.d[p]<0?'#2554b8':''}">${sgn(S.d[p])}</td></tr>`).join('')}</table>
- <p class="rvl"><button id="rv" class="sm">場を見る</button></p><div class="btns"><button class="ent-top" id="rq">やめる</button><button class="go" id="rn">次の局</button></div>`;
+ ${S.nd!=null?`<p class="sub">次の局の親：${S.nd==ME?'あなた':nm(S.nd)}（${S.nd==S.dealer?'親が続きます':'親が交代します'}）</p>`:''}<p class="rvl"><button id="rv" class="sm">場を見る</button></p><div class="btns"><button class="ent-top" id="rq">やめる</button><button class="go" id="rn">次の局</button></div>`;
 }
 function deal(keep,dealer){
  S=Object.assign(newHand(keep||(ON?[0,0,0,0]:loadScore()),dealer??Math.floor(Math.random()*4),1),{v:S&&S.v||0,lvs:ON&&S&&S.lvs||loadLvs()});
@@ -889,7 +892,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rh'){seenHu++;if(!ON)save();render();return sched()}
  if(b.id=='rv'){hideRes=1;return render()}
  if(b.id=='rb'){hideRes=0;return render()}
- if(b.id=='rq'){if(confirm('この局をやめてトップへ戻りますか？'))location.href='./';return}
+ if(b.id=='rq'){if(confirm('この局をやめてトップへ戻りますか？（1人対局は途中から続けられます／オンラインは席を離れます）'))location.href='./';return}
  if(b.id=='rn'||b.id=='bn')return next();
  if(b.id=='bauto'){sel=aiSwap({...S,lvs:[3,3,3,3]},ME);return render()}
  if(b.id=='bsw'){if(okSwap(S,ME,sel))mimRec(mvKey({k:'swap',ids:sel}));if(doSwap(S,ME,sel)){sel=[];go()}return}
