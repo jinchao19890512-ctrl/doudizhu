@@ -167,7 +167,7 @@ let dlg=null,cur={g:'ddz',m:'s',lv:4},stopL=()=>{},fold=0; // fold：ゲーム�
 // 1行＝順位・名前（下に戦数と点）・勝率（大きく）。1〜3位は色の丸。長い名前は「…」で切る
 const CSS=`#rkd{padding:0;overflow-x:hidden;width:min(440px,calc(100vw - 20px));height:min(680px,calc(100dvh - 20px));max-height:calc(100dvh - 20px);color:#16222c}
 #rkd .rkh{position:sticky;top:0;z-index:1;background:#fff;padding:12px 12px 6px;border-bottom:1px solid #e3e9ef}
-@media (max-height:500px){#rkd{width:min(760px,calc(100vw - 20px))}#rkd[open]{display:grid;grid-template-columns:minmax(230px,40%) 1fr;overflow:hidden}#rkd .rkh{position:static;overflow-y:auto;border-bottom:0;border-right:1px solid #e3e9ef}#rkd .rkb{overflow-y:auto}#rkd .rkg{grid-template-columns:1fr 1fr}} /* 横画面は左に切り替え、右に表（上に積むと表が1行も見えない） */
+@media (max-height:500px){#rkd{width:min(760px,calc(100vw - 20px))}#rkd[open]{display:grid;grid-template-columns:minmax(230px,40%) 1fr;overflow:hidden}#rkd .rkh{position:static;overflow-y:auto;border-bottom:0;border-right:1px solid #e3e9ef}#rkd .rkb{overflow-y:auto}#rkd .rkg{grid-template-columns:1fr 1fr}#rkd .rkt h2{font-size:20px}} /* 横画面は左に切り替え、右に表（上に積むと表が1行も見えない） */
 #rkd .rkt{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
 #rkd .rkt h2{margin:0;font-size:24px;line-height:1.1}
 #rkd .btns{display:flex;margin-top:14px}#rkd #rkx{flex:1;background:#1f5f9a;color:#fff;box-shadow:none;border:0;border-radius:14px;min-height:44px;font-weight:800}
@@ -179,7 +179,7 @@ const CSS=`#rkd{padding:0;overflow-x:hidden;width:min(440px,calc(100vw - 20px));
 #rkd .rkg button.sel,#rkd .rkm button.sel{background:#1f5f9a;border-color:#1f5f9a;color:#fff}
 #rkd .rkm{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #c9d4de;border-radius:999px;overflow:hidden}
 #rkd .rkm button{border:0;border-radius:0}
-#rkd .rkv{grid-template-columns:repeat(4,1fr) 1.4fr}#rkd .rka{font-size:13px;padding:6px 12px}#rkd .rkt h2{min-width:0;overflow-wrap:anywhere}#rkd .pos{color:#1a7f37}#rkd .neg{color:#c0392b}#rkd li.fw{opacity:.62}#rkd li.fw.me{opacity:1}#rkd .rkc{font-size:11px;color:#5a6a78;margin:6px 0 2px 4px}
+#rkd .rkv{grid-template-columns:repeat(4,1fr) 1.4fr}#rkd .rka{font-size:13px;padding:6px 12px}#rkd .rkt h2{min-width:0;word-break:keep-all;overflow-wrap:anywhere}#rkd #rkme:empty{display:none}#rkd #rkme{margin-top:10px}#rkd .pos{color:#1a7f37}#rkd .neg{color:#c0392b}#rkd li.fw{opacity:.62}#rkd li.fw.me{opacity:1}#rkd .rkc{font-size:11px;color:#5a6a78;margin:6px 0 2px 4px}
 #rkd .mine{flex-wrap:wrap}#rkd .rkn{display:flex;gap:6px;flex:1 0 100%;max-width:100%;box-sizing:border-box}#rkd .rkn input{flex:1;min-width:0;min-height:44px;box-sizing:border-box;font-size:16px;padding:6px 8px;border:1px solid #c9d4de;border-radius:8px}#rkd .rkn button{flex:none;width:auto;min-height:44px;margin:0;padding:6px 14px;border:0;border-radius:8px;background:#1f5f9a;color:#fff;font-weight:700;box-shadow:none}
 #rkd .rkv button{padding:5px 0;font-size:13px;min-width:0}
 #rkd .rkb{padding:8px 12px 12px}#rkd .rkw{margin:2px 4px 8px;font-size:16px;font-weight:800;color:#1f5f9a}#rkd .rkn input{background:#fff;color:#16222c}
@@ -212,13 +212,14 @@ function show(game,m,lv){
   dlg.addEventListener('submit',e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim().slice(0,8);if(!okNm(v))return;
    try{localStorage.setItem('ddz-nm',v)}catch(x){}const ni=document.getElementById('nmi');if(ni)ni.value=v;show()}); // 遊ぶ前の画面の名前欄（#nmi）にも入れる
   dlg.addEventListener('close',()=>{stopL();stopL=()=>{}});
+  try{matchMedia('(max-height:500px)').addEventListener('change',()=>{if(dlg.open)show()})}catch(e){} // 縦横を変えたら自分のカードの置き場を変える
  }
  const MIN=MINg(cur.g),MO=!!MON[cur.g],U=cur.g=='poker'?'ハンド':'局';
  const tab=(k,v,lab)=>`<button type="button" class="${cur[k]==v?'sel':''}" data-${k}="${v}">${lab}</button>`;
  const tm=(m,lv,lab)=>`<button type="button" class="${cur.m==m&&(m=='o'||cur.lv==lv)?'sel':''}" data-m="${m}" data-lv="${lv}">${lab}</button>`;
- dlg.innerHTML=`<div class="rkh"><div class="rkt"><h2>${fold?GN[cur.g]+'の':''}ランキング</h2>${fold?'<button type="button" class="rka" data-all="1">ほかのゲーム</button>':''}</div>
+ dlg.innerHTML=`<div class="rkh"><div class="rkt"><h2>${fold?GN[cur.g]+'の<wbr>':''}ランキング</h2>${fold?'<button type="button" class="rka" data-all="1">ほかのゲーム</button>':''}</div>
   ${fold?'':`<div class="rkg">${Object.keys(GN).map(g=>tab('g',g,GN[g])).join('')}</div>`}
-  <div class="rkc">1人（CPU の強さ別）・オンライン対戦</div><div class="rkm rkv">${LVS.map((x,i)=>tm('s',i+1,x)).join('')}${tm('o',0,'オンライン')}</div></div>
+  <div class="rkc">1人（CPU の強さ別）・オンライン対戦</div><div class="rkm rkv">${LVS.map((x,i)=>tm('s',i+1,x)).join('')}${tm('o',0,'オンライン')}</div><div id="rkme"></div></div>
   <div class="rkb"><div id="rkl"><p class="empty">読み込んでいます…</p></div>
   <p class="note">勝ち＝${WIN[cur.g]}。順位は${PL[cur.g]?'平均順位の小さい順':MO?`1${U}あたりの収支（チップの増減÷${U}数）の多い順`:'勝率の高い順'}で、${MIN}${MO?U:'戦'}以上の人だけ（少ない戦数はぶれるため）。1人対局は CPU の段ごとに数えます（局の始めの段。途中で段を変えた局・段がそろっていない局・人まねの CPU の局は数えません）。名前を付けて遊ぶと数えます。</p><div class="btns"><button type="button" id="rkx">閉じる</button></div></div>`;
  if(!dlg.open)try{dlg.showModal()}catch(e){dlg.show()}
@@ -231,10 +232,13 @@ function show(game,m,lv){
   const row=(x,r)=>`<li class="${x.nm==me?'me':''}${r?'':' fw'}"><span class="no${r&&r<=3?' m'+r:''}">${r||'-'}</span><span class="nm"><b>${esc(x.nm)}</b><small>${x.n.toLocaleString()}${MO?U:'戦'} ${R2?`トップ ${pct(x)}`:`${MO?`勝率 ${pct(x)}`:`${x.w.toLocaleString()}勝`}・収支 ${sgc(x.p||0)}`}${r?'':`・あと${MIN-x.n}${MO?U:'戦'}`}</small></span><span class="wr">${R2?av(x).toFixed(2)+'位':MO?sg1(pn(x)):pct(x)}</span></li>`;
   const cap=`<div class="cap"><span>順位・名前（${MIN}${MO?U:'戦'}以上）</span><span>${R2?'平均順位':MO?`1${U}の収支`:'勝率'}</span></div>`;
   const card=(rk,sub,st)=>`<div class="mine">${rk?`<div class="rk">${rk}<small>${sub}</small></div>`:''}<div class="st">${st}</div></div>`;
-  el.innerHTML=`<p class="rkw">${GN[g]}・${md=='s'?`1人（CPU ${LVS[lw-1]}）`:'オンライン対戦'}の順位</p>`+(okNm(me)==''?card(0,'','名前を付けると、次の局からあなたの成績も数えます').replace(/<\/div>$/,'<form class="rkn"><input maxlength="8" placeholder="名前（8文字まで）" aria-label="名前"><button>決める</button></form></div>')
+  const land=matchMedia('(max-height:500px)').matches,me2=dlg.querySelector('#rkme');
+  const mc=(okNm(me)==''?card(0,'','名前を付けると、次の局からあなたの成績も数えます').replace(/<\/div>$/,'<form class="rkn"><input maxlength="8" placeholder="名前（8文字まで）" aria-label="名前"><button>決める</button></form></div>')
     :taken(me)?card(0,'',`「${esc(me)}」の成績はほかの端末で記録しています。この端末では数えられないので、別の名前にしてください`)
     :!mine?card(0,'',`まだ記録がありません。${GN[g]}を${md=='s'?`1人（CPU ${LVS[lw-1]}）で`:'オンラインで'}遊ぶと、ここに出ます`)
     :card(mine.n>=MIN?`${top.indexOf(mine)+1}位`:0,mine.n>=MIN?`${top.length}人中`:'順位まだ',`<b>${esc(me)}</b><br>${mine.n.toLocaleString()}${MO?U:'戦'} ${R2?`平均 ${av(mine).toFixed(2)}位・${prc(mine)}`:MO?`1${U}あたり ${sg1(pn(mine))}・勝率 ${pct(mine)}`:`${mine.w.toLocaleString()}勝・勝率 ${pct(mine)}`}${R2?'':`<br>収支 ${sgc(mine.p||0)}`}`+recent(g+'/'+(md=='s'?'s'+lw:'o')+'/'+key(me))+(mine.n<MIN?`<div class="few">あと${MIN-mine.n}${MO?U:'戦'}で順位に載ります（${mine.n}/${MIN}）<b><i style="width:${Math.round(100*mine.n/MIN)}%"></i></b></div>`:'')))
+;if(me2)me2.innerHTML=land?mc:'';
+  el.innerHTML=`<p class="rkw">${GN[g]}・${md=='s'?`1人（CPU ${LVS[lw-1]}）`:'オンライン対戦'}の順位</p>`+(land?'':mc)
    +(top.length?cap+`<ol>${top.map((x,i)=>row(x,i+1)).join('')}</ol>`:'')
    +(few.length?`<h3>${MIN}${MO?U:'戦'}未満（順位はまだ。戦数の多い順）</h3><ol>${few.map(x=>row(x,0)).join('')}</ol>`:'')
    +(a.length?'':`<p class="empty">まだだれの記録もありません</p>`);
