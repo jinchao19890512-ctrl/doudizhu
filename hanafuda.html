@@ -100,10 +100,10 @@ body #top button,body #top button.sm{min-height:44px}
  #o .ohd{order:-1;justify-content:flex-end;padding-right:2px}#o .ohd .bk+.bk{margin-left:calc(var(--pw)*-.55)} /* 手本：相手の手札は上の端の中央〜右寄り、その右に相手の顔・点・月 */
  #ms{min-height:auto;align-self:end}
  #ms p{display:flex;align-items:center;gap:10px;white-space:nowrap;overflow:hidden;max-width:none;font-size:13px}#ms p::after{content:"";margin-right:auto}#ms small{order:-1;flex:none;margin-left:auto;color:#fff;font-size:13px;font-weight:700} /* 次にすることを先に。直前の手は後ろで、入らない分は切れる */#ms img{height:1.3em!important} /* 横：案内は1行 */
- #hand{padding:8px 4px 4px}
+ #hand{padding:calc(var(--cw)*.2 + 6px) 4px 4px} /* 持ち上げた札が案内に掛からない */
  #me{flex-direction:row;align-items:center} /* 手本：自分の顔は手札の左 */
- #act{flex-direction:column;min-width:150px}
- #hand{flex:1}
+ #act{flex-direction:column;min-width:0}
+ #hand{flex:1;justify-content:flex-start} /* 手本：手札は顔のすぐ右から */
 }
 </style>
 </head>
