@@ -45,6 +45,7 @@ button.ent-go{width:100%;min-height:56px;font-size:19px;border-radius:16px;margi
 .ent-me{margin-top:16px;border-top:1px solid #dde6ee;padding-top:8px}
 .ent-me summary{font-weight:800;color:#1f5f9a;min-height:44px;display:flex;align-items:center;cursor:pointer}
 #res button.ent-top{min-height:44px}
+button.ent-hint{width:48px;min-width:48px;height:48px;padding:0;border-radius:50%;font-size:22px;line-height:1;background:#fff;color:#16222c;border:0;box-shadow:0 2px 6px #0005}
 .ent-big{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:60;pointer-events:none;text-align:center;animation:entbig 1.2s ease-out both}.ent-big b{display:block;font-size:56px;line-height:1.1;color:#ffd34d;-webkit-text-stroke:2px #5a2a00;text-shadow:0 4px 10px #000a;white-space:nowrap}.ent-big small{display:block;font-size:16px;color:#fff;text-shadow:0 1px 4px #000}.ent-big small:empty{display:none}
 @keyframes entbig{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
 .ent-say{position:fixed;z-index:55;pointer-events:none;background:#fff;color:#16222c;font-weight:800;font-size:15px;padding:4px 12px;border-radius:14px;box-shadow:0 2px 6px #0006;white-space:nowrap;animation:entbig 1.2s ease-out both;transform:none}
@@ -198,6 +199,8 @@ console.assert(HUB.handRows(13,355,71).rows==2&&HUB.handRows(5,355,71).rows==1,'
   e.style.left=Math.max(4,Math.min(innerWidth-e.offsetWidth-4,r.left+r.width/2-e.offsetWidth/2))+'px';e.style.top=Math.max(4,r.top-e.offsetHeight-6)+'px';setTimeout(()=>e.remove(),1200)}})}
 // 最初の3回だけボタンの意味を1行（HUB.why で）。使い方：HUB.tip('ddz-pass','パス：この回は出さずに次の人へ')
 window.HUB=Object.assign(window.HUB||{},{tip(k,t){try{const n=+localStorage['tip-'+k]||0;if(n>=3)return;localStorage['tip-'+k]=n+1}catch(e){}HUB.why(t)}});
+// ヒント（トランプ4つ共通の形）：ボタンは class="ent-hint"（💡の丸）。押したら札を選び、理由を1行 HUB.hint('8のペア：場の7より強く、残りの札が少ない')
+window.HUB=Object.assign(window.HUB||{},{hint(t){HUB.why('💡 '+t)}});
 // ── 確かめの板（共通部品）。confirm() はアプリの中では出ずに自動でいいえになるので、ページの中の板で聞く（12-16 指示役）
 // 使い方：HUB.ask('文', 'はい の言葉', 'いいえ の言葉').then(ok=>{if(ok)…})。HUB._yes が真の間は聞かずに はい（二重の確かめを出さない）
 window.HUB=Object.assign(window.HUB||{},{ask(t,y='はい',n='いいえ'){if(HUB._yes)return Promise.resolve(true);return new Promise(ok=>{
