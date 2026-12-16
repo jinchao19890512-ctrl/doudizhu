@@ -202,6 +202,7 @@ body #res .btns{display:flex;justify-content:center;gap:8px;margin-top:8px;width
 </dialog>
 
 <script src="net.js"></script>
+<script src="sound.js"></script>
 <script src="mimic.js"></script>
 <script src="rank.js"></script>
 <script>
@@ -517,7 +518,17 @@ const kname=(k,cs)=>k.jj?'ジョーカー2枚':k.t=='one'?cname(cs[0]):k.t=='grp
 let revSeen=null;
 let msgSeen;const fx=t=>{if(window.HUB&&HUB.big)return HUB.big(t,'',450); // 共通の大きな文字（マッコの形）。札が場へ飛ぶ 0.45秒を待つ
  const e=$('#fx');e.innerHTML=`<b>${t}</b>`;e.hidden=false;clearTimeout(fx.t);fx.t=setTimeout(()=>e.hidden=true,1300)};
+// 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
+let SK=null;function sfx(){const o=SK,k=SK={h:S.rnd+'|'+S.bl,n:S.out.length,rv:S.rev,pd:(S.pd||[]).length,t:S.turn,ph:S.phase,r:S.res&&S.res.k,lk:S.last&&S.last.k.b||'',fin:S.fin.length,och:S.ochi};if(!o)return;
+ if(k.h!=o.h)return SND.play('deal');
+ if(k.r&&k.r!=o.r)return SND.play(place(ME)<=1?'win':'lose');
+ // 革命は bomb。8切り・スペ3返し（出したのに場が空）・しばり・上がり・都落ちは yaku（12-16 大富豪担当の提案、手本の大きな文字の場面）
+ if(k.n>o.n)SND.play(k.rv!=o.rv?'bomb':!S.last||k.lk&&k.lk!=o.lk||k.fin>o.fin||k.och!=o.och?'yaku':'play');else if(k.pd>o.pd)SND.play('pass');
+ if(k.n>o.n){const m=(S.msg||'').replace(/（[^）]*）/g,'').match(/8切り|スペ3返し|都落ち|しばり/),v=k.rv!=o.rv?(k.rv?'kakumei':'kakumeigaeshi'):m?{'8切り':'yagiri','スペ3返し':'supe3','都落ち':'miyakoochi','しばり':'shibari'}[m[0]]:k.fin>o.fin?'agari':'';if(v)SND.say(v,'ja',o.t)} // 掛け声（12-16 本人「大富豪は革命・8切り」）。出したのは前の手番の人
+ if(o.ph=='xchg'&&k.ph=='play')SND.play('draw'); // 交換で札を受け取る
+ if(k.t==ME&&o.t!=ME&&k.ph!='over')setTimeout(()=>SND.play('turn'),250)}
 function render(){
+ sfx();
  if(S.phase=='xchg'&&S.turn==ME&&xpre!==S.rnd){xpre=S.rnd;S.sel=aiBack(S,ME).slice()} // 交換で返す札のおすすめを先に浮かせる（四川の換三張と同じ）。キャンセルしたら浮かせ直さない
  {const cs=[0,1,2,3].filter(p=>!human(p)),ls=[...new Set(cs.map(p=>lvName(lvRaw(p))))];$('#lvb').textContent='CPU：'+(ls.length==1?ls[0]:ls.length?'席ごと':lvName(lvRaw((ME+1)%4)))}
  $('#top h1').textContent=ON?'卓'+ON.t:'大富豪';$('#rst').hidden=!!ON||S.phase=='over'; // 結果の画面で配り直すと、足した点のまま同じゲームをやり直すので出さない
