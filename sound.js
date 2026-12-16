@@ -17,14 +17,14 @@ const tone=(c,t,f,d,v,type='sine',f2)=>{const o=c.createOscillator(),g=c.createG
 const noise=(c,t,d,v,hz)=>{const b=c.createBuffer(1,c.sampleRate*d|0,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length)**2;
  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=hz;g.gain.value=v;s.connect(f).connect(g).connect(c.destination);s.start(t)};
 const SYN={
- turn:(c,t)=>{tone(c,t,880,.18,.18);tone(c,t+.12,1175,.25,.16)}, // 自分の番
+ turn:(c,t)=>{tone(c,t,880,.18,.25);tone(c,t+.12,1175,.25,.22)}, // 自分の番
 tap:(c,t)=>tone(c,t,1200,.04,.06,'triangle'), // ボタンを押した（8ゲーム共通、控えめ）
  tick:(c,t)=>tone(c,t,1500,.05,.2,'square'), // 時計の残り5秒
- pass:(c,t)=>tone(c,t,330,.12,.12,'triangle',250),
- yaku:(c,t)=>[784,988,1175,1568].forEach((f,i)=>tone(c,t+i*.06,f,.35,.12,'triangle')), // 役・ロン・ツモ・リーチなど
+ pass:(c,t)=>tone(c,t,330,.12,.3,'triangle',250),
+ yaku:(c,t)=>[784,988,1175,1568].forEach((f,i)=>tone(c,t+i*.06,f,.35,.19,'triangle')), // 役・ロン・ツモ・リーチなど
  bomb:(c,t)=>{tone(c,t,140,.6,.5,'sine',40);noise(c,t,.5,.5,900)}, // 爆弾・ロケット・大きい役
- win:(c,t)=>[523,659,784,1047].forEach((f,i)=>tone(c,t+i*.12,f,i==3?.7:.25,.16,'triangle')),
- lose:(c,t)=>[392,330,262].forEach((f,i)=>tone(c,t+i*.18,f,i==2?.6:.3,.14,'triangle')),
+ win:(c,t)=>[523,659,784,1047].forEach((f,i)=>tone(c,t+i*.12,f,i==3?.7:.25,.26,'triangle')),
+ lose:(c,t)=>[392,330,262].forEach((f,i)=>tone(c,t+i*.18,f,i==2?.6:.3,.25,'triangle')),
 };
 // 掛け声：その遊びの本場の短い掛け声を、端末の読み上げで言う（ファイルなし。iPhone には日本語・中国語・韓国語の声が入っている）
 // 鳴らす名前と言語ごとの言葉を分けて持つ。効果音の設定に従う。長い文は言わない（12-16 本人「短い掛け声は本場の言葉でよい」）
