@@ -586,7 +586,7 @@ let SK=null;function sfx(){const sm=a=>(a||[]).reduce((x,y)=>x+y,0),o=SK,k=SK={h
  if(k.r&&k.r!=o.r){const n=S.res.net[ME];return n&&!S.fold[ME]&&SND.play(n>0?'win':'lose')}
  if(k.b>o.b)SND.play('draw');else if(k.pt>o.pt)SND.play('chip');else if(k.f>o.f)SND.play('pass');
  if(k.t==ME&&o.t!=ME&&k.ph=='bet')setTimeout(()=>SND.play('turn'),250)}
-let PB=0,PH=-1; // 前に描いた場の札の枚数とハンド（通りが変わった時だけ動きをつける）
+let PB=0,PH=-1,WK=null; // 前に描いた場の札の枚数とハンド（通りが変わった時だけ動きをつける）
 function render(){
  if(!S)return;
  sfx();
@@ -633,6 +633,11 @@ function render(){
  $('#seats').innerHTML=h;
  const inPot=potTot()-S.bet.reduce((a,b)=>a+b,0);
  const tot=potTot(); // 定番の卓のように、前に出ている賭けも足した合計を出す（「ポット」ボタンの基準）
+ // 手本：勝負がついたら、ポットのチップを勝った人へ動かす（1.2秒見せてから0.5秒）
+ if(over&&R.k!=WK&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const src=$('#pot .ch')||$('#pot');const r=src&&src.getBoundingClientRect();if(r&&r.width)ALL.filter(q=>R.win[q]>0).forEach(q=>{const t=$('.av.c'+q);if(!t)return;const tr=t.getBoundingClientRect(),c=src.cloneNode(true);
+  Object.assign(c.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',margin:0,zIndex:6,pointerEvents:'none',transition:'transform .5s ease-in 1.2s,opacity .5s ease-in 1.2s'});document.body.appendChild(c);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform=`translate(${tr.left+tr.width/2-r.left-r.width/2}px,${tr.top+tr.height/2-r.top-r.height/2}px)`;c.style.opacity=0}));setTimeout(()=>c.remove(),1800)})}
+ WK=over&&R?R.k:null;
  $('#pot').innerHTML=over||!tot?'':(inPot?chips(inPot,2).replace('class="am">','class="am">ポット '):'')+(tot>inPot?`<span class="am">合計 ${fmt(tot)}</span>`:'');
  const pb0=PB;PB=nb;PH=S.hand;
  $('#board').innerHTML=[0,1,2,3,4].map(i=>S.board[i]!=null?card(S.board[i],b5&&!b5.includes(S.board[i])?'dim':''):'<div class="ph"></div>').join('');
@@ -670,7 +675,7 @@ function hint(){
 }
 function drawCtl(){
  const el=$('#ctl');
- if(S.phase=='over'){el.innerHTML=S.res.sd&&!S.hideRes?'':`<div id="bs"><button class="go" id="bn">次のハンド</button></div>`;return}
+ if(S.phase=='over'){el.innerHTML=`<div id="bs"><button class="go" id="bn">次のハンド</button></div>`;return}
  if(S.turn!=ME){el.innerHTML=`<p class="wait">${S.fold[ME]?'降りました。このハンドが終わるのを待っています':S.chips[ME]?'':'オールインしています'}</p>`;return}
  const L=legal(S,ME),pot=potTot(),key=S.hand+'-'+S.street+'-'+S.cur;
  if(key!=RK){RK=key;RZ=L.min}
@@ -686,27 +691,14 @@ const tip=t=>S&&S.hand<=3?`<small class="tp">${t}</small>`:'';
 function drawRes(){
  const el=$('#res'),R=S.res;
  if(R)window.RANK&&RANK.done('poker',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.net[ME]>0,p:R.net[ME],id:R.k},S);else window.RANK&&RANK.live('poker',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。降りて終わったハンドも数える
- if(!R||!R.sd||S.hideRes){el.hidden=true;return}
- el.hidden=false;
- if(el.dataset.k==R.k)return;el.dataset.k=R.k;
- const n=R.net[ME],cls=n>0?'win':'lose',ps=R.pots.filter(x=>!x.u);
- const t=S.fold[ME]?'ハンド終了':n>0?'勝利！':R.win[ME]>0?'引き分け':'敗北…';
- // 結果の板は8ゲーム共通の型：見出し＋理由の1行＋点＋下に「やめる」（lobby.js が入れる）と「次のハンド」
- const hn=q=>hname(R.vals[q])+'（'+RL[Math.floor(R.vals[q]/65536)%16]+'）',w=ps[0].w,wn=w.map(nm).join('・')+'の'+hn(w[0]);
- const why=S.fold[ME]?`あなたは降りました。${wn}の勝ち`:w.includes(ME)?(w.length>1?`${w.filter(q=>q!=ME).map(nm).join('・')}と同じ${hn(ME)}で引き分け`:`あなたの${hn(ME)}で勝ち`):R.win[ME]>0?`${wn}。サイドポットはあなたの${hn(ME)}で勝ち`:`${wn}に、あなたの${hn(ME)}が負け`;
- el.innerHTML=`<h2 class="${cls}">${t}</h2>
- <p class="why">${why}</p>
- <p class="pt" style="color:${n>0?'#d9661f':n<0?'#2554b8':'inherit'}">${n?sgn(n):'±0'}<small> チップ</small></p>
- <div class="btns"><button class="go" id="rn">次のハンド</button></div>`;
+ el.hidden=true; // 要望⑱（指示役の決め）：手本 PokerStars どおり、勝負の後に結果の板は出さない。見せ札・伏せた・案内の欄の役の1行・チップが勝った人へ動く、で見せ、約3.5秒で次のハンド
 }
 // 自分が状態を変えたら go()：保存（卓なら送る）→ 描く → 次の手番を予約
-// 板の外を押したら板を隠して場を見せる（大富豪と同じ。次のハンドは下の列のボタンから）
-document.addEventListener('click',e=>{if(S&&S.phase=='over'&&S.res&&!S.hideRes&&!$('#res').hidden&&!e.target.closest('#res,dialog,button')){S.hideRes=1;render()}});
 function go(){run=1;clearTimeout(timer);if(ON)ON.T.push(S);else save();render();sched()}
 function sched(){
  clearTimeout(timer);
  if(!S)return;
- if(S.phase=='over'){if(!S.res.sd&&drv())timer=setTimeout(next,2200);return}
+ if(S.phase=='over'){if(drv())timer=setTimeout(next,S.res.sd?3500:2200);return} // 手本：勝負のあと約3秒で次のハンド
  if(S.turn==-2){if(drv())timer=setTimeout(()=>{if(S.turn==-2&&S.phase!='over'){nextStreet(S);go()}},500);return} // 手本：最後の人が動いてから約0.5秒で賭けを集め、続けて札を出す
  if(!human(S.turn)&&drv()){const fast=!ALL.some(q=>human(q)&&!S.fold[q]&&S.chips[q]>0);timer=setTimeout(cpu,fast?500:900)}
 }
