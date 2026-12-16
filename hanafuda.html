@@ -77,6 +77,10 @@ body #top button,body #top button.sm{min-height:44px}
  #table{grid-template-columns:minmax(0,.75fr) minmax(0,2fr) minmax(0,.75fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"o o ." "oc fd mc" "oc ms mc";padding:4px 12px 0} /* 手本（アソビ大全）：相手の取り札は左、場は中央、自分の取り札は右の縦の区画 */
  #o{padding-right:var(--tw,300px)}
  #bo{display:none} /* 手本に「出す」ボタンは無い。札をもう一度押して出す */
+ #oc,#mc{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px} /* 手本：取り札は縦の区画に種類ごとの段 */
+ #oc .grp,#mc .grp{flex-direction:row;align-items:center;gap:4px}#oc .grp b,#mc .grp b{width:3.2em;flex:none} /* 段の名前は左に置き、高さを札だけにする */
+ #oc .grp .hf,#mc .grp .hf{--w:var(--cpw,var(--pw))}
+ #oc .yk,#mc .yk{gap:2px;font-size:10px}#oc .yk span,#mc .yk span{padding:0 5px}
  #o .chip{margin-left:8px}
  #ms{min-height:auto;align-self:end}
  #hand{padding:8px 4px 4px}
@@ -475,6 +479,7 @@ function caps(p){
 // 取った札を1列に収める：札が多いほど重ねを深くする
 function fitCaps(el,n){
  const pw=parseFloat(document.documentElement.style.getPropertyValue('--pw'))||24,g=el.querySelectorAll('.grp').length,W=el.clientWidth||300;
+ const pl=el.querySelector('.pl')||el;if(getComputedStyle(pl).flexDirection=='column'){const m=Math.max(1,...[...el.querySelectorAll('.grp div')].map(d=>d.children.length));el.style.removeProperty('--cpw');const yk=el.querySelector('.yk'),H=el.clientHeight-(yk?yk.offsetHeight+2:0),cw=Math.max(14,Math.min(pw,(H-(g-1)*2-4)/(g*1.64)/1.0)),Wc=W-el.querySelector('.grp b')?.offsetWidth-8||W;el.style.setProperty('--cpw',cw+'px');return el.style.setProperty('--ov',(m>1?Math.max(-cw*.8,Math.min(0,(Wc-cw)/(m-1)-cw)):0)+'px')} // 種類ごとの段：いちばん多い段が区画の幅に入る重ね
  el.style.setProperty('--ov',(n>g?Math.max(-pw*.8,Math.min(-pw*.45,(W-g*pw-(g-1)*8-4)/(n-g)-pw)):0)+'px');
 }
 function who(p){
