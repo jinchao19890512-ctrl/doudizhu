@@ -64,7 +64,7 @@ for (const g of (GAMES.length ? GAMES : ALL)) for (const [w, h] of SIZES) {
   await T.call('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true });
   await T.call('Page.navigate', { url: `${BASE}/${g}.html` }); await sl(1800);
   await T.ev(`localStorage.removeItem('FAKEFB');1`);
-  for (let i = 0; i < 25 && !(await T.ev(`!!document.querySelector('.ent-head')`)); i++) await sl(200); // lobby.js が板を作り終えるまで待つ
+  for (let i = 0; i < 100 && !(await T.ev(`!!document.querySelector('.ent-head')`)); i++) await sl(200); // lobby.js が板を作り終えるまで待つ
   const shot = async st => { let r = await T.ev(MEASURE); if (!Array.isArray(r)) r = [['測れない', r && r.err || '結果なし', '']]; seen[g + ' ' + st] = (seen[g + ' ' + st] || 0) + 1; for (const x of r) rows.push([g, w + '×' + h, st, ...x]); total += r.length };
   const q = s => `document.querySelector(${JSON.stringify(s)})`;
   await shot('入口の板');
@@ -72,8 +72,14 @@ for (const g of (GAMES.length ? GAMES : ALL)) for (const [w, h] of SIZES) {
   await T.ev(`document.querySelectorAll('dialog[open]').forEach(d=>{if(d.id!='dlb')return;d.close()});1`);
   await shot('対局中');
   for (const [st, open] of [['≡の中', `${q('#hm')}.click()`], ['CPUの強さ', `firebase.database().ref('prof/${g}').set(null);${q('#lvb')}.click()`], ['CPUの強さ（人まね3人・長い名前）', `firebase.database().ref('prof/${g}').set({k1:{nm:'ともだちのたろう',n:999,m:[1,1,1,1],x:0},k2:{nm:'ミキ',n:999,m:[1,1,1,1],x:0},k3:{nm:'きん',n:999,m:[1,1,1,1],x:0}});${q('#lvb')}.click()`], ['ルール', `${q('#rules')}.click()`], ['成績', `(document.getElementById('rank')||{click(){}}).click()`]]) {
-    const oe = await T.ev(`document.querySelectorAll('dialog[open]').forEach(d=>d.close());${open};1`); await sl(600); if (oe && oe.err) rows.push([g, w + '×' + h, st, '開く式の誤り', oe.err, '']);
-    const any = await T.ev(`[...document.querySelectorAll('dialog')].some(d=>d.open)`);
+    if (open.includes('firebase')) for (let i = 0; i < 100 && !(await T.ev(`typeof (window.firebase||{}).database=='function'`)); i++) await sl(200); // 配信が遅いと firebase がまだ揃っていない
+    let oe, any = false;
+    for (let k = 0; k < 2 && !any; k++) { // 1回目で開かなければ 1.5秒おいてもう1回（配信が遅い時の取りこぼし）
+      if (k) await sl(1500);
+      oe = await T.ev(`document.querySelectorAll('dialog[open]').forEach(d=>d.close());${open};1`); await sl(600);
+      any = await T.ev(`[...document.querySelectorAll('dialog')].some(d=>d.open)`);
+    }
+    if (oe && oe.err) rows.push([g, w + '×' + h, st, '開く式の誤り', oe.err, '']);
     if (any) await shot(st); else { rows.push([g, w + '×' + h, st, '開けない', '', '']); total++ }
   }
   await T.ev(`document.querySelectorAll('dialog[open]').forEach(d=>d.close());1`);
@@ -83,16 +89,22 @@ const AUTO = fs.readFileSync(new URL('./auto-play.js', import.meta.url), 'utf8')
 for (const g of (GAMES.length ? GAMES : ALL).filter(g => g != 'blackjack')) {
   await T.call('Emulation.setDeviceMetricsOverride', { width: 375, height: 667, deviceScaleFactor: 1, mobile: true });
   await T.call('Page.navigate', { url: `${BASE}/${g}.html` }); await sl(1800);
-  for (let i = 0; i < 25 && !(await T.ev(`!!document.querySelector('.ent-1>.ent-go')`)); i++) await sl(200); // 入口の板ができるまで待つ（ポーカーの担当）
-  await T.ev(`(()=>{const c=document.querySelector('.ent-1>.ent-go');c&&c.click();return 1})()`); await sl(1500);
+  // 入口の板ができ、「1人で始める」が押せるまで待つ（絵の読み込み中は disabled で、押しても板が開いたまま＝CPU の番から止まる：花札・マッコの担当）
+  for (let k = 0; k < 3 && (await T.ev(`!!document.querySelector('#dlb')?.open||!document.querySelector('.ent-1>.ent-go')`)); k++) {
+    for (let i = 0; i < 150 && !(await T.ev(`(c=>!!c&&!c.disabled)(document.querySelector('.ent-1>.ent-go'))`)); i++) await sl(200);
+    await T.ev(`(()=>{const c=document.querySelector('.ent-1>.ent-go');c&&c.click();return 1})()`); await sl(1500);
+  }
   await T.ev(AUTO);
   let ok = false; for (let i = 0; i < 240 && !ok; i++) { await sl(2000); ok = await T.ev(`(window.__log||[]).slice(-1)[0]`); if (ok != 'RES' && ok != 'HAND') ok = false }
-  if (!ok) { rows.push([g, '375×667', '結果の板', '開けない', '8分で1局が終わらない', '']); total++; continue }
+  if (!ok) { const why = await T.ev(`JSON.stringify({log:(window.__log||[]).slice(-20),btn:[...document.querySelectorAll('button')].filter(b=>b.checkVisibility()&&!b.disabled).map(b=>(b.textContent.trim()||b.getAttribute('aria-label')||'').slice(0,8)).slice(0,14),ms:((document.getElementById('ms')||document.getElementById('msg')||{}).textContent||'').trim().slice(0,60)})`).catch(() => ''); rows.push([g, '375×667', '結果の板', '開けない', '8分で1局が終わらない', String(why)]); total++; continue } // 止まった所（最後に押した物・押せるボタン・案内の文）を残す
   if (ok == 'HAND') { // ポーカー：ハンドの終わり（理由の1行とチップ）。約3.5秒で次へ進むので、今の大きさで1回だけ測る
     let r = await T.ev(MEASURE); if (!Array.isArray(r)) r = [['測れない', r && r.err || '結果なし', '']]; seen[g + ' ハンドの終わり'] = 1; for (const x of r) rows.push([g, '375×667', 'ハンドの終わり', ...x]); total += r.length; continue }
+  for (let i = 0; i < 25 && (await T.ev(`(document.getElementById('res')?.getAnimations({subtree:true})||[]).some(a=>a.playState!='finished')`)); i++) await sl(200); // 板の出る動きが終わるまで
+  await T.ev(`(document.getElementById('res')?.getAnimations({subtree:true})||[]).forEach(a=>{try{a.finish()}catch(e){}});1`); // 裏のタブでは動きが進まないことがあるので、終わりの形にしてから測る（闘地主の 0.85 倍で 37px に見えていた）
   await sl(2500); // 板の出る動き（闘地主は 1.8秒待って縮んだ所から大きくなる）が終わってから測る
   for (const [w, h] of SIZES) {
     await T.call('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true }); await sl(600);
+    await T.ev(`(document.getElementById('res')?.getAnimations({subtree:true})||[]).forEach(a=>{try{a.finish()}catch(e){}});1`); // 大きさを替えると闘地主は板を描き直し、出る動き（1.8秒待って 0.85 倍から）がまた始まる
     const one = async st => { let r = await T.ev(MEASURE); if (!Array.isArray(r)) r = [['測れない', r && r.err || '結果なし', '']]; seen[g + ' ' + st] = (seen[g + ' ' + st] || 0) + 1; for (const x of r) rows.push([g, w + '×' + h, st, ...x]); total += r.length };
     await T.ev(`(()=>{const r=document.getElementById('res');r.scrollIntoView&&r.scrollIntoView();return 1})()`);
     // 結果の板は dialog ではないので、板の中だけを測る（MEASURE は dialog が無ければ画面全体）
