@@ -17,7 +17,6 @@
 #table{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto auto minmax(0,1fr) auto;
  grid-template-areas:". o2 ." "in in in" "kp kp kp" "o3 fz o1" "ms ms ms";padding:4px 8px;gap:4px;position:relative;min-height:0}
 .opp{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
-.opp .who{align-items:center}
 .who .l2{display:flex;gap:5px;align-items:baseline;white-space:nowrap} /* 闘地主どおり名札は2行：名前／身分と点 */
 .opp .l2{flex-wrap:wrap;justify-content:center;max-width:110px;row-gap:0} /* 縦画面：「反則上がり・大貧民 4点 ±0」が画面の右からはみ出したので折り返す（hub-ui の ui-check）*/
 #o1{grid-area:o1}#o2{grid-area:o2}#o3{grid-area:o3}#o1,#o3{align-self:center;max-width:84px}#o1{padding-right:8px} /* 枚数の札が丸の右に出る分（375 で画面の右に3px出た） */ /* 手本どおり相手は左・上・右の3方（指示役の決め。本人のマッコの件） */
@@ -58,8 +57,6 @@ body #res.late{visibility:hidden}
 #me{padding:0 6px 6px;display:flex;flex-direction:column;gap:4px}
 #act{display:flex;align-items:center;gap:8px;min-height:44px}
 #mine{display:flex;align-items:center;gap:6px;flex:none}
-#mine .av{width:40px;height:40px;font-size:17px}
-#mine .who{padding-left:2px}
 #bs{flex:1;min-width:0;min-height:46px;display:flex;justify-content:center;align-items:center;gap:10px} /* 闘地主と同じく、ボタンは名札の横・手札の上の段 */
 #bs button{flex:1 1 0;min-width:0;max-width:120px;padding:0 6px}#bs button.ent-hint{flex:0 0 48px;padding:0} /* 💡の丸は広げない */
 /* 相手の手札の裏：左右の相手は画面の端に寄せる */
@@ -132,7 +129,7 @@ body.ent-peek #kpb{display:none} /* 場を見る中は要らない（「相手�
  #top h1{display:none}
  #info{position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);left:62px} /* 上の角は両隣の席なので、回の表示は「‹」の下 */
  #table{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:". o2 ." "kp kp kp" "o3 fz o1" "ms ms ms";padding:4px 16px 0;gap:2px}
- #o2{flex-direction:row;gap:14px;justify-content:center}
+ #o2{flex-direction:row;gap:14px;justify-content:center;padding-top:9px} /* 名札の「CPU」の印が丸の上に7px出る分（844 で上端で切れた） */
  .opp .l2{max-width:none;flex-wrap:nowrap}
  #fz{min-width:232px} /* 場は4枚出しても読める幅を取る */
  #o1,#o3{align-self:center;max-width:110px;padding-top:10px} /* 両隣は左右の端の真ん中（手本どおり） */
@@ -557,14 +554,14 @@ function render(){
  $('#reset').hidden=!!ON; // 卓では全員の対局なので出さない
  for(const i of[1,2,3]){
   const p=(ME+i)%4,n=S.hands[p].length,el=$('#o'+i);
-  el.className='opp'+(S.turn==p&&S.phase!='over'?' on':'');
-  el.innerHTML=`<div class="av c${p}">${nm(p)[0]}<span class="cnt ${n&&n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)} <span class="sc">${S.score[p]}点</span></span><span class="l2">${role(p)}${dl(p)}</span></div>${bub(p)}${S.phase=='over'&&S.res?`<b class="rkn">${TT[place(p)]}</b>`:''}`;
+  el.className='opp';
+  el.innerHTML=`<div class="hub-nt${i!=2&&innerHeight>innerWidth?' v':''}${S.turn==p&&S.phase!='over'?' on':''}"><div class="av c${p}">${nm(p)[0]}<span class="cnt ${n&&n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span><span class="sc">${S.score[p]}点</span><span class="l2">${role(p)}${dl(p)}</span></div></div>${bub(p)}${S.phase=='over'&&S.res?`<b class="rkn">${TT[place(p)]}</b>`:''}`;
  }
- $('#mine').className=S.turn==ME&&S.phase!='over'?'on':'';
+ $('#mine').className='';
  document.body.classList.toggle('revon',!!S.rev&&S.phase!='over');
  {if(revSeen&&revSeen.r==S.rnd&&revSeen.v!=S.rev&&S.out.length)fx(S.rev?'革命':'革命返し');revSeen={r:S.rnd,v:S.rev}} // 卓の相手の手でも出るように、描くときに変わったかで見る
  if(msgSeen!==undefined&&S.msg!==msgSeen&&!/革命/.test(S.msg||'')){const m=(S.msg||'').match(/8切り|都落ち/);if(m)fx(m[0])} msgSeen=S.msg; // しばりは大きな字を出さない（場の札にかぶった。見直し役）。右上の「♣縛り」の札で見せる。 手本（大富豪マスター）はローカルルールが起きると大きな文字を出す
- $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)} <span class="sc">${S.score[ME]}点</span></span><span class="l2">${role(ME)}${dl(ME)}</span></div>${S.shown[ME]?bub(ME):''}${S.phase=='over'&&S.res?`<b class="rkn">${TT[place(ME)]}</b>`:''}`;
+ $('#mine').innerHTML=`<div class="hub-nt${S.turn==ME&&S.phase!='over'?' on':''}"><div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span><span class="sc">${S.score[ME]}点</span><span class="l2">${role(ME)}${dl(ME)}</span></div></div>${S.shown[ME]?bub(ME):''}${S.phase=='over'&&S.res?`<b class="rkn">${TT[place(ME)]}</b>`:''}`;
  $('#info').innerHTML=`第${S.rnd}ゲーム／4`;
  {const c=Array(14).fill(0);for(const x of S.out.concat(S.hands[ME]))c[isJ(x)?13:rk(x)]++;$('#kp').innerHTML=[13,12,11,10,9,8,7,6,5,4,3,2,1,0].map(r=>{const v=(r==13?2:4)-c[r];return`<div class="${v?(r>=11||v==4?'hi':''):'z'}"><i>${r==13?'JK':RN[r]}</i><b>${v}</b></div>`}).join('')} // 残り札：ジョーカー・2・A から // しばりは手本どおり場の右下（#lk）だけに出す
  drawField();
