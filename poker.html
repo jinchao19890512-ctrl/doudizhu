@@ -823,7 +823,7 @@ async function join(t){
  catch(e){ON=null;note('接続できませんでした');return}
  if(T.me==null){ON=null;note('満席です');return}
  closeLobby();
- o.T=T;ME=T.me;S=null;
+ o.T=T;ME=T.me;clearTimeout(timer);S=null; // 1人の対局のタイマー（cpu・next・場札を開く）は S を読むので、空にする前に止める（点検役の指摘、落ちるのは未再現）
  if(o.pend)recv(...o.pend);
 }
 NET.here('poker');
