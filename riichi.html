@@ -855,7 +855,7 @@ function meldHTML(m,q){
  return`<span class="mld">${parts.join('')}</span>`;
 }
 const RND=S=>['東','南','西','北'][Math.floor(S.kyoku/S.n)]+(S.kyoku%S.n+1)+'局';
-const lvName=v=>typeof v=='number'?LV[v]:String(v).slice(2)+'（CPU）';
+const lvName=v=>typeof v=='number'?LV[v]:String(v).slice(2)+'のまね'; // hub-ui（lobby.js 3041053）の表示にそろえる
 const lvLabel=()=>{const v=[...Array(S.n).keys()].filter(q=>!human(q)).map(q=>S.lvs?S.lvs[q]:1);return'CPU：'+(!v.length?'なし':v.every(x=>x===v[0])?lvName(v[0]):'席ごと')};
 // 鳴いた組を並べる。鳴いたばかりの組は、鳴いた人が捨てるまで光らせる
 const meldsHTML=q=>{const M=S.melds[q],j=S.last&&M.length&&M[M.length-1].ids[0]===S.last.id?M.length-1:-1;return M.map((m,i)=>i==j?meldHTML(m,q).replace('class="mld"','class="mld ls"'):meldHTML(m,q)).join('')};
