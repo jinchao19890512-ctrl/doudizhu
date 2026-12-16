@@ -585,10 +585,10 @@ function playStep(p,cs,auto){
   S.shown=S.shown.map((z,q)=>q==p?{txt:kname(k,cs),y:1}:z&&z.txt=='パス'?z:null);
   if(E.rev)t.push(E.rev==1?'革命！ 強さが逆になります':'革命返し！ 強さが元に戻ります');
   if(E.lock)t.push(`${E.lock.split(',').map(x=>SU[x]).join('')}しばり！ 場が流れるまで同じマークだけ`);
-  if(E.cut)t.push(E.cut=='8'?'8切り！':E.cut=='s3'?'スペ3返し！':'返せる札が無いので場が流れます');
+  if(E.cut)t.push(E.cut=='8'?'8切り！ 8を出すと場が流れます':E.cut=='s3'?'スペ3返し！ ジョーカー1枚には♠3で勝ち、場が流れます':'返せる札が無いので場が流れます'); // 初めての人にも意味が分かるように、名前に短い説明を添える
   if(E.fin)t.push(`${nm(p)}が上がり！`);
   if(E.foul)t.push(`${nm(p)}は反則上がり（最後に 2・ジョーカー・8切り・♠3 を出した）`);
-  if(E.ochi!=null)t.push(`${nm(E.ochi)}は都落ち…`);
+  if(E.ochi!=null)t.push(`${nm(E.ochi)}は都落ち…（前の大富豪が1番に上がれず、大貧民に）`);
   if(E.cut&&!E.over){S.shown=[null,null,null,null];S.shown[p]={txt:kname(k,cs),y:1};t.push(`${nm(S.turn)}から出し直します`)}
   S.msg=`${nm(p)}：${kname(k,cs)}${t.length?'。'+t.join(' '):''}`;
  }
@@ -719,6 +719,15 @@ function lobby(){
 }
 NET.here('daifugo');
 $('#dlb').addEventListener('cancel',e=>{if(run||ON){saveName();setTimeout(render)}else e.preventDefault()});
+// 板の外（暗いところ）を押しても閉じる（本人の決定 12-16）。ロビーは対局があるときだけ（Esc と同じ）
+for(const id of['dr','dl','dlb'])$('#'+id).addEventListener('click',e=>{
+ const d=e.currentTarget;if(e.target!==d)return;const r=d.getBoundingClientRect();
+ if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return; // 板の中の余白は閉じない
+ if(id=='dlb'){if(!(run||ON))return;saveName();d.close();return render()}
+ d.close();
+});
+// 結果の板も、外を押したら「場を見る」と同じに閉じる（下の「次のゲーム」で進む）
+document.addEventListener('click',e=>{if(S&&S.phase=='over'&&S.res&&!S.hideRes&&!$('#res').hidden&&!e.target.closest('#res,dialog,button')){S.hideRes=1;render()}});
 $('#dlb').addEventListener('close',()=>{stopLob();stopLob=()=>{}});
 function leave(){
  if(ON){ON.T&&ON.T.leave();ON=null}
