@@ -55,6 +55,7 @@
 #me{padding:0 8px calc(6px + env(safe-area-inset-bottom,0));display:flex;flex-direction:column;gap:6px;position:relative;z-index:3}
 #mrow{display:flex;align-items:center;justify-content:center;position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%)} /* 手本 PokerStars：自分は卓の縁の下の中央、札を名札に大きく重ねる */
 #mine{display:flex;align-items:center;gap:6px}
+#bs button .tp{display:block;font-size:10px;font-weight:600;opacity:.85;line-height:1.15;margin-top:1px}#bs button.off{opacity:.35;box-shadow:none}
 #mine .av{width:40px;height:40px;font-size:17px}#mine .who{padding-right:14px} /* 札は名札の右の余白に重ねる（名前・持ちチップは隠さない） */
 #mine.fd{opacity:.5}
 #my{display:flex;gap:4px;margin-left:-12px;position:relative;z-index:1}#my .cd{--w:var(--mw,58px)}
@@ -89,7 +90,7 @@
  .st .bub{left:50%;transform:translateX(-50%)}
  .st .sd{position:absolute;top:100%;left:0}.st.tp .sd{top:0;left:0;z-index:2}.st.tp.t3 .bub{left:auto;right:100%;top:50%;bottom:auto;transform:translateY(-50%);margin-right:4px} /* 横：見せ札は手本どおり顔の上に重ねる（下だと場の札・下の席に重なった）。上の席の吹き出しは左（上だと上のボタンに重なった） */
  #mid{top:48%;gap:3px;width:auto}
- #ms{min-height:0;position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:10px;width:max-content;max-width:92px;text-align:left}#ms p{font-size:13px} /* 横：自分の札を卓の下に置いたので、案内は場の札の右へ */
+ #ms{min-height:0;position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:10px;width:max-content;max-width:84px;text-align:left}#ms p{font-size:13px} /* 横：自分の札を卓の下に置いたので、案内は場の札の右へ */
  #me{flex-direction:row;align-items:center;gap:12px;padding-top:2px}
  #ctl{flex:1;max-width:560px;margin-left:auto}
 }
@@ -643,10 +644,12 @@ function drawCtl(){
  if(key!=RK){RK=key;RZ=L.min}
  RZ=Math.max(L.min,Math.min(L.max,RZ));
  el.innerHTML=(L.canRaise?`<div id="rz"><button class="sm" data-q="h">½ポット</button><button class="sm" data-q="p">ポット</button><button class="sm" data-q="a">オールイン</button><input type="range" id="sl" min="${L.min}" max="${L.max}" step="10" value="${RZ}" aria-label="賭ける額"></div>`:'')+
-  `<div id="bs"><button id="bf" ${L.toCall?'':'disabled'}>フォールド</button><button id="bc" class="bl">${L.toCall?(L.toCall>=S.chips[ME]?'オールイン ':'コール ')+fmt(L.toCall):'チェック'}</button>${L.canRaise?`<button class="go" id="br"></button>`:''}</div>`;
+  `<div id="bs"><button id="bf" ${L.toCall?'':'class="off" aria-disabled="true"'}>フォールド${tip('手を捨てて、このハンドを降りる')}</button><button id="bc" class="bl">${L.toCall?(L.toCall>=S.chips[ME]?'オールイン ':'コール ')+fmt(L.toCall):'チェック'}${tip(L.toCall?'同じ額を出して続ける':'賭けずに次へ回す')}</button>${L.canRaise?`<button class="go" id="br"></button>`:''}</div>`;
  rzLabel();
 }
-const rzLabel=()=>{const b=$('#br');if(b)b.textContent=RZ>=S.bet[ME]+S.chips[ME]?'オールイン '+fmt(RZ):S.cur?fmt(RZ)+' までレイズ':'ベット '+fmt(RZ)};
+const rzLabel=()=>{const b=$('#br');if(b)b.innerHTML=(RZ>=S.bet[ME]+S.chips[ME]?'オールイン '+fmt(RZ):S.cur?fmt(RZ)+' までレイズ':'ベット '+fmt(RZ))+tip(S.cur?'額を上げて、相手にもっと出させる':'先に賭けて、相手に出させる')};
+// 最初の3ハンドだけ、ボタンの下に意味を1行（要望⑭）
+const tip=t=>S&&S.hand<=3?`<small class="tp">${t}</small>`:'';
 function drawRes(){
  const el=$('#res'),R=S.res;
  if(R)window.RANK&&RANK.done('poker',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.net[ME]>0,p:R.net[ME],id:R.k},S);else window.RANK&&RANK.live('poker',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。降りて終わったハンドも数える
@@ -690,7 +693,6 @@ function quick(q){
 document.addEventListener('input',e=>{if(e.target.id=='sl'){RZ=+e.target.value;const L=legal(S,ME);if(RZ+10>L.max&&RZ<L.max&&+e.target.max-RZ<10)RZ=L.max;rzLabel()}});
 // 押しても何も起きないときは理由を出す（hub-ui の HUB.why）
 document.addEventListener('pointerdown',e=>{if(!window.HUB||!HUB.why||!S||$('dialog[open]'))return;const b=e.target.closest('button');
- if(b&&b.disabled&&b.id=='bf')return HUB.why('チェックできるので、降りる必要はありません');
  if(b||!e.target.closest('#table,#me')||S.phase!='bet'||S.turn<0)return;
  if(S.fold[ME])return HUB.why('このハンドは降りました。次のハンドを待っています');
  if(S.turn!=ME)HUB.why(nm(S.turn)+'の番です')});
@@ -714,7 +716,7 @@ document.addEventListener('click',e=>{
  if(!S||S.turn!=ME||S.phase!='bet')return;
  if(b.dataset.q)return quick(b.dataset.q);
  if(/^b[fcr]$/.test(b.id))try{mimRec(b.id[1],RZ)}catch(e){}
- if(b.id=='bf'){act(S,ME,'f');return go()}
+ if(b.id=='bf'){if(b.classList.contains('off'))return window.HUB&&HUB.why&&HUB.why('チェックできるので、降りる必要はありません');act(S,ME,'f');return go()}
  if(b.id=='bc'){act(S,ME,'c');return go()}
  if(b.id=='br'){act(S,ME,'r',RZ);return go()}
 });
