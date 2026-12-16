@@ -75,6 +75,7 @@ body #top button.sm,body #res button.ent-top{min-height:44px}
 /* 結果の板：闘地主と同じ「卓の上に浮かぶ板」（hub-ui の共通の形。lobby.js が .btns に「やめる」を足し、#rv で場を見る） */
 body #res{position:fixed;inset:0;left:0;top:0;transform:none;width:auto;max-height:none;border-radius:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#000b;color:#fff;text-align:center;padding:12px;overflow:auto;box-shadow:none}
 body #res h2{margin:0;font-size:32px;line-height:1.2;padding:6px 40px;color:#fff;border-radius:8px;text-shadow:0 2px 0 #0006}
+body #res :is(h2.win,h2.lose){color:#fff} /* 共通の common.css の #res h2.win（橙）・lose（青）が勝ち、赤・紺の帯に溶けて読めなかった */
 body #res h2.win{background:linear-gradient(#e0475f,#a8183a);box-shadow:0 0 0 3px #ffd34d}body #res h2.lose{background:linear-gradient(#5c6f8f,#34425c);box-shadow:0 0 0 3px #9fb3d1}
 body #res .pt{font-size:15px;font-weight:800;background:#0006;border-radius:99px;padding:2px 14px}
 body #res .tot{font-size:16px}body #res .tot b{font-size:30px;color:#ffd34d;margin:0 4px 0 8px;font-variant-numeric:tabular-nums}
@@ -435,7 +436,7 @@ function look(S,p,cands,ex){
   return T.bad.includes(p)?PTS[3-T.bad.indexOf(p)]:T.ochi==p?PTS[3-T.bad.length]:T.fin.includes(p)?PTS[T.fin.indexOf(p)]:PTS[actv(T).length>1?2:3];
  };
  const w=cands.map(()=>0);
- const t0=Date.now(),lim=ex?700:350; // 時間の上限：手札が多い序盤でも待たせない（最低1局面は読む）
+ const t0=Date.now(),lim=ex?1400:350; // 時間の上限（達人1.4秒：Worker で読み、打つ前の0.9秒の待ちと重ねるので、1手の待ちは前の1.6秒より短い）：手札が多い序盤でも待たせない（最低1局面は読む）
  // 打ち切りの1手ごとに時間を見る。上限を超えたら、読みかけの局面は数えずに止める（遅いスマホでも上限＋CPU 1手ぶんで止まる。1局面目は必ず読む）
  // ジョーカー2枚の行き先で結果が大きく振れるので、8局面読んだら上位3手に絞り、残りの時間をその3手の読みに回す
  let on=cands.map((_,i)=>i);
@@ -598,7 +599,7 @@ function drawAct(){
  if(S.turn!=ME){a.innerHTML=S.phase=='play'&&!gone(S,ME)?(S.sel.length?`<button id="bc">キャンセル</button><button class="dim" data-why="1">出す</button>`:'<button class="dim" data-why="1">パス</button><button class="ent-hint dim" data-why="1" aria-label="ヒント" title="ヒント">💡</button>'):'';return}
  if(S.phase=='xchg'){const k=nBack(S,ME);a.innerHTML=`${S.sel.length?'<button id="bc">キャンセル</button>':''}<button class="go${S.sel.length==k?'':' dim'}" id="bx">交換</button>`;return} // 手本：カード交換は「キャンセル」「交換」
  const can=!S.last||gen(S.hands[ME],S.last.k,S.rev).length;
- a.innerHTML=S.sel.length?`<button id="bc">キャンセル</button>${hintI>=0?'<button id="bh" class="ent-hint" aria-label="次のヒント" title="次のヒント">💡</button>':''}<button class="go${hintI>=0?' glow':''}" id="bo">出す</button>`:`<button id="bp" ${S.last?'':'disabled'} class="${can?'':'go'}">パス</button><button id="bh" class="ent-hint" aria-label="ヒント" title="ヒント" ${can?'':'disabled'}>💡</button>`;
+ a.innerHTML=S.sel.length?`<button id="bc">キャンセル</button>${hintI>=0?'<button id="bh" class="ent-hint" aria-label="次のヒント" title="次のヒント">💡</button>':''}<button class="go${hintI>=0?' glow':''}" id="bo">出す</button>`:`<button id="bp" ${S.last?'':'hidden'} class="${can?'':'go'}">パス</button><button id="bh" class="ent-hint" aria-label="ヒント" title="ヒント" ${can?'':'disabled'}>💡</button>`;
 }
 function drawHand(){
  const el=$('#hand'),h=S.hands[ME],W=el.clientWidth||320,land=innerWidth>innerHeight;
@@ -685,7 +686,7 @@ function go(){run=1;clearTimeout(timer);push();render();sched()}
 function sched(){
  clearTimeout(timer);
  if(S.phase=='over'||S.turn<0)return;
- if(!human(S.turn)){if(drv())timer=setTimeout(cpu,S.phase=='xchg'?700:S.fin.includes(ME)||S.ochi==ME?450:900);return}
+ if(!human(S.turn)){if(drv()){const d=S.phase=='xchg'?700:S.fin.includes(ME)||S.ochi==ME?450:900;if(CW&&S.phase=='play'){cwDue=Date.now()+d;cpu()}else timer=setTimeout(cpu,d)}return}
  // 出せる札がなければ、すぐ自動でパス（席に「パス」の吹き出しが出る）
  if(S.turn==ME&&S.phase=='play'&&S.last&&!gen(S.hands[ME],S.last.k,S.rev).length)timer=setTimeout(()=>{if(S&&S.turn==ME&&S.phase=='play'&&S.last){S.sel=[];playStep(ME,null,1)}},300);
 }
@@ -693,10 +694,10 @@ function sched(){
 const mkW=(tail,on)=>{try{const M='//LOGIC-',t=[...document.scripts].map(x=>x.text).find(x=>x.includes(M+'END'));
  const w=new Worker(URL.createObjectURL(new Blob([t.split(M+'START')[1].split(M+'END')[0]+';onmessage=e=>{'+tail+'}'],{type:'text/javascript'})));
  w.onmessage=on;return w}catch(e){return null}};
-let cwJob=0;
+let cwJob=0,cwDue=0;
 const cwKey=p=>[S.rnd,S.out.length,S.hands.map(h=>h.length),(S.pd||[]).length,!!S.last,S.fin.length,p].join('|'); // 返ってきた時に局面が変わっていれば捨てる
 const S0=()=>({...S,sel:[],lvs:[0,1,2,3].map(q=>lvOf(S,q))}); // まね CPU の段は画面側で決めて渡す（Worker に MIMIC は無い）
-let CW=mkW('const{S0,id,k}=e.data;postMessage({id,k,cs:aiPlay(S0,S0.turn)})',e=>{const{id,k,cs}=e.data;if(S&&drv()&&id==cwJob&&S.phase=='play'&&!human(S.turn)&&k==cwKey(S.turn))playStep(S.turn,cs)});
+let CW=mkW('const{S0,id,k}=e.data;postMessage({id,k,cs:aiPlay(S0,S0.turn)})',e=>{const{id,k,cs}=e.data;clearTimeout(timer);timer=setTimeout(()=>{if(S&&drv()&&id==cwJob&&S.phase=='play'&&!human(S.turn)&&k==cwKey(S.turn))playStep(S.turn,cs)},Math.max(0,cwDue-Date.now()))}); // 待ち（0.9秒）の間に裏で読み始め、待ちが過ぎてから打つ
 if(CW)CW.onerror=e=>{e.preventDefault();CW.terminate();CW=null;cpu()}; // Worker で例外が出たら画面側で打ち直す（CPU の番のまま止めない）
 const MW=mkW('const{S0,me,r}=e.data;postMessage({...r,lv:cpuAll(S0,me)})',e=>{const{who,...r}=e.data;MIMIC.record('daifugo',who,r)});
 function cpu(){if(!S)return;const p=S.turn;if(p<0||human(p)||S.phase=='over')return;if(S.phase=='xchg')backStep(p,aiBack(S,p));else if(CW)CW.postMessage({S0:S0(),id:++cwJob,k:cwKey(p)});else playStep(p,aiPlay(S,p))}
