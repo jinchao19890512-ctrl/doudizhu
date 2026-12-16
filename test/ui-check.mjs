@@ -109,7 +109,7 @@ for (const g of (GAMES.length ? GAMES : ALL).filter(g => g != 'blackjack')) {
     await T.ev(`(()=>{const r=document.getElementById('res');r.scrollIntoView&&r.scrollIntoView();return 1})()`);
     // 結果の板は dialog ではないので、板の中だけを測る（MEASURE は dialog が無ければ画面全体）
     await one('結果の板');
-    const lay = await T.ev(`(()=>{const q=s=>document.querySelector(s),r=e=>e&&e.getBoundingClientRect(),t=r(q('#res .ent-top')),n=r(q('#res #rn')),v=r(q('#res #rv'));return !t||!n||!v?'ボタンが無い '+[!!t,!!n,!!v]:(t.left<n.left&&v.top>=n.bottom-1?'':'並びが違う（やめる左・次右・場を見る下）')})()`);
+    const lay = await T.ev(`(()=>{const q=s=>document.querySelector(s),r=e=>e&&e.getBoundingClientRect(),t=r(q('#res .ent-top')),n=r([q('#res #rn'),q('#res #rf')].find(e=>e&&e.checkVisibility())) /* 大富豪の4ゲーム目は「次へ」の代わりに「最終結果へ」#rf（統合役） */,v=r(q('#res #rv'));return !t||!n||!v?'ボタンが無い '+[!!t,!!n,!!v]:(t.left<n.left&&v.top>=n.bottom-1?'':'並びが違う（やめる左・次右・場を見る下）')})()`);
     if (lay) { rows.push([g, w + '×' + h, '結果の板', '並び', lay, '']); total++ }
     await T.ev(`document.querySelector('#res #rv').click();1`); await sl(700);
     await one('場を見る中');
