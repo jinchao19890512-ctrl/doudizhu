@@ -653,7 +653,7 @@ function render(){if(S&&S.river&&S.river.some(x=>x.length))$('#rot').hidden=true
  for(let q=0;q<4;q++){
   const r=pos(q),fd=fe<2600&&render.fp.d[q];
   $('#l'+r).className='sl'+(S.turn==q&&play?' tn':'')+(S.won[q]?' wo':'');
-  $('#l'+r).innerHTML=`${queB(q)}<em>${nm(q)}</em><span>${S.score[q]}</span>${S.dealer==q?'<i>親</i>':''}${wonB(q)}${fd?`<u class="fpt ${fd>0?'plus':'minus'}" style="animation-delay:-${fe}ms">${sgn(fd)}</u>`:''}`;
+  $('#l'+r).innerHTML=`${queB(q)}<em>${nm(q)}</em><span>${S.score[q]}</span>${wonB(q)}${fd?`<u class="fpt ${fd>0?'plus':'minus'}" style="animation-delay:-${fe}ms">${sgn(fd)}</u>`:''}`;
   $('#r'+r).innerHTML=rivH(q);$('#r'+r).classList.toggle('many',[0,1,2,3].some(x=>S.river[x].length+((S.tk&&S.tk[x])||[]).length>18)); // 1人でも18枚を超えたら4人とも小さく（左右で大きさが違って見えた）
   const show=!!S.won[q]||S.phase=='over';
   if(r){$('#h'+r).innerHTML=show?S.hands[q].map(x=>tile(x)).join(''):back().repeat(S.hands[q].length);$('#h'+r).classList.toggle('op',show)}
