@@ -612,8 +612,8 @@ function meldH(m){
  return`<span class="mld">${a.map((_,i)=>m.an&&(i==0||i==3)?back():tt(m.t)).join('')}</span>`;
 }
 const pos=q=>(q-ME+4)%4; // 0＝自分・1＝右（次）・2＝向かい・3＝左
-// 席の札の四角：欠く色（決まるまでは …、選び終えたら ✓）
-const queB=p=>S.que[p]>=0&&(S.phase!='que'||p==ME)?`<b class="q${S.que[p]}" title="欠く色">${SUN[S.que[p]]}</b>`:`<b>${S.phase=='swap'&&S.swp[p]||S.phase=='que'&&S.que[p]>=0?'✓':'…'}</b>`;
+// 席の札の四角：欠く色（決まるまでは出さない。✓・… は意味が通じなかった、見直し役 v56）
+const queB=p=>S.que[p]>=0&&(S.phase!='que'||p==ME)?`<b class="q${S.que[p]}" title="欠く色">${SUN[S.que[p]]}</b>`:'';
 const wonB=p=>S.won[p]?`<i class="wn">${S.won[p].how=='ts'?'ツモ':'ロン'}</i>`:'';
 // 河：6・6・残り の3段。最後に捨てた牌に印、鳴かれた・ロンされた牌は元の場所に薄く残す
 const rivH=p=>{const r=S.river[p],l=S.last&&S.last.p==p&&r[r.length-1]==S.last.id,a=r.map((x,i)=>tile(x,l&&i==r.length-1?'ls':''));for(const[i,x]of(S.tk&&S.tk[p])||[])a.splice(i,0,tile(x,'tk'));const n=a.length>18?9:6;return a.map((x,i)=>(i&&i%n==0&&i<n*3?'<i class="br"></i>':'')+x).join('')}; // 18枚を超えたら1段9枚（牌は2/3、.rv.many）。3段に収め卓からはみ出さない
