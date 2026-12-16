@@ -77,8 +77,8 @@ body.ent-L #felt{padding-left:calc(56px + env(safe-area-inset-left,0px))!importa
 .ent-1>.ent-go{width:100%;min-height:56px;font-size:18px;margin-top:8px}#dlb .ent-1>.ent-go:not(.ent-sub){position:sticky;bottom:0;z-index:2} /* 設定が長いゲーム（日本麻雀の横）でも巻かずに押せる */.ent-1>.ent-go.ent-sub{min-height:48px;font-size:16px;background:#fff;color:#1f5f9a;box-shadow:inset 0 0 0 2px #cfdbe8}
 #lbcr{margin:0 0 6px}#lbcr button{width:100%;min-height:56px;font-size:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}#lbcr button small{font-size:12px;font-weight:600;opacity:.85}
 button.ent-lv.ent-lv2{min-height:44px;font-size:14px;background:none;border:0;box-shadow:none;color:#1f5f9a;padding:0 4px;justify-content:space-between}
-.ent-on #tbs{display:none!important}.ent-me>summary{display:none}.ent-me{border-top:0;margin-top:0;padding-top:0}.ent-me[open]{margin-top:12px;border-top:1px solid #dde6ee;padding-top:8px}
-@media(orientation:landscape) and (max-height:500px){#dlb[open]{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:start;width:min(96vw,780px);max-width:none}#dlb[open]>*{grid-column:1/-1}#dlb[open]>.ent-1{grid-column:1}#dlb[open]>.ent-on{grid-column:2;grid-row:span 2}}.ent-on:has(.ent-wait:not([hidden])) .ent-onb{display:none}
+.ent-on[hidden]{display:none!important}.ent-on #tbs{display:none!important}.ent-me>summary{display:none}.ent-me{border-top:0;margin-top:0;padding-top:0}.ent-me[open]{margin-top:12px;border-top:1px solid #dde6ee;padding-top:8px}
+@media(orientation:landscape) and (max-height:500px){#dlb[open]{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:start;width:min(96vw,780px);max-width:none}#dlb[open]>*{grid-column:1/-1}#dlb[open]>.ent-1{grid-column:1}#dlb[open]>.ent-on{grid-column:2;grid-row:span 2}#dlb[open]>.ent-1{display:flex;flex-direction:column}#dlb[open]>.ent-1>*{order:2}#dlb[open]>.ent-1>:first-child,#dlb[open]>.ent-1>#lbcr{order:0}#dlb[open]>.ent-1>.ent-go{order:1;position:static!important;margin:0 0 8px}} /* 横：「1人で始める」は見出しのすぐ下（設定が長いゲームで下に貼り付けると、東風・半荘の札に重なっていた：見直し役の第一印象） */#dlb .ent-onb{background:#fff;color:#1f5f9a;box-shadow:inset 0 0 0 2px #cfdbe8} /* 主役は「1人で始める」1つ（オンラインは白の副） */.ent-on:has(.ent-wait:not([hidden])) .ent-onb{display:none}
 #top button.sm{min-height:44px;min-width:44px;border-radius:22px}
 #top h1{display:none}#top #lob{margin-right:auto;font-size:26px;line-height:1;padding:0 14px}#top #lob.ent-wt{font-size:14px}#top #hm{font-size:22px;padding:0 12px}
 #hmd{position:fixed;inset:calc(54px + env(safe-area-inset-top)) 8px auto auto;margin:0;min-width:220px;max-width:calc(100vw - 16px);padding:8px;border:0;border-radius:16px;background:#fff;color:#1a2a44;box-shadow:0 8px 28px #0007}
@@ -125,14 +125,15 @@ const dots=mk('details','ent-dots','<summary aria-label="その他">⋯</summary
 nb.onclick=()=>{dots.open=false;me.open=!me.open;if(me.open)me.scrollIntoView({behavior:'smooth',block:'end'})};
 home.className='ent-hb';home.textContent='‹';home.setAttribute('aria-label','ほかのゲーム');if(rk){rk.className='ent-mi';rk.textContent='成績';rk.addEventListener('click',()=>dots.open=false)}
 dots.lastChild.append(...(rk?[rk]:[]),nb);head.append(home,...(ttl?[ttl]:[]),dots);d.insertBefore(head,d.firstChild);
-for(const e of rest)if(!e.textContent.trim())e.remove();else d.appendChild(e);
+for(const e of rest)if(!e.textContent.trim()||/^版\s*\d+$/.test(e.textContent.trim()))e.remove();else d.appendChild(e); // 「版 45」は遊ぶ人に要らない（見直し役の第一印象）
 d.insertBefore(lbcr,head.nextSibling); // 続きから：いちばん上。途中の対局があるときだけ（ゲームが lbcr を出し入れする）
 // 強さの表示は上の列の「CPU：○○」と同じにする（開くたびに写す）
 const sync=()=>{const b=document.getElementById('lvb');dots.open=false;const cur=b?b.textContent.replace(/^CPU：/,''):'';solo.textContent=lbcr.hidden?'1人で始める（CPU 戦）':'最初から1人で始める';solo.classList.toggle('ent-sub',!lbcr.hidden);lv.innerHTML=`席ごとに強さを選ぶ<b>${cur}</b>`;lv.hidden=!b;lvH.hidden=cards.hidden=!b;
  const lb=lbcr.querySelector('button');if(lb)lb.innerHTML=`続きから<small>${cur?'CPU：'+cur:''}</small>`;nxt.hidden=lbcr.hidden||!nextLv;const pick=nextLv||cur;for(const c of cards.children){const on=c.dataset.elv==pick;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)}};
 new MutationObserver(sync).observe(d,{attributes:true,attributeFilter:['open']});document.addEventListener('close',sync,true);sync(); // 強さの板を閉じたら写し直す
 // 麻雀は横向きを勧める（強制しない。12-16 台帳「縦でも最低限遊べる」）。縦のときだけ入口の板に1行
-if(/^(riichi|sichuan)\.html$/.test(location.pathname.split('/').pop())){const p=mk('p','ent-rot','横向きにすると牌が大きくなります');one.insertBefore(p,one.children[1]);const mq=matchMedia('(orientation:portrait)'),f=()=>p.hidden=!mq.matches;if(mq.addEventListener)mq.addEventListener('change',f);else mq.addListener(f);f();
+if(/^(riichi|sichuan)\.html$/.test(location.pathname.split('/').pop())&&!document.getElementById('rot')){ // ゲームが自分で「横向きに…」（#rot）を出すなら、入口の板では出さない（四川の縦で2回出ていた：見直し役の第一印象）
+const p=mk('p','ent-rot','横向きにすると牌が大きくなります');one.insertBefore(p,one.children[1]);const mq=matchMedia('(orientation:portrait)'),f=()=>p.hidden=!mq.matches;if(mq.addEventListener)mq.addEventListener('change',f);else mq.addListener(f);f();
  document.head.appendChild(mk('style','','.ent-rot{margin:4px 0 0;padding:8px 10px;border-radius:10px;background:#fff6dc;color:#5a4200;font-size:14px}'))}
 // ── オンラインの待ち合わせ（12-16 本人「自動で CPU と始めるな、人を待て、待つ間 CPU は選べてよい」）──
 // 空席の卓を押したら、すぐ座らずに待つ画面。人数がそろうか、最初に来た人（主催）が「CPU を入れて始める」を押したら、
@@ -182,7 +183,7 @@ tbs.addEventListener('click',e=>{
 const N0=t=>{try{const e=mk('div','ent-bar',t);document.body.appendChild(e);setTimeout(()=>e.remove(),4000)}catch(x){}};
 // 卓のボタンの「着席するとCPU◯人と開始」を、待ち合わせの言い方に直す（人数は data-n に残す）
 const onP0=onP.textContent;
-const relabel=()=>{onb.disabled=!wDone;onb.textContent=wDone?'オンラインで遊ぶ':'オンラインの準備中…';const pt=wOK?'ほかの人と対戦（待つ間も1人で遊べます）':'ほかの人と対戦（空いた席は CPU）';if(onP.textContent!=pt)onP.textContent=pt;for(const b of tbs.querySelectorAll('[data-t]')){const s=b.querySelector('span'),c=s&&s.textContent.match(/^空席（着席するとCPU(\d)人と開始）$/);if(c)b.dataset.n=+c[1]+1;if(wOK&&s&&b.dataset.n&&s.textContent.startsWith('空席')){const k=WN[b.dataset.t]||0,x=k?`空席・${k}人が待っています（押すと参加）`:`空席（押すと${b.dataset.n}人そろうまで待ちます）`;if(s.textContent!=x)s.textContent=x}}};
+const relabel=()=>{on.hidden=!wDone; /* 押せない「準備中…」は見せず、使えると分かってから出す（見直し役の第一印象） */onb.disabled=!wDone;onb.textContent=wDone?'オンラインで遊ぶ':'オンラインの準備中…';const pt=wOK?'ほかの人と対戦（待つ間も1人で遊べます）':'ほかの人と対戦（空いた席は CPU）';if(onP.textContent!=pt)onP.textContent=pt;for(const b of tbs.querySelectorAll('[data-t]')){const s=b.querySelector('span'),c=s&&s.textContent.match(/^空席（着席するとCPU(\d)人と開始）$/);if(c)b.dataset.n=+c[1]+1;if(wOK&&s&&b.dataset.n&&s.textContent.startsWith('空席')){const k=WN[b.dataset.t]||0,x=k?`空席・${k}人が待っています（押すと参加）`:`空席（押すと${b.dataset.n}人そろうまで待ちます）`;if(s.textContent!=x)s.textContent=x}}};
 let WN={},wOK=0,wDone=0;setTimeout(()=>{if(!wDone){wDone=1;relabel()}},8000); // wDone：使えるか分かった（つながらなければ8秒で、今までどおりすぐ座る） // 卓ごとの待っている人数（ほかの人にも見せて、同じ卓に集まれるように）
 new MutationObserver(relabel).observe(tbs,{childList:true,subtree:true});relabel();
 ld().then(N=>N.fb()).then(db=>db.ref('w/'+G).on('value',x=>{const v=x.val()||{};wOK=1;wDone=1;WN={};for(const t in v){const m=v[t]&&v[t].m||{},g=v[t]&&v[t].go||0;WN[t]=Object.values(m).filter(y=>y&&y.at>g).length}relabel()},()=>{wOK=0;wDone=1;relabel()})).catch(()=>{wDone=1;relabel()});
@@ -206,7 +207,8 @@ console.assert(HUB.handRows(13,355,71).rows==2&&HUB.handRows(5,355,71).rows==1,'
 // 最初の3回だけボタンの意味を1行（HUB.why で）。使い方：HUB.tip('ddz-pass','パス：この回は出さずに次の人へ')
 window.HUB=Object.assign(window.HUB||{},{tip(k,t){try{const n=+localStorage['tip-'+k]||0;if(n>=3)return;localStorage['tip-'+k]=n+1}catch(e){}HUB.why(t,3500)}}); // 説明の1行は読み切れるよう3.5秒（日本麻雀の担当）
 // ヒント（トランプ4つ共通の形）：ボタンは class="ent-hint"（💡の丸）。押したら札を選び、理由を1行 HUB.hint('8のペア：場の7より強く、残りの札が少ない')
-window.HUB=Object.assign(window.HUB||{},{hint(t){HUB.why('💡 '+t)}});
+window.HUB=Object.assign(window.HUB||{},{hint(t){setTimeout(()=>{ // 同じ文がもう画面の文の行に出ていれば、帯は出さない（2か所に同じヒント：ポーカーのボタンの下・大富豪の文の行）
+ if(![...document.querySelectorAll('body *')].some(e=>!e.closest('.ent-why')&&[...e.childNodes].some(c=>c.nodeType==3&&c.data.includes(t))&&e.checkVisibility&&e.checkVisibility({opacityProperty:true,visibilityProperty:true})))HUB.why('💡 '+t)},50)}});
 // ── 確かめの板（共通部品）。confirm() はアプリの中では出ずに自動でいいえになるので、ページの中の板で聞く（12-16 指示役）
 // 使い方：HUB.ask('文', 'はい の言葉', 'いいえ の言葉').then(ok=>{if(ok)…})。HUB._yes が真の間は聞かずに はい（二重の確かめを出さない）
 window.HUB=Object.assign(window.HUB||{},{ask(t,y='はい',n='戻る'){if(HUB._yes)return Promise.resolve(true);return new Promise(ok=>{
