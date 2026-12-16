@@ -77,7 +77,7 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 #kp .hi b{color:#ffd34d}
 .zone{display:flex;align-items:center;min-height:calc(var(--sw)*1.42 + 4px);padding:0 4px}
 .zone .cd{--w:var(--sw);margin-left:var(--ov,calc(var(--sw)*-.5));animation:in .28s ease-out backwards}
-.zone .cd:first-child{margin-left:0}.zone.two{flex-direction:column;justify-content:center}.zr{display:flex}.zr+.zr{margin-top:calc(var(--sw)*-.9)}
+.zone .cd:first-child{margin-left:0}.zone.two{flex-direction:column;justify-content:center}.zr{display:flex}.zone.two .cd{--w:calc(var(--sw)*.7)}.zr+.zr{margin-top:calc(var(--sw)*-.55)} /* 2段は札を小さくして間を広げ、字を読めるように */
 
 @keyframes in{from{transform:translateY(24px) scale(.85);opacity:0}}
 .fp{position:fixed;z-index:40;transform:translate(-50%,-10%);font-size:22px;font-weight:900;-webkit-text-stroke:1px #0008;pointer-events:none;animation:fpu 1.8s ease-out forwards}
@@ -584,8 +584,8 @@ function setZone(el,p,i){
  if(zkey[i]===key)return;zkey[i]=key;
  el.innerHTML=!z?'':z.txt?`<span class="bub ${z.y?'y':''}${z.txt=='パス'?(p==ME?' ps me':' ps'):''}">${z.txt}</span>`:two?[z.cs.slice(0,Math.ceil(z.cs.length/2)),z.cs.slice(Math.ceil(z.cs.length/2))].map(r=>`<div class="zr">${r.map(x=>card(x)).join('')}</div>`).join(''):z.cs.map(x=>card(x)).join('');el.classList.toggle('two',two);ld(el); // 局の終わりの相手の残り札が多いときは2段にして字を読めるように
  // 枚数が多い（階段・残り札）ときは重ねを深くして枠からはみ出さない
- const sw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sw'))||44,n=z&&z.cs?(two?Math.ceil(z.cs.length/2):z.cs.length):0;
- el.style.setProperty('--ov',n>1?Math.min(-sw*.5,((el._w||el.clientWidth)-8-sw)/(n-1)-sw)+'px':'');
+ const sw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sw'))||44,n=z&&z.cs?(two?Math.ceil(z.cs.length/2):z.cs.length):0,cw=two?sw*.7:sw;
+ el.style.setProperty('--ov',n>1?Math.min(-cw*.5,((el._w||el.clientWidth)-8-cw)/(n-1)-cw)+'px':'');
 }
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
 // 掛け声（本場の中国語、12-16 本人「闘地主なら抢地主」）：入札の吹き出し・パス・爆弾などの形・春天。席ごとに声を替える
