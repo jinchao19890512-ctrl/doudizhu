@@ -453,7 +453,7 @@ function cpu(){
 // ── 画面 ──
 function sizes(){
  const f=$('#felt'),c=getComputedStyle(f),W=f.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight),H=f.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom),land=W>H&&H<=560,r=document.documentElement.style; // 安全域（ノッチ・ホームバー）を引いた幅で測る
- r.setProperty('--cw',Math.floor(land?Math.min(74,H*.19,(W-200)/8.6):Math.min(72,(W-22)/8,H*.1))+'px');
+ r.setProperty('--cw',Math.floor(land?Math.min(74,H*.19,(W-190)/8.6):Math.min(72,(W-22)/8,H*.1))+'px');
  r.setProperty('--pw',Math.floor(land?Math.min(26,H*.065):Math.min(30,W*.075,H*.042))+'px');
 }
 // 取った組を場に重ねて見せる：手札で取った組は山をめくるまで、めくって取った組はそのあと HOLD ms。見せている間は取り札に入れて描かない（二重に見せない）
