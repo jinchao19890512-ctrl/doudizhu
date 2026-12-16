@@ -103,17 +103,16 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 .dl{font-size:22px;line-height:1.1;font-weight:900;white-space:nowrap;text-shadow:0 0 3px #000,0 2px 0 #000}
 .dl.plus,.plus{color:#ffe14d}.dl.minus,.minus{color:#9fc4ff}
 /* 結果の板（卓の中央） */
-#res{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:min(340px,92%);max-height:92%;overflow:auto;
- background:linear-gradient(#fffaf0,#ffe9c2);color:#3a2408;border-radius:18px;padding:12px 16px 14px;box-shadow:0 0 0 3px #ffd34d,0 14px 40px #000a;animation:in .3s ease-out 1.8s backwards} /* 手本（欢乐斗地主）：終わると先に全員の手札を見せ、約2秒後に結果の板 */
+/* 結果：手本（欢乐斗地主、終局の約2秒後）＝卓を暗くして中央に王冠と帯「勝利／敗北」、この局の点、総点、下中央にボタン1つ */
+#res{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#000b;color:#fff;text-align:center;padding:12px;overflow:auto;animation:in .3s ease-out 1.8s backwards}
 #res[hidden],#lbcr[hidden]{display:none}
-#res h2{margin:0;text-align:center;font-size:30px;line-height:1.15}
-#res h2.win{color:#d9661f}#res h2.lose{color:#2554b8}
-#res .sub{text-align:center;font-size:13px;margin:2px 0 6px;opacity:.8}
-#res table{width:100%;border-collapse:collapse;font-size:14px}
-#res td{padding:3px 2px;border-bottom:1px dashed #3a240822}
-#res td:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
-#res tr.tot td{border-bottom:0;font-size:16px;padding-top:6px}
-#res .btns{display:flex;gap:8px;margin-top:10px}#res .btns button{flex:1;min-width:0}
+#res h2{margin:0;font-size:34px;line-height:1.2;padding:6px 56px;color:#fff;border-radius:8px;text-shadow:0 2px 0 #0006;position:relative}
+#res h2::before{content:'👑';position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:28px}
+#res h2.win{background:linear-gradient(#e0475f,#a8183a);box-shadow:0 0 0 3px #ffd34d}#res h2.lose{background:linear-gradient(#5c6f8f,#34425c);box-shadow:0 0 0 3px #9fb3d1}
+#res .pt{font-size:15px;font-weight:800;background:#0006;border-radius:99px;padding:2px 14px}
+#res .tot{font-size:16px}#res .tot b{font-size:30px;color:#ffd34d;margin-left:8px;font-variant-numeric:tabular-nums}
+#res .sub{font-size:13px;opacity:.85;margin:0}
+#res .btns{display:flex;justify-content:center;margin-top:8px}#res .btns button{min-width:140px}
 dialog{border:0;border-radius:20px;background:#fff;color:#14212c;max-width:min(560px,92vw);max-height:86vh;padding:22px;overflow:auto;box-shadow:0 10px 40px #000a}
 dialog::backdrop{background:#000a}
 dialog h2{margin:0 0 8px;font-size:24px;line-height:1.1}
@@ -222,7 +221,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <h3>操作</h3>
  <p>札をタップするか、指でなぞって選びます。「ヒント」を押すたびに、出せる札を順に選びます（1枚は要らない札から。階段は長さ違いも出ます）。</p>
- <p style="opacity:.6;font-size:12px">版 32</p>
+ <p style="opacity:.6;font-size:12px">版 33</p>
  <div class="btns"><button class="sub" id="reset">点数を0に戻す</button><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
@@ -248,7 +247,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（対局の途中なら手札を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs" id="tbs"></div>
- <p style="opacity:.6;font-size:12px">版 32</p>
+ <p style="opacity:.6;font-size:12px">版 33</p>
 </dialog>
 
 <script src="sound.js"></script>
@@ -634,7 +633,7 @@ function drawHand(){
  el.innerHTML=html;
 }
 function drawRes(){
- const el=$('#res'),R=S.res;
+ const el=$('#res'),R=S.res;if(el.parentNode!=document.body)document.body.appendChild(el); // 卓の transform の外に出して画面全体を暗くする
  if(R)window.RANK&&RANK.done('ddz',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.d[ME]>0,p:R.d[ME],id:R.k},S);else window.RANK&&RANK.live('ddz',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。同じ局は id で1回
  if(!R||S.hideRes){el.hidden=true;return}
  el.hidden=false;
@@ -642,10 +641,10 @@ function drawRes(){
  try{if(localStorage.getItem('ddz-nk')!=R.k){localStorage.setItem('ddz-nk',R.k);localStorage.setItem('ddz-n',+(localStorage.getItem('ddz-n')||0)+1)}}catch(e){} // 終えた局を数える（卓でも各自の端末で）
  const win=R.d[ME]>0;
  el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利！':'敗北…'}</h2>
+ <div class="pt">${sgn(R.d[ME])}</div>
+ <div class="tot">総点<b>${S.score[ME]}</b></div>
  <p class="sub">${R.lw?'地主':'農民'}の${R.wn}が先に上がった（${[...R.rows.slice(1).map(([a,b])=>a.replace(/（[^）]*）/g,'').replace('爆弾・ロケット','爆弾')+b.replace(/（.*/,'')),'倍率'+multOf(ME)].join('・')}）</p>
- <table>${R.rows.concat([['あなたの倍率',multOf(ME)]]).map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
- <tr class="tot"><td>あなたの点</td><td style="color:${win?'#d9661f':'#2554b8'}">${sgn(R.d[ME])}</td></tr></table>
- <div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">次の局</button></div>`;
+ <div class="btns"><button class="go" id="rn">次の局</button></div>`;
 }
 
 function deal(keep){
