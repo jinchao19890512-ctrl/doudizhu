@@ -19,7 +19,7 @@
     if (playN >= 0) { const n = handN(); if (n == playN) { playTry++; const b = playTry == 1 ? bs.find(b => b.textContent.trim() == '出す') : bs.find(b => /^(パス|見送)/.test(b.textContent.trim())); if (playTry >= 2) playN = -1; if (b) { b.click(); window.__log.push(playTry == 1 ? '出す（再）' : 'パス（詰まり）'); return } } else { playN = -1; playTry = 0 } }
     for (const p of pref) {
       const lb = b => (b.textContent.trim() || b.getAttribute('aria-label') || '') + (b.classList.contains('ent-hint') ? 'ヒント' : ''); // 💡 の丸（.ent-hint）もヒント
-      const b = bs.find(b => lb(b).startsWith(p) || (p == 'ヒント' && b.classList.contains('ent-hint')) || (p == '枚を返す' && /^\d枚を返す/.test(lb(b))));
+      const b = bs.find(b => lb(b).startsWith(p) || (p == 'ヒント' && b.classList.contains('ent-hint')) || (p == 'かす2枚' && lb(b).includes('かす2枚')) || (p == '枚を返す' && /^\d枚を返す/.test(lb(b))));
       if (b) {
         if (p == 'ヒント') { if (hintDone) continue; hintDone = true } else hintDone = false;
         if (p == '出す' && playN < 0) { playN = handN(); playTry = 0 }
