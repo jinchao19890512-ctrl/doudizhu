@@ -28,7 +28,7 @@
 .qs button.rec{box-shadow:0 0 0 3px #ffd34d,0 3px 0 #0007}
 #ms p{margin:0;text-align:center}#ms small{display:block;font-size:12px;opacity:.85}
 #tip{position:absolute;left:50%;bottom:calc(var(--ht)*1.4 + 70px);transform:translateX(-50%);z-index:6;max-width:90%;padding:8px 14px;border-radius:12px;background:#000d;color:#fff;font-size:14px;font-weight:700;text-align:center;pointer-events:none}#tip[hidden]{display:none}
-#hand .myml{order:1}
+#hand .myml{order:1}#hand .hb{flex-basis:100%;height:0}
 #res .yk{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;margin:2px 0 6px;--w:20px}#res .yk .gap{width:6px}
 #res td.n{white-space:nowrap}
 #res .btns button{min-height:44px}body #res button.ent-top{min-height:44px}
@@ -653,7 +653,7 @@ function render(){if(S&&S.river&&S.river.some(x=>x.length))$('#rot').hidden=true
   const r=pos(q),fd=fe<2600&&render.fp.d[q];
   $('#l'+r).className='sl'+(S.turn==q&&play?' tn':'')+(S.won[q]?' wo':'');
   $('#l'+r).innerHTML=`${queB(q)}<em>${nm(q)}</em><span>${S.score[q]}</span>${S.dealer==q?'<i>親</i>':''}${wonB(q)}${fd?`<u class="fpt ${fd>0?'plus':'minus'}" style="animation-delay:-${fe}ms">${sgn(fd)}</u>`:''}`;
-  $('#r'+r).innerHTML=rivH(q);$('#r'+r).classList.toggle('many',S.river[q].length+((S.tk&&S.tk[q])||[]).length>18);
+  $('#r'+r).innerHTML=rivH(q);$('#r'+r).classList.toggle('many',[0,1,2,3].some(x=>S.river[x].length+((S.tk&&S.tk[x])||[]).length>18)); // 1人でも18枚を超えたら4人とも小さく（左右で大きさが違って見えた）
   const show=!!S.won[q]||S.phase=='over';
   if(r){$('#h'+r).innerHTML=show?S.hands[q].map(x=>tile(x)).join(''):back().repeat(S.hands[q].length);$('#h'+r).classList.toggle('op',show)}
   const el=$('#c'+r);el.className='cor'+(S.turn==q&&play?' on':'');
@@ -680,7 +680,7 @@ function layout(){
  const R=document.documentElement.style,M=S?S.melds[ME]:[];
  const n=S?S.hands[ME].length:14,mt=M.reduce((a,m)=>a+(m.k=='pon'?3:4)*.72,0)+(M.length?.35:0),gp=4*M.length;
  let ht=Math.floor(Math.min(land?Math.min(52,H*.125):56,(W-10-gp)/(n+.5+mt))),rows=1;
- if(!land&&ht<40){const m=n%3==2?n-1:n,a=Math.ceil(m/2),w=Math.max(a,m-a+1.35+mt)+.1;ht=Math.floor(Math.min(56,(W-10-gp)/w));rows=2;R.setProperty('--hw',Math.ceil(w*ht+gp)+'px')}else R.setProperty('--hw','100%');
+ if(!land&&ht<40){const m=n%3==2?n-1:n,a=Math.max(1,Math.min(m-1,Math.ceil((m+1.35+mt)/2))),w=Math.max(a,m-a+1.35+mt)+.1;layout.a=a;ht=Math.floor(Math.min(56,(W-10-gp)/w));rows=2;R.setProperty('--hw',Math.ceil(w*ht+gp)+'px')}else R.setProperty('--hw','100%');if(rows==1)layout.a=0; // 縦2段：1段目は a 枚、2段目は残りの手牌＋ツモ牌＋面子（面子が手牌と同じ行の右に来るように）
  const hh=rows*ht*1.333+(rows-1)*ht*.3+20,top=land?0:40;
  const t=land?Math.min((H-hh-8)/(12.8*.9),(W-2*130)/16.8):Math.min((W-8)/14.6,(H-top-hh-110)/14.6);
  R.setProperty('--ht',ht+'px');if(land)R.setProperty('--sw',Math.floor((W-16.8*Math.max(12,Math.floor(t*10)/10))/2)-6+'px');R.setProperty('--t',Math.max(12,Math.floor(t*10)/10)+'px');
@@ -692,7 +692,7 @@ function msgTxt(){
  else if(S.phase=='swap'){if(S.swp[ME])m='ほかの人を待っています…';else{m=`同じ色の3枚を${DIR[S.dir]}に渡します`;s='おすすめが浮いています。変えるなら牌をタップ'}}
  else if(S.phase=='que'){if(S.que[ME]>=0)m='ほかの人を待っています…';else{m='欠く色を選んでください';s=(ev?ev+'。':'')+'その色を全部捨てるまでアガれません。おすすめの色が光っています'}}
  else if(S.st=='claim'&&S.cl.op[ME]&&S.cl.an[ME]==null){m=`${nm(S.cl.from)}の <b>${tname(S.cl.id>>2)}</b>`;s=S.cl.op[ME].includes('hu')?'ロンできます（アガリ）':S.cl.op[ME].includes('kan')?'鳴きますか？（四川はチーがありません）':'ポンできます（鳴かないならスキップ）'}
- else if(S.turn==ME&&S.st=='act'){m=S.pon?'捨てる牌を選んでください':'あなたの番です';s=hasQ(cnt27(S.hands[ME]),S.que[ME])?'赤い線の牌から捨てる':sel.length==1?'もう一度タップで捨てます':'捨てる牌をタップ'}
+ else if(S.turn==ME&&S.st=='act'){m=S.pon?'捨てる牌を選ぶ':'あなたの番です';s=hasQ(cnt27(S.hands[ME]),S.que[ME])?'赤い線の牌から捨てる':sel.length==1?'もう一度タップで捨てる':''}
  else if(S.won[ME])m='アガったので見ています';
  else if(S.turn>=0)m=`${nm(S.turn)}の番です`;
  return`<p>${m}<small>${s}</small></p>`;
@@ -704,7 +704,7 @@ function drawAct(){
  else if(S.phase=='swap'&&!S.swp[ME]){const rc=aiSwap({...S,lvs:[3,3,3,3]},ME);h=(rc.length==sel.length&&rc.every(x=>sel.includes(x))?'':'<button class="bl" id="bauto">おすすめに戻す</button>')+`<button class="go" id="bsw" ${okSwap(S,ME,sel)?'':'disabled'}>この3枚を渡す</button>`} // おすすめが選ばれている間は「おすすめに戻す」を出さない（押しても何も変わらず、押せないように見えた）
  else if(S.phase=='que'&&S.que[ME]<0){const r=queVal(cnt27(S.hands[ME]),cnt27(S.hands[ME])).q;h=`<div class="qs">${[0,1,2].map(s=>`<button data-q="${s}" class="${s==r?'go rec':''}">${SUN[s]}</button>`).join('')}</div>`}
  else if(S.st=='claim'&&S.cl.op[ME]&&S.cl.an[ME]==null){const o=S.cl.op[ME];h=(o.includes('hu')?'<button class="go" data-c="hu">ロン</button>':'')+(o.includes('pon')?`<button data-c="pon" class="cp">ポン ${tile(S.cl.id)}</button>`:'')+(o.includes('kan')?`<button data-c="kan" class="cp">カン ${tile(S.cl.id)}</button>`:'')+'<button class="bl" data-c="pass">スキップ</button>'}
- else if(S.phase=='play'&&S.st=='act'&&S.turn==ME){const o=actOpts(S,ME);h=(o.hu?'<button class="go" id="bts">ツモ</button>':'')+o.kan.map((k,i)=>`<button data-k="${i}" class="cp">${k.k=='ankan'?'暗カン':'加カン'} ${tile(k.t*4)}</button>`).join('')+`<button class="go" id="bdis" ${sel.length==1?'':'disabled'}>捨てる</button>`}
+ else if(S.phase=='play'&&S.st=='act'&&S.turn==ME){const o=actOpts(S,ME);h=(o.hu?'<button class="go" id="bts">ツモ</button>':'')+o.kan.map((k,i)=>`<button data-k="${i}" class="cp">${k.k=='ankan'?'暗カン':'加カン'} ${tile(k.t*4)}</button>`).join('')+(sel.length==1?'<button class="go" id="bdis">捨てる</button>':'')} // 捨てるは牌を選んだ時だけ（灰色のまま置くと止まって見えた）
  a.innerHTML=h;
 }
 // 待ちの板（自分の隅）：テンパイなら、アガれる牌・倍・残り枚数。自分の番は選んだ牌を捨てた形で
@@ -723,7 +723,7 @@ function drawHand(){
  if(dr==null&&my&&h.length%3==2)dr=h.pop(); // 親の最初の手番（ツモ牌が無い14枚）も、最後の1枚を離す（日本麻雀と同じ）
  const tp=my?new Set(S.hands[ME].map(x=>x>>2).filter(k=>{const c=cnt27(S.hands[ME]);c[k]--;return waits(c,S.melds[ME].length,q).length})):new Set(); // 切るとテンパイになる牌を明るく（日本麻雀と同じ）
  const cls=x=>(sel.includes(x)?'up ':'')+(q>=0&&su(x>>2)==q?'qe ':'')+(S.phase=='que'&&S.got[ME].includes(x)||S.won[ME]&&x==S.won[ME].id?'gt ':'')+(tp.has(x>>2)?'tp ':'');
- el.innerHTML=(S.melds[ME].length?`<span class="myml">${S.melds[ME].map(meldH).join('')}</span>`:'')+h.map(x=>tile(x,cls(x))).join('')+(dr!=null?tile(dr,cls(dr)+'nw'):''); // 鳴きは DOM の先頭・見た目は右端（#hand の最後の子をいつも牌にする）
+ el.innerHTML=(S.melds[ME].length?`<span class="myml">${S.melds[ME].map(meldH).join('')}</span>`:'')+h.map((x,i)=>(i&&i==layout.a?'<i class="hb"></i>':'')+tile(x,cls(x))).join('')+(dr!=null?tile(dr,cls(dr)+'nw'):''); // 鳴きは DOM の先頭・見た目は右端（#hand の最後の子をいつも牌にする）
 }
 const WHY={zy:'呼叫転移（槓上砲でカンの点を渡す）',ron:'ロン',ts:'ツモ',qg:'搶槓',ak:'暗カン',jk:'加カン',mk:'明カン',hz:'花猪',dj:'大叫（テンパイ確認）',tz:'退税（カンの点を返す）'};
 function drawRes(){

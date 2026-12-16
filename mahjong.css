@@ -5,7 +5,7 @@
 #tb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0;padding:2px 4px;position:relative}
 #sq{position:relative;width:calc(var(--t)*14.6);height:calc(var(--t)*14.6);flex:none}
 /* 縦画面：卓は残りの真ん中、案内とボタンは手牌のすぐ上（親指の届く所） */
-@media (orientation:portrait){#sq{margin:auto 0}}
+@media (orientation:portrait){#sq{margin:auto 0 8px}} /* 縦：卓を下（手牌の側）へ寄せ、卓と手牌の間の空きの帯を詰める（余りは上の ‹ ≡ の側へ） */
 /* 牌：白い本体（Front.svg）に図柄を重ねる */
 .tl{display:block;width:var(--w,var(--t));height:calc(var(--w,var(--t))*1.333);background:url(mahjong/Front.svg) center/100% 100%;position:relative;flex:none;border-radius:calc(var(--w,var(--t))*.12);box-shadow:0 1px 2px #0006}
 .tl img{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
@@ -63,7 +63,7 @@ body.land #b0{top:calc(var(--t)*7.9)}body.land #b2{top:calc(var(--t)*4.9)}body.l
 #c0 .wt .fr{color:#c33;font-weight:700}
 /* 案内とボタン */
 #side{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
-#ms{min-height:36px}
+#ms{min-height:36px}#ms p,#ms small{word-break:auto-phrase;text-wrap:balance} /* 横の狭い案内で「い」1字だけ折れていた：文節で、行をそろえて折る */
 #bs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:44px}
 #bs button{min-width:84px}
 @media (max-width:420px){#bs{gap:6px}#bs button{min-width:72px;padding-left:10px;padding-right:10px}} /* 縦の狭い画面：ロン・ポン・チー・スキップを1行に */
