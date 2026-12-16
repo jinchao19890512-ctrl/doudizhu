@@ -109,14 +109,14 @@ function quit(){if(!W)return;const w=W;W=null;w.ref.off();w.mr.onDisconnect().ca
 function draw(m){
  const ps=Object.entries(m||{}).filter(([,x])=>x&&x.at).sort((a,b)=>a[1].at-b[1].at),host=ps.length&&ps[0][0]==W.me,rest=Math.max(0,W.n-ps.length);
  W.host=host;
- wv.innerHTML=`<b>卓${W.t}で待っています</b><ul>${ps.map(([u,x],i)=>`<li>${x.nm.replace(/[<>&"]/g,'')}${i==0?'（主催）':''}${u==W.me?'（あなた）':''}</li>`).join('')}</ul>`+
+ wv.innerHTML=`<b>人がそろうのを待っています</b><ul>${ps.map(([u,x],i)=>`<li>${x.nm.replace(/[<>&"]/g,'')}${i==0?'（主催）':''}${u==W.me?'（あなた）':''}</li>`).join('')}</ul>`+
   `<p>${rest?`あと${rest}人そろうと始まります。`:'そろいました。始めます…'}${host?'':'主催の方が CPU を入れて始めることもできます。'}</p>`;
  const row=mk('div','ent-wb');
  if(host&&rest){const b=mk('button','go','CPU を入れて始める');b.type='button';b.onclick=()=>W.ref.child('go').set(firebase.database.ServerValue.TIMESTAMP);row.appendChild(b)}
  const s=mk('button','','待つ間 CPU と1人で遊ぶ');s.type='button';s.onclick=()=>{(lbcr.hidden?solo:lbcr.querySelector('button')).click()}; // 1人の局が途中なら続ける（最初からにしない）
  const x=mk('button','','卓を出る');x.type='button';x.onclick=quit;
  row.append(s,x);wv.appendChild(row);
- lobS(`卓${W.t} ${ps.length}/${W.n}`);
+ lobS(`待ち ${ps.length}/${W.n}`);
  if(host&&!rest)W.ref.child('go').set(firebase.database.ServerValue.TIMESTAMP);
 }
 async function wait(t,n){
@@ -128,7 +128,7 @@ async function wait(t,n){
  W={t,n,ref,mr,me,at};wv.hidden=false;tbs.hidden=true;
  ref.on('value',s=>{
   if(!W||W.ref!==ref)return;const v=s.val()||{};
-  if(v.go&&v.go>=at){const host=W.host;quit();if(d.open)d.close();else N0(`卓${t}が始まります`);setTimeout(()=>realJoin(t),host?0:1500);return} // 主催が先に座って配る
+  if(v.go&&v.go>=at){const host=W.host;quit();if(d.open)d.close();else N0(`人がそろいました。始まります`);setTimeout(()=>realJoin(t),host?0:1500);return} // 主催が先に座って配る
   draw(v.m);
  });
 }
