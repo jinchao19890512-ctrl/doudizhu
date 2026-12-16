@@ -29,7 +29,7 @@ function db(){
 const okNm=nm=>(nm=(nm||'').trim())&&nm!='あなた'&&nm!='ゲスト'?nm:'';
 // 順位で数えるゲーム（まとまりの終わりで1戦）と人数。置き場は rk2（12-16 本人：半荘で遊ぶのに1局ずつは意味がない。古い rk は消さずに残す）。s＝順位の合計、w＝1位の回数
 const PL={riichi:4,riichi3:3,sichuan:4,hanafuda:2,daifugo:4},MON={poker:1,blackjack:1},base=k=>(PL[k.split('/')[0]]?'rk2/':'rk/')+k,lastP=k=>PL[k.split('/')[0]]||0;
-const add=(k,nm,n,w,p,s)=>{const q=ld(Q,{}),c=q[k]||{nm,n:0,w:0,p:0};c.n+=n;c.w+=w;c.p+=Math.round(+p||0);if(lastP(k))c.s=(c.s||0)+(s||lastP(k)*n);q[k]=c;sv(Q,q);flush()};
+const add=(k,nm,n,w,p,s)=>{const q=ld(Q,{}),c=q[k]||{nm,n:0,w:0,p:0};c.n+=n;c.w+=w;c.p+=Math.round(+p||0);if(lastP(k)){c.s=(c.s||0)+(s||lastP(k)*n);for(const j of [2,3])if(s==j&&lastP(k)>j)c['c'+j]=(c['c'+j]||0)+1}q[k]=c;sv(Q,q);flush()};
 // 局の途中（結果が出る前）に毎回の描き直しで呼ぶ。最初の1回でその局を「始まった局」として端末に覚え（rank-open）、一人／オンラインをここで決める。
 // 一人の局が終局せずに終わったら負け1と数える：次に別の局が始まったとき、または12時間たっても結果が来ないとき。
 // （サーバーのルールは1回の書き込みで戦数が1以上増えるものしか通さないので、始まった時点では送らず、結果か負けが決まってから1戦として入れる）
@@ -80,7 +80,7 @@ function done(game,nm,{on,win,p,id,place,nc},S){
  if(nc||PL[game]&&!place)return; // 流れた局（マッコ）・順位を渡さない古い呼び方は数えない（局の覚えだけ消す）
  const lv=lvNow();
  if(me?r.x||(r.ch&&r.lv!=lv):!on&&!lv)return; // 段が決まらない・途中で段を変えた1人対局は数えない
- const k=me?r.k:game+'/'+(on?'o':'s'+lv)+'/'+key(nm);if(place)win=place==1;add(k,nm,1,win?1:0,p,place);const h=ld(HS,{});h[k]=((h[k]||'')+(win?'W':'L')).slice(-20);sv(HS,h);resLine(k); // 直近20局の勝ち負け（この端末だけ）
+ const k=me?r.k:game+'/'+(on?'o':'s'+lv)+'/'+key(nm);if(place)win=place==1;add(k,nm,1,win?1:0,p,place);const h=ld(HS,{});h[k]=((h[k]||'')+(place?String(place):win?'W':'L')).slice(-20);sv(HS,h);resLine(k); // 直近20局の勝ち負け（この端末だけ）
  }catch(e){} // 記録に失敗しても対局は続ける
 }
 // 結果の画面に、今の段（オンライン）の自分の成績1行と「ランキングを見る」を出す（定番アプリの結果画面と同じ）。
@@ -134,10 +134,10 @@ async function send(){
    // 書くのはこの端末だけなので読んでから書く。ルールは1回に戦数1〜50増えるだけを通すので50局ずつ送る
    // 送る分は送る直前に手元を読み直して引き（待つ間に同じ端末のほかのタブが送った分は残っていない）、失敗したら戻す
    const q3=ld(Q,{}),d=q3[k];if(!d||d.n<=0)continue;
-   const m=Math.min(d.n,50),x={n:m,w:Math.min(d.w,m),p:m==d.n?d.p:Math.round(d.p*m/d.n),s:m==d.n?d.s||0:Math.round((d.s||0)*m/d.n)};
-   if(m<d.n){d.n-=m;d.w-=x.w;d.p-=x.p;if(d.s)d.s-=x.s;more=true}else delete q3[k];sv(Q,q3);
-   const sub=()=>{const q4=ld(Q,{}),e=q4[k]||{nm,n:0,w:0,p:0};e.n+=x.n;e.w+=x.w;e.p+=x.p;if(x.s)e.s=(e.s||0)+x.s;q4[k]=e;sv(Q,q4)};
-   try{const rr=D.ref(base(k)),c=(await rr.once('value')).val()||{},v={nm,n:(c.n||0)+x.n,w:(c.w||0)+x.w,p:(c.p||0)+x.p};if(lastP(k))v.s=(c.s||0)+x.s;await rr.set(v)}
+   const m=Math.min(d.n,50),x={n:m,w:Math.min(d.w,m),p:m==d.n?d.p:Math.round(d.p*m/d.n),s:m==d.n?d.s||0:Math.round((d.s||0)*m/d.n),c2:Math.min(d.c2||0,m),c3:Math.min(d.c3||0,m)};
+   if(m<d.n){d.n-=m;d.w-=x.w;d.p-=x.p;if(d.s)d.s-=x.s;if(d.c2)d.c2-=x.c2;if(d.c3)d.c3-=x.c3;more=true}else delete q3[k];sv(Q,q3);
+   const sub=()=>{const q4=ld(Q,{}),e=q4[k]||{nm,n:0,w:0,p:0};e.n+=x.n;e.w+=x.w;e.p+=x.p;if(x.s)e.s=(e.s||0)+x.s;for(const j of ['c2','c3'])if(x[j])e[j]=(e[j]||0)+x[j];q4[k]=e;sv(Q,q4)};
+   try{const rr=D.ref(base(k)),c=(await rr.once('value')).val()||{},v={nm,n:(c.n||0)+x.n,w:(c.w||0)+x.w,p:(c.p||0)+x.p};if(lastP(k)){v.s=(c.s||0)+x.s;for(const j of ['c2','c3'])if(c[j]||x[j])v[j]=(c[j]||0)+x[j]}await rr.set(v)}
    catch(e){sub();throw e}
   }
  return more;
@@ -148,14 +148,14 @@ function list(game,m,cb){
  return()=>{stop=1;off()};
 }
 // 直近の勝ち負けを丸で（定番アプリの「最近の対戦」）。サーバーには1局ごとの記録が無いので、この端末で遊んだ分だけ
-const recent=k=>{const h=ld(HS,{})[k]||'';if(!h)return'';const w=[...h].filter(c=>c=='W').length;return`<div class="rec"><span>直近${h.length}局 ${w}勝（${Math.round(100*w/h.length)}%）</span><span>${[...h].map(c=>`<i class="${c=='W'?'w':''}"></i>`).join('')}</span></div>`};
+const recent=k=>{const h=ld(HS,{})[k]||'';if(!h)return'';if(lastP(k)){const d=[...h].filter(c=>c>='1'&&c<='9');if(!d.length)return'';return`<div class="rec"><span>直近${d.length}戦の順位（左が古い）</span><span class="rp">${d.map(c=>`<b class="p${c}">${c}</b>`).join('')}</span></div>`}const w=[...h].filter(c=>c=='W').length;return`<div class="rec"><span>直近${h.length}局 ${w}勝（${Math.round(100*w/h.length)}%）</span><span>${[...h].map(c=>`<i class="${c=='W'?'w':''}"></i>`).join('')}</span></div>`};
 const taken=nm=>ld(TK,[]).includes((nm||'').trim());
 // ランキングの画面。勝率の順位は MIN 戦以上の人だけ（少ない戦数の勝率は当てにならないため）。名前は人が入れたものなのでエスケープする
 const MINg=g=>g=='poker'?100:30,GN={ddz:'闘地主',daifugo:'大富豪',poker:'ポーカー',blackjack:'ブラックジャック',hanafuda:'花札',matgo:'マッコ',riichi:'日本麻雀',riichi3:'三麻',sichuan:'四川麻雀'};
 const WIN={ddz:'自分の側が勝った局',poker:'チップが増えたハンド',blackjack:'チップが増えたハンド',daifugo:'1位（大富豪）で上がった回。毎局の上がり順で数える（平均順位の小さい順）',hanafuda:'決めた月数（12か月など）を終えて点が上（平均順位の小さい順）',matgo:'上がった局（流れた局は数えない）',riichi:'1位（半荘・東風戦の終わりの順位で数える。平均順位の小さい順）',riichi3:'1位（半荘・東風戦の終わりの順位、3人。平均順位の小さい順）',sichuan:'1回の対局の終わりで1位（平均順位の小さい順）'};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pct=x=>x.n?(100*x.w/x.n).toFixed(1)+'%':'-';
-const sg1=v=>(v>0?'+':'')+(Math.round(v*10)/10).toLocaleString(),sg=v=>(v>0?'+':'')+Math.round(v).toLocaleString();
+const prc=x=>{const P=PL[cur.g],a=[x.w,x.c2||0,x.c3||0];a.length=Math.min(P,3);if(P>3)a.push(0);if(P>1)a[P-1]=x.n-a.slice(0,P-1).reduce((s,v)=>s+v,0);if(P>2&&!x.c2&&!x.c3)return`トップ ${pct(x)}`;return a.map((v,i)=>`${i==P-1?'ラス':i+1+'位'} ${x.n?Math.round(100*v/x.n):0}%`).join('・')},sg1=v=>(v>0?'+':'')+(Math.round(v*10)/10).toLocaleString(),sg=v=>(v>0?'+':'')+Math.round(v).toLocaleString();
 let dlg=null,cur={g:'ddz',m:'s',lv:4},stopL=()=>{};
 // 並びは定番のランキング画面に合わせる：上に対象の切り替え（ゲームは横に流す1列、一人／オンラインは2択）、自分の順位のカード、
 // 1行＝順位・名前（下に戦数と点）・勝率（大きく）。1〜3位は色の丸。長い名前は「…」で切る
@@ -167,7 +167,7 @@ const CSS=`#rkd{padding:0;overflow-x:hidden;width:min(440px,calc(100vw - 20px));
 #rkd #rkx{flex:none;width:44px;height:44px;min-width:0;max-width:44px;box-shadow:none;margin:0;padding:0;border-radius:50%;border:0;background:#eef3f8;color:#16222c;font-size:20px;line-height:44px;min-height:0}
 #rkd .rkg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px;margin:0 -12px;padding-left:12px;padding-right:12px}
 #rkd .rkg::-webkit-scrollbar{display:none}
-#rkd .rec{margin-top:6px;font-size:12px;color:#5a6a78}#rkd .rec span{display:flex;gap:2px;margin-top:2px}#rkd .rec i{flex:0 1 8px;min-width:3px;height:8px;border-radius:2px;background:#c9d4de}#rkd .rec i.w{background:#1d6fb8}
+#rkd .rec{margin-top:6px;font-size:12px;color:#5a6a78}#rkd .rec span{display:flex;gap:2px;margin-top:2px}#rkd .rec i{flex:0 1 8px;min-width:3px;height:8px;border-radius:2px;background:#c9d4de}#rkd .rec i.w{background:#1d6fb8}#rkd .rec .rp{flex-wrap:wrap;gap:3px}#rkd .rec .rp b{width:16px;height:16px;line-height:16px;text-align:center;border-radius:3px;background:#c9d4de;color:#16222c;font-size:11px}#rkd .rec .rp b.p1{background:#1d6fb8;color:#fff}
 #rkd .few{margin-top:6px;font-size:13px;font-weight:700;color:#8a5a00}#rkd .few b{display:block;height:6px;margin-top:4px;border-radius:3px;background:#d3dde6;overflow:hidden}#rkd .few i{display:block;height:100%;background:#f0b429}
 #rkd .rkg button,#rkd .rkm button{flex:none;border:1px solid #c9d4de;background:#fff;color:#16222c;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;min-height:44px;box-shadow:none;width:auto;margin:0}
 #rkd .rkg button.sel,#rkd .rkm button.sel{background:#1f5f8b;border-color:#1f5f8b;color:#fff}
@@ -229,7 +229,7 @@ function show(game,m,lv){
   el.innerHTML=(okNm(me)==''?card('?','あなた','名前を付けると、次の局からあなたの成績も数えます').replace(/<\/div>$/,'<form class="rkn"><input maxlength="8" placeholder="名前（8文字まで）" aria-label="名前"><button>決める</button></form></div>')
     :taken(me)?card('-','あなた',`「${esc(me)}」の成績はほかの端末で記録しています。この端末では数えられないので、別の名前にしてください`)
     :!mine?card('-',esc(me),`まだ記録がありません。${GN[g]}を${md=='s'?`1人（CPU ${LVS[lw-1]}）で`:'オンラインで'}遊ぶと、ここに出ます`)
-    :card(mine.n>=MIN?`${top.indexOf(mine)+1}位`:'-',mine.n>=MIN?`${top.length}人中`:'順位まだ',`<b>${esc(me)}</b><br>${mine.n.toLocaleString()}${MO?U:'戦'} ${R2?`平均 ${av(mine).toFixed(2)}位・トップ ${pct(mine)}`:MO?`1${U}あたり ${sg1(pn(mine))}・勝率 ${pct(mine)}`:`${mine.w.toLocaleString()}勝・勝率 ${pct(mine)}`}<br>点 ${sg(mine.p||0)}`+recent(g+'/'+(md=='s'?'s'+lw:'o')+'/'+key(me))+(mine.n<MIN?`<div class="few">あと${MIN-mine.n}${MO?U:'戦'}で順位に載ります（${mine.n}/${MIN}）<b><i style="width:${Math.round(100*mine.n/MIN)}%"></i></b></div>`:'')))
+    :card(mine.n>=MIN?`${top.indexOf(mine)+1}位`:'-',mine.n>=MIN?`${top.length}人中`:'順位まだ',`<b>${esc(me)}</b><br>${mine.n.toLocaleString()}${MO?U:'戦'} ${R2?`平均 ${av(mine).toFixed(2)}位・${prc(mine)}`:MO?`1${U}あたり ${sg1(pn(mine))}・勝率 ${pct(mine)}`:`${mine.w.toLocaleString()}勝・勝率 ${pct(mine)}`}<br>点 ${sg(mine.p||0)}`+recent(g+'/'+(md=='s'?'s'+lw:'o')+'/'+key(me))+(mine.n<MIN?`<div class="few">あと${MIN-mine.n}${MO?U:'戦'}で順位に載ります（${mine.n}/${MIN}）<b><i style="width:${Math.round(100*mine.n/MIN)}%"></i></b></div>`:'')))
    +(top.length?cap+`<ol>${top.map((x,i)=>row(x,i+1)).join('')}</ol>`:'')
    +(few.length?`<h3>${MIN}${MO?U:'戦'}未満（順位はまだ。戦数の多い順）</h3><ol>${few.map(x=>row(x,0)).join('')}</ol>`:'')
    +(a.length?'':`<p class="empty">まだだれの記録もありません</p>`);
