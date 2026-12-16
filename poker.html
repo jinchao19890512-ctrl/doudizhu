@@ -670,7 +670,7 @@ function render(){
  if(PRAC)sub=over?sub+`<br>練習：今日 ${pst().ok}／${pst().n} がおすすめどおり`:PM&&S.turn!=ME?PM:sub;
  if(land&&over)sub=''; else if(land&&PM&&S.turn!=ME){msg=PMS;sub=''} // 横の案内の欄は幅 84px（1行7字）。理由の1行・練習の長い文は右下の席や賭けにかかったので、結果は見出しだけ（役の名前は席の下）、練習は短く
  $('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;
- $('#hbx').innerHTML=S.phase=='bet'&&S.turn==ME&&!S.fold[ME]?'<button id="bh" aria-label="ヒント">💡</button>':''; // BJ と同じ形：操作の列の右上に電球
+ $('#hbx').innerHTML=S.phase=='bet'&&S.turn==ME&&!S.fold[ME]?'<button id="bh" class="ent-hint" aria-label="ヒント">💡</button>':''; // BJ と同じ形：操作の列の右上に電球
  $('#mine').className=(S.turn==ME&&!over?'on':'')+(S.fold[ME]?' fd':'');
  const won=over&&R.win[ME]>0;
  $('#mine').innerHTML=`<div class="av c${ME}">${nm1(ME)}</div><div class="who"><span class="nm${lab(ME)?' ac':''}">${lab(ME)||nm(ME)}</span><span class="sc">${fmt(S.chips[ME])}</span>${over&&R.net[ME]?`<b class="dl ${R.net[ME]>0?'plus':'minus'}">${sgn(R.net[ME])}</b>`:''}</div>`;
@@ -687,7 +687,7 @@ function rec(){
  const a=!L.toCall?(eq>.6&&L.canRaise?'br':'bc'):eq>=need+.2&&L.canRaise?'br':eq>=need?'bc':'bf';
  return{a,eq,need,nm:{bf:'フォールド',bc:L.toCall?'コール':'チェック',br:S.cur?'レイズ':'ベット'}[a]};
 }
-function hint(){const r=rec();HINT={k:hkey(),a:r.a,t:`勝率 ${Math.round(r.eq*100)}%：${r.nm}がおすすめ`};render()}
+function hint(){const r=rec();HINT={k:hkey(),a:r.a,t:`勝率 ${Math.round(r.eq*100)}%：${r.nm}がおすすめ`};render();if(window.HUB&&HUB.hint)HUB.hint(HINT.t)} // 理由の1行は共通の HUB.hint（トランプ4つ共通の形）
 // 練習モード（BJ と同じ形）：おすすめと違う操作をしたら案内の欄で知らせ、今日の正答を数える。≡ で切り替え、既定は切
 let PRAC=localStorage.getItem('poker-prac')=='1',PM=null,PMS='';
 const today=()=>new Date().toLocaleDateString('ja-JP'),pst=()=>{try{const v=JSON.parse(localStorage.getItem('poker-prac-st'));if(v&&v.d==today())return v}catch(e){}return{d:today(),ok:0,n:0}};
