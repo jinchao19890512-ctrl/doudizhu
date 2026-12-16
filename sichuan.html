@@ -720,7 +720,7 @@ function msgTxt(){
  if(S.phase=='over')return'この局は終了です'+`<small>${ev}</small>`;
  if(S.phase=='swap')return S.swp[ME]?'ほかの人を待っています…':`交換する<b>同じ色の3枚</b>を選んでください（${DIR[S.dir]}に渡します）`;
  if(S.phase=='que')return S.que[ME]>=0?'ほかの人を待っています…':`欠く色を選んでください<small>${ev}。その色を全部捨てるまでアガれません。おすすめの色のボタンが光っています</small>`;
- const t=S.st=='claim'&&S.cl.op[ME]&&S.cl.an[ME]==null?`${nm(S.cl.from)}の <b>${tname(S.cl.id>>2)}</b><br>${S.cl.op[ME].includes('hu')?'ロンできます（アガリ）':'鳴きますか？（四川はチーがありません）'}`:S.turn==ME&&S.st=='act'?(S.pon?'捨てる牌を選んでください':'あなたの番です。捨てる牌をタップ（もう一度で捨てます）')+(hasQ(cnt27(S.hands[ME]),S.que[ME])?'<br>赤い線の牌（欠く色）から捨てましょう':''):S.won[ME]?'アガったので見ています':S.turn>=0?`${nm(S.turn)}の番です`:'';
+ const t=S.st=='claim'&&S.cl.op[ME]&&S.cl.an[ME]==null?`${nm(S.cl.from)}の <b>${tname(S.cl.id>>2)}</b><br>${S.cl.op[ME].includes('hu')?'ロンできます（アガリ）':S.cl.op[ME].includes('kan')?'鳴きますか？（四川はチーがありません）':'ポンできます（カンは同じ牌が手に3枚のとき。チーはありません）'}`:S.turn==ME&&S.st=='act'?(S.pon?'捨てる牌を選んでください':'あなたの番です。捨てる牌をタップ（もう一度で捨てます）')+(hasQ(cnt27(S.hands[ME]),S.que[ME])?'<br>赤い線の牌（欠く色）から捨てましょう':''):S.won[ME]?'アガったので見ています':S.turn>=0?`${nm(S.turn)}の番です`:'';
  return`${t}<small>${ev}</small>`;
 }
 function drawAct(){
