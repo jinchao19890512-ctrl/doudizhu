@@ -471,7 +471,7 @@ function push(){if(ON&&ON.T)ON.T.push(S);else if(!ON)save()}
 function sched(){
  clearTimeout(timer);
  if(S.phase=='over')return;
- if(S.phase=='draw'){if(drv())timer=setTimeout(()=>{if(S.phase=='draw'){draw(S,S.turn);go()}},human(S.turn)?900:CHOLD);return} // 出した組を見せてから、山は自動でめくる（手本どおり。人もCPUも同じ間）
+ if(S.phase=='draw'){if(drv())timer=setTimeout(()=>{if(S&&S.phase=='draw'){draw(S,S.turn);go()}},human(S.turn)?900:CHOLD);return} // 出した組を見せてから、山は自動でめくる（手本どおり。人もCPUも同じ間）
  if(!human(S.turn)&&drv())timer=setTimeout(cpu,Math.max(0,hold-Date.now(),bEnd-Date.now())+(S.phase=='play'?(S.mon==1&&S.od&&S.deck.length==24?2500:300):600));
 }
 // 上級・達人の読みは別の糸（Worker）で時間を切らずに最後まで読む（画面は止めない）。Worker が使えない環境では今までどおり時間を切って読む
@@ -484,7 +484,7 @@ MCT=Infinity;onmessage=e=>{const{R,p,lv,k}=e.data;let r=null;try{r=R.phase=='pla
   AIW.onerror=()=>{AIW=false}}catch(e){AIW=false}
  return AIW;
 }
-function cpu(){
+function cpu(){if(!S)return;
  const p=S.turn;if(human(p)||S.phase=='over')return;
  const lv=lvOf(p),ph=S.phase,key=[S.mon,ph,p,S.deck.length,S.hands[p].length].join(),
   act=r=>{if(ph=='play'){S.kmsg='';playHand(S,p,r.c,r.t)}else if(ph=='pick')finishDraw(S,p,r);else if(ph=='koi'){if(r){S.kmsg=`${nm(p)}：こいこい！`;for(const[n]of yaku(S.caps[p]))banner(n,nm(p));banner('こいこい',nm(p))}koi(S,p,r)}go()},
@@ -783,7 +783,7 @@ async function join(t){
  catch(e){if(ON===me)ON=null;note('接続できませんでした');return}
  if(ON!==me){T.me!=null&&T.leave();return}
  if(T.me==null){ON=null;note('満席です');return lobby()}
- me.T=T;ME=T.me;S=null;$('#dlb').close();
+ me.T=T;ME=T.me;clearTimeout(timer);S=null;$('#dlb').close();
  if(me.pend)recv(...me.pend);
 }
 function recv(d,force){
