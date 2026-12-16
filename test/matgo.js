@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(path.join(__dirname,'..','matgo.html'),'utf8');
 const L=src.split('//LOGIC-START')[1].split('//LOGIC-END')[0];
-const E=new Function(L+';return{chong,pts,best,step,pick2,goStop,settle,deal,acts,aiAct,aiGo,aiPick,left,cntM,HP3,world}')();
+const E=new Function(L+';return{chong,pts,best,step,pick2,goStop,gkPick,aiGk,GUK,settle,deal,acts,aiAct,aiGo,aiPick,left,cntM,HP3,world}')();
 if(process.env.HP3)Object.assign(E.HP3,JSON.parse(process.env.HP3)); // 達人の設定を試すとき
 const {pts,best,step,pick2,goStop,settle,deal,acts,aiAct,aiGo,aiPick,cntM}=E,mo=c=>c>>2;
 let n=0;
@@ -110,6 +110,7 @@ function play(lv,first,rnd,seed){
   if(++k>200)throw new Error('終わらない');
   const p=S.turn,r=seed==null?Math.random:rng(seed*1009+k);
   if(S.phase=='chong'){E.chong(S,true);continue}
+  if(S.phase=='gk'){E.gkPick(S,E.aiGk(S));continue}
   if(S.phase=='go')goStop(S,aiGo(S,lv[p],r));
   else if(S.phase=='pick2')pick2(S,aiPick(S,lv[p],r));
   else{const A=acts(S),a=aiAct(S,lv[p],r);if(!A.some(x=>JSON.stringify(x)==JSON.stringify(a)))throw new Error('できない手');step(S,a,null)}
@@ -118,6 +119,11 @@ function play(lv,first,rnd,seed){
  }
  return S.score;
 }
+{let hit=0,ok=1;for(let g=0;g<300&&hit<3;g++){const S=deal(g%2,1,Math.random);S.score=[0,0];let k=0;
+ while(S.phase!='over'&&++k<200){const p=S.turn;if(S.phase=='chong'){E.chong(S,true);continue}
+  if(S.phase=='gk'){hit++;const c=E.aiGk(S);E.gkPick(S,c);if(S.gk[p]!==c||S.phase=='gk')ok=0;if(best(S.caps[p],c).sum!=best(S.caps[p],S.gk[p]).sum)ok=0;continue}
+  if(S.phase=='go')goStop(S,aiGo(S,0,Math.random));else if(S.phase=='pick2')pick2(S,aiPick(S,0,Math.random));else step(S,aiAct(S,0,Math.random),null)}}
+ eq('47 국진：点が出た所で数え方を選ぶ（gk）→ 選んだ数え方が局の終わりまで残る',[hit>0,ok],[true,1])}
 // 配りを決める乱数（同じ配りで席を入れ替えて2局打ち、配りの運を打ち消す）
 var rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const LVN=['初級','中級','上級','達人'];
