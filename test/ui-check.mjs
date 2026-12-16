@@ -91,6 +91,7 @@ for (const g of (GAMES.length ? GAMES : ALL).filter(g => g != 'blackjack')) {
   if (ok == 'HAND') { // ポーカー：ハンドの終わり（理由の1行とチップ）。約3.5秒で次へ進むので、今の大きさで1回だけ測る
     let r = await T.ev(MEASURE); if (!Array.isArray(r)) r = [['測れない', r && r.err || '結果なし', '']]; seen[g + ' ハンドの終わり'] = 1; for (const x of r) rows.push([g, '375×667', 'ハンドの終わり', ...x]); total += r.length; continue }
   for (let i = 0; i < 25 && (await T.ev(`(document.getElementById('res')?.getAnimations({subtree:true})||[]).some(a=>a.playState!='finished')`)); i++) await sl(200); // 板の出る動きが終わるまで
+  await T.ev(`(document.getElementById('res')?.getAnimations({subtree:true})||[]).forEach(a=>{try{a.finish()}catch(e){}});1`); // 裏のタブでは動きが進まないことがあるので、終わりの形にしてから測る（闘地主の 0.85 倍で 37px に見えていた）
   await sl(2500); // 板の出る動き（闘地主は 1.8秒待って縮んだ所から大きくなる）が終わってから測る
   for (const [w, h] of SIZES) {
     await T.call('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true }); await sl(600);

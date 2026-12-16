@@ -32,11 +32,12 @@
     child: c => snap(ps.concat(parts(c)), get(v, parts(c))), forEach(f) { for (const k in (v || {})) if (f(snap(ps.concat(k), v[k]))) return true; return false },
     numChildren: () => v && typeof v == 'object' ? Object.keys(v).length : 0 });
   // onDisconnect の予約（タブごと）
-  const od = () => rd(OD, {}) || {};
-  const odSet = f => { const o = od(); o[uid] = o[uid] || { at: Date.now(), ops: [] }; f(o[uid]); ls.setItem(OD, JSON.stringify(o)) };
-  const runOps = (o, u) => { for (const [p, v] of (o[u] && o[u].ops) || []) put(parts(p), v); delete o[u] };
-  setInterval(() => { const o = od(); if (o[uid]) o[uid].at = Date.now(); for (const u in o) if (u != uid && Date.now() - o[u].at > 4000) runOps(o, u); ls.setItem(OD, JSON.stringify(o)) }, 1000);
-  addEventListener('pagehide', () => { const o = od(); runOps(o, uid); ls.setItem(OD, JSON.stringify(o)) });
+  // 予約はタブごとの鍵（OD + ':' + uid）に置く。1つの表を全タブで丸ごと書くと、ほかのタブの予約を消していた（点検役）
+  const mine = OD + ':' + uid, me = () => rd(mine, null) || { at: Date.now(), ops: [] };
+  const odSet = f => { const x = me(); f(x); x.at = Date.now(); ls.setItem(mine, JSON.stringify(x)) };
+  const runOps = k => { for (const [p, v] of (rd(k, {}) || {}).ops || []) put(parts(p), v); ls.removeItem(k) };
+  setInterval(() => { if (ls.getItem(mine)) odSet(() => {}); for (let i = ls.length - 1; i >= 0; i--) { const k = ls.key(i); if (k && k.startsWith(OD + ':') && k != mine && Date.now() - ((rd(k, {}) || {}).at || 0) > 4000) runOps(k) } }, 1000);
+  addEventListener('pagehide', () => runOps(mine));
   function ref(path) {
     const ps = parts(path), p = ps.join('/');
     const r = {
@@ -49,11 +50,14 @@
       once: (ev, cb) => { const s = snap(ps, ps[0] == '.info' ? true : get(rd(K, {}), ps)); cb && cb(s); return Promise.resolve(s) },
       on(ev, cb) { const l = { ps, cb, r: p }; L.push(l); last.delete(l); fire(); return cb },
       off(ev, cb) { for (let i = L.length - 1; i >= 0; i--) if (L[i].r == p && (!cb || L[i].cb == cb)) L.splice(i, 1) },
-      transaction(fn, done) {
-        const cur = get(rd(K, {}), ps), nv = fn(cur == null ? null : JSON.parse(JSON.stringify(cur)));
-        const ok = nv !== undefined; if (ok) put(ps, nv);
-        const s = snap(ps, get(rd(K, {}), ps)); done && setTimeout(() => done(null, ok, s), 0);
-        return Promise.resolve({ committed: ok, snapshot: s });
+      transaction(fn, done) { // タブをまたいで1つずつ（読んでから書くまでを navigator.locks で囲む。点検役）
+        const run = () => {
+          const cur = get(rd(K, {}), ps), nv = fn(cur == null ? null : JSON.parse(JSON.stringify(cur)));
+          const ok = nv !== undefined; if (ok) put(ps, nv);
+          const s = snap(ps, get(rd(K, {}), ps)); done && setTimeout(() => done(null, ok, s), 0);
+          return { committed: ok, snapshot: s };
+        };
+        return navigator.locks ? navigator.locks.request(K, run) : Promise.resolve(run());
       },
       onDisconnect: () => ({
         set: v => { odSet(x => { x.ops = x.ops.filter(o => o[0] != p); x.ops.push([p, v]) }); return Promise.resolve() },
