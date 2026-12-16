@@ -510,7 +510,8 @@ const kname=(k,cs)=>k.jj?'ジョーカー2枚':k.t=='one'?cname(cs[0]):k.t=='grp
 let revSeen=null;
 let msgSeen;const fx=t=>{const e=$('#fx');e.innerHTML=`<b>${t}</b>`;e.hidden=false;clearTimeout(fx.t);fx.t=setTimeout(()=>e.hidden=true,1300)};
 function render(){
- {const cs=[0,1,2,3].filter(p=>!human(p)),ls=[...new Set(cs.map(p=>lvName(lvRaw(p))))];$('#lvb').textContent='CPU：'+(ls.length==1?ls[0]:ls.length?'混合':lvName(lvRaw((ME+1)%4)))}
+ if(S.phase=='xchg'&&S.turn==ME&&xpre!==S.rnd){xpre=S.rnd;S.sel=aiBack(S,ME).slice()} // 交換で返す札のおすすめを先に浮かせる（四川の換三張と同じ）。キャンセルしたら浮かせ直さない
+ {const cs=[0,1,2,3].filter(p=>!human(p)),ls=[...new Set(cs.map(p=>lvName(lvRaw(p))))];$('#lvb').textContent='CPU：'+(ls.length==1?ls[0]:ls.length?'席ごと':lvName(lvRaw((ME+1)%4)))}
  $('#top h1').textContent=ON?'卓'+ON.t:'大富豪';$('#rst').hidden=!!ON||S.phase=='over'; // 結果の画面で配り直すと、足した点のまま同じゲームをやり直すので出さない
  $('#reset').hidden=!!ON; // 卓では全員の対局なので出さない
  for(const i of[1,2,3]){
@@ -540,7 +541,7 @@ function render(){
  drawAct();drawHand();drawRes();
 }
 let fkey=null,fseen=null,fpv=null;
-let tip=''; // 自分の番で、自分の操作に答える一言（ヒント・出せない理由）。番が移ると消す // fseen：最後に描いた場（大きさの直しで描き直しても飛ばさない）、fpv：下に重ねる前の札
+let tip='',xpre=null; // 自分の番で、自分の操作に答える一言（ヒント・出せない理由）。番が移ると消す // fseen：最後に描いた場（大きさの直しで描き直しても飛ばさない）、fpv：下に重ねる前の札
 function drawField(){
  const F=S.fld,el=$('#fz'),key=F?F.cs.join()+(F.dead?'d':''):'';
  el.classList.toggle('dead',!!(F&&F.dead));
@@ -548,12 +549,12 @@ function drawField(){
  $('#lk').textContent=S.last&&S.last.k.b?S.last.k.b.split(',').map(i=>SU[i]).join('')+'縛り':'';$('#rvk').textContent=S.rev&&S.phase!='over'?'◆ 革命 ◆':''; // 手本：縛りは場の右、革命は場の真下の中央 // 手本：縛りの間は場の右下に小さく残す
  if(fkey===key)return;fkey=key;
  const fc=$('#fc'),nw=key!==fseen;fseen=key;
- if(F&&F.dead){fpv=null;if(!nw)return fc.innerHTML='';const a=fc.animate([{transform:'none',opacity:1},{transform:'translateX(-60%)',opacity:0}],{duration:380,easing:'ease-in',fill:'forwards'});a.onfinish=()=>{if(fkey===key){fc.innerHTML='';a.cancel()}};return} // 手本：流れたら札が横へ滑って消え、空の場を見せる
+ if(F&&F.dead){fpv=null;fc.classList.remove('nw');if(!nw)return fc.innerHTML='';const a=fc.animate([{transform:'none',opacity:1},{transform:'translateX(-60%)',opacity:0}],{duration:380,easing:'ease-in',fill:'forwards'});a.onfinish=()=>{if(fkey===key){fc.innerHTML='';a.cancel()}};return} // 手本：流れたら札が横へ滑って消え、空の場を見せる
  const pv=nw?fpv:fc.dataset.pv?fc.dataset.pv.split(',').map(Number):null;if(nw)fpv=F?F.cs.slice():null;fc.dataset.pv=pv?pv.join():'';
  fc.innerHTML=F?(pv?`<div class="pv">${pv.map(x=>card(x)).join('')}</div>`:'')+F.cs.map(x=>card(x)).join(''):'';
  if(F&&nw){const i=(F.p-ME+4)%4,src=$(i?'#o'+i:'#hand').getBoundingClientRect(),r=fc.getBoundingClientRect(),dx=src.left+src.width/2-(r.left+r.width/2),dy=src.top+src.height/2-(r.top+r.height/2);
   fc.animate([{transform:`translate(${dx}px,${dy}px) scale(.45)`,opacity:.5},{transform:'none',opacity:1}],{duration:450,easing:'cubic-bezier(.2,.7,.3,1)'}); // 手本：出した人の席から場へ約0.5秒で飛ぶ
-  fc.classList.add('nw');clearTimeout(fc.t);fc.t=setTimeout(()=>fc.classList.remove('nw'),900)}
+  fc.classList.add('nw')} // 直前に出された札は、次の札が出るか流れるまで金色の光（点検役 12-16）
  const fw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fw'))||56,n=F?F.cs.length:0,W=el.clientWidth-8;
  fc.style.setProperty('--ov',n>1?Math.min(-fw*.3,(W-fw)/(n-1)-fw)+'px':'0px');
 }
@@ -703,7 +704,8 @@ document.addEventListener('click',e=>{
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='reset'){if(ON||!confirm('点数を0にして、セットを最初からやり直しますか？'))return;deal([0,0,0,0],null,0);$('#dr').close();return go()} // オンラインでは全員の点が消えるので押せない
  if(b.id=='lob')return lobby();
- if(b.id=='rst'){if(S.phase!='over'&&confirm('この回をやめて、配り直しますか？'))deal(S.score,S.title,S.rnd-1,S.bl),go();return}
+ if(b.id=='rst'){if(S.phase!='over'&&confirm(`この回をやめて、第${S.rnd}ゲームを配り直しますか？
+点は今のまま（この回のぶんは増えも減りもしません）`))deal(S.score,S.title,S.rnd-1,S.bl),go();return}
  if(b.id=='lbc'){saveName();$('#dlb').close();if(!run)return go();render();return sched()} // 開き直したあとの「続ける」は、残した局をここから動かす
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){const fr=!!ON,c=!$('#lbcr').hidden;if(c&&!fr&&!confirm('今の対局をやめて、点数も0に戻して最初から配り直しますか？'))return; // ほかのゲームと同じく、今の局を捨てる前に確かめる
