@@ -808,12 +808,15 @@ function drawTables(v,err){
  }).join('');
 }
 function closeLobby(){if(stopLob){stopLob();stopLob=null}$('#dlb').close()}
+// net.js が読めなかったタブでも、もう一度読みに行く（読めないままだと卓のボタンが「接続中…」で押せないままだった。5タブの試しで1タブ目に出た）
+const net=()=>window.NET?Promise.resolve(NET):new Promise((ok,ng)=>{const s=document.createElement('script');s.src='net.js';s.onload=()=>window.NET?ok(NET):ng();s.onerror=ng;document.head.appendChild(s)});
 function lobby(){
  $('#nmi').value=myName()=='あなた'?'':myName();
  $('#lbcr').hidden=!(run||ON); // 遊んでいる途中だけ閉じて戻れる
  if(!$('#dlb').open)$('#dlb').showModal();
  drawTables(undefined);
- if(stopLob)stopLob();stopLob=NET.lobby('poker',drawTables);
+ if(stopLob)stopLob();stopLob=null;
+ net().then(N=>{if($('#dlb').open&&!stopLob)stopLob=N.lobby('poker',drawTables)},()=>drawTables(undefined,'つながりません（1人で遊べます）'));
 }
 $('#dlb').addEventListener('cancel',e=>{if(run||ON){saveName();if(stopLob){stopLob();stopLob=null}setTimeout(render)}else e.preventDefault()});
 function leave(){if(ON){ON.T&&ON.T.leave();ON=null}clearTimeout(timer);ME=0}
@@ -823,7 +826,7 @@ async function join(t){
  leave();
  const o={t,seats:Array(N).fill(null)};ON=o;
  let T;
- try{T=await NET.join('poker',t,N,myName(),{
+ try{T=await (await net()).join('poker',t,N,myName(),{
   seats:s=>{o.seats=s;if(ON===o&&o.T&&S){render();sched()}},
   state:(d,f)=>{if(ON!==o)return;if(!o.T){o.pend=[d,f];return}recv(d,f)},
  // 席を取られたら1人用の局に戻す（オンラインの局を1人用として続けると、1人用の保存が上書きされる）
