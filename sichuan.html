@@ -31,6 +31,8 @@
 #tip{position:absolute;left:50%;bottom:calc(var(--ht)*1.4 + 70px);transform:translateX(-50%);z-index:6;max-width:90%;padding:8px 14px;border-radius:12px;background:#000d;color:#fff;font-size:14px;font-weight:700;text-align:center;pointer-events:none}#tip[hidden]{display:none}
 #hand .myml{order:1}#mid .rd,#info .rd{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px} /* 押すと血戦到底の1行の説明 */.ent-rot{display:none!important}
 body.land #res table:not(.tot4) tbody{grid-template-columns:1fr 1fr} /* 四川の明細は「花猪：ハナ → ケン」のように長く、3列（mahjong.css 63d0e3b、日本麻雀の役向け）だと折れて 844 で 421/374 にはみ出した。2列に戻す */
+body.land #res.hub-bd{display:block;padding-top:8px;padding-bottom:6px}#res.hub-bd{gap:2px}#res.hub-bd>table{align-self:stretch;width:100%}#res.hub-bd>.rkr{order:-1}#res.hub-bd td:first-child{text-align:left} /* 縦：成績の1行は板の頭に（下だとボタンの帯に隠れる） */ /* 共通の板（hub-bd、hub-ui 19030a5）は縦に積む flex で、横の明細2列・1行の得点が崩れて 434/366 にはみ出した。横は前の流れに戻す */body.land #res:has(.rkr) h2{text-align:left}body.land #res .rkr{position:absolute;top:4px;right:10px;width:auto!important;flex-basis:auto!important;margin:0!important;justify-content:flex-end!important;font-size:13px!important} /* 横：成績の1行（rank.js）を題の右へ。下に足すと、ボタンの帯に隠れていた（hub-rank） */
+.cor .wd{font-size:12px} /* 「親」11px → 12px（hub-rank） */
 body.land #res td:last-child{white-space:nowrap}body.land #res tr:has(+tr.hh){grid-column:1/-1}body.land #res td{font-size:13px} /* 667×375：点が「4/点」と折れ、アガリの行が半分の幅で2行になっていた */ /* 入口の黄色い帯（横向きの勧め）は出さない（指示役 12-17） */#hand .hb{flex-basis:100%;height:0}
 #res .yk{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;margin:2px 0 6px;--w:20px}#res .yk .gap{width:6px}#res tr.hh td{border-top:0;padding-top:0}#res tr.hh .yk{justify-content:flex-start;--w:16px;margin:0 0 4px} /* 終局の板：アガった人ごとの手牌（見直し役：文字だけで上がった牌が無い） */
 #res td.n{white-space:nowrap}
@@ -77,7 +79,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
   <div id="side"><div id="ms"></div><div id="bs"></div><button id="auxb" class="ent-hint" aria-label="補助（自動和了・鳴きなし・ツモ切り）">💡</button><div id="aux"><button id="auxc" aria-label="補助を畳む">◀</button><button data-x="hu" title="和了れる牌が来たら自動で和了る"><b>和</b><span>自動和了</span></button><button data-x="nc" title="ポン・カンを聞かずに見送る"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg" title="引いた牌をそのまま捨てる"><b>切</b><span>ツモ切り</span></button></div></div>
  </main>
  <section id="me"><div id="hand"></div></section>
- <div id="res" hidden></div>
+ <div id="res" class="hub-bd" hidden></div>
 </div>
 
 <dialog id="dr">
@@ -730,7 +732,7 @@ function drawHand(){
  const cls=x=>(sel.includes(x)?'up ':'')+(q>=0&&su(x>>2)==q?'qe ':'')+(S.phase=='que'&&S.got[ME].includes(x)||S.won[ME]&&x==S.won[ME].id?'gt ':'')+(tp.has(x>>2)?'tp ':'');
  el.innerHTML=(S.melds[ME].length?`<span class="myml">${S.melds[ME].map(meldH).join('')}</span>`:'')+h.map((x,i)=>(i&&i==layout.a?'<i class="hb"></i>':'')+tile(x,cls(x))).join('')+(dr!=null?tile(dr,cls(dr)+'nw'):''); // 鳴きは DOM の先頭・見た目は右端（#hand の最後の子をいつも牌にする）
 }
-const WHY={zy:'呼叫転移（槓上砲でカンの点を渡す）',ron:'ロン',ts:'ツモ',qg:'搶槓',ak:'暗カン',jk:'加カン',mk:'明カン',hz:'花猪',dj:'大叫（テンパイ確認）',tz:'退税（カンの点を返す）'};
+const WHY={zy:'呼叫転移（槓上砲でカンの点を渡す）',ron:'ロン',ts:'ツモ',qg:'搶槓',ak:'暗カン',jk:'加カン',mk:'明カン',hz:'花猪',dj:'大叫',tz:'退税（カンの点を返す）'};
 function drawRes(){
  const el=$('#res');
  if(S.phase=='over'&&S.d)window.RANK&&RANK.done('sichuan',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:S.d[ME]>0,p:S.d[ME],id:S.id,place:1+S.d.filter(v=>v>S.d[ME]).length},S);else if(S.phase!='over') window.RANK&&RANK.live('sichuan',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。勝ち＝その局で点がプラス
@@ -785,7 +787,7 @@ function auxPick(){
 }
 function aux(){clearTimeout(aux.t);if(auxPick())aux.t=setTimeout(()=>{const f=auxPick();if(f&&f()){sel=[];go()}},500)}
 function drawAux(){$('#auxb').classList.toggle('on',!!(AUX.hu||AUX.nc||AUX.tg));for(const b of document.querySelectorAll('#aux button'))b.classList.toggle('on',!!AUX[b.dataset.x])}
-document.addEventListener('click',e=>{if(e.target.closest('#mid .rd,#info .rd'))return HUB.why('誰かが上がっても、3人上がるまで続けます',3500);if(e.target.closest('#auxb'))return $('#aux').classList.toggle('op');if(e.target.closest('#auxc')){const f=$('#aux').classList.toggle('fold');$('#auxc').textContent=f?'▶':'◀';return}if(!e.target.closest('#aux'))$('#aux').classList.remove('op');const b=e.target.closest('#aux button[data-x]');if(!b)return;AUX[b.dataset.x]=!AUX[b.dataset.x];try{localStorage.setItem('sc-aux',JSON.stringify(AUX))}catch(_){}drawAux();if(S)aux()});
+document.addEventListener('click',e=>{{const td=e.target.closest('#res td');const m=td&&td.textContent.match(/^(花猪|大叫)/);if(m)return HUB.why(m[1]=='花猪'?'花猪：欠く色の牌が手に残った人が、ほかの人へ16点ずつ払う':'大叫：ノーテンの人が、テンパイの人へその人の一番高い点を払う',4000)} /* 結果の板の語を押すと1行の説明（見直し役） */if(e.target.closest('#mid .rd,#info .rd'))return HUB.why('誰かが上がっても、3人上がるまで続けます',3500);if(e.target.closest('#auxb'))return $('#aux').classList.toggle('op');if(e.target.closest('#auxc')){const f=$('#aux').classList.toggle('fold');$('#auxc').textContent=f?'▶':'◀';return}if(!e.target.closest('#aux'))$('#aux').classList.remove('op');const b=e.target.closest('#aux button[data-x]');if(!b)return;AUX[b.dataset.x]=!AUX[b.dataset.x];try{localStorage.setItem('sc-aux',JSON.stringify(AUX))}catch(_){}drawAux();if(S)aux()});
 function sched(){
  clearTimeout(timer);aux();drawAux();
  if(S.phase=='over')return;
