@@ -81,6 +81,7 @@ body #top button,body #top button.sm{min-height:44px}
 .mons{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mons button{min-width:0;border-radius:14px;background:#eef3f8;color:#14212c;box-shadow:none;border:2px solid transparent}
 .mons button.sel{border-color:#1f5f9a;background:#fff}
+#res .rvl{position:absolute;left:10px;bottom:0;min-height:0;height:14px;line-height:13px;padding:0 4px;font-size:11px;background:none;border:0;color:#666;text-decoration:underline} /* 8ゲーム共通：場を見るは左下に小さく */
 #res .why{text-align:center;font-weight:800;font-size:14px;margin:2px 0}
 #res .amt{font-size:34px;font-weight:900;text-align:center;margin:4px 0}#res details{margin:4px 0}#res summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#6b4a1f}
 #res .rh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700}#res .rh .av{width:30px;height:30px;font-size:14px}
@@ -293,11 +294,13 @@ function hidden(R,p){const s=new Uint8Array(48);for(const a of[R.hands[p],R.fiel
 // 役への近さを点に直したもの（できた役は1点＝10、途中の役は集まり具合の2乗。相手に止められた役は数えない）
 function pot(A,B){
  const a=A.has?A:tally(A),b=B.has?B:tally(B); // 数え直しを減らす（A・B は札の並びでも tally の結果でもよい）
- let v=total(a)*10;
- for(const[n,x,need,dead]of prog(a,b))if(x&&x<need&&!dead)v+=(n=='たね'||n=='たん'||n=='かす'?2:5)*6*(x/need)**2;
+ let v=total(a)*10,x=a.h-a.has[RAIN]; // prog と同じ数え方を、並びを作らずに（試し打ちで何万回も呼ぶので）
+ if(x&&x<3&&!(4-b.h+b.has[RAIN]<3))v+=30*(x/3)**2;
+ for(const[,s]of SETS){let c=0,d=0;for(const y of s){c+=a.has[y];d|=b.has[y]}if(c&&c<s.length&&!d)v+=30*(c/s.length)**2}
+ for(const[,t,need,all]of CNTS){x=a[t];if(x&&x<need&&!(all-b[t]<need))v+=12*(x/need)**2}
  return v;
 }
-const ev=(A,B)=>{const a=tally(A),b=tally(B);return pot(a,b)-.9*pot(b,a)};
+const tl=A=>A.has?A:tally(A),ev=(A,B)=>{const a=tl(A),b=tl(B);return pot(a,b)-.9*pot(b,a)}; // A・B は札の並びでも tally の結果でもよい
 // 数え表 o に札 x を1枚足した写し
 const tadd=(o,x)=>{const n={h:o.h,t:o.t,r:o.r,k:o.k,has:o.has.slice()};n[typ(x)]++;n.has[x]=1;if(x==SAKE)n.k++;return n};
 // 場の札 f を相手が次の番までに取れる見込み（相手の手札＋次にめくる1枚に同じ月があるか）
@@ -306,7 +309,7 @@ function pHas(hid,m,h){
  let q=1;for(let i=0;i<k;i++)q*=(N-u-i)/(N-i);return 1-q;
 }
 function risk(field,A,B,hid,h){ // A＝自分の取り札、B＝相手の取り札
- const a=tally(A),b=tally(B),b0=pot(b,a);let r=0;
+ const a=tl(A),b=tl(B),b0=pot(b,a);let r=0;
  for(const f of field){const p=pHas(hid,mon(f),h);if(p)r+=p*(pot(tadd(b,f),a)-b0)}
  return r;
 }
@@ -325,8 +328,8 @@ function trial(R,c,t){
 const FV={h:4,t:3,r:2,k:1};
 // 中級の評価：取った後の役の近さ（自分−相手）から、場に残した札を相手に取られる損を引く
 function score1(R,p,c,t,hid){
- const o=1-p,{got,field}=trial(R,c,t),A=R.caps[p].concat(got);
- return ev(A,R.caps[o])-risk(field,A,R.caps[o],hid,R.hands[o].length);
+ const o=1-p,{got,field}=trial(R,c,t),a=tally(R.caps[p].concat(got)),b=tally(R.caps[o]);
+ return ev(a,b)-risk(field,a,b,hid,R.hands[o].length);
 }
 function aiMove(R,p,lv){
  const ms=moves(R,p);
@@ -343,7 +346,7 @@ function aiMove(R,p,lv){
 function aiPick(R,p,lv){
  const ms=matches(R,R.drawn);
  if(lv==0)return FV[typ(ms[0])]>=FV[typ(ms[1])]?ms[0]:ms[1];
- const hid=hidden(R,p),o=1-p,s=t=>{const A=R.caps[p].concat(R.drawn,t);return ev(A,R.caps[o])-risk(R.field.filter(x=>x!=t),A,R.caps[o],hid,R.hands[o].length)};
+ const hid=hidden(R,p),o=1-p,s=t=>{const A=tally(R.caps[p].concat(R.drawn,t)),B=tally(R.caps[o]);return ev(A,B)-risk(R.field.filter(x=>x!=t),A,B,hid,R.hands[o].length)};
  const ord=s(ms[0])>=s(ms[1])?[ms[0],ms[1]]:[ms[1],ms[0]];
  if(lv<2)return ord[0];
  return mc(R,p,ord,(W,t)=>finishDraw(W,p,t),0,lv);
@@ -583,7 +586,7 @@ function koiBoard(){
 }
 function drawAct(){
  const a=$('#bs');koiBoard();
- if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="rn">${S.mon>=S.months?'もう一度':'次の月'}</button>`:'';return}
+ if(S.phase=='over'){a.innerHTML=S.hideRes?`<button id="rb">結果に戻る</button><button class="go" id="rn">${S.mon>=S.months?'もう一度':'次の月'}</button>`:'';return}
  if(S.turn!=ME){a.innerHTML='';return}
  if(S.phase=='koi'){a.innerHTML='';return}
  
@@ -630,7 +633,7 @@ function drawRes(){
  <details><summary>くわしく（役と点）</summary><div class="rh"><div class="av c${w}">${nm(w)[0]}</div><span>${nm(w)}の役</span></div>
  <table>${rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
  <tr class="tot"><td>あなたの点</td><td style="color:${col}">${sgn(d)}</td></tr></table></details>`}${fin}
- <div class="btns"><button class="go" id="rn">${S.mon>=S.months?'もう一度':'次の月'}</button></div>`; // 8ゲーム共通の型：見出し・理由の1行・点・下に「やめる」（hub-ui が足す）と「次の月」。マッコと同じく、大きな点数1つ＋「くわしく」で内訳
+ <div class="btns"><button class="go" id="rn">${S.mon>=S.months?'もう一度':'次の月'}</button></div><button id="rv" class="rvl">場を見る</button>`; // 8ゲーム共通の型：見出し・理由の1行・点・下に「やめる」（hub-ui が足す）と「次の月」。マッコと同じく、大きな点数1つ＋「くわしく」で内訳
 }
 
 // ── 操作 ──
@@ -675,6 +678,7 @@ document.addEventListener('click',e=>{
  if(b.id=='solo'){if(!$('#lbcr').hidden&&!confirm('今の対局をやめて、最初から1人で対局しますか？'))return;saveName();$('#dlb').close();leave();newSeries();return go()}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
+ if(b.id=='rb'){S.hideRes=0;return render()}
  if(b.id=='rn')return nextMonth();
  if(S.turn!=ME)return;
  if((b.id=='ky'||b.id=='kn')&&S.phase=='koi'){S.kmsg=b.id=='ky'?'あなた：こいこい！':'';mimRec(b.id=='ky');koi(S,ME,b.id=='ky');return go()}
