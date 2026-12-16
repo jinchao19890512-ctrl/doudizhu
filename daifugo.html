@@ -681,7 +681,17 @@ function sched(){
  // 出せる札がなければ、すぐ自動でパス（席に「パス」の吹き出しが出る）
  if(S.turn==ME&&S.phase=='play'&&S.last&&!gen(S.hands[ME],S.last.k,S.rev).length)timer=setTimeout(()=>{if(S&&S.turn==ME&&S.phase=='play'&&S.last){S.sel=[];playStep(ME,null,1)}},300);
 }
-function cpu(){if(!S)return;const p=S.turn;if(p<0||human(p)||S.phase=='over')return;if(S.phase=='xchg')backStep(p,aiBack(S,p));else playStep(p,aiPlay(S,p))}
+// 裏の計算（闘地主と同じ形）：このページの LOGIC をそのまま Worker で動かす。CW＝CPU の手番、MW＝まね CPU の記録。達人の読みで画面が最大1秒あまり止まっていた（4倍遅い CPU で1.2秒）
+const mkW=(tail,on)=>{try{const M='//LOGIC-',t=[...document.scripts].map(x=>x.text).find(x=>x.includes(M+'END'));
+ const w=new Worker(URL.createObjectURL(new Blob([t.split(M+'START')[1].split(M+'END')[0]+';onmessage=e=>{'+tail+'}'],{type:'text/javascript'})));
+ w.onmessage=on;return w}catch(e){return null}};
+let cwJob=0;
+const cwKey=p=>[S.rnd,S.out.length,S.hands.map(h=>h.length),(S.pd||[]).length,!!S.last,S.fin.length,p].join('|'); // 返ってきた時に局面が変わっていれば捨てる
+const S0=()=>({...S,sel:[],lvs:[0,1,2,3].map(q=>lvOf(S,q))}); // まね CPU の段は画面側で決めて渡す（Worker に MIMIC は無い）
+let CW=mkW('const{S0,id,k}=e.data;postMessage({id,k,cs:aiPlay(S0,S0.turn)})',e=>{const{id,k,cs}=e.data;if(S&&id==cwJob&&S.phase=='play'&&!human(S.turn)&&k==cwKey(S.turn))playStep(S.turn,cs)});
+if(CW)CW.onerror=e=>{e.preventDefault();CW.terminate();CW=null;cpu()}; // Worker で例外が出たら画面側で打ち直す（CPU の番のまま止めない）
+const MW=mkW('const{S0,me,r}=e.data;postMessage({...r,lv:cpuAll(S0,me)})',e=>{const{who,...r}=e.data;MIMIC.record('daifugo',who,r)});
+function cpu(){if(!S)return;const p=S.turn;if(p<0||human(p)||S.phase=='over')return;if(S.phase=='xchg')backStep(p,aiBack(S,p));else if(CW)CW.postMessage({S0:S0(),id:++cwJob,k:cwKey(p)});else playStep(p,aiPlay(S,p))}
 function push(){if(!ON)return save();if(ON.T)ON.T.push(S)}
 // 卓の状態が届いた（force＝自分の送信が負けたので届いた方に合わせる）
 function recv(d,force){
@@ -698,7 +708,7 @@ function next(){deal(S.score,S.nt,S.rnd,S.bl);go()}
 function rec(cs){
  try{const who=((ON?(ON.seats[ME]||{}).nm:myName())||'').trim();if(!who||who=='あなた')return; // mimic.js の record と同じ条件で、各段を計算する前に止める
   if(S.phase=='play'&&S.last?gen(S.hands[ME],S.last.k,S.rev).length:1){const k=cs&&pick(cs,S.last&&S.last.k,S.rev);
-  MIMIC.record('daifugo',who,{human:cs,lv:cpuAll(S,ME),f:{pass:cs?0:1,jk:cs&&cs.some(isJ)?1:0,rev:k&&isRev(k)?1:0}})}}catch(e){} // 4段（初級〜達人）を記録する（Firebase の prof.m は 0〜3、mimic.js c70232b）
+  const r={human:cs,f:{pass:cs?0:1,jk:cs&&cs.some(isJ)?1:0,rev:k&&isRev(k)?1:0}};if(MW)MW.postMessage({S0:S0(),me:ME,r:{...r,who}});else MIMIC.record('daifugo',who,{...r,lv:cpuAll(S,ME)})}}catch(e){} // 4段（初級〜達人）を記録する（Firebase の prof.m は 0〜3、mimic.js c70232b）
 }
 let fw=''; // 反則上がりの確かめ（同じ札でもう一度押せば出す）
 function tryPlay(){
