@@ -279,7 +279,8 @@ function fin(S,take,steal){
 }
 const gk=(S,p)=>S.gk?S.gk[p]:null;
 function gkPick(S,g){const p=S.turn;(S.gk=S.gk||[null,null])[p]=g;const sc=best(S.caps[p],g).sum;if(sc>=7&&sc>S.gs[p]){if(!left(S,p))return end(S,p);S.phase='go';return}next(S)}
-const aiGk=S=>+(best(S.caps[S.turn],1).sum>=best(S.caps[S.turn],0).sum); // 点が高い方（同じならかす2枚）
+const gkPay=(S,g)=>{const p=S.turn,o=S.gk;S.gk=[null,null];S.gk[p]=g;const v=settle(S,p).pay;S.gk=o;return v}; // その数え方でストップした時の払い（倍込み）
+const aiGk=S=>+(gkPay(S,1)>=gkPay(S,0)); // 払いが多い方（同じならかす2枚）
 const left=(S,p)=>S.hands[p].length+S.dummy[p];
 function next(S){
  const p=S.turn,o=1-p;S.phase='play';
@@ -304,7 +305,7 @@ function end(S,w){
 // 上がりの点。9月のたねは、上がった人は高くなる方、負けた人は払いが減る方で数える
 function settle(S,w){
  let R=null;
- for(const gw of gjs(S.caps[w],gk(S,w))){let r0=null;for(const gl of gjs(S.caps[1-w],gk(S,1-w))){const r=calc(S,w,gw,gl);if(!r0||r.pay<r0.pay)r0=r}if(!R||r0.pay>R.pay)R=r0}
+ for(const gw of gjs(S.caps[w],gk(S,w))){let r0=null;for(const gl of gjs(S.caps[1-w])){const r=calc(S,w,gw,gl);if(!r0||r.pay<r0.pay)r0=r}if(!R||r0.pay>R.pay)R=r0}
  return R;
 }
 function calc(S,w,gw,gl){
@@ -613,7 +614,7 @@ function drawAct(){
  if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="rb">結果に戻る</button>`:'';return}
  if(S.turn!=ME){a.innerHTML='';return}
  if(S.phase=='chong'){a.innerHTML=`<button class="bl" id="bcn">続ける</button><button class="go" id="bcy">上がる（10点）</button>`;return}
- if(S.phase=='gk'){const t=best(S.caps[ME],0).sum,k=best(S.caps[ME],1).sum;a.innerHTML=`<button class="bl" id="bgk0">タネ（열끗）で ${t}点</button><button class="go" id="bgk1">かす2枚（쌍피）で ${k}点</button>`;return}
+ if(S.phase=='gk'){const t=gkPay(S,0),k=gkPay(S,1);a.innerHTML=`<button class="bl" id="bgk0">タネ（열끗）：ストップなら＋${t}点</button><button class="go" id="bgk1">かす2枚（쌍피）：ストップなら＋${k}点</button>`;return}
  if(S.phase=='go'){a.innerHTML=`<button class="bl" id="bstop">ストップ（스톱）</button><button class="go" id="bgo">ゴー（고）</button>`;return}
  if(S.phase!='play'){a.innerHTML='';return}
  const A=myActs(),h=[];
