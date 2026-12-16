@@ -454,8 +454,10 @@ function lastAct(){
  return`${L[0]==ME?'あなた':nm(L[0])}は${ACT[L[1]]}`+(h&&h.bust?'（バースト）':h&&t==21&&L[1]!='s'?'（21）':'');
 }
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
-let SK=null;function sfx(){const o=SK,k=SK={h:S.hand,c:S.shoe.length,rv:S.rev,pt:(S.put||[]).reduce((a,b)=>a+b,0),t:S.tp,ph:S.phase,r:S.res&&S.res.k};if(!o||k.h!=o.h)return;
+const bjs=(c,one)=>one&&isBJ(c)?'blackjack':tot(c).t>21?'bust':''; // 英語の短い声（12-16 本人「Blackjack・Bust」）
+let SK=null;function sfx(){const o=SK,k=SK={v:ALL.map(p=>S.hands[p].map(h=>bjs(h.c,S.hands[p].length==1)).join()).concat(S.rev?bjs(S.dl,1):''),h:S.hand,c:S.shoe.length,rv:S.rev,pt:(S.put||[]).reduce((a,b)=>a+b,0),t:S.tp,ph:S.phase,r:S.res&&S.res.k};if(!o||k.h!=o.h)return;
  if(k.r&&k.r!=o.r){const n=S.res.net[ME];return n&&SND.play(n>0?'win':'lose')}
+ for(let q=0;q<k.v.length;q++){const a=k.v[q].split(','),b=(o.v[q]||'').split(','),w=a.find((x,i)=>x&&x!=b[i]);if(w){SND.say(w,'en',q);break}} // 新しく Blackjack・Bust になった手（最後の要素はディーラー）
  if(k.c<o.c||k.rv!=o.rv)SND.play(o.ph=='bet'?'deal':'draw');else if(k.pt>o.pt)SND.play('chip');
  if(k.t==ME&&o.t!=ME&&k.ph=='play')setTimeout(()=>SND.play('turn'),250)}
 function render(){
