@@ -849,7 +849,7 @@ function drawMsg(){
  }else if(my){
   const o=turnOpts(S,ME);
   if(kpick){m='どれをカンしますか？';b=o.kan.map((x,i)=>`<button data-k="${i}" class="cp">${x.t=='ankan'?'暗槓':'加槓'} ${tile(x.k*4+1)}</button>`).join('')+`<button class="bl" id="kx">やめる</button>`}
-  else if(rmode){m='立直：捨てる牌をタップ';s=sel!=null?waitBoard(S.hands[ME].filter(x=>x!=sel)):'明るい牌を捨てるとテンパイです';b=`<button class="go" id="dsc" ${sel==null?'disabled':''}>捨てる</button><button class="bl" id="rx">やめる</button>`}
+  else if(rmode){m='立直：捨てる牌をタップ';s=sel!=null?waitBoard(S.hands[ME].filter(x=>x!=sel)):'明るい牌を捨てるとテンパイです';b=`${sel==null?'':'<button class="go" id="dsc">捨てる</button>'}<button class="bl" id="rx">やめる</button>`}
   else{
    const B=[];
    if(o.tsumo)B.push(`<button class="go" id="ts">ツモ</button>`);
@@ -858,7 +858,7 @@ function drawMsg(){
    if(o.kita)B.push(`<button id="kt">北を抜く</button>`);
    if(o.kyuu)B.push(`<button id="ky">九種九牌で流す</button>`);
    if(S.riichi[ME]&&(o.tsumo||o.kan.length||o.kita))B.push(`<button class="bl" id="sk">スキップ</button>`);
-   if(!S.riichi[ME])B.push(`<button class="go" id="dsc" ${sel==null?'disabled':''}>捨てる</button>`); // 四川と同じ：牌を選ぶまで押せない。2回タップでも捨てられる
+   if(!S.riichi[ME]&&sel!=null)B.push(`<button class="go" id="dsc">捨てる</button>`); // 「捨てる」は牌を選んだ時だけ出す（押せない灰色のボタンを置かない、指示役 12-17）。2回タップでも捨てられる
    b=B.join('');
    m=S.riichi[ME]?'リーチ中':'あなたの番です';
    s=o.tsumo?'ツモでアガれます':S.riichi[ME]?'引いた牌は自動で捨てます':sel!=null?'もう一度タップで捨てます':S.drawn==null?'鳴いたので1枚捨てます':'捨てる牌をタップ';
