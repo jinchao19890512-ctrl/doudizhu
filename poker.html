@@ -76,7 +76,7 @@
 .ex{display:flex;justify-content:flex-end}
 .ex .cd{--w:34px;margin-left:-8px;border:1px solid #0000001a;box-shadow:-1px 0 2px #0003}.ex .cd:first-child{margin-left:0}
 @media not ((orientation:landscape) and (max-height:560px)){ /* 縦：札→（顔＋名札）の順に積む。顔を札の上に置くと下半分が札に隠れた（見直し役 A6） */
- #mrow{flex-direction:column}#my{order:0;margin:0}#my .cd{--w:var(--mw,48px)}#mine{order:1;flex-direction:column;gap:1px;margin-top:-30px;margin-left:-120px;position:relative;z-index:2} /* 顔と名札は札の左下に出す（札が顔の「あ」を隠し、誰の札か分かりにくかった：指示役 ③） */#mine .av{width:36px;height:36px;font-size:15px}#mine .who{flex-direction:row;gap:6px;align-items:baseline} /* 手本どおり、札を自分の顔に重ね、名札はその下（指示役の決め 案3） */
+ #mrow{gap:4px;align-items:flex-end}#my{margin:0}#my .cd{--w:var(--mw,48px)}#mine{flex-direction:column;gap:1px} /* 顔と名札は札の左に並べ、重ねない（顔が札の下端にかかり名札が押し込まれた：見直し役 c68955e ①） */#mine .av{width:36px;height:36px;font-size:15px}#mine .who{min-width:0;gap:0;text-align:center} /* 手本どおり、札を自分の顔に重ね、名札はその下（指示役の決め 案3） */
  #my .hn{position:absolute;left:50%;bottom:100%;margin:0 0 2px;transform:translateX(-50%)} /* 役の名前は札の上（右だと右下の席の見せ札に重なった） */
 }
 @media(max-width:420px){.exr{grid-template-columns:1fr}.ex{justify-content:flex-start}}
@@ -93,9 +93,9 @@
  .st{flex-direction:row;width:auto;gap:4px;text-align:left}
  .st .who2{display:flex;flex-direction:column;align-items:flex-start}
  .st .bub{left:50%;transform:translateX(-50%)}.st.sl .bub{left:0;transform:none}.st.sr .bub{left:auto;right:0;transform:none} /* 横の左右の席：吹き出しを外側に寄せる（自分の番でレイズの欄が出ると卓が 48px 縮み、下の席の吹き出しが上の席の D にかかった） */
- .st .sd{position:absolute;top:100%;left:0}.st.tp .sd,.st.tp .hn{position:absolute;top:50%;transform:translateY(-50%);left:calc(100% + 3px);right:auto;bottom:auto;margin:0}.st.tp .hn{left:calc(100% + 56px)}.st.tp .sd .cd{--w:24px}.st.sr .sd,.st.sr .hn{left:auto;right:calc(100% + 3px)}.st.sr .hn{right:calc(100% + 56px)}.st.tp .dl{left:50%;right:auto;top:auto;bottom:calc(100% + 1px);transform:translateX(-50%)} /* 横：見せ札・役は名前の横の卓の内側、±は顔の上（顔の上に重ねると誰が勝ったか読めなかった：見直し役 N8） */.st.tp.t3 .bub{left:auto;right:100%;top:50%;bottom:auto;transform:translateY(-50%);margin-right:4px} /* 横：見せ札は手本どおり顔の上に重ねる（下だと場の札・下の席に重なった）。上の席の吹き出しは左（上だと上のボタンに重なった） */
+ .st .sd{position:absolute;top:100%;left:0}.st.tp .sd,.st.tp .hn{position:absolute;top:50%;transform:translateY(-50%);left:calc(100% + 3px);right:auto;bottom:auto;margin:0}.st.tp .hn{left:calc(100% + 68px)}.st.tp .hn.mk{left:calc(100% + 3px)}.st.sr .hn.mk{left:auto;right:calc(100% + 3px)} /* 「伏せた」は見せ札の場所に */.st.tp .sd .cd{--w:30px}.st.sr .sd,.st.sr .hn{left:auto;right:calc(100% + 3px)}.st.sr .hn{right:calc(100% + 68px)}.st.tp .dl{left:50%;right:auto;top:auto;bottom:calc(100% + 1px);transform:translateX(-50%)} /* 横：見せ札・役は名前の横の卓の内側、±は顔の上（顔の上に重ねると誰が勝ったか読めなかった：見直し役 N8） */.st.tp.t3 .bub{left:auto;right:100%;top:50%;bottom:auto;transform:translateY(-50%);margin-right:4px} /* 横：見せ札は手本どおり顔の上に重ねる（下だと場の札・下の席に重なった）。上の席の吹き出しは左（上だと上のボタンに重なった） */
  #mid{top:45%;gap:3px;width:auto}
- #ms{min-height:0;position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;width:max-content;max-width:min(440px,60vw);text-align:center;white-space:nowrap}#ms p{font-size:12px;line-height:1.1}#ms p.rs{font-size:14px;line-height:1}#ms p small{display:inline;margin-left:8px} /* 横：案内は場の札の下に1行（右の狭い所で折り返した：見直し役 N9） */
+ #ms{min-height:0;position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;width:max-content;max-width:min(440px,60vw);text-align:center;white-space:nowrap}#ms p{font-size:12px;line-height:1.1}#ms.ov{top:auto;bottom:100%;margin:0 0 2px}#ms p.rs{font-size:min(20px,2.7vw);line-height:1.1} /* 横の結果は場の上（ポットの所）に縦と同じ大きさで。場の下は下の左右の席の役の札にかかった */#ms p small{display:inline;margin-left:8px} /* 横：案内は場の札の下に1行（右の狭い所で折り返した：見直し役 N9） */
  #me{flex-direction:row;align-items:center;gap:12px;padding-top:2px}
  #ctl{flex:1;max-width:560px;margin-left:auto}
 }
@@ -611,7 +611,7 @@ function render(){
  $('#top h1').textContent=ON?'卓'+ON.t:'ポーカー';$('#rst').hidden=!!ON;
  const land=innerWidth>innerHeight&&innerHeight<=560,P=POS[land?'l':'p'],over=S.phase=='over',R=S.res;
 // 手本（PokerStars）：誰が何をしたかは、名札の名前の所に黄色い字で出す
- const lab=p=>{const t=over?'':S.shown[p]?S.shown[p].txt:rbNow.includes(p)?'買い直し':'';if(!t||t=='オールイン')return t;const k=S.hand+'-'+t+'-'+S.put[p];/* 新しい手（出した額が変わる）の時だけ出す。段が変わるたびに前の手を出し直さない */if(!LT[p]||LT[p].k!=k)LT[p]={k,at:Date.now()};const left=2500-(Date.now()-LT[p].at);if(left<=0)return'';if(!LT[p].tm)LT[p].tm=setTimeout(()=>S&&render(),left+30);return t}; // 直前の手は名前の上の小さな札で約2.5秒（オールインは残す）。名前と持ちチップはいつも出す（見直し 1）
+ const lab=p=>{const t=over?'':S.shown[p]?S.shown[p].txt:rbNow.includes(p)?'買い直し':'';if(!t||t=='オールイン'||t=='フォールド')return t; /* 降りた印は消さない（降りた席だけ持ちチップに戻って、暗いのに理由が分からなかった） */const k=S.hand+'-'+t+'-'+S.put[p];/* 新しい手（出した額が変わる）の時だけ出す。段が変わるたびに前の手を出し直さない */if(!LT[p]||LT[p].k!=k)LT[p]={k,at:Date.now()};const left=2500-(Date.now()-LT[p].at);if(left<=0)return'';if(!LT[p].tm)LT[p].tm=setTimeout(()=>S&&render(),left+30);return t}; // 直前の手は名前の上の小さな札で約2.5秒（オールインは残す）。名前と持ちチップはいつも出す（見直し 1）
  const rbNow=!over&&S.rebuy&&S.street==0&&!S.put.some((x,i)=>x>(i==(S.dealer+1)%N?SB:i==(S.dealer+2)%N?BB:0))?S.rebuy:[]; // 配った直後、まだ誰も賭けていない間だけ「買い直し」を出す
  const bw=Math.round(land?Math.min(64,innerHeight*.112):Math.min(56,innerWidth*.13,innerHeight*.075));
  document.documentElement.style.setProperty('--bw',bw+'px');
@@ -625,7 +625,7 @@ function render(){
   if(land&&i==3)by=y+6; // 横画面は上の人のチップをポットに重ねない
   let bs=`left:${bx}%;top:${by}%`;
   // 縦画面：左右の席の賭けは席の内側の端に揃えて真ん中へ伸ばす。上の段は顔の高さ（右は吹き出しの幅だけ内へ）、下の段は案内の下、上の人は持ちチップの右、自分は卓の下の空き。チップは1枚と額だけ（375 幅でポット・案内・持ちチップに重ならない）
-  if(!land)bs=!i?`left:calc(50% - 122px);top:calc(100% - 60px)`:i==3?`left:50%;top:calc(${y}% + 50px)`:(t=>x<50?`left:calc(${x}% + 52px);top:${t};transform:translate(0,-50%)`:`left:calc(${x}% - 38px);top:${t};transform:translate(-100%,-50%)`)(i==2||i==4?`calc(${y}% - 24px)`:`calc(${y}% + 2px)`); // 下の左右は +2px（自分の札を名札の上に上げたら +12px で札に 3px かかった）
+  if(!land)bs=!i?`left:calc(50% - 82px);top:calc(100% - 92px)`:i==3?`left:50%;top:calc(${y}% + 50px)`:(t=>x<50?`left:calc(${x}% + 52px);top:${t};transform:translate(0,-50%)`:`left:calc(${x}% - 38px);top:${t};transform:translate(-100%,-50%)`)(i==2||i==4?`calc(${y}% - 24px)`:`calc(${y}% + 2px)`); // 下の左右は +2px（自分の札を名札の上に上げたら +12px で札に 3px かかった）
   // 横画面：上の人は持ちチップの右、左右の席は席の内側で吹き出しより下
   if(land)bs=!i?`left:calc(50% - 165px);top:calc(100% - 36px)`:i==3?`left:calc(${x}% + 52px);top:${by}%;transform:translate(0,-50%)`:x<50?`left:calc(${x}% + 52px);top:calc(${y}% + ${i==2?0:10}px);transform:translate(0,-50%)`:`left:calc(${x}% - 62px);top:calc(${y}% + ${i==4?0:10}px);transform:translate(-100%,-50%)`;
   if(S.bet[p])h+=`<div class="bt" style="${bs}">${chips(S.bet[p],1)}</div>`;
@@ -674,7 +674,7 @@ function render(){
  }
  if(PRAC)sub=over?sub+`<br>練習：今日 ${pst().ok}／${pst().n} がおすすめどおり`:PM&&S.turn!=ME?PM:sub;
  if(land&&over)sub=''; else if(land&&PM&&S.turn!=ME){msg=PMS;sub=''} // 横の案内の欄は幅 84px（1行7字）。理由の1行・練習の長い文は右下の席や賭けにかかったので、結果は見出しだけ（役の名前は席の下）、練習は短く
- $('#ms').innerHTML=`<p${over?' class="rs"':''}>${msg}<small>${land?sub:sub.replace('に、あなた','に、<br>あなた')}</small></p>`; // 理由は「あなたの」の前で改行（語の途中で折れた）
+ $('#ms').classList.toggle('ov',over);$('#ms').innerHTML=`<p${over?' class="rs"':''}>${msg}<small>${land?sub:sub.replace('に、あなた','に、<br>あなた')}</small></p>`; // 理由は「あなたの」の前で改行（語の途中で折れた）
  $('#hbx').innerHTML=S.phase=='bet'&&S.turn==ME&&!S.fold[ME]?'<button id="bh" class="ent-hint" aria-label="ヒント">💡</button>':''; // BJ と同じ形：操作の列の右上に電球
  $('#mine').className=(S.turn==ME&&!over?'on':'')+(S.fold[ME]?' fd':'');
  const won=over&&R.win[ME]>0;
@@ -808,12 +808,15 @@ function drawTables(v,err){
  }).join('');
 }
 function closeLobby(){if(stopLob){stopLob();stopLob=null}$('#dlb').close()}
+// net.js が読めなかったタブでも、もう一度読みに行く（読めないままだと卓のボタンが「接続中…」で押せないままだった。5タブの試しで1タブ目に出た）
+const net=()=>window.NET?Promise.resolve(NET):new Promise((ok,ng)=>{const s=document.createElement('script');s.src='net.js';s.onload=()=>window.NET?ok(NET):ng();s.onerror=ng;document.head.appendChild(s)});
 function lobby(){
  $('#nmi').value=myName()=='あなた'?'':myName();
  $('#lbcr').hidden=!(run||ON); // 遊んでいる途中だけ閉じて戻れる
  if(!$('#dlb').open)$('#dlb').showModal();
  drawTables(undefined);
- if(stopLob)stopLob();stopLob=NET.lobby('poker',drawTables);
+ if(stopLob)stopLob();stopLob=null;
+ net().then(N=>{if($('#dlb').open&&!stopLob)stopLob=N.lobby('poker',drawTables)},()=>drawTables(undefined,'つながりません（1人で遊べます）'));
 }
 $('#dlb').addEventListener('cancel',e=>{if(run||ON){saveName();if(stopLob){stopLob();stopLob=null}setTimeout(render)}else e.preventDefault()});
 function leave(){if(ON){ON.T&&ON.T.leave();ON=null}clearTimeout(timer);ME=0}
@@ -823,7 +826,7 @@ async function join(t){
  leave();
  const o={t,seats:Array(N).fill(null)};ON=o;
  let T;
- try{T=await NET.join('poker',t,N,myName(),{
+ try{T=await (await net()).join('poker',t,N,myName(),{
   seats:s=>{o.seats=s;if(ON===o&&o.T&&S){render();sched()}},
   state:(d,f)=>{if(ON!==o)return;if(!o.T){o.pend=[d,f];return}recv(d,f)},
  // 席を取られたら1人用の局に戻す（オンラインの局を1人用として続けると、1人用の保存が上書きされる）
