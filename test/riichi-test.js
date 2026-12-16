@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path');
 const src=fs.readFileSync(path.join(__dirname,'..','riichi.html'),'utf8');
 const L=src.split('//LOGIC-START')[1].split('//LOGIC-END')[0];
-const R=new Function(L+';return{P,kd,cnt34,shanten,waits,score,newGame,cpuStep,resolve,nextKyoku,turnOpts,callOpts}')();
+const R=new Function(L+';return{P,kd,cnt34,shanten,waits,score,newGame,cpuStep,resolve,nextKyoku,turnOpts,callOpts,kakan,discard,kita,agari,ryuu,deal}')();
 const {P,kd,cnt34,shanten,waits,score}=R;
 let ok=0,ng=0;
 const eq=(name,got,want)=>{const g=JSON.stringify(got),w=JSON.stringify(want);if(g===w)ok++;else{ng++;console.log('NG',name,'\n  got ',g,'\n  want',w)}};
@@ -96,6 +96,54 @@ eq('向聴 七対子1向聴',shanten(cnt34(P('1122m3344p556s7z'))),1);
 eq('向聴 一般形',shanten(cnt34(P('123m456p789s1z2z3z4z'))),2);
 eq('待ち 九蓮',waits(cnt34(P('1112345678999m')),[]).map(k=>k+1),[1,2,3,4,5,6,7,8,9]);
 eq('待ち 4枚使い（純カラはテンパイにしない）',waits(cnt34(P('1111m234p567s789s')),[]),[]);
+// 槍槓：奪われた牌は加槓に残らない（ポンに戻る）。局が変わると立直の位置 rAt は戻る
+{const S=R.newGame(1,Math.random,4);S.lvs=[1,1,1,1];
+ S.melds[0]=[{t:'pon',ids:[40,41,42],from:2}];S.hands[0]=[43,0,4,8,12,16,20,24,28,32,36,44];
+ S.hands[1]=P('13p456s789s123m55z');S.turn=0;S.phase='turn';R.kakan(S,0,10);S.ans[1]={t:'ron'};R.resolve(S);
+ eq('槍槓のあと加槓はポンに戻る',[S.res.t,S.res.yaku.map(y=>y[0]).filter(y=>!/ドラ/.test(y)),S.melds[0][0].t,S.melds[0][0].ids.length],['agari',['槍槓'],'pon',3]);
+ S.rAt=[-1,5,-1,-1];R.nextKyoku(S);eq('局ごとに rAt を戻す',S.rAt,[-1,-1,-1,-1]);}
+// ── 天鳳に合わせたルール（資料\日本麻雀.md の R1〜R7） ──
+const G=(n=4)=>{const S=R.newGame(1,Math.random,n);S.lvs=Array(n).fill(1);return S};
+const tot=S=>S.score.reduce((a,b)=>a+b,0)+S.kyotaku*1000;
+const shoot=(S,ids,ans)=>{S.turn=0;S.phase='turn';S.drawn=null;S.hands[0][0]=ids;R.discard(S,0,ids,false);S.ans={};for(const q in S.ask)S.ans[q]=ans[q]||null;R.resolve(S)};
+// R1 ダブロン：0 が切った 4m に 1・2 がロン。本場と供託は打った人から近い 1 だけ
+{const S=G();S.honba=1;S.kyotaku=1;const t0=tot(S);S.hands[1]=P('23m456p678s234s55p');S.hands[2]=P('56m456p678s234s88p');S.hands[3]=P('1234567z19m19p1s');
+ shoot(S,13,{1:{t:'ron'},2:{t:'ron'}});const m=S.res.more||[];
+ eq('ダブロン',[S.res.w,m.length&&m[0].w,S.res.honba,S.res.kt,m.length&&m[0].honba,m.length&&m[0].kt,tot(S)==t0],[1,2,1,1,0,0,true]);}
+// R1 三家和は途中流局
+{const S=G();S.hands[1]=P('23m456p678s234s55p');S.hands[2]=P('56m456p678s234s88p');S.hands[3]=P('44m456p678s234s66p');
+ shoot(S,13,{1:{t:'ron'},2:{t:'ron'},3:{t:'ron'}});eq('三家和は途中流局',[S.res.t,S.res.abort,S.res.d.join()],['ryuu','三家和','0,0,0,0']);}
+// R2 九種九牌（最初のツモだけ）
+{const S=G();S.hands[S.oya]=P('19m19p19s1234z55m6m7z');S.drawn=S.hands[S.oya][13];S.turn=S.oya;S.phase='turn';
+ eq('九種九牌を宣言できる',R.turnOpts(S,S.oya).kyuu,true);S.first=S.first.map(()=>0);eq('鳴かれた後は九種九牌なし',R.turnOpts(S,S.oya).kyuu,false);}
+// R2 四風連打
+{const S=G();for(let i=0;i<4;i++){const q=(S.oya+i)%4;S.turn=q;S.phase='turn';S.drawn=null;S.hands[q][0]=108+i;R.discard(S,q,108+i,false);if(S.phase=='call'){S.ans={};for(const x in S.ask)S.ans[x]=null;R.resolve(S)}}
+ eq('四風連打',S.res&&S.res.abort,'四風連打');}
+// R3 流し満貫（子 1）：親 4000・子 2000 ずつ、聴牌料なし
+{const S=G();S.oya=0;S.river=[[],P('19m19p').map(id=>({id,r:0,n:0})),P('1m2m').map(id=>({id,r:0,n:0})),[]];S.hands=S.hands.map(()=>P('1357m1357p1357s1z'));R.ryuu(S);
+ eq('流し満貫',[S.res.ng,S.res.d],[[1],[-4000,8000,-2000,-2000]]);}
+// R7 三麻の聴牌料は場に2000
+{const S=G(3);S.river=S.river.map(()=>[]);S.hands=[P('123p456p789s1122z'),P('1357p1357s19m135z'),P('1357p1357s19m135z')];R.ryuu(S);eq('三麻の聴牌料',S.res.d,[2000,-1000,-1000]);}
+// R5 パオ：大三元を確定させた 2 が、ツモなら全額、0 からのロンなら半分を払う
+{const mk=()=>{const S=G();S.oya=3;S.melds[1]=[{t:'pon',ids:P('555z'),from:2},{t:'pon',ids:P('666z'),from:2},{t:'pon',ids:P('777z'),from:2}];S.pao[1]=2;S.hands[1]=P('11m2m2m');S.first=S.first.map(()=>0);S.honba=0;S.kyotaku=0;return S};
+ let S=mk();S.hands[1].push(2);R.agari(S,1,-1,2,0);eq('パオはツモの全額',[S.res.d,S.res.pao],[[0,32000,-32000,0],2]);
+ S=mk();R.agari(S,1,0,2,0);eq('パオはロンの半分',S.res.d,[-16000,32000,-16000,0]);}
+// R6 三麻：抜いた北でロンできる（一発は付く：天鳳は巡消しがロンの打診の後）。槍槓は付かない。通れば一発が消える
+{const S=G(3);S.hands[1]=P('11p22p33p44p55p66p4z');S.riichi[1]=1;S.ipp=[1,1,1];
+ S.hands[0][0]=121;S.turn=0;S.phase='turn';S.drawn=121;R.kita(S,0);
+ eq('抜いた北でロン',[S.phase,JSON.stringify(S.ask&&S.ask[1]),S.ipp.join()],['call','[{"t":"ron"}]','1,1,1']);
+ S.ans={1:{t:'ron'}};for(const q in S.ask)if(q!='1')S.ans[q]=null;R.resolve(S);eq('北のロンに一発は付き槍槓は付かない',[S.res.t,S.res.yaku.some(y=>y[0]=='一発'),S.res.yaku.some(y=>y[0]=='槍槓')],['agari',true,false]);}
+{const S=G(3);S.hands[1]=P('11p22p33p44p55p67p4z');S.riichi[1]=1;S.ipp=[1,1,1];
+ S.hands[0][0]=121;S.turn=0;S.phase='turn';S.drawn=121;R.kita(S,0);S.ans={};for(const q in S.ask)S.ans[q]=null;R.resolve(S);eq('北が通ったら一発が消える',S.ipp.join(),'0,0,0');}
+// 三麻：リーチ中は引いた北だけ抜ける（手の中の北を抜くと待ちが変わる）
+{const S=G(3);S.hands[0]=P('11p22p33p44p55p66p4z');S.riichi[0]=1;S.turn=0;S.phase='turn';S.hands[0].push(P('9s')[0]);S.drawn=S.hands[0][13];
+ const a=R.turnOpts(S,0).kita;S.hands[0][13]=122;S.drawn=122;eq('リーチ中の北抜き',[a,R.turnOpts(S,0).kita],[false,true]);}
+// R4 延長：東4局でトップが30000未満なら南入、延長中に30000に届いたら終わる。東風は南4まで
+{const S=G();S.kyoku=3;S.score=[28000,26000,24000,22000];S.after={ren:0,draw:0};R.nextKyoku(S);eq('南入',[S.phase,S.kyoku],['turn',4]);
+ S.score=[31000,25000,22000,22000];S.after={ren:0,draw:0};R.nextKyoku(S);eq('延長はトップが30000で終わる',S.phase,'end');}
+{const S=G();S.kyoku=4;S.oya=0;S.score=[25000,31000,22000,22000];S.after={ren:1,draw:0};R.nextKyoku(S);eq('延長でも親の連荘が先',[S.phase,S.kyoku],['turn',4]);
+ S.score=[22000,22000,25000,22000];S.score[S.oya]=31000;S.after={ren:1,draw:0};R.nextKyoku(S);eq('延長で親がトップで届けば和了やめ',S.phase,'end');}
+{const S=G();S.kyoku=7;S.score=[28000,26000,24000,22000];S.after={ren:0,draw:0};R.nextKyoku(S);eq('東風の延長は南4まで',S.phase,'end');}
 console.log(`照合 ${ok}件 一致、${ng}件 不一致`);
 
 // ── 進行の検査：CPU 4人で何局も回して、点と牌の数が合うか ──
