@@ -709,7 +709,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rules')return $('#dr').showModal();
  if(b.id=='lvb'){drawLv();return $('#dl').showModal()}
  if(b.id=='dlc')return $('#dl').close();
- if(b.dataset.lv!=null){const p=+b.dataset.p,v=b.dataset.lv;S.lvs[p]=/^\d$/.test(v)?+v:v;try{const v=loadLvs();v[p]=S.lvs[p];localStorage.setItem('hf-lvs',JSON.stringify(v))}catch(e){}drawLv();return $('#dlb').open?0:go()} // 入口の板では選ぶだけ（始めるのは #solo・#rst）
+ if(b.dataset.lv!=null){const p=+b.dataset.p,v=b.dataset.lv;S.lvs[p]=/^\d$/.test(v)?+v:v;try{const v=loadLvs();v[p]=S.lvs[p];localStorage.setItem('hf-lvs',JSON.stringify(v))}catch(e){}drawLv();return $('#dlb').open?render():go()} // 入口の板では選ぶだけ（始めるのは #solo・#rst）
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='reset'){S.score=[0,0];$('#dr').close();return go()}
  if(b.id=='lob')return lobby();
