@@ -143,6 +143,7 @@ let dlg=null,cur={g:'ddz',m:'s',lv:4},stopL=()=>{};
 // 1行＝順位・名前（下に戦数と点）・勝率（大きく）。1〜3位は色の丸。長い名前は「…」で切る
 const CSS=`#rkd{padding:0;overflow-x:hidden;width:min(440px,calc(100vw - 20px));height:min(680px,calc(100dvh - 20px));max-height:calc(100dvh - 20px);color:#16222c}
 #rkd .rkh{position:sticky;top:0;z-index:1;background:#fff;padding:12px 12px 6px;border-bottom:1px solid #e3e9ef}
+@media (max-height:500px){#rkd .rkh{position:static}} /* 横画面は見出しが高さの半分を取り、表が1行しか見えないので、止めずに一緒に流す */
 #rkd .rkt{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
 #rkd .rkt h2{margin:0;font-size:20px}
 #rkd #rkx{flex:none;width:36px;height:36px;min-width:0;max-width:36px;box-shadow:none;margin:0;padding:0;border-radius:50%;border:0;background:#eef3f8;color:#16222c;font-size:20px;line-height:36px;min-height:0}
