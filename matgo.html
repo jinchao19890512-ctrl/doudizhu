@@ -42,7 +42,7 @@
 .mg .cd{--w:var(--fw)}.mg .cd+.cd{margin-left:calc(var(--fw)*-.45)}.mg.op .cd+.cd{margin-left:6px} /* 取る札を選ぶ間は束を横に開く */ /* 同じ月の束：2枚目以降も半分以上見せる */
 #me{padding:0 6px 6px;display:flex;flex-direction:column;gap:4px}
 #act{display:flex;align-items:center;gap:8px;min-height:48px;flex-wrap:wrap} /* ボタンが入りきらなければ次の行へ（細く縦長にしない） */
-#mine{display:flex;align-items:center;gap:4px;flex:0 1 auto;min-width:0}
+#mine{display:flex;align-items:center;gap:4px;flex:0 1 auto;min-width:0}#mine .who{flex:0 0 auto}#mine .bdg{min-width:0} /* 札が増えても名前と通算はつぶさず、札の方を折り返す */
 #mine .nm,#oi .nm{display:inline-block;max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 #mine .av{width:40px;height:40px;font-size:17px}
 #bs{flex:1 1 auto;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
@@ -92,6 +92,7 @@
  body #res button.ent-top{min-height:44px}
  /* 2枚から選ぶ間だけ、候補の札を大きく（横では場の札が 24×39px と小さい） */
  #fl .op .cd.hl{transform:scale(1.5);z-index:3;position:relative}
+ .mg.op{margin:0 calc(var(--fw)*.3)}.mg.op .cd+.cd{margin-left:calc(var(--fw)*.55)} /* 1.5倍の2枚が互いと山に重ならないよう開く */
 }
 #res .rvl{margin:6px 0 0;text-align:left}#res .rvl button{min-height:44px;font-size:13px;padding:0 12px}
 </style>
@@ -709,7 +710,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rb'){S.hideRes=0;return render()}
- if(b.id=='rq'){if(confirm('この局をやめてトップへ戻りますか？'))location.href='./';return}
+ if(b.id=='rq'){if(confirm('この局をやめてトップへ戻りますか？（1人対局は途中から続けられます／オンラインは席を離れます）'))location.href='./';return}
  if(b.id=='bsr'){fcSeen=S.res.k;return render()}
  if(b.id=='rn'||b.id=='bn'){newRound();return go()}
  if(S.turn!=ME)return;

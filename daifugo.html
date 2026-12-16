@@ -29,7 +29,8 @@ body .bz .bub{background:#ffd34d;color:#3a1d00;border-radius:3px;font-size:13px;
 #fc .pv{position:absolute;left:calc(var(--fw,56px)*-.22);top:calc(var(--fw,56px)*-.2);display:flex;z-index:-1;filter:brightness(.9)}
 #fc.nw>.cd{box-shadow:0 0 0 3px #ffd34d,0 0 14px 2px #ffd34dcc;transition:box-shadow .4s}
 #fz{position:relative}#fz::before{content:'';position:absolute;left:50%;top:50%;width:calc(var(--fw,56px)*1.9);height:calc(var(--fw,56px)*1.9);margin:calc(var(--fw,56px)*-.95);border:2px solid #ffffff22;border-radius:50%;pointer-events:none}
-#lk{position:absolute;right:2px;bottom:2px;font-size:12px;font-weight:800;color:#fff;background:#0007;border-radius:8px;padding:2px 8px}#lk:empty{display:none}
+#rvk{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);font-size:13px;font-weight:800;letter-spacing:.2em;color:#ffe2a0;background:#000a;border-radius:8px;padding:1px 10px;white-space:nowrap;z-index:2}#rvk:empty{display:none} /* 手本：革命は場の真下の中央 */
+#lk{position:absolute;right:2px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:800;color:#fff;background:#0007;border-radius:8px;padding:2px 8px}#lk:empty{display:none}
 #fc:empty{min-height:0} /* 場が空なら札の高さを取らない（375×667 の交換中、3行の説明に「場に札はありません」が重なった） */
 #fc .cd{--w:var(--fw,56px);margin-left:var(--ov,0)}
 #fc .cd:first-child{margin-left:0}
@@ -126,7 +127,7 @@ body #res button.lk{align-self:flex-start;background:none;box-shadow:none;border
   <section class="opp" id="o2"></section>
   <section class="opp" id="o1"></section>
   <div class="chip" id="info"></div>
-  <div id="fz"><div id="fc"></div><div id="lk"></div><div id="fl"></div><div id="xb" hidden></div></div>
+  <div id="fz"><div id="fc"></div><div id="lk"></div><div id="rvk"></div><div id="fl"></div><div id="xb" hidden></div></div>
   <div id="ms"></div>
  </main>
  <section id="me">
@@ -537,7 +538,7 @@ function render(){
  {if(revSeen&&revSeen.r==S.rnd&&revSeen.v!=S.rev&&S.out.length)fx(S.rev?'革命':'革命返し');revSeen={r:S.rnd,v:S.rev}} // 卓の相手の手でも出るように、描くときに変わったかで見る
  if(msgSeen!==undefined&&S.msg!==msgSeen&&!/革命/.test(S.msg||'')){const m=(S.msg||'').match(/8切り|しばり|都落ち/);if(m)fx(m[0])} msgSeen=S.msg; // 手本（大富豪マスター）はローカルルールが起きると大きな文字を出す
  $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span>${role(ME)}<span class="sc">${S.score[ME]}点</span>${dl(ME)}</div>${S.shown[ME]?bub(ME):''}`;
- $('#info').innerHTML=`第${S.rnd}ゲーム／4${S.rev?'　<b class="rv">革命中（強さが逆）</b>':''}`; // しばりは手本どおり場の右下（#lk）だけに出す
+ $('#info').innerHTML=`第${S.rnd}ゲーム／4`; // しばりは手本どおり場の右下（#lk）だけに出す
  drawField();
  const me=ME;
  let turnTxt='';
@@ -558,7 +559,7 @@ function drawField(){
  const F=S.fld,el=$('#fz'),key=F?F.cs.join()+(F.dead?'d':''):'';
  el.classList.toggle('dead',!!(F&&F.dead));
  $('#fl').innerHTML=F?nm(F.p)+(F.dead?'の札（流れました）':'の札'):'場に札はありません';
- $('#lk').textContent=[S.rev?'革命':'',S.last&&S.last.k.b?S.last.k.b.split(',').map(i=>SU[i]).join('')+'縛り':''].filter(Boolean).join('・'); // 手本：革命・縛りの間は場の下に小さく残す // 手本：縛りの間は場の右下に小さく残す
+ $('#lk').textContent=S.last&&S.last.k.b?S.last.k.b.split(',').map(i=>SU[i]).join('')+'縛り':'';$('#rvk').textContent=S.rev&&S.phase!='over'?'◆ 革命 ◆':''; // 手本：縛りは場の右、革命は場の真下の中央 // 手本：縛りの間は場の右下に小さく残す
  if(fkey===key)return;fkey=key;
  const fc=$('#fc'),nw=key!==fseen;fseen=key;
  if(F&&F.dead){fpv=null;if(!nw)return fc.innerHTML='';const a=fc.animate([{transform:'none',opacity:1},{transform:'translateX(-60%)',opacity:0}],{duration:380,easing:'ease-in',fill:'forwards'});a.onfinish=()=>{if(fkey===key){fc.innerHTML='';a.cancel()}};return} // 手本：流れたら札が横へ滑って消え、空の場を見せる
