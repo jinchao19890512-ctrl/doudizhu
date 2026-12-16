@@ -16,8 +16,10 @@ const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){retu
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 // 対局の通信はタブごとに別人（SESSION）なので、成績には端末に残る別の匿名ログインを使う
 let dbp=null;
+// 手元（localhost・127.0.0.1・file:）で開いたページは本番に送らない（試しの自動対局が本番に入ったため。偽 DB の試しは RANK_TEST=1）
+const LOCAL=typeof location=='object'&&(/^(localhost|127\.0\.0\.1|\[::1\]|.*\.localhost)$/.test(location.hostname)||location.protocol=='file:');
 function db(){
- return dbp||(dbp=Promise.resolve().then(()=>{const f=window.NET?NET.fb:window.fb;if(typeof f!='function')throw Error('fb がまだ無い');return f()}).then(async()=>{
+ return dbp||(dbp=Promise.resolve().then(()=>{if(LOCAL&&!window.RANK_TEST&&!window.firebase)throw Error('手元のページからは本番に送らない');const f=window.NET?NET.fb:window.fb;if(typeof f!='function')throw Error('fb がまだ無い');return f()}).then(async()=>{
   const app=firebase.apps.find(a=>a.name=='rank')||firebase.initializeApp(firebase.app().options,'rank'),a=app.auth();
   await a.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
   if(!a.currentUser)await a.signInAnonymously();
@@ -90,7 +92,7 @@ function resLine(k){
  last={g,m,h:''};const me=last,lab=m=='o'?'オンライン':LVS[m[1]-1];
  const put=()=>{const box=R&&!R.hidden?R:M;if(last!=me||!me.h||!box)return;const ex=document.querySelector('.rkr');if(ex){if(box.contains(ex))return;ex.remove()} /* 置き場が変わったら移す */const d=document.createElement('div');d.className='rkr';
   d.style.cssText='display:flex;flex-basis:100%;width:100%;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;font-size:14px;font-weight:700';
-  d.innerHTML=me.h+'<button type="button" style="border:1px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;min-height:0;width:auto;margin:0;box-shadow:none">ランキングを見る</button>';
+  d.innerHTML=me.h+'<button type="button" style="border:1px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:4px 14px;font-size:13px;font-weight:700;min-height:44px;width:auto;margin:0;box-shadow:none">ランキングを見る</button>';
   d.querySelector('button').onclick=e=>{e.stopPropagation();show(g,m=='o'?'o':'s',m=='o'?0:+m[1])};
   const b=box.querySelector('.btns');b?box.insertBefore(d,b):(box.id=='ms'&&box.querySelector('p')||box).appendChild(d)}; // #ms は横並びなので文の段落の中へ
  const fill=c=>{const q=ld(Q,{})[k]||{n:0,w:0},n=(c.n||0)+q.n,w=(c.w||0)+q.w,sm=(c.s||0)+(q.s||0);if(lastP(k)){me.h=`<span>${lab}：${n.toLocaleString()}戦 平均${n?(sm/n).toFixed(2):'-'}位・トップ ${n?Math.round(100*w/n):0}%</span>`;put();return} // 送る前の分も足す
@@ -162,23 +164,23 @@ const CSS=`#rkd{padding:0;overflow-x:hidden;width:min(440px,calc(100vw - 20px));
 @media (max-height:500px){#rkd .rkh{position:static}} /* 横画面は見出しが高さの半分を取り、表が1行しか見えないので、止めずに一緒に流す */
 #rkd .rkt{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
 #rkd .rkt h2{margin:0;font-size:20px}
-#rkd #rkx{flex:none;width:36px;height:36px;min-width:0;max-width:36px;box-shadow:none;margin:0;padding:0;border-radius:50%;border:0;background:#eef3f8;color:#16222c;font-size:20px;line-height:36px;min-height:0}
-#rkd .rkg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px;margin:0 -12px;padding-left:12px;padding-right:12px}
+#rkd #rkx{flex:none;width:44px;height:44px;min-width:0;max-width:44px;box-shadow:none;margin:0;padding:0;border-radius:50%;border:0;background:#eef3f8;color:#16222c;font-size:20px;line-height:44px;min-height:0}
+#rkd .rkg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:2px 0 6px;margin:0}#rkd .rkg button{width:100%!important;padding:6px 4px!important}
 #rkd .rkg::-webkit-scrollbar{display:none}
 #rkd .rec{margin-top:6px;font-size:12px;color:#5a6a78}#rkd .rec span{display:flex;gap:2px;margin-top:2px}#rkd .rec i{flex:0 1 8px;min-width:3px;height:8px;border-radius:2px;background:#c9d4de}#rkd .rec i.w{background:#1d6fb8}
 #rkd .few{margin-top:6px;font-size:13px;font-weight:700;color:#8a5a00}#rkd .few b{display:block;height:6px;margin-top:4px;border-radius:3px;background:#d3dde6;overflow:hidden}#rkd .few i{display:block;height:100%;background:#f0b429}
-#rkd .rkg button,#rkd .rkm button{flex:none;border:1px solid #c9d4de;background:#fff;color:#16222c;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;min-height:0;box-shadow:none;width:auto;margin:0}
+#rkd .rkg button,#rkd .rkm button{flex:none;border:1px solid #c9d4de;background:#fff;color:#16222c;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;min-height:44px;box-shadow:none;width:auto;margin:0}
 #rkd .rkg button.sel,#rkd .rkm button.sel{background:#1f5f8b;border-color:#1f5f8b;color:#fff}
 #rkd .rkm{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #c9d4de;border-radius:999px;overflow:hidden}
 #rkd .rkm button{border:0;border-radius:0}
 #rkd .rkv{grid-template-columns:repeat(4,1fr)}#rkd .rkc{font-size:11px;color:#5a6a78;margin:6px 0 2px 4px}
-#rkd .mine{flex-wrap:wrap}#rkd .rkn{display:flex;gap:6px;flex:1 0 100%;max-width:100%;box-sizing:border-box}#rkd .rkn input{flex:1;min-width:0;font-size:16px;padding:6px 8px;border:1px solid #c9d4de;border-radius:8px}#rkd .rkn button{flex:none;width:auto;min-height:0;margin:0;padding:6px 14px;border:0;border-radius:8px;background:#1d5f8f;color:#fff;font-weight:700;box-shadow:none}
+#rkd .mine{flex-wrap:wrap}#rkd .rkn{display:flex;gap:6px;flex:1 0 100%;max-width:100%;box-sizing:border-box}#rkd .rkn input{flex:1;min-width:0;min-height:44px;box-sizing:border-box;font-size:16px;padding:6px 8px;border:1px solid #c9d4de;border-radius:8px}#rkd .rkn button{flex:none;width:auto;min-height:44px;margin:0;padding:6px 14px;border:0;border-radius:8px;background:#1d5f8f;color:#fff;font-weight:700;box-shadow:none}
 #rkd .rkv button{padding:5px 0;font-size:13px}
 #rkd .rkb{padding:8px 12px 12px}
 #rkd .mine{display:flex;align-items:center;gap:12px;background:#eef3f8;border-radius:12px;padding:10px 12px;margin:0 0 8px}
 #rkd .mine .rk{font-size:26px;font-weight:800;min-width:3.2em;text-align:center;line-height:1.1}
 #rkd .mine .rk small{display:block;font-size:11px;font-weight:600;color:#5a6a78}
-#rkd .mine .st{flex:1;font-size:14px;line-height:1.5;min-width:0}
+#rkd .mine .st{flex:1;font-size:14px;line-height:1.5;min-width:0;position:static;transform:none;display:block;width:auto;z-index:auto;text-align:left;align-items:initial;gap:0}
 #rkd .mine .st b{font-size:15px}
 #rkd .cap{display:flex;justify-content:space-between;font-size:12px;color:#5a6a78;padding:4px 4px 2px;border-bottom:1px solid #e3e9ef}
 #rkd ol{list-style:none;margin:0;padding:0}
@@ -214,7 +216,6 @@ function show(game,m,lv){
   <div class="rkb"><div id="rkl"><p class="empty">読み込んでいます…</p></div>
   <p class="note">勝ち＝${WIN[cur.g]}。順位は${PL[cur.g]?'平均順位の小さい順':MO?`1${U}あたりの収支（チップの増減÷${U}数）の多い順`:'勝率の高い順'}で、${MIN}${MO?U:'戦'}以上の人だけ（少ない戦数はぶれるため）。1人対局は CPU の段ごとに数えます（局の始めの段。途中で段を変えた局・段がそろっていない局・人まねの CPU の局は数えません）。名前を付けて遊ぶと数えます。</p></div>`;
  if(!dlg.open)try{dlg.showModal()}catch(e){dlg.show()}
- const rg=dlg.querySelector('.rkg'),sel=rg.querySelector('.sel');if(sel)rg.scrollLeft+=sel.getBoundingClientRect().left-rg.getBoundingClientRect().left-(rg.clientWidth-sel.offsetWidth)/2; // 選んだゲームを列の真ん中へ（scrollIntoView は枠ごと横にずらすので使わない）
  stopL();const g=cur.g,md=cur.m,lw=cur.lv;
  stopL=list(g,md=='s'?'s'+lw:'o',a=>{if(!dlg.open||g!=cur.g||md!=cur.m||lw!=cur.lv)return;const el=dlg.querySelector('#rkl');
   let me='';try{me=(localStorage.getItem('ddz-nm')||'').trim()}catch(e){}

@@ -30,7 +30,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button:disabled{opacity:.35;box-shadow:none}
 button.go{background:linear-gradient(#ffc24a,var(--acc));color:#3a1d00}
 button.bl{background:linear-gradient(#7fd3ff,#2f8fd8);color:#fff}
-body #top button.sm,body #res button.ent-top{min-height:44px} /* 押せる大きさ 44px（lobby.js の 40px より強く） */
+body #top button.sm,body #res button.ent-top,body #res .btns button{min-height:44px} /* 押せる大きさ 44px（lobby.js の 40px より強く） */
 button.sm{white-space:nowrap;min-height:44px;min-width:44px;padding:0 12px;font-size:13px;background:#0008;color:var(--ink);box-shadow:none;border-radius:16px}
 #table{flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto minmax(0,1fr);
  grid-template-areas:"o2 bt o1" "kp kp kp" ". . ." "z2 z2 z2" "z1 z1 z1" "ms ms ms" ". . .";padding:4px 10px;gap:4px;position:relative;min-height:0}
@@ -79,6 +79,12 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 .zone .cd{--w:var(--sw);margin-left:var(--ov,calc(var(--sw)*-.5));animation:in .28s ease-out backwards}
 .zone .cd:first-child{margin-left:0}
 @keyframes in{from{transform:translateY(24px) scale(.85);opacity:0}}
+.bx{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;font-size:64px;font-weight:900;color:#ffd34d;-webkit-text-stroke:2px #7a2a00;text-shadow:0 4px 0 #7a2a00,0 0 30px #ffb300;animation:bx .35s ease-out}
+.bx.x2{font-size:40px;animation:none}
+@keyframes bx{from{transform:translate(-50%,-50%) scale(2);opacity:0}}
+/* 手本（欢乐斗地主 App Store 01）：パスは吹き出しでなく、席の横に大きな飾り文字「不出」 */
+.bub.ps{background:none;color:#fff;font-size:30px;font-weight:900;padding:0;-webkit-text-stroke:1.5px #4a2a00;text-shadow:0 3px 0 #4a2a00,0 0 8px #000a;letter-spacing:2px}
+.bub.ps.me{font-size:17px;color:#ffd34d;-webkit-text-stroke:0;text-shadow:0 1px 2px #000a;letter-spacing:1px} /* 自分のパスは手本（jRPFIdINhGU 60秒）どおり中央下の小さな金文字 */
 .bub{background:#fff;color:#123;font-weight:800;border-radius:14px;padding:5px 14px;font-size:15px;animation:in .2s ease-out;white-space:nowrap}
 .bub.y{background:#ffd34d;color:#3a1d00}
 #ms p{margin:0;font-size:14px;font-weight:700;color:var(--ink);max-width:30em}
@@ -103,17 +109,17 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 .dl{font-size:22px;line-height:1.1;font-weight:900;white-space:nowrap;text-shadow:0 0 3px #000,0 2px 0 #000}
 .dl.plus,.plus{color:#ffe14d}.dl.minus,.minus{color:#9fc4ff}
 /* 結果の板（卓の中央） */
-#res{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:min(340px,92%);max-height:92%;overflow:auto;
- background:linear-gradient(#fffaf0,#ffe9c2);color:#3a2408;border-radius:18px;padding:12px 16px 14px;box-shadow:0 0 0 3px #ffd34d,0 14px 40px #000a;animation:in .3s ease-out}
+/* 結果：手本（欢乐斗地主、終局の約2秒後）＝卓を暗くして中央に王冠と帯「勝利／敗北」、この局の点、総点、下中央にボタン1つ */
+#res{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#000b;color:#fff;text-align:center;padding:12px;overflow:auto;animation:in .3s ease-out 1.8s backwards}
 #res[hidden],#lbcr[hidden]{display:none}
-#res h2{margin:0;text-align:center;font-size:30px;line-height:1.15}
-#res h2.win{color:#d9661f}#res h2.lose{color:#2554b8}
-#res .sub{text-align:center;font-size:13px;margin:2px 0 6px;opacity:.8}
-#res table{width:100%;border-collapse:collapse;font-size:14px}
-#res td{padding:3px 2px;border-bottom:1px dashed #3a240822}
-#res td:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
-#res tr.tot td{border-bottom:0;font-size:16px;padding-top:6px}
-#res .btns{display:flex;gap:8px;margin-top:10px}#res .btns button{flex:1;min-width:0}
+#res h2{margin:0;font-size:34px;line-height:1.2;padding:6px 56px;color:#fff;border-radius:8px;text-shadow:0 2px 0 #0006;position:relative}
+#res h2::before{content:'👑';position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:28px}
+#res h2.win{background:linear-gradient(#e0475f,#a8183a);box-shadow:0 0 0 3px #ffd34d}#res h2.lose{background:linear-gradient(#5c6f8f,#34425c);box-shadow:0 0 0 3px #9fb3d1}
+#res .pt{font-size:15px;font-weight:800;background:#0006;border-radius:99px;padding:2px 14px}
+#res .tot{font-size:16px}#res .tot b{font-size:30px;color:#ffd34d;margin-left:8px;font-variant-numeric:tabular-nums}
+#res .sub{font-size:13px;opacity:.85;margin:0}
+#res .rv{position:absolute;left:10px;bottom:10px;min-height:44px;font-size:13px;padding:0 12px} /* 本人の要望：場を見る（左下の小さな形） */
+#res .btns{display:flex;justify-content:center;margin-top:8px}#res .btns button{min-width:140px}
 dialog{border:0;border-radius:20px;background:#fff;color:#14212c;max-width:min(560px,92vw);max-height:86vh;padding:22px;overflow:auto;box-shadow:0 10px 40px #000a}
 dialog::backdrop{background:#000a}
 dialog h2{margin:0 0 8px;font-size:24px;line-height:1.1}
@@ -222,7 +228,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <h3>操作</h3>
  <p>札をタップするか、指でなぞって選びます。「ヒント」を押すたびに、出せる札を順に選びます（1枚は要らない札から。階段は長さ違いも出ます）。</p>
- <p style="opacity:.6;font-size:12px">版 30</p>
+ <p style="opacity:.6;font-size:12px">版 38</p>
  <div class="btns"><button class="sub" id="reset">点数を0に戻す</button><button id="dc">閉じる</button></div>
 </dialog>
 <dialog id="dl">
@@ -248,7 +254,7 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
  <h3>オンライン対戦：卓を選ぶ</h3>
  <p>空席に着くと、その席のCPUと交代します（対局の途中なら手札を引き継ぎます）。アプリを閉じると、その席はCPUに戻ります。</p>
  <div class="lvs" id="tbs"></div>
- <p style="opacity:.6;font-size:12px">版 30</p>
+ <p style="opacity:.6;font-size:12px">版 38</p>
 </dialog>
 
 <script src="sound.js"></script>
@@ -572,7 +578,7 @@ function multOf(p){
 function setZone(el,p,i){
  const z=S.phase=='over'&&p!=ME&&S.hands[p].length?{cs:S.hands[p]}:S.shown[p],key=z?(z.txt||z.cs.join(',')):'';
  if(zkey[i]===key)return;zkey[i]=key;
- el.innerHTML=!z?'':z.txt?`<span class="bub ${z.y?'y':''}">${z.txt}</span>`:z.cs.map(x=>card(x)).join('');
+ el.innerHTML=!z?'':z.txt?`<span class="bub ${z.y?'y':''}${z.txt=='パス'?(p==ME?' ps me':' ps'):''}">${z.txt}</span>`:z.cs.map(x=>card(x)).join('');
  // 枚数が多い（階段・残り札）ときは重ねを深くして枠からはみ出さない
  const sw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sw'))||44,n=z&&z.cs?z.cs.length:0;
  el.style.setProperty('--ov',n>1?Math.min(-sw*.5,(el.clientWidth-8-sw)/(n-1)-sw)+'px':'');
@@ -580,6 +586,16 @@ function setZone(el,p,i){
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
 // 掛け声（本場の中国語、12-16 本人「闘地主なら抢地主」）：入札の吹き出し・パス・爆弾などの形・春天。席ごとに声を替える
 const BIDV={'地主になる！':'jiao','ならない':'bujiao','奪う！':'qiang','奪わない':'buqiang','倍にする！':'jiabei','倍にしない':'bujiabei','パス':'buyao'},PLAYV={bomb:'zhadan',rocket:'wangzha',plane:'feiji',plane1:'feiji',plane2:'feiji',straight:'shunzi',pairs:'liandui'};
+// 爆弾・ロケット：手本（欢乐斗地主、YouTube jRPFIdINhGU 299〜302秒）＝卓の真ん中に大きな飾り文字を約1.5秒、続けて「×2」を約1秒
+let BK=null;function bomb(){const n=S.bombs||0,t=S.last&&S.last.k&&S.last.k.t;
+ if(BK!=null&&n>BK&&(t=='bomb'||t=='rocket')){const d=document.createElement('div');d.className='bx';d.textContent=t=='rocket'?'ロケット':'爆弾';document.body.appendChild(d);
+  setTimeout(()=>{d.textContent='×2';d.className='bx x2'},1500);setTimeout(()=>d.remove(),2500)}
+ BK=n;
+ // 春天：手本（YouTube 4UdpHVmzXRQ 262〜265秒）＝上がった直後、卓の真ん中に大きな「春天」約2.5秒→結果の板。ここでは結果の板が出る 1.8秒まで
+ const rk=S.res&&S.res.k,sp=rk&&S.res.rows.find(r=>/完封/.test(r[0]));
+ if(RK!==-1&&rk&&rk!=RK&&sp){const d=document.createElement('div');d.className='bx';d.textContent=sp[0]=='完封'?'春天':'反春';document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+ RK=rk}
+let RK=-1; // -1＝まだ描いていない（読み込み時に終わった局の春天は出さない）
 let SK=null;function sfx(){const o=SK,k=SK={h:S.bottom.join(),n:S.out.length,b:S.bombs,ps:S.passes,t:S.turn,ph:S.phase,r:S.res&&S.res.k,sh:S.shown.map(x=>x&&x.txt||'')};if(!o)return;
  if(k.h!=o.h)return SND.play('deal');
  if(k.r&&k.r!=o.r){const sp=S.res.rows.some(r=>/完封/.test(r[0]));if(sp)SND.say('chuntian','zh',S.res.w);return setTimeout(()=>SND.play(S.res.d[ME]>0?'win':'lose'),sp?900:0)}
@@ -587,7 +603,7 @@ let SK=null;function sfx(){const o=SK,k=SK={h:S.bottom.join(),n:S.out.length,b:S
  if(k.n>o.n){const v=S.last&&PLAYV[S.last.k.t];if(v)SND.say(v,'zh',S.last.p);SND.play(k.b>o.b?'bomb':'play')}else if(k.ps>o.ps&&bp==null)SND.play('pass');
  if(k.t==ME&&o.t!=ME&&k.ph!='over')setTimeout(()=>SND.play('turn'),250)}
 function render(){
- sfx();
+ sfx();bomb();
  {const v=[0,1,2].filter(p=>p!=ME&&!human(p)).map(p=>lvNm(S.lvs?S.lvs[p]:S.lv));$('#lvb').textContent='CPU：'+(v.length&&v.every(x=>x==v[0])?v[0]:v.length?'席ごと':'なし')}
  $('#top h1').textContent=ON?'卓'+ON.t:'闘地主';$('#rst').hidden=!!ON; // 卓では全員の対局なので出さない
  for(const i of[1,2]){
@@ -637,7 +653,7 @@ function drawHand(){
  el.innerHTML=html;
 }
 function drawRes(){
- const el=$('#res'),R=S.res;
+ const el=$('#res'),R=S.res;if(el.parentNode!=document.body)document.body.appendChild(el); // 卓の transform の外に出して画面全体を暗くする
  if(R)window.RANK&&RANK.done('ddz',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.d[ME]>0,p:R.d[ME],id:R.k},S);else window.RANK&&RANK.live('ddz',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。同じ局は id で1回
  if(!R||S.hideRes){el.hidden=true;return}
  el.hidden=false;
@@ -645,10 +661,11 @@ function drawRes(){
  try{if(localStorage.getItem('ddz-nk')!=R.k){localStorage.setItem('ddz-nk',R.k);localStorage.setItem('ddz-n',+(localStorage.getItem('ddz-n')||0)+1)}}catch(e){} // 終えた局を数える（卓でも各自の端末で）
  const win=R.d[ME]>0;
  el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利！':'敗北…'}</h2>
- <p class="sub">${[(R.lw?'地主':'農民')+'の勝ち',...R.rows.slice(1).map(([a,b])=>a.replace(/（[^）]*）/g,'').replace('爆弾・ロケット','爆弾')+b.replace(/（.*/,''))].join('・')}</p>
- <table>${R.rows.concat([['あなたの倍率',multOf(ME)]]).map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
- <tr class="tot"><td>あなたの点</td><td style="color:${win?'#d9661f':'#2554b8'}">${sgn(R.d[ME])}</td></tr></table>
- <div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">次の局</button></div>`;
+ <div class="pt">${sgn(R.d[ME])}</div>
+ <div class="tot">総点<b>${S.score[ME]}</b></div>
+ <p class="sub">${R.lw?'地主':'農民'}の${R.wn}が先に上がった（${[...R.rows.slice(1).map(([a,b])=>a.replace(/（[^）]*）/g,'').replace('爆弾・ロケット','爆弾')+b.replace(/（.*/,'')),'倍率'+multOf(ME)].join('・')}）</p>
+ <div class="btns"><button class="go" id="rn">次の局</button></div>
+ <button id="rv" class="rv">場を見る</button>`;
 }
 
 function deal(keep){
@@ -864,6 +881,7 @@ let fbp=null,lobRef=null;
 function fb(){
  return fbp||(fbp=new Promise((ok,ng)=>{
   if(window.claude||!FB.databaseURL)return ng();
+  if((/^(localhost|127\.0\.0\.1|\[::1\]|.*\.localhost)$/.test(location.hostname)||location.protocol=='file:')&&!window.firebase)return ng(Error('手元のページからは本番に書かない')); // 試しの自動対局が本番に入ったため（12-16）
   const src=['app','auth','database'].map(x=>`https://www.gstatic.com/firebasejs/10.12.2/firebase-${x}-compat.js`);
   const load=i=>{if(i==src.length)return ok();const el=document.createElement('script');el.src=src[i];el.onload=()=>load(i+1);el.onerror=ng;document.head.appendChild(el)};
   load(0);
