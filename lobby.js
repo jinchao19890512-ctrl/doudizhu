@@ -42,6 +42,11 @@ button.ent-go{width:100%;min-height:56px;font-size:19px;border-radius:16px;margi
 .ent-me{margin-top:16px;border-top:1px solid #dde6ee;padding-top:8px}
 .ent-me summary{font-weight:800;color:#1f5f9a;min-height:44px;display:flex;align-items:center;cursor:pointer}
 #res button.ent-top{min-height:44px}
+.ent-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px}.ent-card{min-width:0;min-height:64px;border-radius:14px;border:2px solid #cfdbe8;background:#f4f8fc;color:#1a3a6a;font-size:17px;box-shadow:none;padding:0}.ent-card b{font-weight:800}.ent-card.on{border-color:#f0a020;background:#fff4dc}
+.ent-cards[data-mid="1"]::before{content:'強さを選んで最初から';grid-column:1/-1;font-size:13px;color:#5a6b80}
+button.ent-lv.ent-lv2{min-height:44px;font-size:14px;background:none;border:0;box-shadow:none;color:#1f5f9a;padding:0 4px;justify-content:space-between}
+.ent-on #tbs{display:none!important}
+@media(orientation:landscape) and (max-height:500px){#dlb[open]{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:start;width:min(96vw,780px);max-width:none}#dlb[open]>*{grid-column:1/-1}#dlb[open]>.ent-1{grid-column:1}#dlb[open]>.ent-on{grid-column:2;grid-row:span 2}}.ent-on:has(.ent-wait:not([hidden])) .ent-onb{display:none}
 #top button.sm{min-height:44px;min-width:44px;border-radius:22px}
 #top h1{display:none}#top #lob{margin-right:auto;font-size:26px;line-height:1;padding:0 14px}#top #lob.ent-wt{font-size:14px}#top #hm{font-size:22px;padding:0 12px}
 #hmd{position:fixed;inset:calc(54px + env(safe-area-inset-top)) 8px auto auto;margin:0;min-width:220px;max-width:calc(100vw - 16px);padding:8px;border:0;border-radius:16px;background:#fff;color:#1a2a44;box-shadow:0 8px 28px #0007}
@@ -56,8 +61,23 @@ lv.onclick=()=>{const b=document.getElementById('lvb');if(b)b.click()};
 one.appendChild(lv);
 lbcr.querySelector('button').textContent='続ける'; // 12-16 指示役の決定：対局中は主「続ける」／副「最初から1人で対局」
 solo.textContent='1人で対局';solo.className='go ent-go';
-one.append(lbcr,solo); // lbcr が出ているとき（対局中）は「対局に戻る」が主、「1人で対局」は最初から
-const on=mk('section','ent-on');onH.textContent='オンライン対戦';on.append(onH,onP,tbs);
+// 手本（欢乐斗地主の場選び＝場のカードが横一列）：強さ4段をカードにし、押すとその強さで1人対局が始まる（強さ選び＋開始を1回に）
+const LV=['初級','中級','上級','達人'],cards=mk('div','ent-cards');
+const setLv=nm=>{const dl=document.getElementById('dl'),b=document.getElementById('lvb');if(!dl||!b)return;b.click(); // ゲームの強さの板を開いて、全部の席を同じ強さにする
+ // 押すたびに板を作り直すゲームがあるので、毎回探し直す
+ for(let i=0;;i++){const x=dl.querySelectorAll('select')[i];if(!x)break;const o=[...x.options].find(o=>o.text.trim().startsWith(nm));if(o&&x.value!=o.value){x.value=o.value;x.dispatchEvent(new Event('change',{bubbles:true}))}}
+ for(let i=0;;i++){const x=[...dl.querySelectorAll('button')].filter(x=>x.textContent.trim().startsWith(nm))[i];if(!x)break;x.click()}
+ if(dl.open)dl.close()};
+for(const nm of LV){const c=mk('button','ent-card',`<b>${nm}</b>`);c.type='button';c.dataset.elv=nm;c.onclick=()=>{setLv(nm);solo.click()};cards.appendChild(c)}
+lv.classList.add('ent-lv2');solo.hidden=true;
+one.append(lbcr,cards,solo); // lbcr が出ているとき（対局中）は「対局に戻る」が主、「1人で対局」は最初から
+const on=mk('section','ent-on');onH.textContent='オンライン対戦';
+// 手本（快速开始）：「オンラインで遊ぶ」1つ。待っている人がいる卓 → 空いている卓 → 途中で入れる卓の順に選ぶ。卓の番号は見せない（12-16 本人）
+const onb=mk('button','go ent-go ent-onb','オンラインで遊ぶ');onb.type='button';
+onb.onclick=()=>{const bs=[...tbs.querySelectorAll('[data-t]')].filter(b=>!b.disabled),wt=b=>WN[b.dataset.t]||0;
+ const b=bs.filter(b=>b.dataset.n&&wt(b)).sort((x,y)=>wt(y)-wt(x))[0]||bs.find(b=>b.dataset.n)||bs[0];
+ if(!b)return HUB.why('いま入れる卓がありません。少し待ってからもう一度押してください');b.click()};
+on.append(onH,onP,onb,tbs);
 const me=mk('details','ent-me','<summary>名前・テーマ</summary>');me.append(nmr,skH,skr);
 home.textContent='‹ ほかのゲーム';
 const rest=[...d.children].filter(e=>e.tagName!='H2'); // 残りは空になった .btns と版の表示だけ
@@ -69,7 +89,7 @@ home.className='ent-hb';if(rk){rk.className='ent-hb';rk.textContent='成績'}
 head.append(home,...(rk?[rk]:[]),nb);d.insertBefore(head,d.firstChild);
 for(const e of rest)if(!e.textContent.trim())e.remove();else d.appendChild(e);
 // 強さの表示は上の列の「CPU：○○」と同じにする（開くたびに写す）
-const sync=()=>{const b=document.getElementById('lvb');solo.textContent=lbcr.hidden?'1人で対局':'最初から1人で対局';lv.innerHTML=`CPU の強さ<b>${b?b.textContent.replace(/^CPU：/,''):''}</b>`;lv.hidden=!b};
+const sync=()=>{const b=document.getElementById('lvb');solo.textContent=lbcr.hidden?'1人で対局':'最初から1人で対局';const cur=b?b.textContent.replace(/^CPU：/,''):'';lv.innerHTML=`CPU の強さを席ごとに選ぶ<b>${cur}</b>`;lv.hidden=!b;for(const c of cards.children)c.classList.toggle('on',c.dataset.elv==cur);cards.dataset.mid=lbcr.hidden?'':'1'};
 new MutationObserver(sync).observe(d,{attributes:true,attributeFilter:['open']});document.addEventListener('close',sync,true);sync(); // 強さの板を閉じたら写し直す
 // 麻雀は横向きを勧める（強制しない。12-16 台帳「縦でも最低限遊べる」）。縦のときだけ入口の板に1行
 if(/^(riichi|sichuan)\.html$/.test(location.pathname.split('/').pop())){const p=mk('p','ent-rot','横向きにすると牌が大きくなります');one.insertBefore(p,one.children[1]);const mq=matchMedia('(orientation:portrait)'),f=()=>p.hidden=!mq.matches;if(mq.addEventListener)mq.addEventListener('change',f);else mq.addListener(f);f();
@@ -121,7 +141,7 @@ tbs.addEventListener('click',e=>{
 const N0=t=>{try{const e=mk('div','ent-bar',t);document.body.appendChild(e);setTimeout(()=>e.remove(),4000)}catch(x){}};
 // 卓のボタンの「着席するとCPU◯人と開始」を、待ち合わせの言い方に直す（人数は data-n に残す）
 const onP0=onP.textContent;
-const relabel=()=>{const pt=wOK?onP0.split('空席')[0]+'空いている卓を押すと、人がそろうまで待ちます（主催は CPU を入れて始められます。待つ間は1人で遊べます）。対局中の卓に入ると、CPU の席と交代します。アプリを閉じると、その席は CPU に戻ります。':onP0;if(onP.textContent!=pt)onP.textContent=pt;for(const b of tbs.querySelectorAll('[data-t]')){const s=b.querySelector('span'),c=s&&s.textContent.match(/^空席（着席するとCPU(\d)人と開始）$/);if(c)b.dataset.n=+c[1]+1;if(wOK&&s&&b.dataset.n&&s.textContent.startsWith('空席')){const k=WN[b.dataset.t]||0,x=k?`空席・${k}人が待っています（押すと参加）`:`空席（押すと${b.dataset.n}人そろうまで待ちます）`;if(s.textContent!=x)s.textContent=x}}};
+const relabel=()=>{const pt=wOK?'押すと、待っている人がいればその卓に入り、いなければ人がそろうまで待ちます（主催は CPU を入れて始められます。待つ間は1人で遊べます）。アプリを閉じると、その席は CPU に戻ります。':'押すと、空いている席に座ります（空いている席は CPU が打ちます）。アプリを閉じると、その席は CPU に戻ります。';if(onP.textContent!=pt)onP.textContent=pt;for(const b of tbs.querySelectorAll('[data-t]')){const s=b.querySelector('span'),c=s&&s.textContent.match(/^空席（着席するとCPU(\d)人と開始）$/);if(c)b.dataset.n=+c[1]+1;if(wOK&&s&&b.dataset.n&&s.textContent.startsWith('空席')){const k=WN[b.dataset.t]||0,x=k?`空席・${k}人が待っています（押すと参加）`:`空席（押すと${b.dataset.n}人そろうまで待ちます）`;if(s.textContent!=x)s.textContent=x}}};
 let WN={},wOK=0; // 卓ごとの待っている人数（ほかの人にも見せて、同じ卓に集まれるように）
 new MutationObserver(relabel).observe(tbs,{childList:true,subtree:true});relabel();
 ld().then(N=>N.fb()).then(db=>db.ref('w/'+G).on('value',x=>{const v=x.val()||{};wOK=1;WN={};for(const t in v){const m=v[t]&&v[t].m||{},g=v[t]&&v[t].go||0;WN[t]=Object.values(m).filter(y=>y&&y.at>g).length}relabel()},()=>{wOK=0;relabel()})).catch(()=>{});
