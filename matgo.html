@@ -73,6 +73,12 @@
  #table{gap:2px}.cap{gap:1px 8px}.opp .av{width:40px;height:40px;font-size:17px}
  #felt::before{top:4%;bottom:24%}
  #hand{padding-top:8px}
+ /* 結果の板が画面の下にはみ出して「次の局」「やめてトップへ」が押せなかった：高さを画面に収め、ボタンの段を板の下に貼りつける */
+ #res{max-height:calc(100dvh - 16px);overflow:auto;padding-top:8px}#res h2{font-size:22px}#res td{padding:2px}
+ #res .btns{position:sticky;bottom:-14px;margin:8px -16px -14px;padding:8px 16px 14px;background:#ffe9c2;z-index:1}
+ body #res button.ent-top{min-height:44px}
+ /* 2枚から選ぶ間だけ、候補の札を大きく（横では場の札が 24×39px と小さい） */
+ #fl .op .cd.hl{transform:scale(1.5);z-index:3;position:relative}
 }
 </style>
 </head>
@@ -492,7 +498,15 @@ function render(){
  }else if(S.phase=='chong'&&S.turn>=0){msg=`${nm(S.turn)}の手に同じ月の4枚がそろいました（총통）`;sub=`${nm(S.turn)}が、上がる（10点）か続けるかを選んでいます…`}
  else if(S.turn>=0)sub=`${nm(S.turn)}が考えています…`;
  $('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;
- drawAct();drawHand();fitFloor();flyFlip();{const g=S.go,s=gseen;if(s&&S.deck.length<=s.dl)for(let q=0;q<2;q++)if(g[q]>s.go[q])banner([`${g[q]}고`,`ゴー${g[q]}回`+(q==ME?'':'（'+nm(q)+'）')]);gseen={go:g.slice(),dl:S.deck.length}}drawRes();
+ // 案内を札の動きに合わせて段ごとに出す（出した→めくった→取った→もらった）。押した瞬間に1手の結果が全部読めないように
+ MST.forEach(clearTimeout);MST=[];MSG=null;
+ if(msg&&msg==ev&&S.lastP>=0&&!S.ev.includes('고')&&!(S.phase=='pick2'&&S.turn==S.lastP)){
+  const a=S.played?`${who}：${cn(S.played[0])}${S.played.length>1?`ほか${S.played.length-1}枚`:''}を出した`:'';
+  const b=S.flip!=null?(a?a+'、':who+'：')+`山から${cn(S.flip)}をめくった`:a;
+  const st=S.stole?`（かすを${S.stole}枚もらう）`:'';
+  MSG={a,b,c:st?ev.replace(st,''):ev,d:ev,sub};$('#ms').innerHTML=`<p>${a||b}<small></small></p>`; // 全文は札の動きに合わせて出す
+ }
+ drawAct();drawHand();fitFloor();flyFlip();if(MSG&&!MST.length)$('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`; /* 札が動かない手は全文をすぐ */{const g=S.go,s=gseen;if(s&&S.deck.length<=s.dl)for(let q=0;q<2;q++)if(g[q]>s.go[q])banner([`${g[q]}고`,`ゴー${g[q]}回`+(q==ME?'':'（'+nm(q)+'）')]);gseen={go:g.slice(),dl:S.deck.length}}drawRes();
 }
 // 場の束（と山・めくった札の欄）が多くて取った札にかぶるときは、場の札を小さくする
 function fitFloor(){
@@ -513,6 +527,7 @@ function banner([k,j]){ // 札が降りてから1つずつ1.2秒出す。CPU も
 // 配った場に同じ月が4枚（総統）：配った場を先に見せ、案内と「結果を見る」を出す（配った瞬間に「勝利！」の板で隠さない）
 let fcSeen=null;const fcWait=()=>S&&S.res&&S.res.fc!=null&&fcSeen!==S.res.k;
 const AT={a:[0,500],hold:1100,c:[1100,1500],d:[1500,1800],T:1800};
+let MST=[],MSG=null; // 案内の段のタイマーと文
 function mark(){
  const r={};for(const e of document.querySelectorAll('#hand .cd[data-id],#fl .cd[data-id],#oc .cd[data-id],#mc .cd[data-id],#dk .cd[data-id]'))r[e.dataset.id]={b:e.getBoundingClientRect(),w:e.closest('[id]').id};
  const R=x=>{const e=$(x);return e&&e.getBoundingClientRect()};
@@ -538,6 +553,7 @@ function flyFlip(){ // 名前は前のまま（render から呼ぶ）
   else if(o&&toCap&&o.w!=e.closest('[id]').id&&o.w!='dk'){any=1;fly(e,o.b,[[o.b,0],[o.b,AT.d[0]/AT.T],[null,1]],AT.T)} // 相手からもらったかす
  }
  if(any)animUntil=Date.now()+AT.T;
+ if(any&&MSG){const M=MSG,w=(t,x,y)=>MST.push(setTimeout(()=>{$('#ms').innerHTML=`<p>${x}<small>${y||''}</small></p>`},t));if(M.a)w(0,M.a);w(AT.a[1],M.b||M.a);w(AT.c[0],M.c);w(AT.d[0],M.d,M.sub);if(!M.a)$('#ms').innerHTML='<p><small></small></p>'}
  // 起きたこと（쪽・뻑・役ができた）を真ん中に大きく出す（ハンゲームは「1고」「삼광」を約1.2秒大きく出す）
  const bs=(S.ev||[]).map(x=>BN[x]).filter(Boolean);
  for(let q=0;q<2;q++){const a=yk(P.caps[q]),b=yk(S.caps[q]);for(const n of b)if(!a.includes(n))bs.push([n,YN[n]+(q==ME?'':'（'+nm(q)+'）')])}
