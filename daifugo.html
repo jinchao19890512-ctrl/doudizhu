@@ -57,14 +57,6 @@
 #lbcr[hidden]{display:none}
 body #top button.sm,body #res button.ent-top{min-height:44px}
 #bs button.dim{opacity:.4;box-shadow:none}
-/* オンラインの持ち時間：手本（大富豪マスター）と同じく手札の上の真ん中に横棒。残り5秒から数字 */
-#me{position:relative}
-#tm{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:40%;display:flex;align-items:center;gap:6px;pointer-events:none;z-index:2}
-#tm[hidden]{display:none}
-#tm s{flex:1;height:8px;background:#0005;border-radius:4px;overflow:hidden}
-#tm i{display:block;height:100%;width:100%;background:#ffd34d;transition:width .25s linear}
-#tm.lo i{background:#ff6b4a}
-#tm b{flex:none;font-size:15px;font-weight:900;color:#ffd34d;text-shadow:0 1px 2px #000a}
 /* 指が触れている札は、離す前に少し浮かせて見せる（隣を押したら離す前に気づける） */
 #hand .cd.hv:not(.up){transform:translateY(calc(var(--w)*-.12));filter:brightness(.85)} /* 押せる物は44px以上（lobby.js の40pxより後に効かせる） */
 .lvrow{display:flex;align-items:center;gap:8px;margin:6px 0}.lvrow>b{flex:none;width:4.5em}
@@ -118,7 +110,6 @@ body #top button.sm,body #res button.ent-top{min-height:44px}
   <div id="ms"></div>
  </main>
  <section id="me">
-  <div id="tm" hidden><s><i></i></s><b></b></div>
   <div id="act"><div id="mine"></div></div>
   <div id="hand"></div>
   <div id="bs"></div>
@@ -627,27 +618,10 @@ function end(){
 }
 // 自分が状態を変えたら go()：保存（卓なら送る）→ 描く → 次の手番を予約
 function go(){run=1;clearTimeout(timer);push();render();sched()}
-// オンラインの持ち時間（本人の決定）：20秒・残り5秒から数字・切れたらパス（場が空なら CPU の手）・2回続けて切れたら「おまかせ中」で CPU が代わりに打ち、どこか押せば戻る
-// 時計は手番の人の画面が進める（アプリを閉じた人の席は CPU に戻る）。ほかの人の画面は、手番が変わった時刻から同じ棒を出す
-const TL=20000;let tmK='',tmT0=0,tmFired='',miss=0,omk=0;
-function tick(){
- const el=$('#tm'),on=!!ON&&!!S&&S.phase=='play'&&S.turn>=0&&human(S.turn);
- el.hidden=!(on||omk&&ON);if(el.hidden)return;
- if(omk||!on){el.querySelector('i').style.width='0%';el.querySelector('b').textContent=omk?'おまかせ中（押すと戻ります）':'';return}
- const k=S.v+':'+S.turn;if(k!=tmK){tmK=k;tmT0=Date.now()}
- const left=TL-(Date.now()-tmT0);
- el.querySelector('i').style.width=Math.max(0,left/TL*100)+'%';el.classList.toggle('lo',left<=5000);
- el.querySelector('b').textContent=left<=5000?Math.max(0,Math.ceil(left/1000)):'';
- if(S.turn==ME&&!omk&&left<=0&&tmFired!=k){tmFired=k;if(++miss>=2)omk=1;S.sel=[];
-  if(S.last)playStep(ME,null);else playStep(ME,aiPlay(S,ME))}
-}
-setInterval(tick,250);
-document.addEventListener('pointerdown',()=>{if(omk||miss){omk=0;miss=0;tick()}},true);
 function sched(){
  clearTimeout(timer);
  if(S.phase=='over'||S.turn<0)return;
  if(!human(S.turn)){if(drv())timer=setTimeout(cpu,S.phase=='xchg'?700:S.fin.includes(ME)||S.ochi==ME?450:900);return}
- if(omk&&ON&&S.turn==ME){timer=setTimeout(()=>{if(!omk||S.turn!=ME)return;S.sel=[];if(S.phase=='xchg')backStep(ME,aiBack(S,ME));else playStep(ME,aiPlay(S,ME))},900);return} // おまかせ中
  // 出せる札がなければ、すぐ自動でパス（席に「パス」の吹き出しが出る）
  if(S.turn==ME&&S.phase=='play'&&S.last&&!gen(S.hands[ME],S.last.k,S.rev).length)timer=setTimeout(()=>{if(S.turn==ME&&S.phase=='play'&&S.last){S.sel=[];playStep(ME,null,1)}},300);
 }
