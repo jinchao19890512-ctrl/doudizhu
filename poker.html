@@ -76,7 +76,7 @@
 .ex{display:flex;justify-content:flex-end}
 .ex .cd{--w:34px;margin-left:-8px;border:1px solid #0000001a;box-shadow:-1px 0 2px #0003}.ex .cd:first-child{margin-left:0}
 @media not ((orientation:landscape) and (max-height:560px)){ /* 縦：札→（顔＋名札）の順に積む。顔を札の上に置くと下半分が札に隠れた（見直し役 A6） */
- #mrow{flex-direction:column}#my{order:0;margin:0}#my .cd{--w:var(--mw,48px)}#mine{order:1;flex-direction:column;gap:1px;margin-top:-12px;position:relative;z-index:0}#mine .av{width:36px;height:36px;font-size:15px}#mine .who{flex-direction:row;gap:6px;align-items:baseline} /* 手本どおり、札を自分の顔に重ね、名札はその下（指示役の決め 案3） */
+ #mrow{flex-direction:column}#my{order:0;margin:0}#my .cd{--w:var(--mw,48px)}#mine{order:1;flex-direction:column;gap:1px;margin-top:-30px;margin-left:-120px;position:relative;z-index:2} /* 顔と名札は札の左下に出す（札が顔の「あ」を隠し、誰の札か分かりにくかった：指示役 ③） */#mine .av{width:36px;height:36px;font-size:15px}#mine .who{flex-direction:row;gap:6px;align-items:baseline} /* 手本どおり、札を自分の顔に重ね、名札はその下（指示役の決め 案3） */
  #my .hn{position:absolute;left:50%;bottom:100%;margin:0 0 2px;transform:translateX(-50%)} /* 役の名前は札の上（右だと右下の席の見せ札に重なった） */
 }
 @media(max-width:420px){.exr{grid-template-columns:1fr}.ex{justify-content:flex-start}}
