@@ -414,6 +414,8 @@ const loadChips=()=>{try{const v=JSON.parse(localStorage.getItem('bj-chips'));if
 const soloGame=()=>{try{const v=JSON.parse(localStorage.getItem('bj-st'));if(v&&['hands','act','bet','put','ins','chips'].every(k=>Array.isArray(v[k])&&v[k].length==N)&&Array.isArray(v.dl)&&Array.isArray(v.shoe)&&v.lvs&&v.phase){v.v=0;return v}}catch(e){}const c=loadChips();S=newGame(loadLv(),loadNc(),c.c,c.r);startHand(S,actArr());return S};
 const save=()=>{try{localStorage.setItem('bj-st',JSON.stringify(S))}catch(e){}};
 // このハンドに加わる席：座っている人と、空いた席の S.nc 人の CPU
+// 保存した1人の局に戻す。前のハンドが終わっていれば（精算は済み）結果を出さずに次のハンドの賭けから（開いた時に前の結果を出さない、C4）
+const resume=()=>{S=soloGame();if(S.phase=='over')startHand(S,actArr())};
 const actArr=()=>{const a=ALL.map(human);let k=S.nc;for(const p of[1,4,2,3,0])if(!a[p]&&k>0){a[p]=true;k--}return a}; // 左右に交互に座らせる
 
 // 札の絵は Adrian Kennard さんの SVG トランプ（CC0、www.me.uk/cards）
@@ -618,7 +620,7 @@ document.addEventListener('click',e=>{
  if(b.id=='lbc'){saveName();closeLobby();return render()}
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){ // 対局中は「最初から1人で対局」：確かめてからチップを 1,000 に戻して配り直す。対局前は1人用の局面から始める
-  const mid=!$('#lbcr').hidden,f=()=>{saveName();closeLobby();leave();if(mid){S=newGame(loadLv(),loadNc());startHand(S,actArr())}else if(S.v)S=soloGame();go()};
+  const mid=!$('#lbcr').hidden,f=()=>{saveName();closeLobby();leave();if(mid){S=newGame(loadLv(),loadNc());startHand(S,actArr())}else if(S.v)resume();go()};
   return mid?ask('今の対局をやめて、チップを 1,000 に戻して最初から1人で対局しますか？',f):f()}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='bn')return next();
@@ -669,7 +671,7 @@ function lobby(){
  if(stopLob)stopLob();stopLob=NET.lobby('blackjack',drawTables);
 }
 $('#dlb').addEventListener('cancel',e=>{if(run||ON){saveName();if(stopLob){stopLob();stopLob=null}setTimeout(render)}else e.preventDefault()});
-function leave(){const on=ON;if(ON){ON.T&&ON.T.leave();ON=null}clearTimeout(timer);ME=0;mimK='';if(on)S=soloGame()} // 卓を離れたら1人用の局に戻す（卓の局のまま保存すると1人用の保存が上書きされる）
+function leave(){const on=ON;if(ON){ON.T&&ON.T.leave();ON=null}clearTimeout(timer);ME=0;mimK='';if(on)resume()} // 卓を離れたら1人用の局に戻す（卓の局のまま保存すると1人用の保存が上書きされる）
 async function join(t){
  saveName();
  if(ON&&ON.t==t){closeLobby();return}
@@ -689,7 +691,7 @@ async function join(t){
 }
 NET.here('blackjack');
 window.claude?.hot?.snapshot?.(()=>S);
-const start=d=>{if(d&&d.hands){S=d;go()}else{S=soloGame();render();sched();lobby()}}; // 続きが CPU やディーラーの番でも止まらない
+const start=d=>{if(d&&d.hands){S=d;go()}else{resume();render();sched();lobby()}}; // 続きが CPU やディーラーの番でも止まらない
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 // ≡ に「練習モード」「カウントを表示」（hub-ui の HUB.menu、音と同じ置き場）。押すと切り替えて新しい名前を返す
