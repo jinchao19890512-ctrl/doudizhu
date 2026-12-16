@@ -18,6 +18,7 @@
  grid-template-areas:"o3 o2 o1" "in in in" "fz fz fz" "ms ms ms";padding:4px 8px;gap:4px;position:relative;min-height:0}
 .opp{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .opp .who{align-items:center}
+.who .l2{display:flex;gap:5px;align-items:baseline;white-space:nowrap} /* 闘地主どおり名札は2行：名前／身分と点 */
 #o1{grid-area:o1}#o2{grid-area:o2}#o3{grid-area:o3}
 #info{grid-area:in;justify-self:center}
 #info .rv{color:#ff8a7a}
@@ -509,13 +510,13 @@ function render(){
  for(const i of[1,2,3]){
   const p=(ME+i)%4,n=S.hands[p].length,el=$('#o'+i);
   el.className='opp'+(S.turn==p&&S.phase!='over'?' on':'');
-  el.innerHTML=`<div class="av c${p}">${nm(p)[0]}<span class="cnt ${n&&n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span>${role(p)}<span class="sc">${S.score[p]}点</span>${dl(p)}</div>${bub(p)}`;
+  el.innerHTML=`<div class="av c${p}">${nm(p)[0]}<span class="cnt ${n&&n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span><span class="l2">${role(p)}<span class="sc">${S.score[p]}点</span>${dl(p)}</span></div>${bub(p)}`;
  }
  $('#mine').className=S.turn==ME&&S.phase!='over'?'on':'';
  document.body.classList.toggle('revon',!!S.rev&&S.phase!='over');
  {if(revSeen&&revSeen.r==S.rnd&&revSeen.v!=S.rev&&S.out.length)fx(S.rev?'革命':'革命返し');revSeen={r:S.rnd,v:S.rev}} // 卓の相手の手でも出るように、描くときに変わったかで見る
  if(msgSeen!==undefined&&S.msg!==msgSeen&&!/革命/.test(S.msg||'')){const m=(S.msg||'').match(/8切り|しばり|都落ち/);if(m)fx(m[0])} msgSeen=S.msg; // 手本（大富豪マスター）はローカルルールが起きると大きな文字を出す
- $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span>${role(ME)}<span class="sc">${S.score[ME]}点</span>${dl(ME)}</div>${S.shown[ME]?bub(ME):''}`;
+ $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span><span class="l2">${role(ME)}<span class="sc">${S.score[ME]}点</span>${dl(ME)}</span></div>${S.shown[ME]?bub(ME):''}`;
  $('#info').innerHTML=`第${S.rnd}ゲーム／4`; // しばりは手本どおり場の右下（#lk）だけに出す
  drawField();
  const me=ME;
@@ -524,12 +525,10 @@ function render(){
  else if(S.phase=='play')turnTxt=S.bad&&S.bad.includes(me)?'あなたは反則上がりです。ほかの人を待っています':S.fin.includes(me)||S.ochi==me?`あなたは${TT[place(me)]}です。ほかの人を待っています`:S.turn==me?(S.last?'あなたの番です。'+need(S.last.k,S.last.cs):'あなたの番です。好きな形で出せます'):`${nm(S.turn)}が考えています…`;
  // 交換でやりとりした札（自分の分だけ）
  const gx=S.out.length?'':S.gv.filter(g=>g.f==me||g.t==me).map(g=>g.f==me?`${nm(g.t)}に ${g.cs.map(cname).join('・')} を渡しました`:`${nm(g.f)}から ${g.cs.map(cname).join('・')} をもらいました`).join('。');
- // 最初の3ゲームだけ、今出ているボタンの意味を1行ずつ
- if(S.turn==me&&S.phase!='over'&&(+localStorage.getItem('dfg-games')||0)<3)turnTxt+=S.phase=='xchg'?'<br>札を押して選ぶ／「返す」：選んだ札を相手に渡す':S.sel.length?'<br>「キャンセル」：選んだ札を外す<br>「出す」：選んだ札を場に出す':'<br>「パス」：この場では出さずに次の人へ<br>「ヒント」：出せる札を選んでくれる';
  const msg=S.phase=='over'&&S.res?`あなたは${TT[place(me)]}${place(me)<=1?'！':'です'}`:S.msg||gx;
  const xc=S.phase=='xchg';$('#xb').hidden=!xc;
  if(xc){$('#xb').innerHTML=`<b>カード交換</b><p>${turnTxt}</p>${S.turn==me?`<p class="n">${S.sel.length}/${nBack(S,me)}</p>`:''}`;turnTxt=''} // 交換の知らせは帯に出し、下の文と二重にしない
- $('#ms').innerHTML=`<p>${msg}<small>${S.msg&&gx?gx+'<br>':''}${turnTxt}</small></p>`;
+ $('#ms').innerHTML=`<p>${S.phase=='play'&&S.turn==me&&!S.fin.includes(me)?turnTxt:msg||turnTxt}</p>`; // 見直し役 A2：真ん中の文は1行（交換でもらった札は交換の帯、ボタンの意味はヒントで出す）
  drawAct();drawHand();drawRes();
 }
 let fkey=null,fseen=null,fpv=null; // fseen：最後に描いた場（大きさの直しで描き直しても飛ばさない）、fpv：下に重ねる前の札
@@ -698,7 +697,7 @@ document.addEventListener('click',e=>{
  if(b.id=='lbc'){saveName();$('#dlb').close();if(!run)return go();render();return sched()} // 開き直したあとの「続ける」は、残した局をここから動かす
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){const fr=!!ON,c=!$('#lbcr').hidden;if(c&&!fr&&!confirm('今の対局をやめて、点数も0に戻して最初から配り直しますか？'))return; // ほかのゲームと同じく、今の局を捨てる前に確かめる
- saveName();$('#dlb').close();leave();const d=fr?loadSt():null;if(d)S=d;else if(c||!S)deal([0,0,0,0],null,0);return go()} // 対局があるとき（主が「続ける」）は「最初から1人で対局」＝点0の新しいセット。卓からは1人用の続き
+ saveName();$('#dlb').close();leave();const d=fr?loadSt():null;if(d)S=d;else if(c||!S)deal([0,0,0,0],null,0);else if(S.phase=='over')deal(S.score,S.nt,S.rnd,S.bl);return go()} // 見直し役 C2：終わった局が残っていると前の結果が出ていた→次のラウンドを配る（オンラインの start と同じ） // 対局があるとき（主が「続ける」）は「最初から1人で対局」＝点0の新しいセット。卓からは1人用の続き
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='br'){S.hideRes=0;return render()}
