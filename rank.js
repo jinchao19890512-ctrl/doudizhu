@@ -19,7 +19,7 @@ let dbp=null;
 // 手元（localhost・127.0.0.1・file:）で開いたページは本番に送らない（試しの自動対局が本番に入ったため。偽 DB の試しは RANK_TEST=1）
 const LOCAL=typeof location=='object'&&(/^(localhost|127\.0\.0\.1|\[::1\]|.*\.localhost)$/.test(location.hostname)||location.protocol=='file:');
 function db(){
- return dbp||(dbp=Promise.resolve().then(()=>{if(LOCAL&&!window.RANK_TEST)throw Error('手元のページからは本番に送らない');const f=window.NET?NET.fb:window.fb;if(typeof f!='function')throw Error('fb がまだ無い');return f()}).then(async()=>{
+ return dbp||(dbp=Promise.resolve().then(()=>{if(LOCAL&&!window.RANK_TEST&&!window.firebase)throw Error('手元のページからは本番に送らない');const f=window.NET?NET.fb:window.fb;if(typeof f!='function')throw Error('fb がまだ無い');return f()}).then(async()=>{
   const app=firebase.apps.find(a=>a.name=='rank')||firebase.initializeApp(firebase.app().options,'rank'),a=app.auth();
   await a.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
   if(!a.currentUser)await a.signInAnonymously();
@@ -166,7 +166,7 @@ const CSS=`#rkd{padding:0;overflow-x:hidden;width:min(440px,calc(100vw - 20px));
 #rkd .rkt{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
 #rkd .rkt h2{margin:0;font-size:20px}
 #rkd #rkx{flex:none;width:44px;height:44px;min-width:0;max-width:44px;box-shadow:none;margin:0;padding:0;border-radius:50%;border:0;background:#eef3f8;color:#16222c;font-size:20px;line-height:44px;min-height:0}
-#rkd .rkg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px;margin:0 -12px;padding-left:12px;padding-right:12px}
+#rkd .rkg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:2px 0 6px;margin:0}#rkd .rkg button{width:100%!important;padding:6px 4px!important}
 #rkd .rkg::-webkit-scrollbar{display:none}
 #rkd .rec{margin-top:6px;font-size:12px;color:#5a6a78}#rkd .rec span{display:flex;gap:2px;margin-top:2px}#rkd .rec i{flex:0 1 8px;min-width:3px;height:8px;border-radius:2px;background:#c9d4de}#rkd .rec i.w{background:#1d6fb8}#rkd .rec .rg{display:flex;gap:6px;margin-top:4px;position:relative}#rkd .rec .rg>span:first-child{display:flex;flex-direction:column;justify-content:space-between;gap:0;margin:0;font-size:11px;line-height:12px}#rkd .rec .rg>span i{font-style:normal;background:none;height:auto;min-width:0;flex:none;border-radius:0}#rkd .rec .rg svg{flex:1;height:auto;min-height:36px;display:block}
 #rkd .few{margin-top:6px;font-size:13px;font-weight:700;color:#8a5a00}#rkd .few b{display:block;height:6px;margin-top:4px;border-radius:3px;background:#d3dde6;overflow:hidden}#rkd .few i{display:block;height:100%;background:#f0b429}
@@ -181,7 +181,7 @@ const CSS=`#rkd{padding:0;overflow-x:hidden;width:min(440px,calc(100vw - 20px));
 #rkd .mine{display:flex;align-items:center;gap:12px;background:#eef3f8;border-radius:12px;padding:10px 12px;margin:0 0 8px}
 #rkd .mine .rk{font-size:26px;font-weight:800;min-width:3.2em;text-align:center;line-height:1.1}
 #rkd .mine .rk small{display:block;font-size:11px;font-weight:600;color:#5a6a78}
-#rkd .mine .st{flex:1;font-size:14px;line-height:1.5;min-width:0}
+#rkd .mine .st{flex:1;font-size:14px;line-height:1.5;min-width:0;position:static;transform:none;display:block;width:auto;z-index:auto;text-align:left;align-items:initial;gap:0}
 #rkd .mine .st b{font-size:15px}
 #rkd .cap{display:flex;justify-content:space-between;font-size:12px;color:#5a6a78;padding:4px 4px 2px;border-bottom:1px solid #e3e9ef}
 #rkd ol{list-style:none;margin:0;padding:0}
@@ -217,7 +217,6 @@ function show(game,m,lv){
   <div class="rkb"><div id="rkl"><p class="empty">読み込んでいます…</p></div>
   <p class="note">勝ち＝${WIN[cur.g]}。順位は${PL[cur.g]?'平均順位の小さい順':MO?`1${U}あたりの収支（チップの増減÷${U}数）の多い順`:'勝率の高い順'}で、${MIN}${MO?U:'戦'}以上の人だけ（少ない戦数はぶれるため）。1人対局は CPU の段ごとに数えます（局の始めの段。途中で段を変えた局・段がそろっていない局・人まねの CPU の局は数えません）。名前を付けて遊ぶと数えます。</p></div>`;
  if(!dlg.open)try{dlg.showModal()}catch(e){dlg.show()}
- const rg=dlg.querySelector('.rkg'),sel=rg.querySelector('.sel');if(sel)rg.scrollLeft+=sel.getBoundingClientRect().left-rg.getBoundingClientRect().left-(rg.clientWidth-sel.offsetWidth)/2; // 選んだゲームを列の真ん中へ（scrollIntoView は枠ごと横にずらすので使わない）
  stopL();const g=cur.g,md=cur.m,lw=cur.lv;
  stopL=list(g,md=='s'?'s'+lw:'o',a=>{if(!dlg.open||g!=cur.g||md!=cur.m||lw!=cur.lv)return;const el=dlg.querySelector('#rkl');
   let me='';try{me=(localStorage.getItem('ddz-nm')||'').trim()}catch(e){}
