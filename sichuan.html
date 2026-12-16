@@ -774,7 +774,7 @@ function drawHand(){
  if(dr!=null)h.splice(h.indexOf(dr),1);
  h.sort((a,b)=>((su(a>>2)==q)-(su(b>>2)==q))||a-b); // 欠く色は右端に
  const W=(el.clientWidth||innerWidth-24)-4,g=dr!=null?1.4:0;
- const two=false, // 手本（日本麻雀・欢乐麻将）どおり1列で幅いっぱい
+ const two=!land&&h.length>9, // 縦は2段で大きく（1段だと24×32pxで押しにくい。12-16 指示役：押しやすさを優先）。横は1段
  k=two?Math.ceil(h.length/2):h.length,n=two?Math.max(k,h.length-k+g):h.length+g;
  const tw=Math.floor(Math.max(20,Math.min(land?Math.min(56,innerHeight*.125):two?44:56,W/Math.max(n,land?10:7))));
  el.classList.toggle('two',two);
