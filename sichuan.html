@@ -122,7 +122,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
  #ms p{font-size:13px}
 }
 #res .amt{font-size:30px;font-weight:900;margin:2px 0;text-align:center}
-.fp{position:fixed;z-index:40;transform:translate(-50%,-10%);font-size:22px;font-weight:900;-webkit-text-stroke:1px #0008;pointer-events:none;animation:fpu 1.8s ease-out forwards}@keyframes fpu{0%{opacity:0;transform:translate(-50%,10%)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}
+.fp{position:fixed;z-index:40;transform:translate(-50%,-10%);font-size:22px;font-weight:900;-webkit-text-stroke:1px #0008;pointer-events:none;animation:fpu 1.8s ease-out forwards}#co,.fp.co{font-size:44px;color:#ffd75e;-webkit-text-stroke:2px #7a2a00;font-family:serif}@keyframes fpu{0%{opacity:0;transform:translate(-50%,10%)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}
 #res .rvl{margin:6px 0 0;text-align:left}#res .rvl button{min-height:44px;font-size:13px;padding:0 12px}
 </style>
 </head>
@@ -705,11 +705,14 @@ function evTxt(){
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
 let SK=null;function sfx(){const o=SK,my=S.turn==ME&&S.st=='act'||S.st=='claim'&&S.cl&&S.cl.op[ME]&&S.cl.an[ME]==null,k=SK={id:S.id,rv:S.river.reduce((a,r)=>a+r.length,0),w:S.wall.length,ev:S.ev&&/^(pon|kan|ankan|kakan|ron|ts)$/.test(S.ev.k)?S.ev.k+S.ev.p:'',ph:S.phase,my:!!my};if(!o)return;
  if(k.id!=o.id)return SND.play('deal');
- const sy=k.ev&&k.ev!=o.ev;if(sy)SND.say({pon:'peng',kan:'gang',ankan:'gang',kakan:'gang',ron:'hu',ts:'zimo'}[S.ev.k],'zh',[].concat(S.ev.p)[0]); // 掛け声は本場の中国語（12-16 本人「四川は 碰・杠・胡・自摸」）
+ const sy=k.ev&&k.ev!=o.ev;if(sy)SND.say({pon:'peng',kan:'gang',ankan:'gang',kakan:'gang',ron:'hu',ts:'zimo'}[S.ev.k],'zh',[].concat(S.ev.p)[0]);if(sy)callOut(S.ev); // 掛け声は本場の中国語（12-16 本人「四川は 碰・杠・胡・自摸」）
  if(k.ph=='over'&&o.ph!='over')return S.d[ME]&&setTimeout(()=>SND.play(S.d[ME]>0?'win':'lose'),sy?700:0);
  if(sy);else if(k.rv>o.rv)SND.play('play');else if(k.w<o.w&&S.turn==ME)SND.play('draw');
  if(k.my&&!o.my)setTimeout(()=>SND.play('turn'),250)}
 // 点の受け渡し（カン・アガリなど）を、顔の横に「+2／−2」と浮かせる（欢乐麻将と同じ）
+// 鳴き・アガリを、鳴いた人の前に大きな1字で出す（欢乐麻将と同じ。碰・杠・胡・自摸）
+function callOut(e){const w={pon:'碰',kan:'杠',ankan:'杠',kakan:'杠',ron:'胡',ts:'自摸'}[e.k];setTimeout(()=>{for(const p of[].concat(e.p)){const i=(p-ME+4)%4,el=i?$('#o'+i+' .hd')||$('#o'+i):$('#mine'),r=el.getBoundingClientRect(),f=document.createElement('b');
+ f.className='fp co';f.textContent=w;f.style.cssText=`left:${r.left+r.width/2}px;top:${i?r.bottom:r.top-40}px`;document.body.appendChild(f);setTimeout(()=>f.remove(),1800)}},0)}
 function floatPts(){
  const L=S.log.length,o=render.lg,same=render.lid==S.id;render.lg=L;render.lid=S.id;
  if(!same||o==null||L<=o)return;
