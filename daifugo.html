@@ -59,7 +59,17 @@
 .cd.up.nw{box-shadow:0 0 0 3px var(--acc),0 8px 14px #0006}
 #lbcr[hidden]{display:none}
 body #top button.sm,body #res button.ent-top{min-height:44px}
+/* 結果は手本（大富豪マスター）と同じく画面いっぱいの一覧：階級・名前・合計点と増えた点、自分の行に印、下にボタン */
+body #res{inset:0;left:0;top:0;transform:none;width:auto;max-height:none;border-radius:0;display:flex;flex-direction:column;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+body #res .rl{flex:1;display:flex;flex-direction:column;gap:8px;margin-top:10px}
+body #res .rw{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;align-items:center;gap:8px;padding:10px 10px;border-radius:10px;background:#0000000d;border-left:6px solid transparent}
+body #res .rw.me{border-left-color:#ffc83d;background:#ffc83d26}
+body #res .rw b{font-size:15px}body #res .rw span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body #res .rw em{font-style:normal;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}body #res .rw em small{display:block;font-size:12px;opacity:.75}
+body #res .btns{margin-top:12px}
 #bs button.dim{opacity:.4;box-shadow:none}
+#bs button.glow{animation:glow .9s ease-in-out infinite alternate} /* ヒントのあとは「出す」を光らせる */
+@keyframes glow{from{box-shadow:0 0 0 2px #fff8}to{box-shadow:0 0 0 3px #fff,0 0 16px 5px #ffd34d}}
 /* 指が触れている札は、離す前に少し浮かせて見せる（隣を押したら離す前に気づける） */
 #hand .cd.hv:not(.up){transform:translateY(calc(var(--w)*-.12));filter:brightness(.85)} /* 押せる物は44px以上（lobby.js の40pxより後に効かせる） */
 .lvrow{display:flex;align-items:center;gap:8px;margin:6px 0}.lvrow>b{flex:none;width:4.5em}
@@ -76,17 +86,17 @@ body #top button.sm,body #res button.ent-top{min-height:44px}
 @media(max-width:420px){.exr{grid-template-columns:1fr}.exr .ex{justify-content:flex-start}}
 /* 横画面：右上に操作ボタン、左上に回と革命、上に向かいの人、左右に両隣、真ん中に場、下いっぱいに手札 */
 @media (orientation:landscape) and (max-height:560px){
- #top{position:absolute;top:0;right:8px;padding-top:4px}
+ #top{position:absolute;top:0;right:58px;padding-top:4px} /* 左上・右上の 50×50 は共通の「‹」「≡」の場所（hub-ui 3dbf2bb） */
  #top h1{display:none}
- #info{position:absolute;top:8px;left:12px}
+ #info{position:absolute;top:8px;left:58px}
  #table{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"o3 o2 o1" "o3 fz o1" "ms ms ms";padding:4px 16px 0;gap:2px}
  #o2{flex-direction:row;gap:4px}
  #fz{min-width:232px} /* 場は4枚出しても読める幅を取る */
- @media (max-width:720px){#o2{margin-left:-90px}#o2 .fan{display:none}} /* 狭い横画面は右上のボタンが向かいの名前を隠すので、裏の札を省いて左に寄せる（枚数は数字で出る） */
+ @media (max-width:960px){#o2{margin-left:-90px}#o2 .fan{display:none}} /* 狭い横画面は右上のボタンが向かいの名前を隠すので、裏の札を省いて左に寄せる（枚数は数字で出る） */
  #o2 .who{align-items:flex-start;text-align:left;padding-left:16px}
  #o1,#o3{align-self:start}
  #o1{padding-top:56px}
- #o3{padding-top:34px} /* 左上の回・革命の表示の下から */
+ #o3{padding-top:52px} /* 左上の「‹」（50×50）と回・革命の表示の下から */
  /* 横画面は高さが足りないので、ボタンは手札の右に縦に並べる */
  /* 自分の名札は手札の左に（上に置くと名札だけの段が横幅いっぱいに空き、場が狭くなる） */
  #me{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"act hand bs";column-gap:8px;align-items:end}
@@ -181,6 +191,7 @@ body #top button.sm,body #res button.ent-top{min-height:44px}
 </dialog>
 
 <script src="net.js"></script>
+<script src="sound.js"></script>
 <script src="mimic.js"></script>
 <script src="rank.js"></script>
 <script>
@@ -495,7 +506,16 @@ const need=(k,cs)=>(k.b&&!k.j?`${k.b.split(',').map(x=>SU[x]).join('')}しばり
 const kname=(k,cs)=>k.jj?'ジョーカー2枚':k.t=='one'?cname(cs[0]):k.t=='grp'?`${RN[k.m]}が${k.n}枚`:`${SU[k.s]}の階段（${k.n}枚）`;
 let revSeen=null;
 let msgSeen;const fx=t=>{const e=$('#fx');e.innerHTML=`<b>${t}</b>`;e.hidden=false;clearTimeout(fx.t);fx.t=setTimeout(()=>e.hidden=true,1300)};
+// 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
+let SK=null;function sfx(){const o=SK,k=SK={h:S.rnd+'|'+S.bl,n:S.out.length,rv:S.rev,pd:(S.pd||[]).length,t:S.turn,ph:S.phase,r:S.res&&S.res.k,lk:S.last&&S.last.k.b||'',fin:S.fin.length,och:S.ochi};if(!o)return;
+ if(k.h!=o.h)return SND.play('deal');
+ if(k.r&&k.r!=o.r)return SND.play(place(ME)<=1?'win':'lose');
+ // 革命は bomb。8切り・スペ3返し（出したのに場が空）・しばり・上がり・都落ちは yaku（12-16 大富豪担当の提案、手本の大きな文字の場面）
+ if(k.n>o.n)SND.play(k.rv!=o.rv?'bomb':!S.last||k.lk&&k.lk!=o.lk||k.fin>o.fin||k.och!=o.och?'yaku':'play');else if(k.pd>o.pd)SND.play('pass');
+ if(o.ph=='xchg'&&k.ph=='play')SND.play('draw'); // 交換で札を受け取る
+ if(k.t==ME&&o.t!=ME&&k.ph!='over')setTimeout(()=>SND.play('turn'),250)}
 function render(){
+ sfx();
  {const cs=[0,1,2,3].filter(p=>!human(p)),ls=[...new Set(cs.map(p=>lvName(lvRaw(p))))];$('#lvb').textContent='CPU：'+(ls.length==1?ls[0]:ls.length?'混合':lvName(lvRaw((ME+1)%4)))}
  $('#top h1').textContent=ON?'卓'+ON.t:'大富豪';$('#rst').hidden=!!ON||S.phase=='over'; // 結果の画面で配り直すと、足した点のまま同じゲームをやり直すので出さない
  $('#reset').hidden=!!ON; // 卓では全員の対局なので出さない
@@ -517,6 +537,8 @@ function render(){
  else if(S.phase=='play')turnTxt=S.bad&&S.bad.includes(me)?'あなたは反則上がりです。ほかの人を待っています':S.fin.includes(me)||S.ochi==me?`あなたは${TT[place(me)]}です。ほかの人を待っています`:S.turn==me?(S.last?'あなたの番です。'+need(S.last.k,S.last.cs):'あなたの番です。好きな形で出せます'):`${nm(S.turn)}が考えています…`;
  // 交換でやりとりした札（自分の分だけ）
  const gx=S.out.length?'':S.gv.filter(g=>g.f==me||g.t==me).map(g=>g.f==me?`${nm(g.t)}に ${g.cs.map(cname).join('・')} を渡しました`:`${nm(g.f)}から ${g.cs.map(cname).join('・')} をもらいました`).join('。');
+ // 最初の3ゲームだけ、今出ているボタンの意味を1行ずつ
+ if(S.turn==me&&S.phase!='over'&&(+localStorage.getItem('dfg-games')||0)<3)turnTxt+=S.phase=='xchg'?'<br>札を押して選ぶ／「返す」：選んだ札を相手に渡す':S.sel.length?'<br>「キャンセル」：選んだ札を外す<br>「出す」：選んだ札を場に出す':'<br>「パス」：この場では出さずに次の人へ<br>「ヒント」：出せる札を選んでくれる';
  const msg=S.phase=='over'&&S.res?`あなたは${TT[place(me)]}${place(me)<=1?'！':'です'}`:S.msg||gx;
  const xc=S.phase=='xchg';$('#xb').hidden=!xc;
  if(xc){$('#xb').innerHTML=`<b>カード交換</b><p>${turnTxt}</p>${S.turn==me?`<p class="n">${S.sel.length}/${nBack(S,me)}</p>`:''}`;turnTxt=''} // 交換の知らせは帯に出し、下の文と二重にしない
@@ -539,9 +561,9 @@ function drawAct(){
  // 相手の番もボタンは同じ場所に薄く残し、押したら理由を出す（消すと、押しても何も起きないように見える）
  // ボタンは手本どおり：札を選んでいなければ「パス」（＋ヒント）、選んだら「キャンセル」「出す」
  if(S.turn!=ME){a.innerHTML=S.phase=='play'&&!gone(S,ME)?(S.sel.length?`<button id="bc">キャンセル</button><button class="dim" data-why="1">出す</button>`:['パス','ヒント'].map(t=>`<button class="dim" data-why="1">${t}</button>`).join('')):'';return}
- if(S.phase=='xchg'){const k=nBack(S,ME);a.innerHTML=`<button class="go" id="bx" ${S.sel.length==k?'':'disabled'}>${k}枚を返す</button>`;return}
+ if(S.phase=='xchg'){const k=nBack(S,ME);a.innerHTML=`<button class="go${S.sel.length==k?'':' dim'}" id="bx">${k}枚を返す</button>`;return}
  const can=!S.last||gen(S.hands[ME],S.last.k,S.rev).length;
- a.innerHTML=S.sel.length?`<button id="bc">キャンセル</button>${hintI>=0?'<button id="bh" class="bl">次のヒント</button>':''}<button class="go" id="bo">出す</button>`:`<button id="bp" ${S.last?'':'disabled'} class="${can?'':'go'}">パス</button><button id="bh" class="bl" ${can?'':'disabled'}>ヒント</button>`;
+ a.innerHTML=S.sel.length?`<button id="bc">キャンセル</button>${hintI>=0?'<button id="bh" class="bl">次のヒント</button>':''}<button class="go${hintI>=0?' glow':''}" id="bo">出す</button>`:`<button id="bp" ${S.last?'':'disabled'} class="${can?'':'go'}">パス</button><button id="bh" class="bl" ${can?'':'disabled'}>ヒント</button>`;
 }
 function drawHand(){
  const el=$('#hand'),h=S.hands[ME],W=el.clientWidth||320,land=innerWidth>innerHeight;
@@ -576,8 +598,7 @@ function drawRes(){
  const i=place(ME),win=i<=1;
  el.innerHTML=`<h2 class="${win?'win':'lose'}">${TT[i]}${win?'！':'…'}</h2>
  <p class="sub">第${S.rnd}ゲームの結果${S.ochi>=0?`（${nm(S.ochi)}は都落ち）`:''}</p>
- <table>${S.fin.map((q,j)=>`<tr><td>${j+1}. ${TT[j]}　${nm(q)}</td><td>${sgn(R.d[q])}点</td></tr>`).join('')}
- ${R.set?'':`<tr class="tot"><td>あなたのセットの合計（${S.rnd}／4ゲーム）</td><td style="color:${win?'#d9661f':'#2554b8'}">${S.score[ME]}点</td></tr>`}</table>
+ <div class="rl">${S.fin.map((q,j)=>`<div class="rw${q==ME?' me':''}"><b>${TT[j]}</b><span>${nm(q)}</span><em>${S.score[q]}点<small>${sgn(R.d[q])}点</small></em></div>`).join('')}</div>
  ${R.set?`<p class="sub">セットの結果（4ゲームの合計）</p><table>${R.set.map((q,j)=>`<tr${q==ME?' class="tot"':''}><td>${j+1}位　${nm(q)}</td><td>${S.score[q]}点</td></tr>`).join('')}</table>`:''}
  <div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">${R.set?'次のセット':'次のゲーム'}</button></div>`;
 }
@@ -618,6 +639,7 @@ function end(){
  const d=[0,0,0,0],nt=[0,0,0,0];
  const last=S.rnd>=4; // セットの最後のゲームは大富豪に2点を足す（公式ルールブック79条の2）
  S.fin.forEach((q,i)=>{d[q]=PTS[i]+(last&&!i?2:0);nt[q]=i;S.score[q]+=d[q]});
+ try{localStorage.setItem('dfg-games',(+localStorage.getItem('dfg-games')||0)+1)}catch(e){} // 最初の3ゲームの説明用
  S.nt=nt;S.turn=-1;S.hideRes=0;S.res={k:Date.now(),d,set:last?[0,1,2,3].sort((a,b)=>S.score[b]-S.score[a]||nt[a]-nt[b]):null}; // セットの順位：合計の高い順、同点は最後のゲームの順位
  go();
 }
@@ -664,7 +686,7 @@ function hint(){
  const sc=o=>{const k=pick(o,tg,S.rev);return val(h.filter(x=>!o.includes(x)),S.rev^(isRev(k)?1:0))+str(k,S.rev)*.9+(o.some(isJ)?20:0)};
  const ss=new Map(opts.map(o=>[o,sc(o)]));opts.sort((a,b)=>ss.get(a)-ss.get(b));
  hintI=(hintI+1)%opts.length;S.sel=opts[hintI].slice();
- S.msg=`ヒント ${hintI+1}／${opts.length}：${kname(pick(S.sel,tg,S.rev),S.sel)}`;render();
+ S.msg=`ヒント ${hintI+1}／${opts.length}：${kname(pick(S.sel,tg,S.rev),S.sel)}（${hintI?`${hintI+1}番目によい出し方`:'出したあとの手札が一番よくなる出し方'}${tg?'':'。場が空なので何でも出せます'}）`;render();
 }
 document.addEventListener('click',e=>{
  if(!S&&!e.target.closest('dialog,#lob,#rules,#kpb'))return; // 卓に座って最初の状態が届くまで、盤のボタン・札は押せない
@@ -689,7 +711,7 @@ document.addEventListener('click',e=>{
  if(b.id=='bc'){S.sel=[];hintI=-1;if(/の番です。自分/.test(S.msg))S.msg='';return render()} // 選んだ札を全部外す（定番の大富豪マスターと同じ。相手の番でも）
  if(b.dataset.why){S.msg=why();return render()} // 相手の番に押したら理由を出す
  if(S.turn!=ME)return;
- if(b.id=='bx'){if(S.phase=='xchg'&&S.sel.length==nBack(S,ME))backStep(ME,S.sel.slice());return}
+ if(b.id=='bx'){if(S.phase!='xchg')return;const k=nBack(S,ME),n=S.sel.length;if(n==k)return backStep(ME,S.sel.slice());const t=n<k?`返す札をあと${k-n}枚選んでください（今${n}枚）`:`選びすぎです。${k}枚にしてください（今${n}枚）`;if(window.HUB&&HUB.why)return HUB.why(t);S.msg=t;return render()} // 押せないときも理由を出す
  if(S.phase!='play')return;
  if(b.id=='bp'){if(!S.last)return;S.sel=[];rec(null);return playStep(ME,null)}
  if(b.id=='bh')return hint();

@@ -51,7 +51,7 @@
 .bt{display:flex;align-items:flex-end;gap:3px}
 .cd.nw,.bk.nw{animation:dl .35s ease-out backwards}.cd.fl.nw{animation:fl .4s ease-out}
 @keyframes dl{from{transform:translateY(-90px) scale(.7);opacity:0}}@keyframes fl{from{transform:rotateY(90deg)}}
-#ms{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(250px,50%);z-index:1;flex-direction:column}
+#ms{position:absolute;left:50%;top:calc(var(--dw,50px)*1.42 + 54px + var(--bf,16px)*3.7);transform:translateX(-50%);width:min(230px,44%);z-index:1;flex-direction:column}
 /* 自分：名前・チップ・手（スプリットなら2つ）・操作 */
 #me{padding:0 8px 6px;display:flex;flex-direction:column;gap:6px;position:relative;z-index:3}
 #mrow{display:flex;align-items:flex-end;justify-content:center;gap:8px;min-height:calc(var(--mw,60px)*1.42 + 22px)}
@@ -67,6 +67,11 @@
 #ctl{display:flex;flex-direction:column;gap:6px;min-height:50px;justify-content:center}
 #bs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 #bs button{flex:1 1 28%;max-width:170px;padding:0 6px}
+#bs button.ar{background:linear-gradient(#ef7a72,#c0392b);color:#fff}#bs button.ao{background:linear-gradient(#ffc24a,#e8892a);color:#3a1d00}#bs button.ab{background:linear-gradient(#7fb8ff,#2f6fd8);color:#fff}#bs button.ag{background:linear-gradient(#86dc8f,#2f9a42);color:#fff}
+#bh{position:absolute;right:10px;bottom:calc(100% + 6px);width:44px;height:44px;min-height:44px;min-width:0;max-width:44px;flex:none;border-radius:50%;padding:0;font-size:20px;z-index:4}
+#band{position:absolute;left:50%;top:calc(var(--dw,50px)*1.42 + 44px);transform:translateX(-50%);text-align:center;color:#ffffffc0;font-weight:900;font-size:var(--bf,16px);line-height:1.3;white-space:nowrap;pointer-events:none;border-top:2px solid #e8c25a80;border-bottom:2px solid #e8c25a80;padding:1px 8px}#band small{display:block;font-size:calc(var(--bf,16px)*.75);font-weight:700}
+#bs.row button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:8px;min-height:56px;line-height:1.1}#bs.row .ic{font-style:normal;font-size:18px;line-height:20px;height:20px}
+.bc{--chw:calc(var(--mw,60px)*.78);display:grid;place-items:center;color:#fff;font-size:calc(var(--mw,60px)*.22);font-weight:900;font-style:normal;text-shadow:0 1px 2px #000}.bc.w{color:#123;text-shadow:none}
 #bs.row{flex-wrap:nowrap;gap:6px}#bs.row button{flex:1 1 0;min-width:0;padding:0 2px;font-size:15px}#bs.row.n5 button{font-size:13px}
 #ms button.hb{margin-top:4px;min-height:44px;padding:0 12px;font-size:13px}
 button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
@@ -93,9 +98,12 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
  #mrow{flex:none}
  #ctl{flex:1;max-width:520px}
  #bs button{min-height:40px}
+ #band{--bf:10px;top:calc(var(--dw,50px)*1.42 + 46px)}#band small{display:inline;font-size:var(--bf);margin:0 .6em} /* 横も縦と同じく布にルール */
+ #bs.row button{min-height:44px;flex-direction:row;gap:4px}.bc{--chw:28px;font-size:11px}
  #ms{top:auto;bottom:2px;transform:translateX(-50%);width:min(440px,52%);flex-direction:row;align-items:center;justify-content:center;gap:8px}#ms small{columns:2;column-gap:12px}#ms button.hb{flex:none;margin:0} /* 案内はディーラーの下・自分の欄の上に寄せ、説明は2列（ディーラーの札に重なっていた） */
  .st .cd{--w:36px}
 }
+button.off{opacity:.35;box-shadow:none}
 </style>
 </head>
 <body>
@@ -104,11 +112,12 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
  <main id="table">
   <div id="dealer"></div>
   <div id="seats"></div>
+  <div id="band">ブラックジャックは 3：2<small>ディーラーはソフト17で止まる</small>インシュランスは 2：1</div>
   <div id="ms"></div>
  </main>
  <section id="me">
   <div id="mrow"><div id="mine"></div><div id="my"></div></div>
-  <div id="ctl"></div>
+  <div id="ctl"></div><div id="hbx"></div>
  </section>
 </div>
 
@@ -183,6 +192,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
 </dialog>
 
 <script src="net.js"></script>
+<script src="sound.js"></script>
 <script src="mimic.js"></script>
 <script src="rank.js"></script>
 <script>
@@ -366,7 +376,7 @@ const lvMoves=(S,p,kind)=>[0,1,2,3].map(l=>kind=='bet'?cpuBet(S,p,l):kind=='ins'
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['タロウ','ケン','リュウ','ハナ','ミキ'];
-let S,timer,ME=0,ON=null,run=0,stopLob=null,HINT=null;
+let S,timer,ME=0,ON=null,run=0,stopLob=null,HINT=null,WHY=null;
 let BET=(()=>{try{const v=+localStorage.getItem('bj-bet');return v>=MINB&&v<=MAXB?v:50}catch(e){return 50}})();
 const fmt=n=>n.toLocaleString('ja-JP');
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
@@ -416,6 +426,7 @@ const dly=k=>DO&&DO[k]!=null?` style="animation-delay:${DO[k]}s"`:'';
 const cardK=(id,k,x='')=>{const n=nw(k);return card(id).replace('class="cd"',`class="cd${n}${x}"${n?dly(k):''}`)};
 const card=id=>`<div class="cd"><img src="${CD}/${RC[id>>2]}${'SHCD'[id&3]}.svg" alt="${SU[id&3]}${RL[id>>2]}" draggable="false"></div>`;
 const DEN=[[1000,'k'],[500,'v'],[100,'b'],[50,'r'],[10,'w']];
+const bigChip=n=>n?`<b class="ch ${(DEN.find(([d])=>d<=n)||DEN[DEN.length-1])[1]} bc">${fmt(n)}</b>`:''; // 自分の賭けは手本と同じく札の下に大きなチップ1枚（額を中に）
 function chips(n){
  if(!n)return'';let r=n,h='';
  for(const[d,c]of DEN){const k=Math.floor(r/d);r-=k*d;if(k)h+=`<i class="cs">${`<b class="ch ${c}"></b>`.repeat(Math.min(k,5))}</i>`}
@@ -424,15 +435,16 @@ function chips(n){
 const sgn=v=>(v>0?'＋':v<0?'−':'±')+fmt(Math.abs(v));
 const ttx=(cs,sp,fin)=>{const T=tot(cs);return !sp&&isBJ(cs)?'BJ':!fin&&T.soft&&T.t<21?`${T.t-10}／${T.t}`:''+T.t};
 const RW={bj:'ブラックジャック！',win:'勝ち',lose:'負け',push:'引き分け',bust:'バースト',sur:'降りた'};
+const ICO={s:'✋',p:'<svg viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="5" width="11" height="15" rx="2" fill="#fff" stroke="#0006"/><rect x="10" y="3" width="11" height="15" rx="2" fill="#fff" stroke="#0006"/></svg>',d:'<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="10" fill="#fff"/><circle cx="12" cy="12" r="7" fill="none" stroke="#2f6fd8" stroke-width="2" stroke-dasharray="3 2"/><text x="12" y="16" font-size="10" font-weight="900" text-anchor="middle" fill="#2f6fd8">2</text></svg>',r:'⚑',h:'▼'}; // ボタンの絵（手本：手・札・チップ・矢印）
 const ACT={h:'ヒット',s:'スタンド',d:'ダブル',p:'スプリット',r:'サレンダー'};
 // ほかの席の位置（卓の中の %）。自分（下）から時計回り
-const POS={p:[null,[17,66],[17,30],[83,30],[83,66]],l:[null,[10,58],[24,40],[76,40],[90,58]]};
+const POS={p:[null,[17,66],[17,30],[83,30],[83,66]],l:[null,[10,58],[24,44],[76,44],[90,58]]};
 function hands(p,big){
  const H=S.hands[p],R=S.res;
  return H.map((h,k)=>{
   const cur=S.phase=='play'&&S.tp==p&&S.th==k&&H.length>1,r=R&&R.r[p][k];
   const info=`<span class="tt">${ttx(h.c,h.sp,h.done||S.phase=='over')}</span>${r?`<span class="rs ${r}">${big||r!='bj'?RW[r]:'勝ち'}</span>`:h.bust?'<span class="rs">バースト</span>':h.sur?'<span class="rs">降りた</span>':h.dbl?'<span class="rs">ダブル</span>':''}`;
-  return big?`<div class="mh${cur?' cur':''}"><div class="hd">${h.c.map((c,i)=>cardK(c,`${S.hand}-${p}-${k}-${i}`)).join('')}</div><div class="ln">${info}${chips(h.b)}</div></div>`
+  return big?`<div class="mh${cur?' cur':''}"><div class="hd">${h.c.map((c,i)=>cardK(c,`${S.hand}-${p}-${k}-${i}`)).join('')}</div><div class="ln">${info}</div>${bigChip(h.b)}</div>`
    :`<div class="hr${cur?' cur':''}"><div class="hd">${h.c.map((c,i)=>cardK(c,`${S.hand}-${p}-${k}-${i}`)).join('')}</div><div class="ln">${info}</div></div>`;
  }).join('');
 }
@@ -441,18 +453,24 @@ function lastAct(){
  const L=S.la;if(!L)return'';const h=S.hands[L[0]][L[2]],t=h&&tot(h.c).t;
  return`${L[0]==ME?'あなた':nm(L[0])}は${ACT[L[1]]}`+(h&&h.bust?'（バースト）':h&&t==21&&L[1]!='s'?'（21）':'');
 }
+// 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
+let SK=null;function sfx(){const o=SK,k=SK={h:S.hand,c:S.shoe.length,rv:S.rev,pt:(S.put||[]).reduce((a,b)=>a+b,0),t:S.tp,ph:S.phase,r:S.res&&S.res.k};if(!o||k.h!=o.h)return;
+ if(k.r&&k.r!=o.r){const n=S.res.net[ME];return n&&SND.play(n>0?'win':'lose')}
+ if(k.c<o.c||k.rv!=o.rv)SND.play(o.ph=='bet'?'deal':'draw');else if(k.pt>o.pt)SND.play('chip');
+ if(k.t==ME&&o.t!=ME&&k.ph=='play')setTimeout(()=>SND.play('turn'),250)}
 function render(){
  if(!S)return;
+ sfx();
  $('#lvb').textContent='CPU：'+(S.lvs.every(x=>x===S.lvs[0])&&typeof S.lvs[0]=='number'?LV[S.lvs[0]]:'席ごと');
  $('#top h1').textContent=ON?'卓'+ON.t:'ブラックジャック';$('#rst').hidden=!!ON;
  const land=innerWidth>innerHeight&&innerHeight<=560,P=POS[land?'l':'p'],R=S.res,ph=S.phase;
  document.documentElement.style.setProperty('--dw',Math.round(land?Math.min(52,innerHeight*.13):Math.min(56,innerWidth*.14,innerHeight*.08))+'px');
  const MH=S.hands[ME]||[],cw=MH.reduce((a,h)=>a+1+.5*(h.c.length-1),0); // 札の幅の合計（重ねて半分ずつ見せる）。分けた手が全部1行に収まる大きさにする
- document.documentElement.style.setProperty('--mw',Math.round(Math.min(land?Math.min(60,innerHeight*.15):Math.min(66,innerWidth*.17,innerHeight*.09),cw?(innerWidth*(land?.5:1)-120-12*MH.length)/cw:99))+'px');
+ document.documentElement.style.setProperty('--mw',Math.round(Math.min(land?Math.min(60,innerHeight*.15):Math.min(84,innerWidth*.22,innerHeight*.11),cw?(innerWidth*(land?.5:1)-120-12*MH.length)/cw:99))+'px');
  // ディーラー
  DO=null;if(PPH=='bet'&&ph!='bet'&&S.dl.length){DO={};const ps=ALL.filter(p=>S.act[p]);let n=0;for(let i=0;i<2;i++){for(const p of ps)DO[`${S.hand}-${p}-0-${i}`]=(n++*.15).toFixed(2);DO[`${S.hand}-d-${i}`]=(n++*.15).toFixed(2)}dealT=Date.now()+n*150+350}PPH=ph;
  const dc=S.dl.length?S.dl.map((c,i)=>i==1&&!S.rev?`<i class="bk${DO?' nw':''}"${dly(`${S.hand}-d-1`)}></i>`:cardK(c,`${S.hand}-d-${i}`,i==1?' fl':'')).join(''):'';
- $('#dealer').innerHTML=`<span class="lb">ディーラー（残り ${S.shoe.length}枚）</span><div class="hd">${dc}</div>${S.dl.length?`<span class="tt">${S.rev?ttx(S.dl,0,1)+(tot(S.dl).t>21?' バースト':''):val(S.dl[0])==11?'A':val(S.dl[0])}</span>`:''}`;
+ $('#dealer').innerHTML=`<span class="lb">ディーラー（残り ${S.shoe.length}枚）</span>${S.dl.length?`<span class="tt">${S.rev?ttx(S.dl,0,1)+(tot(S.dl).t>21?' バースト':''):val(S.dl[0])==11?'A':val(S.dl[0])}</span>`:''}<div class="hd">${dc}</div>`; // 合計は札の上（手本）
  // ほかの席
  let h='';
  for(let i=1;i<N;i++){
@@ -473,14 +491,13 @@ function render(){
  if(ph=='bet'){
   msg=S.rebuy.includes(ME)?'チップを 1,000 に買い直しました':S.shuf&&S.hand>1?'札を混ぜ直しました':'賭けてください';
   sub=!me?'次のハンドから加わります':S.bet[ME]?'ほかの人を待っています':(S.hand>1&&BET>=MINB?`前回と同じ ${fmt(Math.min(BET,MAXB,S.chips[ME]))} が入っています<br>チップ・クリア・2倍で変更`:`チップを押すと賭けに足します<br>決まったら「配る」`)+`<br>賭けは ${MINB}〜${MAXB}`;
-  sub+='<br>ブラックジャックは 3：2<br>インシュランスは 2：1<br>ディーラーはソフト17で止まる'; // 卓に書いてあるルール（定番の卓と同じ）
  }else if(ph=='ins'){msg='ディーラーの表が A です';sub=!(me&&S.ins[ME]==null)?'ほかの人を待っています':isBJ(S.hands[ME][0].c)?'イーブンマネー：今 1：1 で勝ちを確定できます（しなければ 3：2、ディーラーも BJ なら引き分け）':`インシュランス：賭けの半分（${fmt(S.bet[ME]/2)}）を出し、ディーラーがブラックジャックなら 2：1 で払われます`}
  else if(ph=='play'){
   msg=S.tp==ME?'あなたの番です':`${nm(S.tp)}が考えています…`;
   if(S.tp!=ME)sub=lastAct();
   if(S.tp==ME&&HINT&&HINT.k==hkey())sub='ヒント：'+HINT.t;
   else if(S.ins[ME]&&!S.la)sub='インシュランスは外れました（ディーラーはブラックジャックではありません）';
-  else if(S.tp==ME){const L=legal(S,ME);sub='ヒット＝もう1枚引く<br>スタンド＝ここで止める'+(L.dbl?'<br>ダブル＝2倍賭けて1枚引く':'')+(L.split?'<br>スプリット＝2つの手に分ける':'')+(L.sur?'<br>サレンダー＝半額で降りる':'')}
+  else if(S.tp==ME&&S.hand<=3){const L=legal(S,ME);sub='ヒット＝もう1枚引く<br>スタンド＝ここで止める'+(L.dbl?'<br>ダブル＝2倍賭けて1枚引く':'')+(L.split?'<br>スプリット＝2つの手に分ける':'')+(L.sur?'<br>サレンダー＝半額で降りる':'')}
  }else if(ph=='dealer'){msg='ディーラーの番です';sub=S.rev?'16 以下は引き、17 以上で止まります':lastAct()}
  else{
   const n=me?R.net[ME]:0;
@@ -489,12 +506,12 @@ function render(){
   sub=me?(n>0?'あなたは '+sgn(n)+'！':n<0?'あなたは '+sgn(n):'あなたは ±0'):'';
  }
  const myt=Date.now()>=dealT&&(ph=='ins'&&me&&S.ins[ME]==null||ph=='play'&&S.tp==ME);
- $('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>${myt?'<button class="sm hb" id="bh">ヒント</button>':''}`;
+ if(WHY)sub=WHY;$('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;$('#hbx').innerHTML=myt?'<button id="bh" aria-label="ヒント">💡</button>':''; // 手本と同じく、ボタンの列の右上に電球
  // 自分
  const net=R&&me?R.net[ME]:0;
  $('#mine').className=(S.tp==ME?'on':'')+(MH.length>2?' nar':''); // 手が3つ以上なら名前をアイコンの下に置き、名前が札に隠れないようにする
  $('#mine').innerHTML=`<div class="av c${ME}">${nm1(ME)}</div><div class="who"><span class="nm">${nm(ME)}</span><span class="sc">${fmt(S.chips[ME])}</span>${net?`<b class="dl ${net>0?'plus':'minus'}">${sgn(net)}</b>`:''}</div>`;
- $('#my').innerHTML=me&&S.hands[ME].length?hands(ME,1):me&&S.bet[ME]?chips(S.bet[ME]):me&&ph=='bet'&&Math.min(BET,MAXB,S.chips[ME])>=MINB?chips(Math.min(BET,MAXB,S.chips[ME])):''; // 賭ける前も今の賭け額を席に積んで見せる
+ $('#my').innerHTML=me&&S.hands[ME].length?hands(ME,1):me&&S.bet[ME]?bigChip(S.bet[ME]):me&&ph=='bet'&&Math.min(BET,MAXB,S.chips[ME])>=MINB?bigChip(Math.min(BET,MAXB,S.chips[ME])):''; // 賭ける前も今の賭け額を席に積んで見せる
  seen0=1;drawCtl();
 }
 const hkey=()=>S.hand+'-'+S.phase+'-'+S.th+'-'+(S.hands[ME]||[]).map(x=>x.c.length).join();
@@ -506,17 +523,17 @@ function drawCtl(){
  if(ph=='bet'&&me&&!S.bet[ME]){
   const b=Math.min(BET,MAXB,S.chips[ME]);
   el.innerHTML=`<div id="cbs">${[[10,'w'],[50,'r'],[100,'b'],[500,'v']].map(([v,c])=>`<button class="ch ${c}" data-b="${v}" aria-label="${v} 足す">${v}</button>`).join('')}</div>
-   <div id="bs"><button id="bclr">クリア</button><button id="bx2" ${b*2>Math.min(MAXB,S.chips[ME])?'disabled':''}>2倍</button><button class="go" id="bdeal" ${b<MINB?'disabled':''}>配る ${fmt(b)}</button></div>`;
+   <div id="bs"><button id="bclr">クリア</button><button id="bx2" ${b*2>Math.min(MAXB,S.chips[ME])?`class="off" aria-disabled="true" data-why="2倍にすると ${fmt(b*2)}。上限は ${fmt(Math.min(MAXB,S.chips[ME]))}（${S.chips[ME]<MAXB?'持ちチップ':'1ハンドの上限'}）"`:''}>2倍</button><button class="go${b<MINB?' off':''}" id="bdeal" ${b<MINB?`aria-disabled="true" data-why="賭けは ${MINB} から。チップを押して足してください"`:''}>配る ${fmt(b)}</button></div>`;
   return;
  }
  if(ph=='ins'&&me&&S.ins[ME]==null){
-  el.innerHTML=`<div id="bs">${isBJ(S.hands[ME][0].c)?`<button id="iy" class="bl${hb('y')}" ${S.chips[ME]<S.bet[ME]/2?'disabled':''}>1：1 で確定</button><button id="in" class="${hb('n')}">しない</button>`:`<button id="iy" class="bl${hb('y')}" ${S.chips[ME]<S.bet[ME]/2?'disabled':''}>入る（${fmt(S.bet[ME]/2)}）</button><button id="in" class="${hb('n')}">入らない</button>`}</div>`;
+  el.innerHTML=`<div id="bs">${isBJ(S.hands[ME][0].c)?`<button id="iy" class="bl${hb('y')}${S.chips[ME]<S.bet[ME]/2?' off':''}" ${S.chips[ME]<S.bet[ME]/2?`aria-disabled="true" data-why="インシュランスには ${fmt(S.bet[ME]/2)} 要ります（持ちチップ ${fmt(S.chips[ME])}）"`:''}>1：1 で確定</button><button id="in" class="${hb('n')}">しない</button>`:`<button id="iy" class="bl${hb('y')}${S.chips[ME]<S.bet[ME]/2?' off':''}" ${S.chips[ME]<S.bet[ME]/2?`aria-disabled="true" data-why="インシュランスには ${fmt(S.bet[ME]/2)} 要ります（持ちチップ ${fmt(S.chips[ME])}）"`:''}>入る（${fmt(S.bet[ME]/2)}）</button><button id="in" class="${hb('n')}">入らない</button>`}</div>`;
   return;
  }
  if(ph=='play'&&S.tp==ME){
   const L=legal(S,ME);
-  const bs=[['h','ヒット','go'],['s','スタンド','bl'],L.dbl&&['d','ダブル',''],L.split&&['p','スプリット',''],L.sur&&['r','サレンダー','']].filter(Boolean); // できる操作だけ出す
-  el.innerHTML=`<div id="bs" class="row${bs.length>4?' n5':''}">${bs.map(([a,t,c])=>`<button class="${c}${hb(a)}" data-a="${a}">${t}</button>`).join('')}</div>`;
+  const bs=[['s','スタンド','ar'],L.split&&['p','スプリット','ao'],L.dbl&&['d','ダブル','ab'],L.sur&&['r','サレンダー',''],['h','ヒット','ag']].filter(Boolean); // できる操作だけ。並びと色は手本（Tripledot）：スタンド赤・スプリット橙・ダブル青・ヒット緑
+  el.innerHTML=`<div id="bs" class="row${bs.length>4?' n5':''}">${bs.map(([a,t,c])=>`<button class="${c}${hb(a)}" data-a="${a}"><i class="ic">${ICO[a]}</i>${t}</button>`).join('')}</div>`;
   return;
  }
  el.innerHTML=`<p class="wait">${!me?'このハンドは見ています':ph=='bet'?'配るのを待っています':ph=='ins'?'ほかの人がインシュランスを決めています':ph=='play'?(S.tp<ME?'自分の番を待っています':'ほかの人の番です'):'ディーラーが引いています'}</p>`;
@@ -559,6 +576,7 @@ function drawLv(){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.classList.contains('off')){WHY=b.dataset.why;return render()}WHY=null; // 押せない理由を案内に出す（闘地主・大富豪の「出す」と同じ）
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
  if(b.id=='rules')return $('#dr').showModal();
  if(b.id=='lvb'){
