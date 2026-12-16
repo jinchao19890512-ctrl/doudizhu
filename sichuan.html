@@ -816,7 +816,7 @@ function drawRes(){
  ${ex.length?`<table>${ex.map(([w,f,t,a])=>`<tr><td>${WHY[w]}：${nm(f)} → ${nm(t)}</td><td>${a}点</td></tr>`).join('')}</table>`:''}
  ${dr?`<p class="sub">${[0,1,2,3].filter(p=>!S.won[p]).map(p=>nm(p)+(S.hz.includes(p)?'：花猪':S.tp[p]!=null?'：テンパイ':'：ノーテン')).join('　')}</p>`:''}
  <table>${[0,1,2,3].map(p=>`<tr><td>${nm(p)}${p==ME&&nm(p)!='あなた'?'（あなた）':''}</td><td class="${S.d[p]>0?'plus':''}" style="color:${S.d[p]>0?'#d9661f':S.d[p]<0?'#2554b8':''}">${sgn(S.d[p])}</td></tr>`).join('')}</table>
- <p class="rvl"><button id="rv" class="sm">場を見る</button></p><div class="btns"><button class="ent-top" id="rq">やめる</button><button class="go" id="rn">次の局</button></div>`;
+ ${S.nd!=null?`<p class="sub">次の局の親：${S.nd==ME?'あなた':nm(S.nd)}（${S.nd==S.dealer?'親が続きます':'親が交代します'}）</p>`:''}<p class="rvl"><button id="rv" class="sm">場を見る</button></p><div class="btns"><button class="ent-top" id="rq">やめる</button><button class="go" id="rn">次の局</button></div>`;
 }
 function deal(keep,dealer){
  S=Object.assign(newHand(keep||(ON?[0,0,0,0]:loadScore()),dealer??Math.floor(Math.random()*4),1),{v:S&&S.v||0,lvs:ON&&S&&S.lvs||loadLvs()});
