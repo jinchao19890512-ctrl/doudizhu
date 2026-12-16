@@ -264,3 +264,6 @@ if(res){const back=mk('button','ent-back','結果に戻る');back.type='button';
  new MutationObserver(ms=>{if(res.hidden||ms.some(m=>m.type=='childList'&&m.target===res)){peek(false);res.style.animation=''}}).observe(res,{childList:true,attributes:true,attributeFilter:['hidden']})} // 次の局で板が消えた・中身が次の結果に替わったら元に
 if(res){new MutationObserver(addTop).observe(res,{childList:true,attributes:true,attributeFilter:['hidden']});addTop()} // 読み直しで lobby.js より先に結果の板が出ている時も付ける
 })();
+
+// 入口の板を作り直し終えたら、隠していた本体を出す（common.css の body:has(#dlb):not(.hub-ready)）
+document.body.classList.add('hub-ready');
