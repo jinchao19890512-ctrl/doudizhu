@@ -24,6 +24,8 @@ if(top){
  const lb2=top.querySelector('#lob'),mq=matchMedia('(orientation:landscape) and (max-height:500px)');
  const place=()=>{const L=mq.matches;for(const b of [lb2,hm])if(b)b.classList.toggle('ent-fx',L);if(L){if(lb2)document.body.appendChild(lb2);document.body.appendChild(hm)}else{if(lb2)top.insertBefore(lb2,top.firstChild);top.appendChild(hm)}};
  place();if(mq.addEventListener)mq.addEventListener('change',place);else mq.addListener(place); // 古い Safari（13以前）は addListener だけ
+ const mim=()=>{const dl=document.getElementById('dl');if(!dl)return;for(const x of dl.querySelectorAll('button,option'))if(/^[^（]+（CPU）$/.test(x.textContent.trim()))x.textContent=x.textContent.trim().replace(/（CPU）$/,'のまね')};
+ {const dl=document.getElementById('dl');if(dl)new MutationObserver(mim).observe(dl,{childList:true,subtree:true,attributes:true,attributeFilter:['open']})} // 人の打ち方をまねる CPU（mimic.js）。「きん（CPU）」では意味が分からない（本人 13:19）
  HUB.menu('成績',()=>{const r=document.getElementById('rank');if(r)r.click()});
 }
 try{localStorage.setItem('hub-last',location.pathname.split('/').pop()||'')}catch(e){}
@@ -43,6 +45,19 @@ button.ent-go{width:100%;min-height:56px;font-size:19px;border-radius:16px;margi
 .ent-me{margin-top:16px;border-top:1px solid #dde6ee;padding-top:8px}
 .ent-me summary{font-weight:800;color:#1f5f9a;min-height:44px;display:flex;align-items:center;cursor:pointer}
 #res button.ent-top{min-height:44px}
+/* ── 共通部品（12-16 指示役「どの幅でも折り返す・縮む・はみ出さない」）。8ゲームの板（dialog）はこの決まりに従う ──
+   板：画面の幅に収め、横にはみ出さない。押す所：44px 以上。選択の行：名前の行の下に、ボタンを折り返して並べる。
+   点検は test/ui-check.mjs（375×667・390×844・667×375・844×390 で はみ出し・重なり・44px未満 が0件） */
+dialog{max-width:calc(100vw - 16px);box-sizing:border-box;overflow-x:hidden}
+dialog button,dialog select,dialog summary{min-height:44px!important}dialog button{min-width:44px!important} /* 押す所の最小はゲーム側の指定より強い（共通の決まり） */
+dialog :is(.lvrow,.lvr,.lr){display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+dialog :is(.lvrow,.lr)>b,dialog .lvr>span{flex:1 1 100%!important;width:auto!important}
+dialog :is(.lvrow,.lr)>:is(.seg,.ncs,.lvs){flex:1 1 100%!important;display:flex;flex-wrap:wrap;gap:6px}
+dialog :is(.lvrow>.seg,.lvrow>.ncs,.lr>.lvs,.lvr) button{flex:1 1 calc(25% - 6px);min-width:64px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+dialog #lvr label{flex-wrap:wrap}dialog #lvr select{min-height:44px;max-width:100%}
+dialog .rkg{flex-wrap:wrap!important;overflow:visible!important}
+#rkd .mine .st{position:static!important;inset:auto!important;transform:none!important;width:auto!important;display:block!important} /* 成績の .st がポーカー・BJ の席の .st（absolute）を受けて板の外へ出ていた */
+#lob.ent-fx,#hm.ent-fx{min-width:44px!important;min-height:44px!important}
 .ent-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px}.ent-card{min-width:0;min-height:64px;border-radius:14px;border:2px solid #cfdbe8;background:#f4f8fc;color:#1a3a6a;font-size:17px;box-shadow:none;padding:0}.ent-card b{font-weight:800}.ent-card.on{border-color:#f0a020;background:#fff4dc}
 .ent-cards[data-mid="1"]::before{content:'強さを選んで最初から';grid-column:1/-1;font-size:13px;color:#5a6b80}
 button.ent-lv.ent-lv2{min-height:44px;font-size:14px;background:none;border:0;box-shadow:none;color:#1f5f9a;padding:0 4px;justify-content:space-between}
