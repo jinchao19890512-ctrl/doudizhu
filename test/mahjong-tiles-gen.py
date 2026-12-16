@@ -8,7 +8,9 @@ SERIF = "'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','YuGothic','Not
 def svg(body, raw=False):
     if not raw: body = f'<g transform="translate(15,4) scale(.9)">{body}</g>'
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">{body}</svg>\n'
-def txt(s, x, y, size, col, w=900, sw=8): return f'<text x="{x}" y="{y}" font-family="{SERIF}" font-size="{size}" font-weight="{w}" fill="{col}" stroke="{col}" stroke-width="{sw}" stroke-linejoin="round" text-anchor="middle" dominant-baseline="central">{s}</text>'
+MIN = "'Hiragino Mincho ProN','Yu Mincho','YuMincho','Noto Serif CJK JP','Noto Serif JP','Source Han Serif JP','MS PMincho',serif"
+# 字は明朝寄りで、線の間の白が残る太さ（本人「太すぎて風牌がつぶれる」）
+def txt(s, x, y, size, col, w=700, sw=2): return f'<text x="{x}" y="{y}" font-family="{MIN}" font-size="{size}" font-weight="{w}" fill="{col}" stroke="{col}" stroke-width="{sw}" stroke-linejoin="round" text-anchor="middle" dominant-baseline="central">{s}</text>'
 def save(n, b, raw=False): open(os.path.join(OUT, n + '.svg'), 'w', encoding='utf-8').write(svg(b, raw))
 
 # 表の地：白い面＋下に裏の青（闘地主 .bk と同じ #244a86）の厚み。濃紺の卓の上で牌が立って見える
@@ -20,9 +22,9 @@ save('Blank', '')
 # 萬子：上に漢数字（紺）、下に萬（赤）
 KN = '一二三四五六七八九'
 for i in range(9):
-    b = txt(KN[i], 150, 128, 190, NAVY, sw=10) + txt('萬', 150, 300, 120, RED, sw=5)
+    b = txt(KN[i], 150, 125, 165, NAVY, sw=5) + txt('萬', 150, 295, 118, RED, sw=1)
     save(f'Man{i+1}', b)
-    if i == 4: save('Man5-Dora', txt('五', 150, 128, 190, RED, sw=10) + txt('萬', 150, 300, 120, RED, sw=5))
+    if i == 4: save('Man5-Dora', txt('五', 150, 125, 165, RED, sw=5) + txt('萬', 150, 295, 118, RED, sw=1))
 
 # 筒子：輪（外の色の輪＋白＋中の点）
 def pin(x, y, r, c):
@@ -79,6 +81,6 @@ save('Sou1', bird)
 
 # 字牌
 for n, ch, c in [('Ton', '東', NAVY), ('Nan', '南', NAVY), ('Shaa', '西', NAVY), ('Pei', '北', NAVY), ('Hatsu', '發', GRN), ('Chun', '中', RED)]:
-    save(n, txt(ch, 150, 205, 240, c, sw=12))
+    save(n, txt(ch, 150, 200, 205, c, sw=4))
 save('Haku', f'<rect x="58" y="78" width="184" height="244" rx="18" fill="none" stroke="{BLU}" stroke-width="16"/>')
 print('ok', len(os.listdir(OUT)))
