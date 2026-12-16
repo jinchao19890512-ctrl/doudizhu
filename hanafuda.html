@@ -556,7 +556,7 @@ function drawMsg(){
 }
 function drawRes(){
  const el=$('#res'),R=S.res;
- if(S.phase=='over'&&R)window.RANK&&RANK.done('hanafuda',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.w==ME,p:R.w<0?0:R.w==ME?R.tot:-R.tot,id:R.k},S);else if(S.phase!='over') window.RANK&&RANK.live('hanafuda',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。1局＝1か月
+ if(S.phase=='over'&&R&&S.mon>=S.months)window.RANK&&RANK.done('hanafuda',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),place:S.score[ME]>=S.score[1-ME]?1:2,p:S.score[ME]-S.score[1-ME],id:R.k},S);else if(S.phase!='over') window.RANK&&RANK.live('hanafuda',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。決めた月数の終わりに1戦、順位で（引き分けは両方1位）
  if(S.phase!='over'||!R||S.hideRes||Date.now()<hold){el.hidden=true;return} // 最後に取った組を見せ終えてから出す
  el.hidden=false;
  if(el.dataset.k==R.k)return;el.dataset.k=R.k;
