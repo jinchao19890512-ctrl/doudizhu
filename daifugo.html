@@ -19,6 +19,7 @@
 .opp{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .opp .who{align-items:center}
 .who .l2{display:flex;gap:5px;align-items:baseline;white-space:nowrap} /* 闘地主どおり名札は2行：名前／身分と点 */
+.opp .l2{flex-wrap:wrap;justify-content:center;max-width:110px;row-gap:0} /* 縦画面：「反則上がり・大貧民 4点 ±0」が画面の右からはみ出したので折り返す（hub-ui の ui-check）*/
 #o1{grid-area:o1}#o2{grid-area:o2}#o3{grid-area:o3}
 #info{grid-area:in;justify-self:center}
 /* 残り札（闘地主の記牌器と同じ形）：まだ出ていない札のうち、自分の手札を除いた枚数 */
@@ -109,6 +110,7 @@ body #res .btns{display:flex;justify-content:center;gap:8px;margin-top:8px;width
  #info{position:absolute;top:56px;left:8px} /* 上の角は両隣の席なので、回の表示は「‹」の下 */
  #table{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"o3 o2 o1" "kp kp kp" "fz fz fz" "ms ms ms";padding:4px 16px 0;gap:2px}
  #o2{flex-direction:row;gap:4px}
+ .opp .l2{max-width:none;flex-wrap:nowrap}
  #fz{min-width:232px} /* 場は4枚出しても読める幅を取る */
  @media (max-width:960px){#o2{margin-left:-90px}} /* 狭い横画面は右上のボタンが向かいの名前を隠すので左に寄せる */
  #o2 .who{align-items:flex-start;text-align:left;padding-left:16px}
