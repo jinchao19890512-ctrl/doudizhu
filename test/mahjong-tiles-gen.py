@@ -2,16 +2,19 @@
 # 使い方: python gen.py <出力フォルダ>
 import sys, os, math
 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
-NAVY, RED, GRN, BLU = '#16264a', '#d22a34', '#14834a', '#1f5fb4'
+NAVY, RED, GRN, BLU = '#132a5e', '#e0343c', '#109257', '#2264d0'
 SERIF = "'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','YuGothic','Noto Sans CJK JP','Noto Sans JP',Meiryo,sans-serif"
-def svg(body): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">{body}</svg>\n'
+# 絵は表の面（下の厚みを除いた所）に収める
+def svg(body, raw=False):
+    if not raw: body = f'<g transform="translate(15,4) scale(.9)">{body}</g>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">{body}</svg>\n'
 def txt(s, x, y, size, col, w=900, sw=8): return f'<text x="{x}" y="{y}" font-family="{SERIF}" font-size="{size}" font-weight="{w}" fill="{col}" stroke="{col}" stroke-width="{sw}" stroke-linejoin="round" text-anchor="middle" dominant-baseline="central">{s}</text>'
-def save(n, b): open(os.path.join(OUT, n + '.svg'), 'w', encoding='utf-8').write(svg(b))
+def save(n, b, raw=False): open(os.path.join(OUT, n + '.svg'), 'w', encoding='utf-8').write(svg(b, raw))
 
-# 表の地：象牙色、下に厚み（緑の帯は付けない。CSS の影に任せる）
-save('Front', '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f1ece0"/></linearGradient></defs>'
-     '<rect x="0" y="0" width="300" height="400" rx="36" fill="#e2dccd"/><rect x="0" y="0" width="300" height="384" rx="36" fill="url(#g)"/>'
-     '<rect x="6" y="6" width="288" height="372" rx="31" fill="none" stroke="#fff" stroke-width="4" opacity=".8"/>')
+# 表の地：白い面＋下に裏の青（闘地主 .bk と同じ #244a86）の厚み。濃紺の卓の上で牌が立って見える
+save('Front', '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef1f6"/></linearGradient></defs>'
+     '<rect x="0" y="0" width="300" height="400" rx="34" fill="#244a86"/><rect x="0" y="0" width="300" height="368" rx="34" fill="url(#g)"/>'
+     '<rect x="3" y="3" width="294" height="362" rx="32" fill="none" stroke="#fff" stroke-width="6" opacity=".9"/>', raw=True)
 save('Blank', '')
 
 # 萬子：上に漢数字（紺）、下に萬（赤）
