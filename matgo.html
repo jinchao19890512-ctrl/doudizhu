@@ -63,6 +63,7 @@
 .bnr b{display:block;font-size:56px;line-height:1.1;color:#ffd34d;-webkit-text-stroke:2px #5a2a00;text-shadow:0 4px 10px #000a}.bnr small{display:block;font-size:16px;color:#fff;text-shadow:0 1px 4px #000}
 @keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
 #res .btns button{min-height:44px} /* 指で押せる高さ */
+#res .amt{font-size:34px;font-weight:900;text-align:center;margin:4px 0}#res details{margin:4px 0;max-height:calc(100dvh - 230px);overflow:auto}#res summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#6b4a1f} /* 신맞고と同じく、結果は勝敗と点だけ。役の内訳は「くわしく」で開く */
 /* 横画面：左に相手と自分の取り札、右に場、下に手札 */
 @media (orientation:landscape) and (max-height:560px){
  #top{position:absolute;top:0;right:8px;padding-top:4px}
@@ -604,9 +605,10 @@ function drawRes(){
  if(R.w<0){el.innerHTML=`<h2>流れ（나가리）</h2><p class="sub">誰も上がらないまま札がなくなりました。次の局は点が${Math.min(S.nag*2,8)}倍です</p><div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">次の局</button></div>`;return}
  const win=R.w==ME,bd=S.bon?S.bon[ME]-S.bon[1-ME]:0;
  el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利！':'敗北…'}</h2>
- <p class="sub">${win?'あなた':nm(R.w)}が${R.stop?'ストップして':''}上がりました${R.stop?'（7点以上でゴーかストップを選べます）':''}</p>
+ <p class="amt" style="color:${win?'#d9661f':'#2554b8'}">${sgn((win?R.pay:-R.pay)+bd)}点</p>
+ <details><summary>くわしく（${win?'あなた':nm(R.w)}が${R.stop?'ストップして':''}上がり）</summary>
  <table>${R.rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
- <tr class="tot"><td>あなたの点</td><td style="color:${win?'#d9661f':'#2554b8'}">${sgn(win?R.pay:-R.pay)}</td></tr>${bd?`<tr><td>첫뻑・연뻑（その場で受け渡し済み）</td><td>${sgn(bd)}</td></tr><tr class="tot"><td>この局の通算の増減</td><td>${sgn((win?R.pay:-R.pay)+bd)}</td></tr>`:''}</table>
+ <tr class="tot"><td>あなたの点</td><td style="color:${win?'#d9661f':'#2554b8'}">${sgn(win?R.pay:-R.pay)}</td></tr>${bd?`<tr><td>첫뻑・연뻑（その場で受け渡し済み）</td><td>${sgn(bd)}</td></tr><tr class="tot"><td>この局の通算の増減</td><td>${sgn((win?R.pay:-R.pay)+bd)}</td></tr>`:''}</table></details>
  <div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">次の局</button></div>`;
 }
 
