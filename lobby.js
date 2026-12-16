@@ -140,12 +140,12 @@ const p=mk('p','ent-rot','横向きにすると牌が大きくなります');one
 // 全員がゲームのもとの卓のボタンを押し直す（座る・配るはゲームの join のまま）。ゲームの中は触らない
 // 置き場：w/<ゲーム>/<卓>/m/<uid>={nm,at}、w/<ゲーム>/<卓>/go=始めた時刻。ルールが無くて書けないときは、今までどおりすぐ座る
 const G=(location.pathname.split('/').pop()||'').replace('.html','');
-let W=null,pass=0; // W＝待っている卓 {t,n,ref,mr,me,at,host}
+let W=null,pass=0,rj=null; // W＝待っている卓 {t,n,ref,mr,me,at,host}
 const nmOf=()=>{const v=(document.getElementById('nmi')||{}).value;return (v&&v.trim()||localStorage.getItem('ddz-nm')||'ゲスト').slice(0,8)};
 const ld=()=>window.NET?Promise.resolve(NET):new Promise((ok,ng)=>{const s=document.createElement('script');s.src='net.js';s.onload=()=>ok(window.NET);s.onerror=ng;document.head.appendChild(s)});
 const wv=mk('div','ent-wait');wv.hidden=true;on.insertBefore(wv,tbs);
 const lob=document.getElementById('lob'),lobT=lob&&lob.textContent,lobS=t=>{if(lob){lob.textContent=t?'‹ '+t:lobT;lob.classList.toggle('ent-wt',!!t)}}; // 待つ間 1人で遊んでいるときは、上の「ロビー」に待ちの人数を出す（画面を覆わない）
-const realJoin=t=>{const b=tbs.querySelector(`[data-t="${t}"]`);if(!b)return;pass=1;try{b.disabled=false;b.click()}finally{pass=0}};
+const realJoin=t=>{const b=tbs.querySelector(`[data-t="${t}"]`);if(!b)return;pass=1;try{b.disabled=false;b.click()}finally{pass=0}if(b.disabled){rj=b;b.addEventListener('click',()=>{if(!b.isConnected){rj=null;realJoin(t)}},{once:true})}}; // ゲームが札の絵を読み終えるまで押しを遅らせて押し直す（daifugo・sichuan）。その押し直しを待ち合わせに回すと主催が待ちに戻り、待つ間に卓の一覧が描き直されると外れたボタンを押して座らなかった（4タブ同時の計測）
 function quit(){if(!W)return;const w=W;W=null;w.ref.off();w.mr.onDisconnect().cancel();w.mr.remove().catch(()=>{});wv.hidden=true;tbs.hidden=false;lobS()}
 function draw(m,g=0){
  const ps=Object.entries(m||{}).filter(([,x])=>x&&x.at&&x.at>g) /* 前の回で消し損ねた人を数えない（人数の数え方と同じ：点検役） */.sort((a,b)=>a[1].at-b[1].at),host=ps.length&&ps[0][0]==W.me,rest=Math.max(0,W.n-ps.length);
@@ -161,7 +161,7 @@ function draw(m,g=0){
  if(host&&!rest)W.ref.child('go').set(firebase.database.ServerValue.TIMESTAMP);
 }
 async function wait(t,n){
- quit();
+ quit();rj=null; // 押し直しを待っていたボタンは忘れる（ゲームが押し直さずに終わったとき、残さない）
  const N=await ld(),db=await N.fb(),me=N.uid(),ref=db.ref(`w/${G}/${t}`),mr=ref.child('m/'+me);
  await mr.set({nm:nmOf(),at:firebase.database.ServerValue.TIMESTAMP}); // ルールが無ければここで失敗して catch へ
  mr.onDisconnect().remove();
@@ -174,7 +174,7 @@ async function wait(t,n){
  });
 }
 tbs.addEventListener('click',e=>{
- const b=e.target.closest('[data-t]');if(!b||pass)return;
+ const b=e.target.closest('[data-t]');if(!b||pass)return;if(b===rj){rj=null;return}
  if(!wDone){e.stopPropagation();e.preventDefault();return HUB.why('準備中です。少し待ってからもう一度押してください')} // 待ち合わせが使えるか分かる前に押すと、待たずに CPU と始まっていた（hub-rank）
  if(!wOK||!b.dataset.n)return; // 人がいる卓・待ち合わせのルールが無い版は、今までどおりすぐ座る
  e.stopPropagation();e.preventDefault();
