@@ -560,6 +560,11 @@ const potTot=()=>S.put.reduce((a,b)=>a+b,0);
 
 // 札の絵は Adrian Kennard さんの SVG トランプ（CC0、www.me.uk/cards）
 const RC='23456789TJQKA',RL=['2','3','4','5','6','7','8','9','10','J','Q','K','A'],SU=['♠','♥','♣','♦'];
+// 役の中身（初めての人が同じ役どうしの勝ち負けを読めるように）：rk(v,i)＝比べる順の i 番目の数字
+const rk=(v,i)=>Math.floor(v/16**(4-i))%16,MAINN=[1,1,2,1,1,5,2,1,1];
+const hdet=v=>{const c=cat(v),r=i=>RL[rk(v,i)];return hname(v)+'（'+[r(0)+'が一番上',r(0),r(0)+'と'+r(1),r(0)+'が3枚',r(0)+'まで',r(0)+'が一番上',r(0)+'が3枚と'+r(1)+'が2枚',r(0)+'が4枚',r(0)+'まで'][c]+'）'};
+// 勝った手 w と自分の手 m の差を1行に。役も中身も同じならキッカー（残りの札）の差
+const vdiff=(w,m)=>{if(cat(w)!=cat(m)||cat(w)==5)return'';for(let i=MAINN[cat(w)];i<5;i++)if(rk(w,i)!=rk(m,i))return`。キッカー（残りの札）が ${RL[rk(w,i)]} 対 ${RL[rk(m,i)]}`;return''};
 const SKD={'':'cards',cute:'cards-cute',cool:'cards-cool'};let CD='cards';
 function setSkin(k){
  if(!(k in SKD))k='';CD=SKD[k];
@@ -651,11 +656,14 @@ function render(){
   // 役の名前ごとにまとめる（サイドポットを別の人が取ったときも、同じ役を人ごとに繰り返さない）
   const gs={};for(const i of ws)(gs[hname(R.vals[i])]??=[]).push(nm(i));
   msg=R.sd?Object.entries(gs).map(([k,v])=>v.join('・')+'（'+k+'）').join('、')+'の勝ち':`${nm(ws[0])}が ${fmt(R.win[ws[0]])} をもらいました`;
-  sub=R.sd?'':'ほかの人が全員降りました';
+  // 理由の1行（BJ の「ディーラー20：あなた18で負け」と同じ役目）
+  const w0=R.pots[0].w[0],wn=nm(w0)+'の'+hdet(R.vals[w0]);
+  sub=!R.sd?'ほかの人が全員降りました':S.fold[ME]?'あなたは降りました':R.win[ME]>0?'あなたの'+hdet(R.vals[ME])+(R.pots[0].w.length>1&&R.pots[0].w.includes(ME)?'で引き分け':R.pots[0].w.includes(ME)?'で勝ち':'で、サイドポットを取った'):`${wn}に、あなたの${hdet(R.vals[ME])}が負け${vdiff(R.vals[w0],R.vals[ME])}`;
  }else{
   msg=rbNow.includes(ME)?(land?'買い直し':'あなたは 2,000 に買い直しました'):SN[S.street]; // ほかの人の買い直しは席の吹き出しで（横の狭い案内の欄では6行になり、右上の席の賭けにかかった）
   sub=S.turn==ME?'あなたの番です':S.turn>=0?`${nm(S.turn)}が考えています…`:'';
  }
+ if(PRAC)sub=over?sub+`<br>練習：今日 ${pst().ok}／${pst().n} がおすすめどおり`:PM&&S.turn!=ME?PM:sub;
  $('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;
  $('#hbx').innerHTML=S.phase=='bet'&&S.turn==ME&&!S.fold[ME]?'<button id="bh" aria-label="ヒント">💡</button>':''; // BJ と同じ形：操作の列の右上に電球
  $('#mine').className=(S.turn==ME&&!over?'on':'')+(S.fold[ME]?' fd':'');
@@ -668,12 +676,19 @@ function render(){
 // ヒント（要望）：CPU 用の勝率の計算（相手の札は見ない。相手の打ち方から手の幅を見積もる）で勝率を出し、払う額とポットの割合で勧める
 let HINT=null;
 const hkey=()=>S.hand+'-'+S.board.length+'-'+S.cur+'-'+S.bet[ME];
-function hint(){
+// おすすめの操作：勝率と、払う額がポットに占める割合（ポットオッズ）を比べる。ヒントと練習モードで使う
+function rec(){
  const L=legal(S,ME),pot=potTot(),eq=equity(S,ME,600),need=L.toCall/(pot+L.toCall);
  const a=!L.toCall?(eq>.6&&L.canRaise?'br':'bc'):eq>=need+.2&&L.canRaise?'br':eq>=need?'bc':'bf';
- const nm={bf:'フォールド',bc:L.toCall?'コール':'チェック',br:S.cur?'レイズ':'ベット'}[a];
- HINT={k:hkey(),a,t:`勝率 ${Math.round(eq*100)}%：${nm}がおすすめ`};
- render();
+ return{a,eq,need,nm:{bf:'フォールド',bc:L.toCall?'コール':'チェック',br:S.cur?'レイズ':'ベット'}[a]};
+}
+function hint(){const r=rec();HINT={k:hkey(),a:r.a,t:`勝率 ${Math.round(r.eq*100)}%：${r.nm}がおすすめ`};render()}
+// 練習モード（BJ と同じ形）：おすすめと違う操作をしたら案内の欄で知らせ、今日の正答を数える。≡ で切り替え、既定は切
+let PRAC=localStorage.getItem('poker-prac')=='1',PM=null;
+const today=()=>new Date().toLocaleDateString('ja-JP'),pst=()=>{try{const v=JSON.parse(localStorage.getItem('poker-prac-st'));if(v&&v.d==today())return v}catch(e){}return{d:today(),ok:0,n:0}};
+function prac(a){
+ if(!PRAC)return;const r=rec(),v=pst();v.n++;if(a==r.a)v.ok++;try{localStorage.setItem('poker-prac-st',JSON.stringify(v))}catch(e){}
+ PM=a==r.a?null:`練習：おすすめは${r.nm}（勝率 ${Math.round(r.eq*100)}%${r.need?`、払う額はポットの ${Math.round(r.need*100)}%`:''}）`;
 }
 function drawCtl(){
  const el=$('#ctl');
@@ -705,7 +720,7 @@ function sched(){
  if(!human(S.turn)&&drv()){const fast=!ALL.some(q=>human(q)&&!S.fold[q]&&S.chips[q]>0);timer=setTimeout(cpu,fast?500:900)}
 }
 function cpu(){const p=S.turn;if(p<0||human(p)||S.phase!='bet')return;const v=S.lvs[p],d=typeof v=='string'?mimAct(S,p,v.slice(2)):aiAct(S,p);act(S,p,d.a,d.to);go()}
-function next(){if(S.phase!='over')return;startHand(S);S.hideRes=0;go()}
+function next(){if(S.phase!='over')return;PM=null;startHand(S);S.hideRes=0;go()}
 // 卓の状態が届いた（版が古いものは捨てる。force は自分の書き込みが負けたとき）
 function recv(d,force){
  if(!d){if(drv()){S=newGame(loadLv());startHand(S);go()}return}
@@ -748,9 +763,9 @@ document.addEventListener('click',e=>{
  if(b.dataset.q)return quick(b.dataset.q);
  if(/^b[fcr]$/.test(b.id))try{mimRec(b.id[1],RZ)}catch(e){}
  if(b.id=='bh')return hint();
- if(b.id=='bf'){if(b.classList.contains('off'))return window.HUB&&HUB.why&&HUB.why('チェックできるので、降りる必要はありません');act(S,ME,'f');return go()}
- if(b.id=='bc'){act(S,ME,'c');return go()}
- if(b.id=='br'){act(S,ME,'r',RZ);return go()}
+ if(b.id=='bf'){if(b.classList.contains('off'))return window.HUB&&HUB.why&&HUB.why('チェックできるので、降りる必要はありません');prac('bf');act(S,ME,'f');return go()}
+ if(b.id=='bc'){prac('bc');act(S,ME,'c');return go()}
+ if(b.id=='br'){prac('br');act(S,ME,'r',RZ);return go()}
 });
 addEventListener('resize',()=>render());
 
@@ -811,6 +826,8 @@ window.claude?.hot?.snapshot?.(()=>S);
 const start=d=>{if(d&&d.hole){S=d;if(!Array.isArray(S.lvs))S.lvs=Array(N).fill(S.lv??1);if(S.phase=='over')startHand(S);go()}else{S=soloS();render();lobby()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+// ≡ に「練習モード」（hub-ui の HUB.menu、BJ と同じ置き場）。lobby.js の ≡ ができた後に足すので load で
+addEventListener('load',()=>{const nm=()=>'練習モード：'+(PRAC?'入':'切');if(window.HUB&&HUB.menu)HUB.menu(nm(),()=>{PRAC=!PRAC;PM=null;try{localStorage.setItem('poker-prac',PRAC?'1':'0')}catch(e){}if(S)render();return nm()})});
 }
 </script>
 <script src="lobby.js"></script>
