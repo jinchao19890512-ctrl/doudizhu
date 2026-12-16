@@ -70,11 +70,13 @@ const setLv=nm=>{const dl=document.getElementById('dl'),b=document.getElementByI
  if(dl.open)dl.close()};
 for(const nm of LV){const c=mk('button','ent-card',`<b>${nm}</b>`);c.type='button';c.dataset.elv=nm;c.onclick=()=>{setLv(nm);solo.click()};cards.appendChild(c)}
 lv.classList.add('ent-lv2');solo.hidden=true;
-one.append(lbcr,cards,solo); // lbcr が出ているとき（対局中）は「対局に戻る」が主、「1人で対局」は最初から
+one.insertBefore(cards,one.children[1]||null);one.insertBefore(lbcr,cards);one.append(solo); // 続ける・強さのカードを「1人で」のすぐ下に、ゲームの設定はその下（12-16 指示役） // lbcr が出ているとき（対局中）は「対局に戻る」が主、「1人で対局」は最初から
 const on=mk('section','ent-on');onH.textContent='オンライン対戦';
 // 手本（快速开始）：「オンラインで遊ぶ」1つ。待っている人がいる卓 → 空いている卓 → 途中で入れる卓の順に選ぶ。卓の番号は見せない（12-16 本人）
 const onb=mk('button','go ent-go ent-onb','オンラインで遊ぶ');onb.type='button';
-onb.onclick=()=>{const bs=[...tbs.querySelectorAll('[data-t]')].filter(b=>!b.disabled),wt=b=>WN[b.dataset.t]||0;
+// 人数を選ぶゲーム（日本麻雀の [data-pn].sel）は、その人数の卓だけから選ぶ。卓の人数は空席なら data-n、座っていれば名前の数
+const seatsOf=b=>+b.dataset.n||((b.querySelector('span')||b).textContent.split('・').length);
+onb.onclick=()=>{const pe=document.querySelector('[data-pn].sel'),pn=pe?+pe.dataset.pn:0,bs=[...tbs.querySelectorAll('[data-t]')].filter(b=>!b.disabled&&(!pn||seatsOf(b)==pn)),wt=b=>WN[b.dataset.t]||0;
  const b=bs.filter(b=>b.dataset.n&&wt(b)).sort((x,y)=>wt(y)-wt(x))[0]||bs.find(b=>b.dataset.n)||bs[0];
  if(!b)return HUB.why('いま入れる卓がありません。少し待ってからもう一度押してください');b.click()};
 on.append(onH,onP,onb,tbs);
