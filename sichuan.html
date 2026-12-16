@@ -28,6 +28,7 @@
 .qs button.rec{box-shadow:0 0 0 3px #ffd34d,0 3px 0 #0007}
 #ms p{margin:0;text-align:center}#ms small{display:block;font-size:12px;opacity:.85}
 #tip{position:absolute;left:50%;bottom:calc(var(--ht)*1.4 + 70px);transform:translateX(-50%);z-index:6;max-width:90%;padding:8px 14px;border-radius:12px;background:#000d;color:#fff;font-size:14px;font-weight:700;text-align:center;pointer-events:none}#tip[hidden]{display:none}
+#hand .myml{order:1}
 #res .yk{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;margin:2px 0 6px;--w:20px}#res .yk .gap{width:6px}
 #res td.n{white-space:nowrap}
 #res .btns button{min-height:44px}body #res button.ent-top{min-height:44px}
@@ -697,7 +698,7 @@ function drawAct(){
  const a=$('#bs');let h='';
  if(auxPick()){a.innerHTML='';return} // 補助で代わりに押す間はボタンを出さない（うっかり押さないように）
  if(S.phase=='over')h=hideRes?'<button class="go" id="rb">結果に戻る</button>':'';
- else if(S.phase=='swap'&&!S.swp[ME])h=`<button class="bl" id="bauto">おまかせ</button><button class="go" id="bsw" ${okSwap(S,ME,sel)?'':'disabled'}>3枚を渡す</button>`;
+ else if(S.phase=='swap'&&!S.swp[ME])h=`<button class="bl" id="bauto">おまかせ</button><button class="go" id="bsw" ${okSwap(S,ME,sel)?'':'disabled'}>この3枚を渡す</button>`;
  else if(S.phase=='que'&&S.que[ME]<0){const r=queVal(cnt27(S.hands[ME]),cnt27(S.hands[ME])).q;h=`<div class="qs">${[0,1,2].map(s=>`<button data-q="${s}" class="${s==r?'go rec':''}">${SUN[s]}</button>`).join('')}</div>`}
  else if(S.st=='claim'&&S.cl.op[ME]&&S.cl.an[ME]==null){const o=S.cl.op[ME];h=(o.includes('hu')?'<button class="go" data-c="hu">ロン</button>':'')+(o.includes('pon')?`<button data-c="pon" class="cp">ポン ${tile(S.cl.id)}</button>`:'')+(o.includes('kan')?`<button data-c="kan" class="cp">カン ${tile(S.cl.id)}</button>`:'')+'<button class="bl" data-c="pass">スキップ</button>'}
  else if(S.phase=='play'&&S.st=='act'&&S.turn==ME){const o=actOpts(S,ME);h=(o.hu?'<button class="go" id="bts">ツモ</button>':'')+o.kan.map((k,i)=>`<button data-k="${i}" class="cp">${k.k=='ankan'?'暗カン':'加カン'} ${tile(k.t*4)}</button>`).join('')+`<button class="go" id="bdis" ${sel.length==1?'':'disabled'}>捨てる</button>`}
@@ -718,7 +719,7 @@ function drawHand(){
  h.sort((a,b)=>((su(a>>2)==q)-(su(b>>2)==q))||a-b); // 欠く色は右端に
  const tp=my?new Set(S.hands[ME].map(x=>x>>2).filter(k=>{const c=cnt27(S.hands[ME]);c[k]--;return waits(c,S.melds[ME].length,q).length})):new Set(); // 切るとテンパイになる牌を明るく（日本麻雀と同じ）
  const cls=x=>(sel.includes(x)?'up ':'')+(q>=0&&su(x>>2)==q?'qe ':'')+(S.phase=='que'&&S.got[ME].includes(x)||S.won[ME]&&x==S.won[ME].id?'gt ':'')+(tp.has(x>>2)?'tp ':'');
- el.innerHTML=h.map(x=>tile(x,cls(x))).join('')+(dr!=null?tile(dr,cls(dr)+'nw'):'')+(S.melds[ME].length?`<span class="myml">${S.melds[ME].map(meldH).join('')}</span>`:'');
+ el.innerHTML=(S.melds[ME].length?`<span class="myml">${S.melds[ME].map(meldH).join('')}</span>`:'')+h.map(x=>tile(x,cls(x))).join('')+(dr!=null?tile(dr,cls(dr)+'nw'):''); // 鳴きは DOM の先頭・見た目は右端（#hand の最後の子をいつも牌にする）
 }
 const WHY={zy:'呼叫転移（槓上砲でカンの点を渡す）',ron:'ロン',ts:'ツモ',qg:'搶槓',ak:'暗カン',jk:'加カン',mk:'明カン',hz:'花猪',dj:'大叫（テンパイ確認）',tz:'退税（カンの点を返す）'};
 function drawRes(){
@@ -737,7 +738,7 @@ function drawRes(){
   <table>${hu.f.ys.map(([a,b])=>`<tr><td>${a}</td><td>${b}番</td></tr>`).join('')}
   <tr class="tot"><td>合計 ${hu.f.f}番${hu.f.f>FMAX?'（上限6番）':''}</td><td>${hu.f.pts}点${hu.how=='ts'?'（1人あたり）':''}</td></tr>
   ${hu.pay.map(([w,f,t,a])=>`<tr><td>${w=='zy'?'呼叫転移：':''}${nm(f)} → ${nm(t)}</td><td>${a}点</td></tr>`).join('')}</table>
-  <div class="btns"><button class="ent-top" id="rq">やめる</button><button class="go" id="rh">続ける</button></div>`;
+  <div class="btns"><button class="ent-top" id="rq">やめる</button><button class="go" id="rn">続ける</button><button id="rv" class="rvs">場を見る</button></div>`;
   return;
  }
  if(S.phase!='over'||hideRes){el.hidden=true;return}
@@ -823,7 +824,7 @@ document.addEventListener('click',e=>{
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){const go1=()=>{saveName();$('#dlb').close();leave();deal();go()};if((run||ON)&&S.phase!='over')HUB.ask(ON?'卓を離れて、1人で最初から配り直しますか？':'この局をやめて、最初から配り直しますか？（この局の点の受け渡しは取り消しません）','最初から','やめる').then(ok=>ok&&go1());else go1();return}
  if(b.dataset.t)return join(+b.dataset.t);
- if(b.id=='rh'){seenHu++;if(!ON)save();render();return sched()}
+ if(b.id=='rn'&&S.hus[seenHu]){seenHu++;if(!ON)save();render();return sched()}
  if(b.id=='rv'){hideRes=1;return render()}
  if(b.id=='rb'){hideRes=0;return render()}
  if(b.id=='rq'){HUB.ask('この局をやめてトップへ戻りますか？（1人対局は途中から続けられます／オンラインは席を離れます）','トップへ','続ける').then(ok=>{if(ok)location.href='./'});return}
@@ -874,8 +875,8 @@ for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=
 });
 document.addEventListener('pointerdown',e=>{if(!$('#rot').hidden&&!e.target.closest('#rot'))$('#rot').hidden=true},true); // 横を勧める一言はどこを押しても消える
 document.addEventListener('click',e=>{ // アガリの板の外は「続ける」、終局の板の外は「場を見る」と同じ。その一押しは下の牌やボタンに届かせない
- const r=$('#res');if(r.hidden||!S||r.contains(e.target)||e.target.closest('dialog,#top'))return;
- const b=r.querySelector('#rh')||r.querySelector('#rv');if(!b)return;
+ const r=$('#res');if(r.hidden||!S||r.contains(e.target)||e.target.closest('dialog,#top,.ent-back')||document.body.classList.contains('ent-peek'))return; // 「場を見る」の間と「結果に戻る」（lobby.js）の一押しは板の外の扱いにしない
+ const b=r.querySelector(S.hus[seenHu]?'#rn':'#rv');if(!b)return;
  e.stopPropagation();e.preventDefault();b.click();
 },true);
 {const r=$('#rot');try{r.hidden=localStorage.getItem('sc-rot')=='1'}catch(e){}r.onclick=()=>{r.hidden=true;try{localStorage.setItem('sc-rot','1')}catch(e){}};setTimeout(()=>r.hidden=true,8000)} // 縦のとき横向きを勧める一言（押せば消え、次から出さない）
