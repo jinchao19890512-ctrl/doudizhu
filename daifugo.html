@@ -28,6 +28,9 @@
 #fc .cd{--w:var(--fw,56px);margin-left:var(--ov,0);animation:in .28s ease-out backwards}
 #fc .cd:first-child{margin-left:0}
 #fz.dead #fc{opacity:.4}
+/* 交換は手本（大富豪マスター）と同じく、場の真ん中に黒い帯「カード交換」と選んだ枚数 */
+#xb{width:calc(100% + 16px);background:#000d;color:#fff;text-align:center;padding:12px 10px;border-top:1px solid #c9a24a;border-bottom:1px solid #c9a24a}
+#xb[hidden]{display:none}#xb b{display:block;font-size:17px;color:#f3d48a;margin-bottom:6px}#xb p{margin:0;font-size:14px}#xb .n{margin-top:8px;font-size:20px;font-weight:900}
 #fl{display:none} /* 手本（大富豪マスター）は場に名札を出さない。誰の札かは下の文に出る（名札が札に75〜79%重なっていた） */
 #ms{grid-area:ms}
 #me{padding:0 6px 6px;display:flex;flex-direction:column;gap:4px}
@@ -106,7 +109,7 @@ body #top button.sm,body #res button.ent-top{min-height:44px}
   <section class="opp" id="o2"></section>
   <section class="opp" id="o1"></section>
   <div class="chip" id="info"></div>
-  <div id="fz"><div id="fc"></div><div id="fl"></div></div>
+  <div id="fz"><div id="fc"></div><div id="fl"></div><div id="xb" hidden></div></div>
   <div id="ms"></div>
  </main>
  <section id="me">
@@ -515,6 +518,8 @@ function render(){
  // 交換でやりとりした札（自分の分だけ）
  const gx=S.out.length?'':S.gv.filter(g=>g.f==me||g.t==me).map(g=>g.f==me?`${nm(g.t)}に ${g.cs.map(cname).join('・')} を渡しました`:`${nm(g.f)}から ${g.cs.map(cname).join('・')} をもらいました`).join('。');
  const msg=S.phase=='over'&&S.res?`あなたは${TT[place(me)]}${place(me)<=1?'！':'です'}`:S.msg||gx;
+ const xc=S.phase=='xchg';$('#xb').hidden=!xc;
+ if(xc){$('#xb').innerHTML=`<b>カード交換</b><p>${turnTxt}</p>${S.turn==me?`<p class="n">${S.sel.length}/${nBack(S,me)}</p>`:''}`;turnTxt=''} // 交換の知らせは帯に出し、下の文と二重にしない
  $('#ms').innerHTML=`<p>${msg}<small>${S.msg&&gx?gx+'<br>':''}${turnTxt}</small></p>`;
  drawAct();drawHand();drawRes();
 }
