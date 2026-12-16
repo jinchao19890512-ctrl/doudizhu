@@ -30,7 +30,7 @@ body #top button,body #top button.sm{min-height:44px}
 .cd.hf.nw{box-shadow:0 0 0 2px #ffffffcc,0 2px 4px #0007}
 #tip{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:#000d;color:#fff;font-weight:800;font-size:15px;padding:10px 16px;border-radius:14px;pointer-events:none;max-width:86vw;text-align:center;transition:opacity .3s}#tip.off{opacity:0}
 .pr{display:flex;pointer-events:none}.pr .cd+.cd{margin-left:calc(var(--fw)*-.5)}
-.cd.hf.up{box-shadow:0 0 0 3px var(--acc),0 8px 14px #0006}#fd .cd.up{transform:none} /* 場は overflow:hidden。めくった札を持ち上げると上の段で切れるので、枠だけで示す */
+.cd.hf.up{box-shadow:0 0 0 3px var(--acc),0 8px 14px #0006}#fd .cd.up{transform:none;--w:calc(var(--fw)*1.15)} /* 場は overflow:hidden。めくった札を持ち上げると上の段で切れるので、枠と一回り大きく（手本）で示す */
 .cd.hf.mt::after{content:"";position:absolute;left:25%;right:25%;bottom:-7px;height:4px;border-radius:2px;background:#ffd34d}
 .bk.hb{width:var(--w);height:calc(var(--w)*1.64)}
 #o .who{flex:none}.ohd{display:flex;flex:1 1 0;justify-content:center;min-width:0;overflow:hidden}.ohd .bk{--w:calc(var(--pw)*.8);flex:none}.ohd .bk+.bk{margin-left:calc(var(--pw)*-.35)} /* 手本：相手の手札は上の端に裏向きで1列 */
