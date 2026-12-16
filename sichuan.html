@@ -711,8 +711,8 @@ let SK=null;function sfx(){const o=SK,my=S.turn==ME&&S.st=='act'||S.st=='claim'&
  if(k.my&&!o.my)setTimeout(()=>SND.play('turn'),250)}
 // 点の受け渡し（カン・アガリなど）を、顔の横に「+2／−2」と浮かせる（欢乐麻将と同じ）
 // 鳴き・アガリを、鳴いた人の前に大きな1字で出す（欢乐麻将と同じ。碰・杠・胡・自摸）
-function callOut(e){const w={pon:'碰',kan:'杠',ankan:'杠',kakan:'杠',ron:'胡',ts:'自摸'}[e.k];setTimeout(()=>{for(const p of[].concat(e.p)){const i=(p-ME+4)%4,el=i?$('#o'+i+' .hd')||$('#o'+i):$('#mine'),r=el.getBoundingClientRect(),f=document.createElement('b');
- f.className='fp co';f.textContent=w;f.style.cssText=`left:${r.left+r.width/2}px;top:${i?r.bottom:r.top-40}px`;document.body.appendChild(f);setTimeout(()=>f.remove(),1800)}},0)}
+function callOut(e){const w={pon:'碰',kan:'杠',ankan:'杠',kakan:'杠',ron:'胡',ts:'自摸'}[e.k];setTimeout(()=>{for(const p of[].concat(e.p)){const i=(p-ME+4)%4,el=i?$('#o'+i+' .hd')||$('#o'+i):$('#mine .av')||$('#mine'),r=el.getBoundingClientRect(),f=document.createElement('b');
+ f.className='fp co';f.textContent=w;f.style.cssText=!i?`left:${r.left+r.width/2}px;top:${r.top-4}px`:i==2?`left:${r.right+34}px;top:${r.top}px`:`left:${r.left+r.width/2}px;top:${i?r.bottom:r.top-40}px`;document.body.appendChild(f);setTimeout(()=>f.remove(),1800)}},0)} // 向かいの席は下に「残り○枚」の札があるので横に出す
 function floatPts(){
  const L=S.log.length,o=render.lg,same=render.lid==S.id;render.lg=L;render.lid=S.id;
  if(!same||o==null||L<=o)return;
