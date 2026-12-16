@@ -22,7 +22,7 @@
   const io = (mode, f) => idb.then(db => new Promise((ok, ng) => { const t = db.transaction('kv', mode), r = f(t.objectStore('kv')); t.oncomplete = () => ok(r && r.result); t.onerror = () => ng(t.error) }));
   const lock = f => navigator.locks ? navigator.locks.request(K, f) : f();
   // mut(root) が新しい木を返す。正本はいつも IndexedDB から読む（localStorage の「無い」はほかのタブの書き込みがまだ届いていないだけのことがあり、空の木から書いて先の人の m を消していた：4タブ同時の計測）。中身を消すのは FAKEFB.clear()
-  const commit = mut => lock(async () => { let root = (await io('readonly', st => st.get('t'))) || {}; const out = mut(root); if (out && out.root) root = out.root; await io('readwrite', st => st.put(root, 't')); ls.setItem(K, JSON.stringify(root)); fire(); return out });
+  const commit = mut => lock(async () => { let root = (await io('readonly', st => st.get('t'))) || {}; const out = mut(root); if (out && out.root) root = out.root; root.__n = (root.__n || 0) + 1; await io('readwrite', st => st.put(root, 't')); ls.setItem(K, JSON.stringify(root)); maxN = Math.max(maxN, root.__n); fire(); return out });
   const put = (ps, v) => commit(root => ({ root: apply(root, ps, v) }));
   const L = []; // {ps, cb}
   let last = new Map();
@@ -30,7 +30,8 @@
     const root = rd(K, {});
     for (const l of L.slice()) { const v = l.ps[0] == '.info' ? true : get(root, l.ps), s = JSON.stringify(v); if (last.get(l) !== s) { last.set(l, s); setTimeout(() => L.includes(l) && l.cb(snap(l.ps, v)), 0) } }
   }
-  addEventListener('storage', e => { if (e.key == K) fire() });
+  let maxN = 0; // 計測：写し（localStorage）がタブをまたいで順を違えて古い木に戻ったら残す（四川で席が1つ消えて見えた件：点検役）
+  addEventListener('storage', e => { if (e.key != K) return; if (e.newValue == null) { maxN = 0; return fire() } const n = (rd(K, {}) || {}).__n || 0; if (n < maxN) { const m = '写しが戻った ' + n + '<' + maxN; console.warn('FAKEFB', m); window.__L && __L('fake', m) } else maxN = n; fire() });
   const snap = (ps, v) => ({ key: ps[ps.length - 1] || null, val: () => v == null ? null : JSON.parse(JSON.stringify(v)), exists: () => v != null,
     child: c => snap(ps.concat(parts(c)), get(v, parts(c))), forEach(f) { for (const k in (v || {})) if (f(snap(ps.concat(k), v[k]))) return true; return false },
     numChildren: () => v && typeof v == 'object' ? Object.keys(v).length : 0 });
@@ -85,5 +86,5 @@
     auth: Object.assign(auth, { Auth: { Persistence: { SESSION: 'session', LOCAL: 'local', NONE: 'none' } } }),
     database: Object.assign(() => db, { ServerValue: { TIMESTAMP: { '.sv': 'timestamp' } } }),
   };
-  window.firebase = F; window.FAKEFB = { uid, clear: () => { ls.removeItem(K); io('readwrite', st => st.clear()) }, dump: () => rd(K, {}) };
+  window.firebase = F; window.FAKEFB = { uid, clear: () => { maxN = 0; ls.removeItem(K); io('readwrite', st => st.clear()) }, dump: () => rd(K, {}), dumpIdb: () => io('readonly', st => st.get('t')) };
 })();

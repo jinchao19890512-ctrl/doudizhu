@@ -28,8 +28,7 @@
 .pl{display:flex;flex-direction:column;gap:4px}
 .opp{display:flex;align-items:center;gap:8px}
 #oi{padding:6px 56px 0 60px;min-height:56px}
-.who{padding:0 6px 0 14px}
-.who .pt{font-size:12px;font-weight:700;white-space:nowrap}.who .pt b{font-size:16px;color:#ffe27a;margin-right:1px}.who .pt small{font-size:11px;color:var(--mut)}
+.who .pt{font-size:12px;font-weight:700;white-space:nowrap}.who .pt b{font-size:16px;color:#ffe27a;margin-right:1px}.who .pt small{font-size:12px;color:var(--mut)}
 /* 取った札：光・たね・短冊・かすの束を横1列に。束の右下に枚数（かすは 7/10）。右端に役の進み */
 .cap{display:flex;flex-wrap:nowrap;gap:0 8px;min-height:calc(var(--kw)*1.64 + 2px);align-items:flex-end}
 .grp{display:flex;align-items:flex-end;position:relative;flex:none}
@@ -43,16 +42,14 @@
 #dk{display:flex;align-items:center;gap:4px;position:absolute;left:50%;top:50%;transform:translate(calc(var(--fw)*-.5),-50%)}
 .mg{position:absolute;transform:translate(-50%,-50%)}
 #dk .bk{--sw:var(--fw);box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 5px #244a86,inset 0 0 0 6px #ffffff66,2px 2px 0 #0f2d55,4px 4px 0 #0a1f3c,0 4px 6px #0006}
-#dk small{position:absolute;left:0;top:calc(var(--fw)*1.64 - 16px);width:var(--fw);text-align:center;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000}
+#dk small{position:absolute;left:0;top:calc(var(--fw)*1.64 - 16px);width:var(--fw);text-align:center;font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000}
 #dk .cd{--w:var(--fw)}
 .mg{display:flex}
 .mg .cd{--w:var(--fw)}.mg .cd+.cd{margin-left:calc(var(--fw)*-.45)}.mg.op .cd+.cd{margin-left:6px} /* 取る札を選ぶ間は束を横に開く */ /* 同じ月の束：2枚目以降も半分以上見せる */
 #ms{min-height:0}#ms p{white-space:nowrap;font-size:14px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000a}#ms p:empty{display:none}#bgk0,#bgk1{display:inline-flex;align-items:center;gap:6px}.gkc .cd{--w:20px;flex:none}.gkc{flex:none;pointer-events:none}#ms small{font-size:12px;font-weight:700;color:#ffe9a8} /* 自分の番の短い1行だけ */
 #me{padding:0 6px 6px;display:flex;flex-direction:column;gap:4px}
 #act{display:flex;align-items:center;gap:8px;min-height:48px;flex-wrap:wrap} /* ボタンが入りきらなければ次の行へ（細く縦長にしない） */
-#mine{display:flex;align-items:center;gap:4px;flex:0 1 auto;min-width:0}#mine .who{flex:0 0 auto}
-#mine .nm,#oi .nm{display:inline-block;max-width:7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
-#mine .av{width:40px;height:40px;font-size:17px}
+#mine{display:flex;align-items:center;flex:0 1 auto;min-width:0} /* 名札は共通の .hub-nt（顔・名前の大きさは common.css に任せる） */
 #bs{flex:1 1 auto;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 #bs button{min-width:0;padding:0 12px;white-space:nowrap}#bs .nw{white-space:nowrap}
 #hand{padding-top:12px}
@@ -74,7 +71,7 @@
 .bnr b{display:block;font-size:56px;line-height:1.1;color:#ffd34d;-webkit-text-stroke:2px #5a2a00;text-shadow:0 4px 10px #000a}.bnr small{display:block;font-size:16px;color:#fff;text-shadow:0 1px 4px #000}
 @keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
 #res .btns button{min-height:44px} /* 指で押せる高さ */
-#res .amt{font-size:34px;font-weight:900;text-align:center;margin:4px 0}#res details{margin:4px 0;max-height:calc(100dvh - 230px);overflow:auto}#res summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#6b4a1f} /* 신맞고と同じく、結果は勝敗と点だけ。役の内訳は「くわしく」で開く */
+#res .amt{font-size:34px;font-weight:900;text-align:center;margin:4px 0}#res details{margin:4px 0} /* 内訳は箱の中で巻かない（横で倍の行が下に隠れた）。板全体が巻き、ボタンの帯は下に貼りつく */#res summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#6b4a1f} /* 신맞고と同じく、結果は勝敗と点だけ。役の内訳は「くわしく」で開く */
 /* 横画面：左に相手と自分の取り札、右に場、下に手札 */
 @media (orientation:landscape) and (max-height:560px){
  /* 신맞고（スマホ版・横）の並びを写す：上の帯に相手の取り札、真ん中に山と場、手札の上に自分の取り札、下いっぱいに手札。右の帯（約26%）に相手・この局の倍・操作ボタン・自分 */
@@ -87,10 +84,9 @@
  #oi{top:4px;padding:0 50px 0 0;min-height:0} /* 右上の50px は共通の「≡」のため */#top{left:auto;top:calc(var(--oih,64px) + 10px);display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0}body.ent-L #top{display:none}
  #mine{bottom:calc(var(--cw)*1.64 + 14px)}
  #top h1{display:none}#top button{min-height:40px;padding:0 4px;font-size:12px;min-width:0}
- #mul{display:flex;top:calc(var(--oih,64px) + 8px);align-items:baseline;justify-content:center;gap:6px;padding:0;background:none;color:#ffd36a;font-weight:900;font-size:18px;line-height:1.15;text-shadow:0 1px 2px #000a}#mul:empty{display:none!important}#mul small{font-size:11px;font-weight:800}
+ #mul{display:flex;top:calc(var(--oih,64px) + 8px);align-items:baseline;justify-content:center;gap:6px;padding:0;background:none;color:#ffd36a;font-weight:900;font-size:18px;line-height:1.15;text-shadow:0 1px 2px #000a}#mul:empty{display:none!important}#mul small{font-size:12px;font-weight:800}
  #bs{top:calc(var(--oih,64px) + 52px);bottom:calc(var(--cw)*1.64 + 66px);align-content:center;gap:4px}#bs button{flex:1 1 40%;font-size:12px;padding:0 6px;white-space:normal;line-height:1.15}#bgk0,#bgk1{flex-basis:100%!important} /* 국진の2つは長いので1つずつ全幅に */
- .opp .av{width:40px;height:40px;font-size:17px}
- #oi,#mine{flex-wrap:wrap;row-gap:2px;align-content:flex-start}#oi .nm,#mine .nm{max-width:5em}#oi .who,#mine .who{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;padding-left:16px;flex:1 1 0;min-width:0;line-height:1.2}#oi .dl,#mine .dl{font-size:16px}
+ #oi .dl,#mine .dl{font-size:16px}
  #felt::before{top:12%;bottom:30%;left:2%;right:26%}
  /* 結果の板が画面の下にはみ出して「次の局」「やめてトップへ」が押せなかった：高さを画面に収め、ボタンの段を板の下に貼りつける */
  #res{max-height:calc(100dvh - 16px - var(--rt,45px));overflow:auto;padding-top:8px} /* 板の上端（約45px）の分も引く。引かないと高い板の下のボタンが画面の外へ出た */#res h2{font-size:22px}#res td{padding:2px}
@@ -451,7 +447,7 @@ const loadScore=()=>{try{const v=JSON.parse(localStorage.getItem('matgo-score'))
 // 1人の対局は局の途中も残す（開き直しても続きから。나가리の倍・先手も残る）。オンラインの局は残さない
 const save=()=>{try{localStorage.setItem('matgo-score',JSON.stringify(S.score));localStorage.setItem('matgo-st',JSON.stringify(S))}catch(e){}};
 const loadSt=()=>{try{const T=JSON.parse(localStorage.getItem('matgo-st'));if(T&&Array.isArray(T.hands)&&T.hands.length==2&&Array.isArray(T.deck)&&Array.isArray(T.floor)&&Array.isArray(T.caps)&&T.phase){T.score=loadScore();if(!Array.isArray(T.lvs)||!T.lvs.every(okLv))T.lvs=loadLvs();return T}}catch(e){}return null};
-function solo(){S=loadSt();sel=null;ykSeen=S&&S.res&&S.res.k; /* 続きから開いた結果は、役名の幕を出し直さない */if(!S){S=null;newRound()}}
+function solo(){console.info('[dlb]','solo',Math.round(performance.now()),'open',$('#dlb').open);S=loadSt();sel=null;ykSeen=S&&S.res&&S.res.k; /* 続きから開いた結果は、役名の幕を出し直さない */if(!S){S=null;newRound()}}
 function setSkin(k){
  if(!['','cute','cool'].includes(k))k='';
  document.body.classList.remove('sk-cute','sk-cool');if(k)document.body.classList.add('sk-'+k);
@@ -504,10 +500,8 @@ function render(){
  {const v=S.lvs[lvSeat()];$('#lvb').textContent='CPU：'+(typeof v=='string'?v.slice(2):lvNm(v));$('#lvb').classList.toggle('mm',typeof v=='string');for(const x of document.querySelectorAll('[data-lv]'))x.classList.toggle('sel',x.dataset.lv==String(v))} // 幅の上限は人まねの名前のときだけ（段名は切らない）
  $('#top h1').textContent=ON?'卓'+ON.t:'マッコ';$('#rst').hidden=!!ON;
  const o=1-ME,on=p=>S.turn==p&&S.phase!='over';
- $('#oi').className='opp'+(on(o)?' on':'');
- $('#oi').innerHTML=`<div class="av c${o}">${nm(o)[0]}<span class="cnt">${left(S,o)}</span></div><div class="who"><span class="nm">${nm(o)}</span>${ptLn(o)}<span class="sc">合計 ${S.score[o]}</span>${dl(o)}</div>`;
- $('#mine').className=on(ME)?'on':'';
- $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span>${ptLn(ME)}<span class="sc">合計 ${S.score[ME]}</span>${dl(ME)}</div>`;
+ $('#oi').innerHTML=`<div class="hub-nt${on(o)?' on':''}"><div class="av c${o}">${nm(o)[0]}<span class="cnt">${left(S,o)}</span></div><div class="who"><span class="nm">${nm(o)}${human(o)?'':'<i class="cp">（CPU）</i>'}</span>${ptLn(o)}<span class="sc">合計 ${S.score[o]}</span>${dl(o)}</div></div>`;
+ $('#mine').innerHTML=`<div class="hub-nt${on(ME)?' on':''}"><div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span>${ptLn(ME)}<span class="sc">合計 ${S.score[ME]}</span>${dl(ME)}</div></div>`;
  // 場：月ごとにまとめる。選んだ手札と同じ月（めくった札で選ぶときはその候補）を光らせる
  const hlM=S.phase=='pick2'&&S.turn==ME?-1:sel!=null?mo(sel):-2,hlSet=S.phase=='pick2'&&S.turn==ME?S.pend.g:[];
  const by={};for(const c of S.floor)(by[mo(c)]=by[mo(c)]||[]).push(c);
@@ -665,13 +659,13 @@ function newRound(){
 function after(p){S.lastP=p;sel=null;S.hideRes=0;go()}
 const rec=a=>{if(S.turn!=ME)return;const T=JSON.parse(JSON.stringify(S)),nm=myName();setTimeout(()=>{try{MIMIC.record('matgo',nm,{human:a,lv:levelActs(T)})}catch(e){}},30)}; // 人の1手を各段の手と比べて残す。上級・達人の読みは重いので、手を打った画面を先に出してから計算する
 function doAct(a){const p=S.turn;mark();rec(a);step(S,a,null);after(p)} // 2枚から選ぶときは pick2 で止まり、CPU は cpu() で選ぶ
-function go(){run=1;clearTimeout(timer);push();render();sched()}
+function go(){const dO=$('#dlb').open;if(!run||dO)console.info('[dlb]','go',Math.round(performance.now()),'run',run,'open',dO);if(dO)console.warn('[dlb] 対局を進めたのに入口の板が開いたまま',Math.round(performance.now()));run=1;clearTimeout(timer);push();render();sched()}
 function sched(){
  clearTimeout(timer);
  if(S.phase=='over'||S.turn<0)return;
  if(!human(S.turn)&&drv())timer=setTimeout(cpu,Math.max(0,animUntil-Date.now())+(S.phase=='go'?900:S.phase=='gk'?2000:S.phase=='chong'?2500:400)); // 前の手の動きを見終わってから（手本は1手約1.25秒で次へ）
 }
-function cpu(){if(!S)return;
+function cpu(){if(!S)return;if($('#dlb').open)console.warn('[dlb] 入口の板が開いたまま CPU が打つ',Math.round(performance.now()),S.phase); // 計測：縦で板が閉じないまま裏で進んだ（見直し役 2/2）。原因が分かったら消す
  const p=S.turn;if(p<0||human(p)||S.phase=='over')return;
  if(S.phase=='chong'){chong(S,true);return after(p)}
  if(S.phase=='gk'){gkPick(S,aiGk(S));return after(p)}
@@ -778,6 +772,7 @@ function lobby(){
  if(stopLob)stopLob();
  stopLob=NET.lobby('matgo',(v,err)=>drawTables(err?null:v,err));
 }
+new MutationObserver(()=>console.info('[dlb]',$('#dlb').open?'開く':'閉じる',Math.round(performance.now()))).observe($('#dlb'),{attributes:true,attributeFilter:['open']});
 $('#dlb').addEventListener('close',()=>{if(stopLob){stopLob();stopLob=null}});
 $('#dlb').addEventListener('cancel',e=>{if(run||ON){saveName();setTimeout(render)}else e.preventDefault()});
 let jn=0,jt=null; // 座りに行った回数と、いま座りに行っている卓。待っている間に別の卓・1人対局を選んだら、遅れて座れた席は捨てる

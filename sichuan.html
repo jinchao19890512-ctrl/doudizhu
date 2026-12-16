@@ -16,7 +16,8 @@
 <style>
 /* 卓・河・手牌・結果の板は mahjong.css（日本麻雀と同じ見た目）。ここには四川だけの物 */
 /* 欠く色：席の札の四角に色の字（萬＝赤・筒＝青・索＝緑）。手の中の欠く色の牌には赤い線 */
-.sl b.q0{background:#c8321a}.sl b.q1{background:#1f6fc0}.sl b.q2{background:#2a8a45}
+.cor .hd{position:relative}.cor .av>b{position:absolute;left:-7px;top:-7px;display:grid;place-items:center;width:20px;height:20px;border-radius:4px;color:#fff;font-size:12px;font-weight:800;box-shadow:0 0 0 1.5px #fff}.cor .av>b.q0{background:#c8321a}.cor .av>b.q1{background:#1f6fc0}.cor .av>b.q2{background:#2a8a45}.cor .av>i.wn{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:800;line-height:1.4;background:#fff;color:#c8321a;border-radius:6px;padding:0 3px;white-space:nowrap} #c1 .av>b,#c2 .av>b{left:auto;right:-7px}/* 欠く色は顔の上の角、ロン・ツモは顔の下（アガった人は枚数を出さないので空いている）（名前が顔の左にある #c1・#c2 は左右を入れ替え、名前に掛けない）（欢乐麻将も顔の横に出す。名前の幅を取らない） */
+.cor .fpt{position:absolute;left:calc(var(--t)*.75);top:-1.4em;font-weight:900;font-size:18px;text-decoration:none;white-space:nowrap;text-shadow:0 1px 3px #000a;animation:fpt 2.6s forwards;pointer-events:none;z-index:3}.cor .fpt.plus{color:#ffb347}.cor .fpt.minus{color:#8ec5ff} #c0 .fpt{top:0;left:calc(100% + 34px)}#c1 .fpt{top:0;left:-40px}.cor:has(.fpt){z-index:4} /* ±点は名札の顔の上に浮かせる（自分は上に「胡」の箱があるので名前の右。河や鳴きの下に隠れないよう前へ） */
 .sl .wn{background:#ffd34d;color:#3a1d00}
 .sl.wo{opacity:.75}
 #hand>.tl.qe::after{content:"";position:absolute;left:12%;right:12%;bottom:5%;height:max(4px,9%);border-radius:3px;background:#e0301a}
@@ -30,6 +31,8 @@
 #tip{position:absolute;left:50%;bottom:calc(var(--ht)*1.4 + 70px);transform:translateX(-50%);z-index:6;max-width:90%;padding:8px 14px;border-radius:12px;background:#000d;color:#fff;font-size:14px;font-weight:700;text-align:center;pointer-events:none}#tip[hidden]{display:none}
 #hand .myml{order:1}#mid .rd,#info .rd{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px} /* 押すと血戦到底の1行の説明 */.ent-rot{display:none!important}
 body.land #res table:not(.tot4) tbody{grid-template-columns:1fr 1fr} /* 四川の明細は「花猪：ハナ → ケン」のように長く、3列（mahjong.css 63d0e3b、日本麻雀の役向け）だと折れて 844 で 421/374 にはみ出した。2列に戻す */
+body.land #res.hub-bd{display:block;padding-top:8px;padding-bottom:6px}#res.hub-bd{gap:2px}#res.hub-bd>table{align-self:stretch;width:100%}#res.hub-bd>.rkr{order:-1;box-sizing:border-box;padding-right:30px!important} /* 右上の ≡ に掛からない */#res.hub-bd td:first-child{text-align:left} /* 縦：成績の1行は板の頭に（下だとボタンの帯に隠れる） */ /* 共通の板（hub-bd、hub-ui 19030a5）は縦に積む flex で、横の明細2列・1行の得点が崩れて 434/366 にはみ出した。横は前の流れに戻す */body.land #res:has(.rkr) h2{text-align:left}body.land #res .rkr{position:absolute;top:4px;right:10px;width:auto!important;flex-basis:auto!important;margin:0!important;justify-content:flex-end!important;font-size:13px!important} /* 横：成績の1行（rank.js）を題の右へ。下に足すと、ボタンの帯に隠れていた（hub-rank） */
+.cor .wd{font-size:12px} /* 「親」11px → 12px（hub-rank） */
 body.land #res td:last-child{white-space:nowrap}body.land #res tr:has(+tr.hh){grid-column:1/-1}body.land #res td{font-size:13px} /* 667×375：点が「4/点」と折れ、アガリの行が半分の幅で2行になっていた */ /* 入口の黄色い帯（横向きの勧め）は出さない（指示役 12-17） */#hand .hb{flex-basis:100%;height:0}
 #res .yk{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;margin:2px 0 6px;--w:20px}#res .yk .gap{width:6px}#res tr.hh td{border-top:0;padding-top:0}#res tr.hh .yk{justify-content:flex-start;--w:16px;margin:0 0 4px} /* 終局の板：アガった人ごとの手牌（見直し役：文字だけで上がった牌が無い） */
 #res td.n{white-space:nowrap}
@@ -76,7 +79,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
   <div id="side"><div id="ms"></div><div id="bs"></div><button id="auxb" class="ent-hint" aria-label="補助（自動和了・鳴きなし・ツモ切り）">💡</button><div id="aux"><button id="auxc" aria-label="補助を畳む">◀</button><button data-x="hu" title="和了れる牌が来たら自動で和了る"><b>和</b><span>自動和了</span></button><button data-x="nc" title="ポン・カンを聞かずに見送る"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg" title="引いた牌をそのまま捨てる"><b>切</b><span>ツモ切り</span></button></div></div>
  </main>
  <section id="me"><div id="hand"></div></section>
- <div id="res" hidden></div>
+ <div id="res" class="hub-bd" hidden></div>
 </div>
 
 <dialog id="dr">
@@ -655,12 +658,12 @@ function render(){if(S&&S.river&&S.river.some(x=>x.length))$('#rot').hidden=true
  for(let q=0;q<4;q++){
   const r=pos(q),fd=fe<2600&&render.fp.d[q];
   $('#l'+r).className='sl'+(S.turn==q&&play?' tn':'')+(S.won[q]?' wo':'');
-  $('#l'+r).innerHTML=`${queB(q)}<em>${nm(q)}</em><span>${S.score[q]}</span>${wonB(q)}${fd?`<u class="fpt ${fd>0?'plus':'minus'}" style="animation-delay:-${fe}ms">${sgn(fd)}</u>`:''}`;
+  $('#l'+r).innerHTML='';const tb=queB(q)+wonB(q),tg=`${fd?`<u class="fpt ${fd>0?'plus':'minus'}" style="animation-delay:-${fe}ms">${sgn(fd)}</u>`:''}`; // 欠く色・ロン/ツモ・±点は名札に（欢乐麻将は各席の顔の横に出す。真ん中の板では誰のか分からない）
   $('#r'+r).innerHTML=rivH(q);$('#r'+r).classList.toggle('many',[0,1,2,3].some(x=>S.river[x].length+((S.tk&&S.tk[x])||[]).length>18)); // 1人でも18枚を超えたら4人とも小さく（左右で大きさが違って見えた）
   const show=!!S.won[q]||S.phase=='over';
   if(r){$('#h'+r).innerHTML=show?S.hands[q].map(x=>tile(x)).join(''):back().repeat(S.hands[q].length);$('#h'+r).classList.toggle('op',show)}
   const el=$('#c'+r);el.className='cor'+(S.turn==q&&play?' on':'');
-  const hd=`<div class="hd"><div class="av c${q}">${nm(q)[0]}${r&&!S.won[q]?`<span class="cnt">${S.hands[q].length}</span>`:''}</div><div class="who"><span class="nm">${nm(q)}</span><span class="sc">${S.dealer==q?'<b class="wd oy">親</b>':''}${S.score[q]}</span></div></div>`,ml=`<div class="ml">${S.melds[q].map(meldH).join('')}${S.won[q]?`<span class="mld hu">${tile(S.won[q].id)}</span>`:''}</div>`; // 名札：四隅に丸い顔＋名前＋点（日本麻雀 13f0c9a と同じ）
+  const hd=`<div class="hd"><div class="av c${q}">${nm(q)[0]}${tb}${r&&!S.won[q]?`<span class="cnt">${S.hands[q].length}</span>`:''}</div><div class="who"><span class="nm">${nm(q)}</span><span class="sc">${S.dealer==q?'<b class="wd oy">親</b>':''}${S.score[q]}</span></div>${tg}</div>`,ml=`<div class="ml">${S.melds[q].map(meldH).join('')}${S.won[q]?`<span class="mld hu">${tile(S.won[q].id)}</span>`:''}</div>`; // 名札：四隅に丸い顔＋名前＋点（日本麻雀 13f0c9a と同じ）
   el.innerHTML=r?(r==1?ml+hd:hd+ml):tingH()+hd;
  }
  {const a=`<div class="rd">血戦到底</div><small>${S.phase=='swap'?'交換：'+DIR[S.dir]+'へ':'アガリ '+S.won.filter(x=>x).length+'人'}</small>`;$('#info').innerHTML=a;$('#mid').innerHTML=a+`<small>残り ${S.wall.length}枚</small>`} // 残り枚数は真ん中だけ（左上と二重だった）
@@ -729,14 +732,14 @@ function drawHand(){
  const cls=x=>(sel.includes(x)?'up ':'')+(q>=0&&su(x>>2)==q?'qe ':'')+(S.phase=='que'&&S.got[ME].includes(x)||S.won[ME]&&x==S.won[ME].id?'gt ':'')+(tp.has(x>>2)?'tp ':'');
  el.innerHTML=(S.melds[ME].length?`<span class="myml">${S.melds[ME].map(meldH).join('')}</span>`:'')+h.map((x,i)=>(i&&i==layout.a?'<i class="hb"></i>':'')+tile(x,cls(x))).join('')+(dr!=null?tile(dr,cls(dr)+'nw'):''); // 鳴きは DOM の先頭・見た目は右端（#hand の最後の子をいつも牌にする）
 }
-const WHY={zy:'呼叫転移（槓上砲でカンの点を渡す）',ron:'ロン',ts:'ツモ',qg:'搶槓',ak:'暗カン',jk:'加カン',mk:'明カン',hz:'花猪',dj:'大叫（テンパイ確認）',tz:'退税（カンの点を返す）'};
+const WHY={zy:'呼叫転移（槓上砲でカンの点を渡す）',ron:'ロン',ts:'ツモ',qg:'搶槓',ak:'暗カン',jk:'加カン',mk:'明カン',hz:'花猪',dj:'大叫',tz:'退税（カンの点を返す）'};
 function drawRes(){
  const el=$('#res');
  if(S.phase=='over'&&S.d)window.RANK&&RANK.done('sichuan',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:S.d[ME]>0,p:S.d[ME],id:S.id,place:1+S.d.filter(v=>v>S.d[ME]).length},S);else if(S.phase!='over') window.RANK&&RANK.live('sichuan',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。勝ち＝その局で点がプラス
  const hu=S.hus[seenHu];
  if(hu&&hu.p!=ME){el.hidden=true;if(!drawRes.t)drawRes.t=setTimeout(()=>{drawRes.t=0;if(S&&S.hus[seenHu]===hu){seenHu++;if(!ON)save();render();sched()}},1800);return} // ほかの人のアガリは板を出さない（欢乐麻将と同じく、胡の声と±点だけ出して局は続く）
  if(hu){
-  el.hidden=false;const key=S.id+'h'+seenHu;if(el.dataset.k==key)return;el.dataset.k=key;
+  el.hidden=false;$('#tip').hidden=true;const key=S.id+'h'+seenHu;if(el.dataset.k==key)return;el.dataset.k=key;
   const p=hu.p,mine=p==ME,ms=S.melds[p];
   const my=hu.pay.reduce((a,[w,f,t,x])=>a+(t==ME?x:f==ME?-x:0),0);
   const myd=d=>`<p class="myd">あなた <b class="${d>0?'plus':d<0?'minus':''}">${sgn(d)}点</b></p>`;
@@ -751,7 +754,7 @@ function drawRes(){
   return;
  }
  if(S.phase!='over'||hideRes){el.hidden=true;return}
- el.hidden=false;const key=S.id+'end';if(el.dataset.k==key)return;el.dataset.k=key;
+ el.hidden=false;$('#tip').hidden=true;const key=S.id+'end';if(el.dataset.k==key)return;el.dataset.k=key;
  const kx=[];for(const[w,f,t,a]of S.log)if(['ak','jk','mk'].includes(w)){const g=kx.find(g=>g.w==w&&g.t==t&&g.a==a&&!g.fr.includes(f));g?g.fr.push(f):kx.push({w,t,a,fr:[f]})} // カンの点：誰から誰へ
  const ex=S.log.filter(x=>['zy','hz','dj','tz'].includes(x[0]));
  const dr=!S.wall.length&&S.nwon<3;
@@ -784,7 +787,7 @@ function auxPick(){
 }
 function aux(){clearTimeout(aux.t);if(auxPick())aux.t=setTimeout(()=>{const f=auxPick();if(f&&f()){sel=[];go()}},500)}
 function drawAux(){$('#auxb').classList.toggle('on',!!(AUX.hu||AUX.nc||AUX.tg));for(const b of document.querySelectorAll('#aux button'))b.classList.toggle('on',!!AUX[b.dataset.x])}
-document.addEventListener('click',e=>{if(e.target.closest('#mid .rd,#info .rd'))return HUB.why('誰かが上がっても、3人上がるまで続けます',3500);if(e.target.closest('#auxb'))return $('#aux').classList.toggle('op');if(e.target.closest('#auxc')){const f=$('#aux').classList.toggle('fold');$('#auxc').textContent=f?'▶':'◀';return}if(!e.target.closest('#aux'))$('#aux').classList.remove('op');const b=e.target.closest('#aux button[data-x]');if(!b)return;AUX[b.dataset.x]=!AUX[b.dataset.x];try{localStorage.setItem('sc-aux',JSON.stringify(AUX))}catch(_){}drawAux();if(S)aux()});
+document.addEventListener('click',e=>{{const td=e.target.closest('#res td');const m=td&&td.textContent.match(/^(花猪|大叫)/);if(m)return HUB.why(m[1]=='花猪'?'花猪：欠く色の牌が手に残った人が、ほかの人へ16点ずつ払う':'大叫：ノーテンの人が、テンパイの人へその人の一番高い点を払う',4000)} /* 結果の板の語を押すと1行の説明（見直し役） */if(e.target.closest('#mid .rd,#info .rd'))return HUB.why('誰かが上がっても、3人上がるまで続けます',3500);if(e.target.closest('#auxb'))return $('#aux').classList.toggle('op');if(e.target.closest('#auxc')){const f=$('#aux').classList.toggle('fold');$('#auxc').textContent=f?'▶':'◀';return}if(!e.target.closest('#aux'))$('#aux').classList.remove('op');const b=e.target.closest('#aux button[data-x]');if(!b)return;AUX[b.dataset.x]=!AUX[b.dataset.x];try{localStorage.setItem('sc-aux',JSON.stringify(AUX))}catch(_){}drawAux();if(S)aux()});
 function sched(){
  clearTimeout(timer);aux();drawAux();
  if(S.phase=='over')return;
@@ -867,7 +870,7 @@ function whyNot(){
  return`${nm(S.turn)}の番です（考え中）`;
 }
 let tipT=0;
-function tip(t){const e=$('#tip');e.textContent=t;e.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>e.hidden=true,1600)}
+function tip(t){const e=$('#tip');if(!$('#res').hidden)return e.hidden=true; /* 結果の板の間は出さない（板の「次の局」に重なり、裏で局が進んで見えた：見直し役） */e.textContent=t;e.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>e.hidden=true,1600)}
 document.addEventListener('change',e=>{
  const el=e.target;if(!el.matches('#lvr select'))return;
  const v=/^[0-3]$/.test(el.value)?+el.value:el.value;S.lvs[+el.dataset.p]=v;

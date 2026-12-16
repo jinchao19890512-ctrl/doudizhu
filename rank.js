@@ -94,12 +94,12 @@ function resLine(k){
  // 結果の板が出ていればそこ、出ていなければ案内 #ms（BJ・見せ合わずに終わったポーカーのハンド）
  last={g,m,h:''};const me=last,lab=m=='o'?'オンライン':LVS[m[1]-1];
  const put=()=>{const box=R&&!R.hidden?R:M;if(last!=me||!me.h||!box)return;const ex=document.querySelector('.rkr');if(ex){if(box.contains(ex))return;ex.remove()} /* 置き場が変わったら移す */const d=document.createElement('div');d.className='rkr';
-  d.style.cssText='display:flex;flex-basis:100%;width:100%;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;font-size:14px;font-weight:700';
+  d.style.cssText='display:flex;flex:none;width:100%;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;font-size:14px;font-weight:700';
   d.innerHTML=me.h+'<button type="button" style="border:1px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:4px 14px;font-size:13px;font-weight:700;min-height:44px;width:auto;margin:0;box-shadow:none">ランキングを見る</button>';
   d.querySelector('button').onclick=e=>{e.stopPropagation();show(g,m=='o'?'o':'s',m=='o'?0:+m[1])};
   const b=box.querySelector('.btns');b?box.insertBefore(d,b):(box.id=='ms'&&box.querySelector('p')||box).appendChild(d)}; // #ms は横並びなので文の段落の中へ
  const fill=c=>{const q=ld(Q,{})[k]||{n:0,w:0},n=(c.n||0)+q.n,w=(c.w||0)+q.w,sm=(c.s||0)+(q.s||0);if(lastP(k)){me.h=`<span>${lab}：${n.toLocaleString()}戦 平均${n?(sm/n).toFixed(2):'-'}位・1位 ${n?Math.round(100*w/n):0}%</span>`;put();return} // 送る前の分も足す
-  const pp=(c.p||0)+(q.p||0);me.h=MON[g]?`<span>${lab}：${n.toLocaleString()}${g=='poker'?'ハンド':'局'} 1${g=='poker'?'ハンド':'局'}あたり ${n?sg1(pp/n):'-'}・勝率 ${n?Math.round(100*w/n):0}%</span>`:`<span>${lab}：${n.toLocaleString()}戦 ${w.toLocaleString()}勝（${n?Math.round(100*w/n):0}%）</span>`;put()};
+  const pp=(c.p||0)+(q.p||0);me.h=MON[g]?`<span>${lab}：${n.toLocaleString()}${/^(poker|blackjack)$/.test(g)?'ハンド':'局'} 1${/^(poker|blackjack)$/.test(g)?'ハンド':'局'}あたり ${n?sg1(pp/n):'-'}・勝率 ${n?Math.round(100*w/n):0}%</span>`:`<span>${lab}：${n.toLocaleString()}戦 ${w.toLocaleString()}勝（${n?Math.round(100*w/n):0}%）</span>`;put()};
  let f1=0;const f=c=>{if(!f1){f1=1;fill(c)}};setTimeout(()=>f({}),1500); // 電波が無いと読み込みが返らないので、1.5秒で手元の分だけ出す（後から届けば出し直さない）
  db().then(({D})=>D.ref(base(k)).once('value')).then(s=>f(s.val()||{}),()=>f({}));
  if(!obs){obs=new MutationObserver(()=>last&&last.put&&last.put());for(const b of [R,M])if(b)obs.observe(b,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})}
@@ -154,7 +154,7 @@ function list(game,m,cb){
 }
 // 直近の勝ち負けを丸で（定番アプリの「最近の対戦」）。サーバーには1局ごとの記録が無いので、この端末で遊んだ分だけ
 const recent=k=>{const h=ld(HS,{})[k]||'';if(!h)return'';if(lastP(k)){const d=[...h].filter(c=>c>='1'&&c<='9').map(Number);if(!d.length)return'';const P=lastP(k),W=Math.max(d.length-1,1)*12,y=v=>(v-1)*12+6,x=i=>d.length>1?i*12:W/2; // 雀魂の「対戦記録」：1位〜ラスの段に点を打った折れ線（左が古い）
- return`<div class="rec"><span>対戦記録（直近${d.length}戦の順位。左が古い）</span><div class="rg"><span>${Array.from({length:P},(_,i)=>`<i>${i+1}位</i>`).join('')}</span><svg viewBox="-6 0 ${W+12} ${P*12}" preserveAspectRatio="none" aria-hidden="true">${Array.from({length:P},(_,i)=>`<line x1="-6" x2="${W+6}" y1="${y(i+1)}" y2="${y(i+1)}" stroke="#d3dde6" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}<polyline points="${d.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="#d9822b" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div></div>`}const w=[...h].filter(c=>c=='W').length;return`<div class="rec"><span>直近${h.length}${cur.g=='poker'?'ハンド':'局'} ${w}勝（${Math.round(100*w/h.length)}%）</span><span>${[...h].map(c=>`<i class="${c=='W'?'w':''}"></i>`).join('')}</span></div>`};
+ return`<div class="rec"><span>対戦記録（直近${d.length}戦の順位。左が古い）</span><div class="rg"><span>${Array.from({length:P},(_,i)=>`<i>${i+1}位</i>`).join('')}</span><svg viewBox="-6 0 ${W+12} ${P*12}" preserveAspectRatio="none" aria-hidden="true">${Array.from({length:P},(_,i)=>`<line x1="-6" x2="${W+6}" y1="${y(i+1)}" y2="${y(i+1)}" stroke="#d3dde6" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}<polyline points="${d.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="#d9822b" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div></div>`}const w=[...h].filter(c=>c=='W').length;return`<div class="rec"><span>直近${h.length}${/^(poker|blackjack)$/.test(cur.g)?'ハンド':'局'} ${w}勝（${Math.round(100*w/h.length)}%）</span><span>${[...h].map(c=>`<i class="${c=='W'?'w':''}"></i>`).join('')}</span></div>`};
 const taken=nm=>ld(TK,[]).includes((nm||'').trim());
 // ランキングの画面。勝率の順位は MIN 戦以上の人だけ（少ない戦数の勝率は当てにならないため）。名前は人が入れたものなのでエスケープする
 const MINg=g=>g=='poker'?100:30,GN={ddz:'闘地主',daifugo:'大富豪',poker:'ポーカー',blackjack:'ブラックジャック',hanafuda:'花札',matgo:'マッコ',riichi:'日本麻雀',riichi3:'三麻',sichuan:'四川麻雀'};
@@ -214,7 +214,7 @@ function show(game,m,lv){
   dlg.addEventListener('close',()=>{stopL();stopL=()=>{}});
   try{matchMedia('(max-height:500px)').addEventListener('change',()=>{if(dlg.open)show()})}catch(e){} // 縦横を変えたら自分のカードの置き場を変える
  }
- const MIN=MINg(cur.g),MO=!!MON[cur.g],U=cur.g=='poker'?'ハンド':'局';
+ const MIN=MINg(cur.g),MO=!!MON[cur.g],U=/^(poker|blackjack)$/.test(cur.g)?'ハンド':'局';
  const tab=(k,v,lab)=>`<button type="button" class="${cur[k]==v?'sel':''}" data-${k}="${v}">${lab}</button>`;
  const tm=(m,lv,lab)=>`<button type="button" class="${cur.m==m&&(m=='o'||cur.lv==lv)?'sel':''}" data-m="${m}" data-lv="${lv}">${lab}</button>`;
  dlg.innerHTML=`<div class="rkh"><div class="rkt"><h2>${fold?GN[cur.g]+'の<wbr>':''}ランキング</h2>${fold?'<button type="button" class="rka" data-all="1">ほかのゲーム</button>':''}</div>
