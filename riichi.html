@@ -70,9 +70,9 @@ body.land #b0{top:calc(var(--t)*7.9)}body.land #b2{top:calc(var(--t)*4.9)}body.l
 #c2 .ml,#c1 .ml{justify-content:flex-end}
 .mld{display:flex;align-items:flex-end}
 .cor .bub{font-size:15px;padding:3px 12px;position:absolute;z-index:3}
-#c0 .wt{display:flex;flex-wrap:wrap;gap:1px;align-items:center;font-size:11px;background:#0008;border-radius:8px;padding:2px 5px;--w:calc(var(--t)*.6);width:max-content;max-width:100%}
+#c0 .wt{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:11px;line-height:1.15;background:#fff8e6;color:#5a3a10;border-radius:10px;padding:3px 8px;--w:calc(var(--t)*.6);width:max-content;max-width:100%}.wt>b{font-size:14px;color:#c33}.wt>span{display:flex;gap:3px;align-items:center}.wt small{font-size:10px} /* 四川の #ting と同じ形 */
 #c0 .wt b{margin-right:3px}
-#c0 .wt .fr{color:#ff9a7a;margin-left:3px}
+#c0 .wt .fr{color:#c33;font-weight:700}
 .lr{display:flex;align-items:center;gap:6px;margin:6px 0}.lr>b{width:3.2em;flex:none}.lr .lvs{flex-direction:row;flex:1;gap:4px}.lr .lvs button{flex:1 0 auto;align-items:center;justify-content:center;text-align:center;padding:8px 6px;min-width:52px} /* 入らない分は次の行へ折り返す（人まね CPU が何人いても重ならない） */.lr .lvs button b{font-size:14px;white-space:nowrap;width:auto;margin:0} /* 375幅：段の文字がボタンからはみ出さない */.lr .lvs button.sel b::after{content:none}
 /* 案内とボタン */
 #side{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
@@ -909,7 +909,7 @@ function render(){
    let wt=''; // 立直を選ぶ間は、案内の待ち牌の板に任せる（二重に出さない）
    if(live&&!rmode){const h=S.hands[ME].slice();if(S.turn==ME&&S.phase=='turn'&&sel!=null&&h.includes(sel))h.splice(h.indexOf(sel),1);
     if(h.length%3==1){const ws=waits(cnt34(h),S.melds[ME]);if(ws.length){const V=vis(S,ME),f=furiten(S,ME,ws);
-     wt=`<div class="wt"><b>${sel!=null&&S.turn==ME?'切ると待ち':'待ち'}</b>${ws.map(k=>tile(k*4+1)).join('')}<span>&nbsp;残り${ws.reduce((a,k)=>a+Math.max(0,4-V[k]+(sel!=null&&kd(sel)==k?1:0)),0)}</span>${f?'<span class="fr">フリテン</span>':''}</div>`}}}
+     wt=`<div class="wt"><b>${sel!=null&&S.turn==ME?'切ると待ち':'待ち'}</b>${ws.map(k=>`<span>${tile(k*4+1)}<small>${hanOf(h,k)}<br>${Math.max(0,4-V[k]+(sel!=null&&kd(sel)==k?1:0))}枚</small></span>`).join('')}${f?'<span class="fr">フリテン</span>':''}</div>`}}}
    el.innerHTML=sh+wt+hd;
   }else el.innerHTML=sh+(r==1?ml+hd:hd+ml);
  }
@@ -950,6 +950,8 @@ function drawHand(){
 }
 // 雀魂：立直で切る牌を選ぶと、待ち牌と残り枚数（自分から見えない数）の板を出す（実況 25:05）
 const waitBoard=h=>{const v=vis(S,ME);return `<span class="wtb">${waits(cnt34(h),S.melds[ME]).map(k=>`<i class="wi">${tile(k*4+1)}<em>${Math.max(0,4-v[k])}枚</em></i>`).join('')}</span>`};
+// 待ち牌ごとの翻（四川の drawTing と同じ形）：ロンの翻、ロンに役が無くツモなら付くときは「ツモ○翻」、どちらも無ければ「役なし」
+function hanOf(h,k){const id=k*4+1,c=t=>score(Object.assign(ctx(S,ME,id,t,0),{hand:h.concat([id]),haitei:0,houtei:0,rinshan:0,tenhou:0,chiihou:0})),r=c(false);if(r)return r.ym?'役満':r.han+'翻';const t=c(true);return t?'ツモ'+(t.ym?'役満':t.han+'翻'):'役なし'}
 function drawMsg(){
  let m='',s='',b='';
  const my=S.turn==ME&&S.phase=='turn';
