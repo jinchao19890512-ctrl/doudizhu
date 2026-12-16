@@ -40,7 +40,7 @@ footer{text-align:center;font-size:11px;color:var(--mut);opacity:.7;padding:0 16
 @media(max-width:759px){#gs{grid-template-columns:1fr;gap:8px}.g{flex-direction:row;align-items:center;position:relative;border-radius:16px}
  .th{position:static;flex:none;width:72px;margin:5px;border-radius:10px;overflow:hidden}.th img{position:static;display:block}
  .th .live{top:6px;right:8px;font-size:11px;padding:2px 8px}.g div.tx{padding:8px 8px 8px 4px}
- .g div.tx{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:8px}.g span.p{order:1}.g span.d{order:2;flex-basis:100%;display:block} /* 説明は切らずに全部出す（375幅で「…」になっていた。見直し役 C3） */
+ .g div.tx{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:8px}.g span.p{order:1}.g span.d{order:2;flex-basis:100%;display:block} /* 説明は短い1行（長くて2行）にして切らない。375×667 で8つが1画面（見直し役 C3・指示役 12-16 夜） */
  /* 2行（名前と人数／説明）に詰め、「今 遊んでいる人」の札は行の右下。最近遊んだの帯があっても 375×667 で8つが1画面 */
  .th{width:58px;margin:4px}.g div.tx{padding:6px 8px 6px 2px;row-gap:2px}.g b{font-size:17px}.g span.d{font-size:12px;padding-right:118px}
  .th .live{top:auto;bottom:6px;right:8px;font-size:11px;padding:2px 8px}#gs{gap:6px}.g div.tx{padding-bottom:22px}}
@@ -70,13 +70,13 @@ header{display:flex;align-items:center;gap:8px;text-align:left}header h1{flex:1;
 {
 // ゲームの一覧。ready:1 は公開済み（無いものはトップで「準備中」と出し押せない）。id は net.js の GAMES と、各ページの on/<id> と同じ
 const G=[
- {id:'ddz',ready:1,url:'ddz.html',nm:'闘地主',d:'地主1人と農民2人に分かれて、先に手札を出し切った側が勝ち',p:'3人'},
- {id:'daifugo',ready:1,url:'daifugo.html',nm:'大富豪',d:'強い札を出し合い、早く上がった人から大富豪に。革命で強さが逆転',p:'4人'},
- {id:'poker',ready:1,url:'poker.html',nm:'テキサスポーカー',d:'手札2枚と場の5枚で役を作り、チップを賭けて読み合う',p:'2〜6人'},
- {id:'hanafuda',ready:1,url:'hanafuda.html',nm:'花札（こいこい）',d:'同じ月の札を取って役を作る。「こいこい」で続けるか勝負するか',p:'2人'},
- {id:'matgo',ready:1,url:'matgo.html',nm:'韓国花札（マッコ）',d:'韓国の2人用ゴーストップ。点を取ったら「ゴー」で続けるか「ストップ」で上がるか',p:'2人'},
- {id:'riichi',ready:1,url:'riichi.html',nm:'日本麻雀',d:'リーチ・ドラあり。4人打ちと3人打ち（三麻）。役を作ってアガリを目指す',p:'3〜4人'},
- {id:'sichuan',ready:1,url:'sichuan.html',nm:'四川麻雀',d:'萬・筒・索の3種だけ。1種を捨てて、誰かがアガっても最後まで続く血戦',p:'4人'},
+ {id:'ddz',ready:1,url:'ddz.html',nm:'闘地主',d:'地主1人と農民2人。先に出し切った側の勝ち',p:'3人'},
+ {id:'daifugo',ready:1,url:'daifugo.html',nm:'大富豪',d:'早く上がった人から大富豪。革命で強さが逆転',p:'4人'},
+ {id:'poker',ready:1,url:'poker.html',nm:'テキサスポーカー',d:'手札2枚と場の5枚で役を作り、チップを賭ける',p:'2〜6人'},
+ {id:'hanafuda',ready:1,url:'hanafuda.html',nm:'花札（こいこい）',d:'同じ月の札を取って役を作る。続けるか勝負か',p:'2人'},
+ {id:'matgo',ready:1,url:'matgo.html',nm:'韓国花札（マッコ）',d:'韓国の花札。点を取ったら「ゴー」か「ストップ」',p:'2人'},
+ {id:'riichi',ready:1,url:'riichi.html',nm:'日本麻雀',d:'リーチ・ドラあり。4人打ちと3人打ち（三麻）',p:'3〜4人'},
+ {id:'sichuan',ready:1,url:'sichuan.html',nm:'四川麻雀',d:'萬・筒・索の3種だけ。誰かがアガっても続く血戦',p:'4人'},
  {id:'blackjack',ready:1,url:'blackjack.html',nm:'ブラックジャック',d:'21に近い方が勝ち。ディーラーと勝負',p:'1〜5人'}];
 try{const k=localStorage.getItem('ddz-skin');if(k=='cute'||k=='cool')document.body.classList.add('sk-'+k)}catch(e){}
 document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--bg').trim();
