@@ -54,7 +54,9 @@
 .cd.up.nw{box-shadow:0 0 0 3px var(--acc),0 8px 14px #0006}
 #lbcr[hidden]{display:none}
 body #top button.sm,body #res button.ent-top{min-height:44px}
-#bs button.dim{opacity:.4;box-shadow:none} /* 押せる物は44px以上（lobby.js の40pxより後に効かせる） */
+#bs button.dim{opacity:.4;box-shadow:none}
+/* 指が触れている札は、離す前に少し浮かせて見せる（隣を押したら離す前に気づける） */
+#hand .cd.hv:not(.up){transform:translateY(calc(var(--w)*-.12));filter:brightness(.85)} /* 押せる物は44px以上（lobby.js の40pxより後に効かせる） */
 .lvrow{display:flex;align-items:center;gap:8px;margin:6px 0}.lvrow>b{flex:none;width:4.5em}
 .lvrow .seg{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
 .seg button{min-width:0;min-height:44px;padding:0 4px;border-radius:12px;background:#eef3f8;color:#14212c;box-shadow:none;border:2px solid transparent}
@@ -522,10 +524,10 @@ function drawAct(){
  const a=$('#bs');
  if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="bn">${S.res&&S.res.set?'次のセット':'次のゲーム'}</button>`:'';return}
  // 相手の番もボタンは同じ場所に薄く残し、押したら理由を出す（消すと、押しても何も起きないように見える）
- if(S.turn!=ME){a.innerHTML=S.phase=='play'&&!gone(S,ME)?['パス','ヒント','出す'].map(t=>`<button class="dim" data-why="1">${t}</button>`).join(''):'';return}
+ if(S.turn!=ME){a.innerHTML=S.phase=='play'&&!gone(S,ME)?['パス','キャンセル','ヒント','出す'].map(t=>t=='キャンセル'?`<button id="bc" ${S.sel.length?'':'disabled'}>${t}</button>`:`<button class="dim" data-why="1">${t}</button>`).join(''):'';return}
  if(S.phase=='xchg'){const k=nBack(S,ME);a.innerHTML=`<button class="go" id="bx" ${S.sel.length==k?'':'disabled'}>${k}枚を返す</button>`;return}
  const can=!S.last||gen(S.hands[ME],S.last.k,S.rev).length;
- a.innerHTML=`<button id="bp" ${S.last?'':'disabled'} class="${can?'':'go'}">パス</button><button id="bh" class="bl" ${can?'':'disabled'}>ヒント</button><button class="go" id="bo" ${can?'':'disabled'}>出す</button>`;
+ a.innerHTML=`<button id="bp" ${S.last?'':'disabled'} class="${can?'':'go'}">パス</button><button id="bc" ${S.sel.length?'':'disabled'}>キャンセル</button><button id="bh" class="bl" ${can?'':'disabled'}>ヒント</button><button class="go" id="bo" ${can?'':'disabled'}>出す</button>`;
 }
 function drawHand(){
  const el=$('#hand'),h=S.hands[ME],W=el.clientWidth||320,land=innerWidth>innerHeight;
@@ -667,6 +669,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rn'||b.id=='bn')return next();
+ if(b.id=='bc'){S.sel=[];hintI=-1;if(/の番です。自分/.test(S.msg))S.msg='';return render()} // 選んだ札を全部外す（定番の大富豪マスターと同じ。相手の番でも）
  if(b.dataset.why){S.msg=why();return render()} // 相手の番に押したら理由を出す
  if(S.turn!=ME)return;
  if(b.id=='bx'){if(S.phase=='xchg'&&S.sel.length==nBack(S,ME))backStep(ME,S.sel.slice());return}
