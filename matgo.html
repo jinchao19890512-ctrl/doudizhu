@@ -643,7 +643,7 @@ function drawHand(){
  for(let i=0;i<rows;i++)html+=`<div class="row">${h.slice(i*per,(i+1)*per).map((id,j)=>card(id,(sel==id?'up ':'')+(S.turn==ME&&S.phase=='play'&&S.floor.some(x=>mo(x)==mo(id))?'mt ':'')+(AK.has(id)?'ak':'')).replace('class="cd',`style="margin-left:${j?step-cw:0}px" class="cd`)).join('')}</div>`;
  el.innerHTML=html;
 }
-function drawRes(){
+function drawRes(){if(!S)return; // オンラインへ移る間（S=null）に、待ちのタイマーから呼ばれても何もしない
  const el=$('#res'),R=S.res;
  if(R)window.RANK&&RANK.done('matgo',myName(),{on:!!ON&&seats.some((x,i)=>x&&i!=ME),win:R.w==ME,p:R.w<0?0:R.w==ME?R.pay:-R.pay,id:R.k,nc:R.w<0},S);else window.RANK&&RANK.live('matgo',myName(),!!ON&&seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）
  if(!R||S.hideRes||fcWait()){el.hidden=true;return}
@@ -682,7 +682,7 @@ function sched(){
  if(S.phase=='over'||S.turn<0)return;
  if(!human(S.turn)&&drv())timer=setTimeout(cpu,Math.max(0,animUntil-Date.now())+(S.phase=='go'?900:S.phase=='gk'?2000:S.phase=='chong'?2500:400)); // 前の手の動きを見終わってから（手本は1手約1.25秒で次へ）
 }
-function cpu(){
+function cpu(){if(!S)return;
  const p=S.turn;if(p<0||human(p)||S.phase=='over')return;
  if(S.phase=='chong'){chong(S,true);return after(p)}
  if(S.phase=='gk'){gkPick(S,aiGk(S));return after(p)}
@@ -808,7 +808,7 @@ async function join(t){
  jt=null;
  if(T.me==null){HUB.why('満席です');return lobby()}
  $('#dlb').close();
- ON=T;ME=T.me;S=null;sel=null;
+ ON=T;ME=T.me;clearTimeout(timer);clearTimeout(drawRes.t);S=null;sel=null;
  if(pendD)recv(...pendD);
 }
 NET.here('matgo');
