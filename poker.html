@@ -712,7 +712,7 @@ const rzLabel=()=>{const b=$('#br');if(b&&!b.classList.contains('off'))b.innerHT
 const tip=t=>S&&S.hand<=3?`<small class="tp">${t}</small>`:'';
 function drawRes(){
  const el=$('#res'),R=S.res;
- if(R)window.RANK&&RANK.done('poker',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.net[ME]>0,p:R.net[ME],id:R.k},S);else window.RANK&&RANK.live('poker',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。降りて終わったハンドも数える
+ if(R)window.RANK&&RANK.done('poker',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.net[ME]>0,p:R.net[ME],id:R.k},S);else window.RANK&&RANK.live('poker',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S,S.put&&S.put[ME]||0); // 人の成績（rank.js）。降りて終わったハンドも数える
  el.hidden=true; // 要望⑱（指示役の決め）：手本 PokerStars どおり、勝負の後に結果の板は出さない。見せ札・伏せた・案内の欄の役の1行・チップが勝った人へ動く、で見せ、約3.5秒で次のハンド
 }
 // 自分が状態を変えたら go()：保存（卓なら送る）→ 描く → 次の手番を予約
