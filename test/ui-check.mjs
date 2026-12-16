@@ -78,7 +78,7 @@ for (const g of (GAMES.length ? GAMES : ALL)) for (const [w, h] of SIZES) {
   }
   await T.ev(`document.querySelectorAll('dialog[open]').forEach(d=>d.close());1`);
 }
-// 結果の板（#res。BJ には無い）：375×667 で1局を自動で進めて出し、そのまま5つの大きさで測る。続けて「場を見る」→「結果に戻る」も測る
+// 結果の板（#res。BJ は毎ハンドの結果の板を出さない作り＝指示役の決め）：375×667 で1局を自動で進めて出し、そのまま5つの大きさで測る。続けて「場を見る」→「結果に戻る」も測る
 const AUTO = fs.readFileSync(new URL('./auto-play.js', import.meta.url), 'utf8');
 for (const g of (GAMES.length ? GAMES : ALL).filter(g => g != 'blackjack')) {
   await T.call('Emulation.setDeviceMetricsOverride', { width: 375, height: 667, deviceScaleFactor: 1, mobile: true });
