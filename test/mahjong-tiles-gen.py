@@ -2,16 +2,19 @@
 # 使い方: python gen.py <出力フォルダ>
 import sys, os, math
 OUT = sys.argv[1]; os.makedirs(OUT, exist_ok=True)
-NAVY, RED, GRN, BLU = '#16264a', '#d22a34', '#14834a', '#1f5fb4'
+NAVY, RED, GRN, BLU = '#132a5e', '#e0343c', '#109257', '#2264d0'
 SERIF = "'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','YuGothic','Noto Sans CJK JP','Noto Sans JP',Meiryo,sans-serif"
-def svg(body): return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">{body}</svg>\n'
+# 絵は表の面（下の厚みを除いた所）に収める
+def svg(body, raw=False):
+    if not raw: body = f'<g transform="translate(15,4) scale(.9)">{body}</g>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" width="300" height="400">{body}</svg>\n'
 def txt(s, x, y, size, col, w=900, sw=8): return f'<text x="{x}" y="{y}" font-family="{SERIF}" font-size="{size}" font-weight="{w}" fill="{col}" stroke="{col}" stroke-width="{sw}" stroke-linejoin="round" text-anchor="middle" dominant-baseline="central">{s}</text>'
-def save(n, b): open(os.path.join(OUT, n + '.svg'), 'w', encoding='utf-8').write(svg(b))
+def save(n, b, raw=False): open(os.path.join(OUT, n + '.svg'), 'w', encoding='utf-8').write(svg(b, raw))
 
-# 表の地：象牙色、下に厚み（緑の帯は付けない。CSS の影に任せる）
-save('Front', '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f1ece0"/></linearGradient></defs>'
-     '<rect x="0" y="0" width="300" height="400" rx="36" fill="#e2dccd"/><rect x="0" y="0" width="300" height="384" rx="36" fill="url(#g)"/>'
-     '<rect x="6" y="6" width="288" height="372" rx="31" fill="none" stroke="#fff" stroke-width="4" opacity=".8"/>')
+# 表の地：白い面＋下に裏の青（闘地主 .bk と同じ #244a86）の厚み。濃紺の卓の上で牌が立って見える
+save('Front', '<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef1f6"/></linearGradient></defs>'
+     '<rect x="0" y="0" width="300" height="400" rx="34" fill="#244a86"/><rect x="0" y="0" width="300" height="368" rx="34" fill="url(#g)"/>'
+     '<rect x="3" y="3" width="294" height="362" rx="32" fill="none" stroke="#fff" stroke-width="6" opacity=".9"/>', raw=True)
 save('Blank', '')
 
 # 萬子：上に漢数字（紺）、下に萬（赤）
@@ -45,11 +48,11 @@ for n, ps in P.items():
 save('Pin5-Dora', ''.join(pin(x, y, R[5], RED) for x, y, _ in P[5]))
 
 # 索子：竹の棒（丸い角・節）
-def stick(x, y, h, c, w=34):
+def stick(x, y, h, c, w=34, rot=0):
     t = y - h / 2
-    return (f'<rect x="{x-w/2}" y="{t}" width="{w}" height="{h}" rx="{w/2}" fill="{c}"/>'
+    return (f'<g transform="rotate({rot} {x} {y})"><rect x="{x-w/2}" y="{t}" width="{w}" height="{h}" rx="{w/2}" fill="{c}"/>'
             f'<rect x="{x-w/2+6}" y="{y-5}" width="{w-12}" height="10" rx="5" fill="#fff" opacity=".7"/>'
-            f'<rect x="{x-3}" y="{t+10}" width="6" height="{h/2-22}" rx="3" fill="#fff" opacity=".45"/>')
+            f'<rect x="{x-3}" y="{t+10}" width="6" height="{h/2-22}" rx="3" fill="#fff" opacity=".45"/></g>')
 S = {
  2: [(150, 110, GRN), (150, 290, GRN)],
  3: [(150, 110, GRN), (90, 290, GRN), (210, 290, GRN)],
@@ -57,13 +60,14 @@ S = {
  5: [(80, 110, GRN), (220, 110, GRN), (150, 200, RED), (80, 290, GRN), (220, 290, GRN)],
  6: [(70, 110, GRN), (150, 110, GRN), (230, 110, GRN), (70, 290, GRN), (150, 290, GRN), (230, 290, GRN)],
  7: [(150, 72, RED), (70, 200, GRN), (150, 200, GRN), (230, 200, GRN), (70, 328, GRN), (150, 328, GRN), (230, 328, GRN)],
- 8: [(60, 110, GRN), (120, 110, GRN), (180, 110, GRN), (240, 110, GRN), (60, 290, GRN), (120, 290, GRN), (180, 290, GRN), (240, 290, GRN)],
+ # 八索は実物どおり、上の段が山形（∧∧）、下の段が谷形（∨∨）
+ 8: [(58, 110, GRN, 16), (112, 110, GRN, -16), (188, 110, GRN, 16), (242, 110, GRN, -16), (58, 290, GRN, -16), (112, 290, GRN, 16), (188, 290, GRN, -16), (242, 290, GRN, 16)],
  9: [(70, 72, GRN), (150, 72, RED), (230, 72, GRN), (70, 200, GRN), (150, 200, RED), (230, 200, GRN), (70, 328, GRN), (150, 328, RED), (230, 328, GRN)],
 }
 H = {2: 150, 3: 150, 4: 150, 5: 120, 6: 150, 7: 108, 8: 150, 9: 108}
 W = {8: 34}
 for n, ps in S.items():
-    save(f'Sou{n}', ''.join(stick(x, y, H[n], c, W.get(n, 42)) for x, y, c in ps))
+    save(f'Sou{n}', ''.join(stick(p[0], p[1], H[n], p[2], W.get(n, 42), *p[3:]) for p in ps))
 save('Sou5-Dora', ''.join(stick(x, y, H[5], RED, 42) for x, y, _ in S[5]))
 # 一索：鳥（丸い体・尾羽・赤いとさか）。どの牌か一目で分かる大きさ
 bird = (f'<path d="M150 330 C 70 330 60 250 95 215 C 70 170 100 120 150 125 C 205 120 230 170 210 215 C 245 250 230 330 150 330 Z" fill="{GRN}"/>'

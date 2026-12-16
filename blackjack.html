@@ -32,8 +32,8 @@
 .st .pl{display:flex;align-items:center;gap:4px}
 .st .av{width:34px;height:34px;font-size:15px}
 .st .nm{font-size:12px;max-width:70px;overflow:hidden;text-overflow:ellipsis}
-.st .sc{font-size:12px}
-.st .cd{--w:30px}
+.st .sc{font-size:12px}.st .wait{font-size:12px;line-height:1.2}
+.st .cd{--w:34px}
 .st .hr{display:flex;flex-direction:column;align-items:center;gap:1px;padding:1px 3px;border-radius:6px}
 .st .hd .cd+.cd{margin-left:calc(var(--w)*-.6)}
 .st .ln{display:flex;gap:3px}
@@ -93,6 +93,8 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
  #mrow{flex:none}
  #ctl{flex:1;max-width:520px}
  #bs button{min-height:40px}
+ #ms{top:auto;bottom:2px;transform:translateX(-50%);width:min(440px,52%);flex-direction:row;align-items:center;justify-content:center;gap:8px}#ms small{columns:2;column-gap:12px}#ms button.hb{flex:none;margin:0} /* 案内はディーラーの下・自分の欄の上に寄せ、説明は2列（ディーラーの札に重なっていた） */
+ .st .cd{--w:36px}
 }
 </style>
 </head>
@@ -424,7 +426,7 @@ const ttx=(cs,sp,fin)=>{const T=tot(cs);return !sp&&isBJ(cs)?'BJ':!fin&&T.soft&&
 const RW={bj:'ブラックジャック！',win:'勝ち',lose:'負け',push:'引き分け',bust:'バースト',sur:'降りた'};
 const ACT={h:'ヒット',s:'スタンド',d:'ダブル',p:'スプリット',r:'サレンダー'};
 // ほかの席の位置（卓の中の %）。自分（下）から時計回り
-const POS={p:[null,[17,66],[17,30],[83,30],[83,66]],l:[null,[10,58],[27,46],[73,46],[90,58]]};
+const POS={p:[null,[17,66],[17,30],[83,30],[83,66]],l:[null,[10,58],[24,40],[76,40],[90,58]]};
 function hands(p,big){
  const H=S.hands[p],R=S.res;
  return H.map((h,k)=>{
@@ -444,9 +446,9 @@ function render(){
  $('#lvb').textContent='CPU：'+(S.lvs.every(x=>x===S.lvs[0])&&typeof S.lvs[0]=='number'?LV[S.lvs[0]]:'席ごと');
  $('#top h1').textContent=ON?'卓'+ON.t:'ブラックジャック';$('#rst').hidden=!!ON;
  const land=innerWidth>innerHeight&&innerHeight<=560,P=POS[land?'l':'p'],R=S.res,ph=S.phase;
- document.documentElement.style.setProperty('--dw',Math.round(land?Math.min(44,innerHeight*.11):Math.min(54,innerWidth*.13,innerHeight*.065))+'px');
+ document.documentElement.style.setProperty('--dw',Math.round(land?Math.min(52,innerHeight*.13):Math.min(56,innerWidth*.14,innerHeight*.08))+'px');
  const MH=S.hands[ME]||[],cw=MH.reduce((a,h)=>a+1+.5*(h.c.length-1),0); // 札の幅の合計（重ねて半分ずつ見せる）。分けた手が全部1行に収まる大きさにする
- document.documentElement.style.setProperty('--mw',Math.round(Math.min(land?Math.min(52,innerHeight*.13):Math.min(64,innerWidth*.16,innerHeight*.075),cw?(innerWidth*(land?.5:1)-120-12*MH.length)/cw:99))+'px');
+ document.documentElement.style.setProperty('--mw',Math.round(Math.min(land?Math.min(60,innerHeight*.15):Math.min(66,innerWidth*.17,innerHeight*.09),cw?(innerWidth*(land?.5:1)-120-12*MH.length)/cw:99))+'px');
  // ディーラー
  DO=null;if(PPH=='bet'&&ph!='bet'&&S.dl.length){DO={};const ps=ALL.filter(p=>S.act[p]);let n=0;for(let i=0;i<2;i++){for(const p of ps)DO[`${S.hand}-${p}-0-${i}`]=(n++*.15).toFixed(2);DO[`${S.hand}-d-${i}`]=(n++*.15).toFixed(2)}dealT=Date.now()+n*150+350}PPH=ph;
  const dc=S.dl.length?S.dl.map((c,i)=>i==1&&!S.rev?`<i class="bk${DO?' nw':''}"${dly(`${S.hand}-d-1`)}></i>`:cardK(c,`${S.hand}-d-${i}`,i==1?' fl':'')).join(''):'';
@@ -459,7 +461,7 @@ function render(){
   const net=R&&S.act[p]?R.net[p]:0;
   h+=`<div class="st${S.tp==p?' on':''}" style="left:${x}%;top:${y}%">
    <div class="pl"><div class="av c${p}">${nm1(p)}</div><div class="who2"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span><span class="sc">${fmt(S.chips[p])}</span></div></div>
-   ${S.act[p]?(S.hands[p].length?hands(p):S.bet[p]?'':'<span class="wait">賭け額を考えています</span>')+(ph=='over'?'':chips(S.hands[p].reduce((a,x)=>a+x.b,0)||S.bet[p])):'<span class="wait">次のハンドから</span>'}
+   ${S.act[p]?(S.hands[p].length?hands(p):S.bet[p]?'':'<span class="wait">賭け額を<br>考え中</span>')+(ph=='over'?'':chips(S.hands[p].reduce((a,x)=>a+x.b,0)||S.bet[p])):'<span class="wait">次のハンドから</span>'}
    ${net?`<b class="dl ${net>0?'plus':'minus'}">${sgn(net)}</b>`:''}
   </div>`;
  }
@@ -470,7 +472,7 @@ function render(){
  if(me&&ph!='bet'&&ph!='over')window.RANK&&RANK.live('blackjack',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）：配ったら始まった局
  if(ph=='bet'){
   msg=S.rebuy.includes(ME)?'チップを 1,000 に買い直しました':S.shuf&&S.hand>1?'札を混ぜ直しました':'賭けてください';
-  sub=!me?'次のハンドから加わります':S.bet[ME]?'ほかの人を待っています':(S.hand>1&&BET>=MINB?`前回と同じ ${fmt(Math.min(BET,MAXB,S.chips[ME]))} が入っています<br>チップで足す・クリア・2倍で変えられます`:`チップを押すと賭けに足します<br>決まったら「配る」`)+`<br>賭けは ${MINB}〜${MAXB}`;
+  sub=!me?'次のハンドから加わります':S.bet[ME]?'ほかの人を待っています':(S.hand>1&&BET>=MINB?`前回と同じ ${fmt(Math.min(BET,MAXB,S.chips[ME]))} が入っています<br>チップ・クリア・2倍で変更`:`チップを押すと賭けに足します<br>決まったら「配る」`)+`<br>賭けは ${MINB}〜${MAXB}`;
   sub+='<br>ブラックジャックは 3：2<br>インシュランスは 2：1<br>ディーラーはソフト17で止まる'; // 卓に書いてあるルール（定番の卓と同じ）
  }else if(ph=='ins'){msg='ディーラーの表が A です';sub=!(me&&S.ins[ME]==null)?'ほかの人を待っています':isBJ(S.hands[ME][0].c)?'イーブンマネー：今 1：1 で勝ちを確定できます（しなければ 3：2、ディーラーも BJ なら引き分け）':`インシュランス：賭けの半分（${fmt(S.bet[ME]/2)}）を出し、ディーラーがブラックジャックなら 2：1 で払われます`}
  else if(ph=='play'){

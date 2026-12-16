@@ -80,6 +80,7 @@
  /* 2枚から選ぶ間だけ、候補の札を大きく（横では場の札が 24×39px と小さい） */
  #fl .op .cd.hl{transform:scale(1.5);z-index:3;position:relative}
 }
+#clk{position:absolute;right:12px;bottom:150px;z-index:6;min-width:44px;padding:6px 12px;border-radius:22px;background:#c8321a;color:#fff;font-size:20px;font-weight:900;text-align:center;pointer-events:none}#clk.om{background:#000c;font-size:13px}#clk[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -91,6 +92,7 @@
   <section class="cap" id="mc"></section>
   <div id="ms"></div>
  </main>
+ <div id="clk" hidden></div>
  <section id="me">
   <div id="act"><div id="mine"></div><div id="bs"></div></div>
   <div id="hand"></div>
@@ -618,10 +620,36 @@ const rec=a=>{if(S.turn!=ME)return;const T=JSON.parse(JSON.stringify(S)),nm=myNa
 function doAct(a){const p=S.turn;mark();rec(a);step(S,a,null);after(p)} // 2枚から選ぶときは pick2 で止まり、CPU は cpu() で選ぶ
 function go(){run=1;clearTimeout(timer);push();render();sched()}
 function sched(){
- clearTimeout(timer);
+ clearTimeout(timer);clock();
  if(S.phase=='over'||S.turn<0)return;
- if(!human(S.turn)&&drv())timer=setTimeout(cpu,Math.max(0,animUntil-Date.now())+(S.phase=='go'?900:S.phase=='chong'?2500:1000)); // 前の手の動きを見終わってから
+ if(!human(S.turn)&&drv())timer=setTimeout(cpu,Math.max(0,animUntil-Date.now())+(S.phase=='go'?900:S.phase=='chong'?2500:1000)); // 前の手の動きを見終わってから
+}
+// オンラインだけの手番の時計（決定）：前の手の動きを見終わってから20秒。残り5秒から数字。切れたら代わりに打つ（出す札は CPU と同じ選び方・ゴーかストップはストップ・総統は続ける）
+// 2回続けて切れたら「おまかせ中」で1秒後に CPU の手を打つ。何か押せば戻る。1人対局には出さない
+let tmT=0,tmIv=0,tmEnd=0,tmMiss=0,tmOmk=0;
+function clock(){
+ clearTimeout(tmT);clearInterval(tmIv);tmEnd=0;
+ if(ON&&S&&S.turn==ME&&S.phase!='over'){const d=Math.max(0,animUntil-Date.now());
+  if(tmOmk)tmT=setTimeout(()=>tmFire(1),d+1000);
+  else{tmEnd=Date.now()+d+20000;tmIv=setInterval(tmDraw,250);tmT=setTimeout(()=>tmFire(0),d+20000)}}
+ tmDraw();
 }
+function tmDraw(){
+ const e=$('#clk'),r=Math.ceil((tmEnd-Date.now())/1000);
+ if(ON&&tmOmk){e.className='om';e.textContent='おまかせ中（何か押すと戻ります）';e.hidden=false;return}
+ e.className='';e.hidden=!(tmEnd&&r<=5);e.textContent=r;
+}
+function tmFire(auto){
+ clearInterval(tmIv);tmEnd=0;
+ if(!(ON&&S&&S.turn==ME&&S.phase!='over'))return;
+ if(!auto&&++tmMiss>=2)tmOmk=1;
+ const lv=2;
+ if(S.phase=='chong'){chong(S,!!auto);return after(ME)}
+ if(S.phase=='go'){goStop(S,auto?aiGo(S,lv):false);return after(ME)}
+ if(S.phase=='pick2'){mark();pick2(S,aiPick(S,lv));return after(ME)}
+ doAct(aiAct(S,lv));
+}
+document.addEventListener('pointerdown',e=>{if(e.isTrusted&&(tmMiss||tmOmk)){tmMiss=0;const w=tmOmk;tmOmk=0;if(S&&w)clock();else if(S)tmDraw()}},true); // 何か押せば数え直し・おまかせをやめる
 function cpu(){
  const p=S.turn;if(p<0||human(p)||S.phase=='over')return;
  if(S.phase=='chong'){chong(S,true);return after(p)}
