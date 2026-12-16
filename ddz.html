@@ -77,18 +77,18 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 #kp .hi b{color:#ffd34d}
 .zone{display:flex;align-items:center;min-height:calc(var(--sw)*1.42 + 4px);padding:0 4px}
 .zone .cd{--w:var(--sw);margin-left:var(--ov,calc(var(--sw)*-.5));animation:in .28s ease-out backwards}
-.zone .cd:first-child{margin-left:0}
-.zone.fan{padding:0 calc(var(--sw)*.5)}.zone.fan .cd{--w:calc(var(--sw)*.62);margin-left:calc(var(--sw)*-.44);transform:rotate(calc(var(--i,0)*3deg));transform-origin:50% 120%;animation:none}
+.zone .cd:first-child{margin-left:0}.zone.two{flex-direction:column;justify-content:center}.zr{display:flex}.zr+.zr{margin-top:calc(var(--sw)*-.9)}
+
 @keyframes in{from{transform:translateY(24px) scale(.85);opacity:0}}
 .fp{position:fixed;z-index:40;transform:translate(-50%,-10%);font-size:22px;font-weight:900;-webkit-text-stroke:1px #0008;pointer-events:none;animation:fpu 1.8s ease-out forwards}
 @keyframes fpu{0%{opacity:0;transform:translate(-50%,10%)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%)}}
 /* 手本（欢乐斗地主 App Store 01）：パスは吹き出しでなく、席の横に大きな飾り文字「不出」 */
-.bub.ps{background:none;color:#fff;font-size:30px;font-weight:900;padding:0;-webkit-text-stroke:1.5px #4a2a00;text-shadow:0 3px 0 #4a2a00,0 0 8px #000a;letter-spacing:2px}
+.bub.ps{background:none;color:#fff;font-size:22px;font-weight:800;padding:0;text-shadow:0 1px 3px #0009}
 .bub.ps.me{font-size:17px;color:#ffd34d;-webkit-text-stroke:0;text-shadow:0 1px 2px #000a;letter-spacing:1px} /* 自分のパスは手本（jRPFIdINhGU 60秒）どおり中央下の小さな金文字 */
 .bub{background:#fff;color:#123;font-weight:800;border-radius:14px;padding:5px 14px;font-size:15px;animation:in .2s ease-out;white-space:nowrap}
 .bub.y{color:#c25e00}
 /* CPU の言葉は席から出る吹き出し（ボタンと見分ける：しっぽ付き・押せる影なし） */.bub{position:relative}.bub:not(.ps)::after{content:'';position:absolute;top:50%;margin-top:-7px;border:7px solid transparent}#z2 .bub:not(.ps)::after{left:-12px;border-right-color:#fff}#z1 .bub:not(.ps)::after{right:-12px;border-left-color:#fff}#mz .bub:not(.ps)::after{left:16px;top:auto;bottom:-12px;margin:0;border-top-color:#fff}
-#ms p{margin:0;font-size:15px;font-weight:800;color:#fff;text-shadow:0 1px 3px #0009;max-width:30em} /* 案内の文＝卓の真ん中・箱なし白い太字（8ゲーム共通の決め） */
+#ms.big p{font-size:26px}#ms p{margin:0;font-size:15px;font-weight:800;color:#fff;text-shadow:0 1px 3px #0009;max-width:30em} /* 案内の文＝卓の真ん中・箱なし白い太字（8ゲーム共通の決め） */
 #ms small{display:block;font-size:12px;color:var(--mut);font-weight:500;margin-top:1px}
 #me{padding:0 6px 6px;display:flex;flex-direction:column;gap:4px}
 #act{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(0,1fr);align-items:center;gap:8px; /* ボタンは手札のすぐ上の真ん中（手本どおり。幅が足りなければ名札に押されて右へ） */min-height:calc(var(--sw)*1.42 + 4px);position:relative}
@@ -98,7 +98,7 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 #bs{grid-column:2;display:flex;justify-content:center;gap:10px}#mz{grid-column:2/4}#mine{justify-self:start}
 #hand{touch-action:none;padding-top:14px;position:relative}
 .row{display:flex;justify-content:center}
-.row+.row{margin-top:calc(var(--cw)*-.55)}
+.row+.row{margin-top:calc(var(--cw)*-.55)}.row+.row .cd.up{transform:translateY(calc(var(--cw)*-.1))} /* 上の段の字にかぶった */
 .cd{--w:var(--cw);width:var(--w);height:calc(var(--w)*1.42);flex:none;position:relative;background:var(--card);color:#1d2330;border-radius:calc(var(--w)*.06);
  box-shadow:-1px 0 1px #0004,0 1px 3px #0005;transition:transform .12s}
 .cd img{display:block;width:100%;height:100%;pointer-events:none;image-rendering:-webkit-optimize-contrast}
@@ -579,11 +579,11 @@ function multOf(p){
  return p==S.land?[0,1,2].filter(q=>q!=S.land).reduce((a,q)=>a+f(q),0):f(p);
 }
 function setZone(el,p,i){
- const z=S.phase=='over'&&p!=ME&&S.hands[p].length?{cs:S.hands[p]}:S.shown[p],key=z?(z.txt||z.cs.join(',')):'';
- if(zkey[i]===key)return;zkey[i]=key;el.classList.toggle('fan',!!(z&&!z.txt&&S.phase=='over'&&p!=ME&&z.cs==S.hands[p])); // 局の終わりの相手の残り札は、席の横に小さな扇（真ん中に大きく広げない）
- el.innerHTML=!z?'':z.txt?`<span class="bub ${z.y?'y':''}${z.txt=='パス'?(p==ME?' ps me':' ps'):''}">${z.txt}</span>`:z.cs.map((x,j,a)=>card(x).replace('class="cd',`style="--i:${j-(a.length-1)/2}" class="cd`)).join('');
+ const two=S.phase=='over'&&p!=ME&&S.hands[p].length>8,z=S.phase=='over'&&p!=ME&&S.hands[p].length?{cs:S.hands[p]}:S.shown[p],key=z?(z.txt||z.cs.join(',')):'';
+ if(zkey[i]===key)return;zkey[i]=key;
+ el.innerHTML=!z?'':z.txt?`<span class="bub ${z.y?'y':''}${z.txt=='パス'?(p==ME?' ps me':' ps'):''}">${z.txt}</span>`:two?[z.cs.slice(0,Math.ceil(z.cs.length/2)),z.cs.slice(Math.ceil(z.cs.length/2))].map(r=>`<div class="zr">${r.map(x=>card(x)).join('')}</div>`).join(''):z.cs.map(x=>card(x)).join('');el.classList.toggle('two',two); // 局の終わりの相手の残り札が多いときは2段にして字を読めるように
  // 枚数が多い（階段・残り札）ときは重ねを深くして枠からはみ出さない
- const sw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sw'))||44,n=z&&z.cs?z.cs.length:0;
+ const sw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sw'))||44,n=z&&z.cs?(two?Math.ceil(z.cs.length/2):z.cs.length):0;
  el.style.setProperty('--ov',n>1?Math.min(-sw*.5,((el._w||el.clientWidth)-8-sw)/(n-1)-sw)+'px':'');
 }
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
@@ -630,7 +630,7 @@ function render(){
  const turnTxt=S.phase=='over'?'':S.turn==ME?(Q[S.phase]||(S.last?(gen(S.hands[ME],S.last.k).length?`${want()}を出すか、パス`:'出せる札がありません。パスしてください'):'あなたの番です（自由に出せます）')):S.turn>=0?`${nm(S.turn)}が考え中…`:'';
  const msg=S.phase=='over'&&S.res?(S.res.d[ME]>0?'あなたの勝利！':'あなたの敗北…'):S.phase=='dbl'&&S.land==ME&&S.msg==nm(ME)+'が地主になりました'?'あなたが地主です（もらった3枚を浮かせています）':S.msg||'';
  const urgent=/^(ヒント|出す札を|選んだ札は)|組みになりません|を出してください$/.test(msg),line=urgent?msg:S.turn==ME&&turnTxt?turnTxt:msg||turnTxt; // 案内は卓の真ん中に1行（8ゲーム共通の決め）。自分の番は問いかけ、ヒントと出せない知らせはそれより先
- $('#ms').innerHTML=`<p>${line}</p>`;
+ $('#ms').innerHTML=`<p>${line}</p>`;$('#ms').classList.toggle('big',S.phase=='over');
  drawAct();drawHand();drawRes();
 }
 // 操作の意味（HUB.tip で場面ごとに最初の3回）
@@ -863,7 +863,7 @@ const zro=new ResizeObserver(es=>es.forEach(e=>e.target._w=e.contentRect.width+p
 var VW=0,VH=0;addEventListener('resize',()=>{VW=innerWidth;VH=innerHeight});VW=innerWidth;VH=innerHeight; // 画面の大きさは変わった時だけ読む（札を書いた直後に innerWidth を読むと、4倍遅くで1回 0.44秒止まった）
 var HW=0; // 手札の幅は ResizeObserver から受け取る（描くたびに clientWidth を読むと、場の札を書き換えた直後の配置の計算をその場でやらせ、4倍遅くで1回 0.4秒止まった）
 const ro=new ResizeObserver(es=>{HW=es[0].contentRect.width;S&&drawHand()});ro.observe(hand);
-addEventListener('resize',()=>{if(S){zkey.fill('');render()}});
+addEventListener('resize',()=>{if(S){zkey.fill('');['#z1','#z2','#mz'].forEach(s=>$(s)._w=0);render()}}); // 覚えた幅は前の大きさのまま（ResizeObserver は後で来る）なので測り直す
 
 const EX=[
  ['1枚','どの札でも1枚',[40]],
