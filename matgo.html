@@ -476,10 +476,13 @@ function badges(p){
 }
 const dl=p=>S.res&&S.res.w>=0?`<b class="dl ${S.res.w==p?'plus':'minus'}">${sgn(S.res.w==p?S.res.pay:-S.res.pay)}</b>`:'';
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
-let SK=null;function sfx(){const o=SK,k=SK={hd:S.hands[0].length+S.hands[1].length,dk:S.deck.length,ev:S.ev.join(),t:S.turn,ph:S.phase,r:S.res&&S.res.k};if(!o)return;
+// 掛け声（本場の韓国語、12-16 本人「マッコなら 1고・2고・고도리」）：고・스톱・뻑・쪽・따닥・폭탄・흔들기・쓸・총통、上がりの役（고도리・홍단・청단・초단）
+const KOV={'폭탄':'poktan','흔들기':'heundeulgi','쪽':'jjok','뻑':'ppeok','3뻑':'ppeok','첫뻑':'ppeok','연뻑':'ppeok','따닥':'ttadak','쓸':'sseul','뻑먹기':'ppeokmeokgi','자뻑':'jappeok'},KOY={'총통':'chongtong','고도리':'godori','홍단':'hongdan','청단':'cheongdan','초단':'chodan'};
+let SK=null;function sfx(){const o=SK,k=SK={hd:S.hands[0].length+S.hands[1].length,dk:S.deck.length,ev:S.ev.join(),g:(S.go||[0,0]).slice(),t:S.turn,ph:S.phase,r:S.res&&S.res.k};if(!o)return;
  if(k.dk>o.dk)return SND.play('deal');
- if(k.r&&k.r!=o.r)return S.res.w>=0&&SND.play(S.res.w==ME?'win':'lose');
- if(k.ev&&k.ev!=o.ev)SND.play(/폭탄/.test(k.ev)?'bomb':'yaku');else if(k.ph=='go'&&o.ph!='go')SND.play('yaku');else if(k.hd<o.hd)SND.play('play');else if(k.dk<o.dk)SND.play('draw');
+ if(k.r&&k.r!=o.r){const w=S.res.w,y=Object.keys(KOY).find(x=>(S.res.rows||[]).some(r=>String(r[0]).includes(x))),v=o.ph=='go'?'stop':y&&KOY[y];if(v)SND.say(v,'ko',Math.max(0,w));return w>=0&&setTimeout(()=>SND.play(w==ME?'win':'lose'),v?900:0)}
+ const gp=[0,1].find(q=>k.g[q]>o.g[q]);if(gp!=null)SND.say(k.g[gp]<=3?'go'+k.g[gp]:'go','ko',gp);
+ else if(k.ev&&k.ev!=o.ev){const e=S.ev[S.ev.length-1];if(KOV[e])SND.say(KOV[e],'ko',Math.max(0,S.lastP));if(/폭탄/.test(k.ev))SND.play('bomb')}else if(k.ph=='go'&&o.ph!='go')SND.play('yaku');else if(k.hd<o.hd)SND.play('play');else if(k.dk<o.dk)SND.play('draw');
  if(k.t==ME&&k.ph=='play'&&(o.t!=ME||o.ph!='play'))setTimeout(()=>SND.play('turn'),250)}
 function render(){
  sfx();
@@ -618,7 +621,7 @@ function drawHand(){
 }
 function drawRes(){
  const el=$('#res'),R=S.res;
- if(R)window.RANK&&RANK.done('matgo',myName(),{on:!!ON&&seats.some((x,i)=>x&&i!=ME),win:R.w==ME,p:R.w<0?0:R.w==ME?R.pay:-R.pay,id:R.k},S);else window.RANK&&RANK.live('matgo',myName(),!!ON&&seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）
+ if(R)window.RANK&&RANK.done('matgo',myName(),{on:!!ON&&seats.some((x,i)=>x&&i!=ME),win:R.w==ME,p:R.w<0?0:R.w==ME?R.pay:-R.pay,id:R.k,nc:R.w<0},S);else window.RANK&&RANK.live('matgo',myName(),!!ON&&seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）
  if(!R||S.hideRes||fcWait()){el.hidden=true;return}
  if(Date.now()<animUntil){el.hidden=true;clearTimeout(drawRes.t);drawRes.t=setTimeout(drawRes,animUntil-Date.now()+600);return} // 最後の手の動きを見せてから結果を出す
  if(R.rows&&R.rows[0]&&/^총통/.test(R.rows[0][0])&&drawRes.cs!==R.k){ // 総統：4枚を場の真ん中に大きく開いて3秒見せてから結果の板（신맞고と同じ）
