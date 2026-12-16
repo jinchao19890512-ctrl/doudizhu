@@ -157,7 +157,8 @@ const CSS=`#rkd{padding:0;overflow-x:hidden;width:min(440px,calc(100vw - 20px));
 #rkd .rkg button.sel,#rkd .rkm button.sel{background:#1f5f8b;border-color:#1f5f8b;color:#fff}
 #rkd .rkm{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #c9d4de;border-radius:999px;overflow:hidden}
 #rkd .rkm button{border:0;border-radius:0}
-#rkd .rkv{grid-template-columns:repeat(4,1fr);margin-top:6px}
+#rkd .rkv{grid-template-columns:repeat(4,1fr)}#rkd .rkc{font-size:11px;color:#5a6a78;margin:6px 0 2px 4px}
+#rkd .mine{flex-wrap:wrap}#rkd .rkn{display:flex;gap:6px;flex:1 0 100%;max-width:100%;box-sizing:border-box}#rkd .rkn input{flex:1;min-width:0;font-size:16px;padding:6px 8px;border:1px solid #c9d4de;border-radius:8px}#rkd .rkn button{flex:none;width:auto;min-height:0;margin:0;padding:6px 14px;border:0;border-radius:8px;background:#1d5f8f;color:#fff;font-weight:700;box-shadow:none}
 #rkd .rkv button{padding:5px 0;font-size:13px}
 #rkd .rkb{padding:8px 12px 12px}
 #rkd .mine{display:flex;align-items:center;gap:12px;background:#eef3f8;border-radius:12px;padding:10px 12px;margin:0 0 8px}
@@ -186,13 +187,15 @@ function show(game,m,lv){
   dlg.addEventListener('click',e=>{const b=e.target.closest('button');if(b){
    if(b.dataset.g)show(b.dataset.g);else if(b.dataset.m)show(null,b.dataset.m);else if(b.dataset.lv)show(null,null,+b.dataset.lv);else if(b.id=='rkx')dlg.close()}
    else if(e.target==dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}}); // 枠の外を押したときだけ閉じる（板の中の余白も target は dlg になる）
+  dlg.addEventListener('submit',e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim().slice(0,8);if(!okNm(v))return;
+   try{localStorage.setItem('ddz-nm',v)}catch(x){}const ni=document.getElementById('nmi');if(ni)ni.value=v;show()}); // 遊ぶ前の画面の名前欄（#nmi）にも入れる
   dlg.addEventListener('close',()=>{stopL();stopL=()=>{}});
  }
  const tab=(k,v,lab)=>`<button type="button" class="${cur[k]==v?'sel':''}" data-${k}="${v}">${lab}</button>`;
  dlg.innerHTML=`<div class="rkh"><div class="rkt"><h2>ランキング</h2><button type="button" id="rkx" aria-label="閉じる">×</button></div>
   <div class="rkg">${Object.keys(GN).map(g=>tab('g',g,GN[g])).join('')}</div>
-  <div class="rkm">${tab('m','s','1人（CPU 相手）')}${tab('m','o','オンライン')}</div>
-  ${cur.m=='s'?`<div class="rkm rkv">${LVS.map((x,i)=>tab('lv',i+1,x)).join('')}</div>`:''}</div>
+  <div class="rkm">${tab('m','s','1人（CPU 相手）')}${tab('m','o','オンライン対戦')}</div>
+  ${cur.m=='s'?`<div class="rkc">CPU の強さごとの順位</div><div class="rkm rkv">${LVS.map((x,i)=>tab('lv',i+1,x)).join('')}</div>`:''}</div>
   <div class="rkb"><div id="rkl"><p class="empty">読み込んでいます…</p></div>
   <p class="note">勝ち＝${WIN[cur.g]}。順位は勝率の高い順で、${MIN}戦以上の人だけ（少ない戦数の勝率はぶれるため）。1人対局は CPU の段ごとに数えます（局の始めの段。途中で段を変えた局・段がそろっていない局・人まねの CPU の局は数えません）。名前を付けて遊ぶと数えます。</p></div>`;
  if(!dlg.open)try{dlg.showModal()}catch(e){dlg.show()}
@@ -206,7 +209,7 @@ function show(game,m,lv){
   const row=(x,r)=>`<li class="${x.nm==me?'me':''}"><span class="no${r&&r<=3?' m'+r:''}">${r||'-'}</span><span class="nm"><b>${esc(x.nm)}</b><small>${x.n.toLocaleString()}戦 ${x.w.toLocaleString()}勝・点 ${sg(x.p||0)}</small></span><span class="wr">${pct(x)}</span></li>`;
   const cap=`<div class="cap"><span>順位・名前（${MIN}戦以上）</span><span>勝率</span></div>`;
   const card=(rk,sub,st)=>`<div class="mine"><div class="rk">${rk}<small>${sub}</small></div><div class="st">${st}</div></div>`;
-  el.innerHTML=(okNm(me)==''?card('?','あなた','名前を付けると、あなたの成績も数えます（トップの⚙か、遊ぶ前の画面の「名前・テーマ」）')
+  el.innerHTML=(okNm(me)==''?card('?','あなた','名前を付けると、次の局からあなたの成績も数えます').replace(/<\/div>$/,'<form class="rkn"><input maxlength="8" placeholder="名前（8文字まで）" aria-label="名前"><button>決める</button></form></div>')
     :taken(me)?card('-','あなた',`「${esc(me)}」の成績はほかの端末で記録しています。この端末では数えられないので、別の名前にしてください`)
     :!mine?card('-',esc(me),`まだ記録がありません。${GN[g]}を${md=='s'?`1人（CPU ${LVS[lw-1]}）で`:'オンラインで'}遊ぶと、ここに出ます`)
     :card(mine.n>=MIN?`${top.indexOf(mine)+1}位`:'-',mine.n>=MIN?`${top.length}人中`:'順位まだ',`<b>${esc(me)}</b><br>${mine.n.toLocaleString()}戦 ${mine.w.toLocaleString()}勝・勝率 ${pct(mine)}<br>点 ${sg(mine.p||0)}`+recent(g+'/'+(md=='s'?'s'+lw:'o')+'/'+key(me))+(mine.n<MIN?`<div class="few">あと${MIN-mine.n}戦で順位に載ります（${mine.n}/${MIN}）<b><i style="width:${Math.round(100*mine.n/MIN)}%"></i></b></div>`:'')))
