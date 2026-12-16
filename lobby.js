@@ -124,6 +124,6 @@ document.head.appendChild(mk('style','',`.ent-head{display:flex;gap:6px;margin:-
 .ent-why.on{opacity:1;transform:translate(-50%,0)}`));
 // 結果の板：やめてトップへ
 const res=document.getElementById('res');
-if(res)new MutationObserver(()=>{if(!res.hidden&&res.querySelector('.btns')&&!res.querySelector('.ent-top')){const b=mk('button','ent-top','やめてトップへ');b.type='button';b.onclick=()=>{if(confirm(QT))location.href='./'};res.appendChild(b)}})
- .observe(res,{childList:true,attributes:true,attributeFilter:['hidden']});
+const addTop=()=>{if(!res.hidden&&res.querySelector('.btns')&&!res.querySelector('.ent-top')){const b=mk('button','ent-top','やめてトップへ');b.type='button';b.onclick=()=>{if(confirm(QT))location.href='./'};res.appendChild(b)}};
+if(res){new MutationObserver(addTop).observe(res,{childList:true,attributes:true,attributeFilter:['hidden']});addTop()} // 読み直しで lobby.js より先に結果の板が出ている時も付ける
 })();

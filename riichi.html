@@ -16,7 +16,7 @@
 <style>
 :root{--t:20px;--ht:40px}
 #tb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:0;padding:2px 4px;position:relative}
-#sq{position:relative;width:calc(var(--t)*17.2);height:calc(var(--t)*17.2);flex:none}
+#sq{position:relative;width:calc(var(--t)*14.6);height:calc(var(--t)*14.6);flex:none}
 /* 縦画面：卓は残りの真ん中、案内とボタンは手牌のすぐ上（親指の届く所） */
 @media (orientation:portrait){#sq{margin:auto 0}}
 /* 牌：白い本体（Front.svg）に図柄を重ねる */
@@ -27,20 +27,26 @@
 .sd{width:calc(var(--w,var(--t))*1.333);height:var(--w,var(--t));position:relative;flex:none;display:block}
 .sd>.tl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg)}
 /* 河：自分の河の位置に置いて、卓の中心で回す */
-.rv{position:absolute;left:calc(var(--t)*5.4);top:calc(var(--t)*11.8);width:calc(var(--t)*6.4);height:calc(var(--t)*5.4);transform-origin:calc(var(--t)*3.2) calc(var(--t)*-3.2);
+.rv{position:absolute;left:calc(var(--t)*4.1);top:calc(var(--t)*10.5);width:calc(var(--t)*12);height:calc(var(--t)*4.1);transform-origin:calc(var(--t)*3.2) calc(var(--t)*-3.2);pointer-events:none;
  display:flex;flex-wrap:wrap;align-content:flex-start;align-items:flex-end;padding-top:calc(var(--t)*.1)}
 .rv>*{margin-bottom:1px}
 #r1{transform:rotate(-90deg)}#r2{transform:rotate(180deg)}#r3{transform:rotate(90deg)}
 .rv .cl{opacity:.42}
 .rv .ls,.mld.ls{outline:2px solid #ffd34d;outline-offset:1px;border-radius:3px}
 /* 真ん中：局・残り・ドラ、四方に風と点 */
-#cn{position:absolute;left:calc(var(--t)*5.4);top:calc(var(--t)*5.4);width:calc(var(--t)*6.4);height:calc(var(--t)*6.4);background:#0009;border-radius:calc(var(--t)*.5);box-shadow:inset 0 0 0 1px #fff3}
+#cn{position:absolute;left:calc(var(--t)*4.1);top:calc(var(--t)*4.1);width:calc(var(--t)*6.4);height:calc(var(--t)*6.4);background:#0009;border-radius:calc(var(--t)*.5);box-shadow:inset 0 0 0 1px #fff3}
 .sl{position:absolute;left:0;top:calc(var(--t)*5.3);width:calc(var(--t)*6.4);height:calc(var(--t)*1.1);transform-origin:calc(var(--t)*3.2) calc(var(--t)*-2.1);
  display:flex;align-items:center;justify-content:center;gap:4px;font-size:calc(var(--t)*.55);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 #l1{transform:rotate(-90deg)}#l2{transform:rotate(180deg)}#l3{transform:rotate(90deg)}
 .sl b{display:grid;place-items:center;width:calc(var(--t)*.85);height:calc(var(--t)*.85);border-radius:4px;background:#fff2;color:#fff}
 .sl.oy b{background:#d9661f}
 .sl span{color:#ffe27a}
+.sl em{font-style:normal;font-size:calc(var(--t)*.45);font-weight:700;color:#fff;max-width:calc(var(--t)*2.2);overflow:hidden;text-overflow:ellipsis}
+.sl i.st{display:block;width:calc(var(--t)*1.1);height:calc(var(--t)*.22);background:radial-gradient(circle,#c8321a 0 30%,#fff 34%);border-radius:3px;padding:0} /* リーチ棒 */
+/* 宣言（ロン・ポン…）は、その人の辺の真ん中（板の上）に出す */
+.bb{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-50%);font-size:16px;padding:3px 14px}
+#b0{left:50%;top:calc(var(--t)*9.4)}#b2{left:50%;top:calc(var(--t)*5.2)}#b1{left:calc(var(--t)*9.4);top:50%}#b3{left:calc(var(--t)*5.2);top:50%}
+body.land #b0{top:calc(var(--t)*7.9)}body.land #b2{top:calc(var(--t)*4.9)}body.land #b1{left:calc(var(--t)*11.9)}body.land #b3{left:calc(var(--t)*4.9)}
 .sl.tn{background:linear-gradient(#ffd34d00,#ffd34d55);border-radius:0 0 8px 8px}
 .sl i{font-style:normal;font-size:calc(var(--t)*.42);background:#fff;color:#c8321a;border-radius:6px;padding:0 4px}
 #mid{position:absolute;left:calc(var(--t)*1.1);top:calc(var(--t)*1.1);width:calc(var(--t)*4.2);height:calc(var(--t)*4.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--t)*.12);text-align:center;line-height:1.1}
@@ -49,7 +55,7 @@
 #mid .dr{display:flex;gap:1px}
 #mid .dr .tl{--w:calc(var(--t)*.68)}
 /* 四隅：相手（と自分）の名前・鳴き */
-.cor{position:absolute;width:calc(var(--t)*5.4);height:calc(var(--t)*5.4);display:flex;flex-direction:column;gap:3px;padding:2px;font-size:12px}
+.cor{position:absolute;width:calc(var(--t)*4.1);height:calc(var(--t)*4.1);display:flex;flex-direction:column;gap:3px;padding:2px;font-size:12px}
 #c3{left:0;top:0}#c2{right:0;top:0;align-items:flex-end}#c1{right:0;bottom:0;align-items:flex-end;justify-content:flex-end}#c0{left:0;bottom:0;justify-content:flex-end}
 .cor .hd{display:flex;align-items:center;gap:5px}
 #c2 .hd,#c1 .hd{flex-direction:row-reverse;text-align:right}
@@ -59,8 +65,6 @@
 #c2 .ml,#c1 .ml{justify-content:flex-end}
 .mld{display:flex;align-items:flex-end}
 .cor .bub{font-size:15px;padding:3px 12px;position:absolute;z-index:3}
-#c3 .bub,#c0 .bub{left:calc(var(--t)*3.2)}#c2 .bub,#c1 .bub{right:calc(var(--t)*3.2)}
-#c3 .bub,#c2 .bub{top:calc(var(--t)*1.8)}#c0 .bub,#c1 .bub{bottom:calc(var(--t)*1.8)}
 #c0 .wt{display:flex;flex-wrap:wrap;gap:1px;align-items:center;font-size:11px;background:#0008;border-radius:8px;padding:2px 5px;--w:calc(var(--t)*.6);width:max-content;max-width:100%}
 #c0 .wt b{margin-right:3px}
 #c0 .wt .fr{color:#ff9a7a;margin-left:3px}
@@ -110,14 +114,14 @@ body #res .btns button,body #res>button.ent-top{min-height:46px}
 /* 横画面（layout() が body に .land を付ける）：卓は真ん中で横長（河を3段にして高さを詰め、牌を大きく）、
    左の列に上のボタン、右の列（手牌の右上）に案内とボタン、下に手牌。単位は t。
    卓 16.8×12.8：河の奥行き 4.1（3段）、真ん中 8.6×4.6、四隅 5.3×3.3 */
-.rv .br{display:none}
-body.land #top{position:absolute;left:calc(env(safe-area-inset-left,0px) + 4px);top:calc(env(safe-area-inset-top,0px) + 4px);z-index:3;flex-direction:column;align-items:stretch;flex-wrap:nowrap;width:var(--sw);gap:4px;padding:0}
+body.land #top{position:absolute;right:calc(env(safe-area-inset-right,0px) + 4px);left:auto;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:3;display:grid;grid-template-columns:1fr 1fr;width:var(--sw);gap:4px;padding:0}
+body.land #top>button.sm{font-size:11px;padding:0 2px;min-width:0}
 body.land #top h1{display:none}
 body.land #tb{flex-direction:row;justify-content:center;padding:4px 0 0}
-body.land #sq{width:calc(var(--t)*16.8);height:calc(var(--t)*12.8)}
+body.land #sq{width:calc(var(--t)*16.8);height:calc(var(--t)*12.8);transform:perspective(calc(var(--t)*40)) rotateX(22deg);transform-origin:50% 100%;margin-top:calc(var(--t)*-12.8*.08)} /* D1：雀魂の写し。奥（上）を狭く見せる斜めの卓 */
 body.land .rv{left:calc(var(--t)*5.4);top:calc(var(--t)*8.7);width:calc(var(--t)*12);height:calc(var(--t)*4.1);transform-origin:calc(var(--t)*3) calc(var(--t)*-2.3);pointer-events:none}
 body.land #r1,body.land #r3{top:calc(var(--t)*10.7);transform-origin:calc(var(--t)*3) calc(var(--t)*-4.3)}
-body.land .rv .br{display:block;flex-basis:100%;height:0;margin:0}
+.rv .br{display:block;flex-basis:100%;height:0;margin:0} /* 河は 6・6・残り の3段 */
 body.land #cn{left:calc(var(--t)*4.1);top:calc(var(--t)*4.1);width:calc(var(--t)*8.6);height:calc(var(--t)*4.6)}
 body.land .sl{width:calc(var(--t)*8.6);top:calc(var(--t)*3.5);transform-origin:calc(var(--t)*4.3) calc(var(--t)*-1.2)}
 body.land #l1,body.land #l3{width:calc(var(--t)*4.6);left:calc(var(--t)*2);top:calc(var(--t)*5.5);transform-origin:calc(var(--t)*2.3) calc(var(--t)*-3.2)}
@@ -125,11 +129,37 @@ body.land #mid{width:calc(var(--t)*6.4);height:calc(var(--t)*2.4);display:grid;g
 body.land #mid>.rd,body.land #mid>small:nth-of-type(1),body.land #mid>small:nth-of-type(2){grid-column:1}
 body.land #mid>.dr{grid-column:2;grid-row:1/3}body.land #mid>small:nth-of-type(3){grid-column:2;grid-row:3}
 body.land .cor{width:calc(var(--t)*5.3);height:calc(var(--t)*3.3)}
-body.land .cor .bub{left:auto;right:auto;top:auto;bottom:auto}
-body.land #c3 .bub,body.land #c0 .bub{left:calc(var(--t)*1.7)}body.land #c2 .bub,body.land #c1 .bub{right:calc(var(--t)*1.7)} /* 札は名前の上に出す（河と鳴きに掛けない） */
-body.land #c3 .bub,body.land #c2 .bub{top:calc(var(--t)*.1)}body.land #c0 .bub,body.land #c1 .bub{bottom:calc(var(--t)*.1)}
 body.land #side{position:absolute;right:0;bottom:2px;width:var(--sw);z-index:2}
 body.land #ms{font-size:14px}
+/* 補助の切り替え（雀魂の画面の端の小さな切り替えに当たる）。縦は案内の下、横は左の列の下 */
+#side{position:relative}
+/* 縦：「補助」を押すと3つの切り替えが上に開く（高さを取らない）。横：左の列の下に3つを縦に並べる */
+#auxb{position:absolute;left:4px;top:0;min-width:44px;min-height:44px;padding:0 8px;font-size:12px;background:#0006;box-shadow:inset 0 0 0 1px #fff5;color:#fffc}
+#auxb.on{box-shadow:inset 0 0 0 2px #ffd34d;color:#ffd34d}
+#aux{display:none;gap:4px;flex-direction:column;position:absolute;left:4px;bottom:calc(100% + 4px);z-index:5;background:#000c;border-radius:12px;padding:6px}
+#aux.op{display:flex}
+body.land #auxb{display:none}
+#aux button{min-height:44px;min-width:0;padding:0 10px;font-size:12px;background:#0006;box-shadow:inset 0 0 0 1px #fff5;color:#fffc}
+#aux button.on{background:#ffd34d;color:#222;box-shadow:none}
+#aux b{display:none}#auxc{display:none}
+/* 横（雀魂の写し D5）：左の縁の真ん中に1文字のつまみ「和・鳴・切」、◀で畳む */
+body.land #aux{display:flex;background:none;padding:0;position:fixed;left:env(safe-area-inset-left,0px);top:calc(50% + 30px);transform:translateY(-50%);bottom:auto;width:auto;flex-direction:column;gap:3px}
+body.land #aux button{width:44px;padding:0;font-size:16px;border-radius:0 10px 10px 0}
+body.land #aux b{display:inline}body.land #aux span{display:none}body.land #auxc{display:block;font-size:12px}
+body.land #aux.fold button[data-x]{display:none}
+/* 横（D2）：局・本場・供託・ドラは左上の箱。真ん中の板は風・名前・点数だけ（D6：上のボタンは右上） */
+/* D4（雀魂の写し）：相手の手牌は裏向きで、卓の外側の各辺（上家＝左・対面＝上・下家＝右） */
+.oh{display:none}
+body.land .oh{display:flex;position:absolute;pointer-events:none;gap:1px}
+body.land .oh .tl{--w:calc(var(--t)*.45)}
+body.land #h2{left:50%;top:calc(var(--t)*-.75);transform:translateX(-50%)}
+body.land #h1,body.land #h3{flex-direction:column;top:50%;transform:translateY(-50%)}
+body.land #h1 .tl,body.land #h3 .tl{width:calc(var(--t)*.6);height:calc(var(--t)*.45)}
+body.land #h3{left:calc(var(--t)*-.75)}body.land #h1{right:calc(var(--t)*-.75)}
+#info{display:none}
+body.land #info{display:flex;position:absolute;left:calc(env(safe-area-inset-left,0px) + 4px);top:calc(env(safe-area-inset-top,0px) + 4px);z-index:3;flex-direction:column;align-items:flex-start;gap:2px;background:#0009;border-radius:10px;padding:6px 8px;box-shadow:inset 0 0 0 1px #fff3;font-size:12px;line-height:1.2}
+body.land #info .rd{font-size:16px;font-weight:900}body.land #info small{color:var(--mut)}body.land #info .dr{display:flex;gap:1px;--w:22px}
+body.land #mid>:not(:nth-child(3)){display:none}body.land #mid{font-size:calc(var(--t)*.6)} /* 真ん中は残り枚数だけ */
 body.land #bs{gap:6px}body.land #bs button{min-width:0;padding-left:10px;padding-right:10px}
 </style>
 </head>
@@ -137,13 +167,16 @@ body.land #bs{gap:6px}body.land #bs button{min-width:0;padding-left:10px;padding
 <div id="felt">
  <div id="rot" hidden>横向きにすると、卓が広く見えます<button id="rotx" aria-label="閉じる">×</button></div>
  <div id="top"><h1>日本麻雀</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">ルール</button></div>
+ <div id="info"></div>
  <main id="tb">
   <div id="sq">
    <div class="rv" id="r0"></div><div class="rv" id="r1"></div><div class="rv" id="r2"></div><div class="rv" id="r3"></div>
    <div id="cn"><div class="sl" id="l0"></div><div class="sl" id="l1"></div><div class="sl" id="l2"></div><div class="sl" id="l3"></div><div id="mid"></div></div>
    <div class="cor" id="c0"></div><div class="cor" id="c1"></div><div class="cor" id="c2"></div><div class="cor" id="c3"></div>
+   <div class="oh" id="h1"></div><div class="oh" id="h2"></div><div class="oh" id="h3"></div>
+   <div class="bb bub y" id="b0" hidden></div><div class="bb bub y" id="b1" hidden></div><div class="bb bub y" id="b2" hidden></div><div class="bb bub y" id="b3" hidden></div>
   </div>
-  <div id="side"><div id="ms"></div><div id="bs"></div></div>
+  <div id="side"><div id="ms"></div><div id="bs"></div><button id="auxb" aria-label="補助の切り替え">補助</button><div id="aux"><button id="auxc" aria-label="補助を畳む">◀</button><button data-x="ag"><b>和</b><span>自動和了</span></button><button data-x="nc"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg"><b>切</b><span>ツモ切り</span></button></div></div>
  </main>
  <section id="me"><div id="hand"></div></section>
  <div id="res" hidden></div>
@@ -827,19 +860,22 @@ function render(){
  if(!S)return;
  layout();
  $('#lvb').textContent=lvLabel();
- if(S.n==3){for(const x of['#r2','#l2','#c2'])$(x).innerHTML='';$('#c2').className='cor';$('#l2').className='sl'}
+ if(S.n==3){for(const x of['#r2','#l2','#c2'])$(x).innerHTML='';$('#b2').hidden=true;$('#c2').className='cor';$('#l2').className='sl'}
  $('#top h1').textContent=ON?'卓'+ON.t:'日本麻雀';$('#rst').hidden=!!ON;
  const live=S.phase=='turn'||S.phase=='call';
+ for(const r of[1,2,3])$('#h'+r).innerHTML='';
  for(let q=0;q<S.n;q++){
   const r=pos(q),ri=S.river[q];
+  if(r)$('#h'+r).innerHTML=tile(-1).repeat(S.hands[q].length);
   const lastI=S.last&&S.last.p==q&&ri.length&&ri[ri.length-1].id==S.last.id&&!ri[ri.length-1].c&&!S.ck?ri.length-1:-1; // 最後の捨て牌は次の打牌まで光らせる（加槓・北・鳴かれた牌は除く）
   $('#r'+r).innerHTML=ri.map((e,i)=>(i==6||i==12?'<i class="br"></i>':'')+tile(e.id,(e.c?'cl ':'')+(i==lastI?'ls':''),e.r)).join('');
   const w=(q-S.oya+S.n)%S.n;
   $('#l'+r).className='sl'+(w==0?' oy':'')+(S.turn==q&&live?' tn':'');
-  $('#l'+r).innerHTML=`<b>${WN[w]}</b><span>${S.score[q]}</span>${S.riichi[q]?'<i>リーチ</i>':''}`;
-  const sh=S.shout&&S.shout.p==q?`<span class="bub y">${S.shout.txt}</span>`:'';
+  $('#l'+r).innerHTML=`<b>${WN[w]}</b><em>${nm(q)}</em><span>${S.score[q]}</span>${S.riichi[q]?'<i class="st" title="リーチ"></i>':''}`;
+  $('#b'+r).hidden=!(S.shout&&S.shout.p==q);if(S.shout&&S.shout.p==q)$('#b'+r).textContent=S.shout.txt;
+  const sh='';
   const ml=`<div class="ml">${meldsHTML(q)}${kitaHTML(q)}</div>`;
-  const hd=`<div class="hd"><div class="av c${q}">${nm(q)[0]}</div><div class="who"><span class="nm">${nm(q)}${human(q)?'':'<i class="cp">（CPU）</i>'}</span></div></div>`;
+  const hd='';
   const el=$('#c'+r);el.className='cor'+(S.turn==q&&live?' on':'');
   if(r==0){
    // 自分：テンパイなら待ちを出す
@@ -851,8 +887,8 @@ function render(){
   }else el.innerHTML=sh+(r==1?ml+hd:hd+ml);
  }
  const di=doraInd(S);
- $('#mid').innerHTML=`<div class="rd">${RND(S)}</div><small>${S.honba}本場　供託${S.kyotaku}</small><small>残り ${S.live.length}枚</small><div class="dr">${[0,1,2,3,4].map(i=>tile(i<di.length?di[i]:-1)).join('')}</div><small>ドラ表示</small>`;
- drawHand();drawMsg();drawRes();fit();
+ $('#info').innerHTML=$('#mid').innerHTML=`<div class="rd">${RND(S)}</div><small>${S.honba}本場　供託${S.kyotaku}</small><small>残り ${S.live.length}枚</small><div class="dr">${[0,1,2,3,4].map(i=>tile(i<di.length?di[i]:-1)).join('')}</div><small>ドラ表示</small>`;
+ drawHand();drawMsg();drawRes();drawAux();fit();
 }
 // 縦画面：案内とボタンが折り返して手牌に掛かるときは、その分だけ卓を縮める
 function fit(){
@@ -860,7 +896,7 @@ function fit(){
  const R=document.documentElement.style;
  for(let i=0;i<5;i++){ // 卓は上下の真ん中に寄るので、1回では縮めきれない
   const o=Math.max($('#side').getBoundingClientRect().bottom-$('#hand').getBoundingClientRect().top+4,$('#tb').getBoundingClientRect().top-$('#sq').getBoundingClientRect().top),t=parseFloat(R.getPropertyValue('--t'));
-  if(o<=0||t<=12)break;R.setProperty('--t',Math.max(12,Math.floor((t-o/17.2)*10)/10)+'px');
+  if(o<=0||t<=12)break;R.setProperty('--t',Math.max(12,Math.floor((t-o/14.6)*10)/10)+'px');
  }
 }
 function layout(){
@@ -869,11 +905,11 @@ function layout(){
  const R0=document.documentElement.style;
  const n=S?S.hands[ME].length:14,nk=S&&S.kita?S.kita[ME].length:0,mt=S?S.melds[ME].reduce((a,m)=>a+(m.t=='ankan'?4*.72:m.t=='kakan'?2*.72+.96:m.ids.length==4?3*.72+.96:2*.72+.96),0)+nk*.96+(S.melds[ME].length||nk?.35:0):0; // 鳴きの牌は .72ht、横向きは .96ht、組の前に .35ht
  const gp=4*(S?S.melds[ME].length+(nk?1:0):0); // 鳴きの組の間は 4px 固定
- let ht=Math.floor(Math.min(land?Math.min(44,H*.105):56,(W-10-gp)/(n+.5+mt))),rows=1;
+ let ht=Math.floor(Math.min(land?Math.min(52,H*.125):56,(W-10-gp)/(n+.5+mt))),rows=1;
  // 縦画面で1列だと押しにくい（40px 未満）ときは2段にする。1段目に手牌の半分、2段目に残り・ツモ牌・鳴き
  if(!land&&ht<40){const m=n%3==2?n-1:n,a=Math.ceil(m/2),w=Math.max(a,m-a+1.35+mt)+.1;ht=Math.floor(Math.min(56,(W-10-gp)/w));rows=2;R0.setProperty('--hw',Math.ceil(w*ht+gp)+'px')}else R0.setProperty('--hw','100%'); // m＝ツモ牌を除いた枚数。2段目はツモ牌（前に .35ht）と鳴き
  const hh=rows*ht*1.333+(rows-1)*ht*.3+20,top=land?0:40;
- const t=land?Math.min((H-hh-8)/12.8,(W-2*130)/16.8):Math.min((W-8)/17.2,(H-top-hh-110)/17.2);
+ const t=land?Math.min((H-hh-8)/(12.8*.9),(W-2*130)/16.8):Math.min((W-8)/14.6,(H-top-hh-110)/14.6);
  const R=document.documentElement.style;R.setProperty('--ht',ht+'px');if(land)R.setProperty('--sw',Math.floor((W-16.8*Math.max(12,Math.floor(t*10)/10))/2)-6+'px');R.setProperty('--t',Math.max(12,Math.floor(t*10)/10)+'px');
 }
 function drawHand(){
@@ -962,8 +998,25 @@ function drawRes(){
 // ── 進め方：状態を変えたら go()：送る（1人なら保存）→ 描く → 次を予約 ──
 function go(){run=1;clearTimeout(timer);push();render();sched()}
 function push(){if(ON&&ON.T)ON.T.push(S);else if(!ON)ls('riichi-st',JSON.stringify(S))}
+let AUX={};try{AUX=JSON.parse(ls('riichi-aux'))||{}}catch(e){}
+function drawAux(){$('#auxb').classList.toggle('on',!!(AUX.ag||AUX.nc||AUX.tg));for(const b of document.querySelectorAll('#aux button'))b.classList.toggle('on',!!AUX[b.dataset.x]),b.setAttribute('aria-pressed',!!AUX[b.dataset.x])}
+// 補助：自動和了＝ロン・ツモできるとき自動でアガる／鳴きなし＝ポン・チー・カンの確認を出さない（ロンは聞く）／ツモ切り＝引いた牌をそのまま切る（ツモ・カン・北・九種九牌ができるときは止まる）
+function auxStep(){
+ if(S.phase=='call'&&S.ask&&S.ask[ME]&&S.ans[ME]===undefined){
+  const A=S.ask[ME],ri=A.findIndex(a=>a.t=='ron');
+  if(AUX.ag&&ri>=0)return()=>{S.ans[ME]=A[ri]};
+  if(AUX.nc&&ri<0)return()=>{S.ans[ME]=null};
+  return null;
+ }
+ if(S.phase!='turn'||S.turn!=ME||kpick)return null;
+ const o=turnOpts(S,ME);
+ if(AUX.ag&&o.tsumo)return()=>{sel=null;agari(S,ME,-1,S.drawn,0)};
+ if(AUX.tg&&!S.riichi[ME]&&S.drawn!=null&&S.hands[ME].includes(S.drawn)&&!o.tsumo&&!o.kan.length&&!o.kita&&!o.kyuu&&!o.riichi.length&&!(S.kk||[]).includes(kd(S.drawn)))return()=>{sel=null;discard(S,ME,S.drawn,false)};
+ return null;
+}
 function sched(){
  clearTimeout(timer);
+ {const f=S&&auxStep();if(f){timer=setTimeout(()=>{if(auxStep()){f();go()}},450);return}}
  if(S.phase=='call'){
   const wait=Object.keys(S.ask).some(q=>human(+q)&&S.ans[q]===undefined);
   if(!wait&&drv())timer=setTimeout(()=>{if(S.phase=='call'){resolve(S);go()}},500);
@@ -1002,6 +1055,10 @@ function tapTile(id){
 document.addEventListener('click',e=>{
  if(!S&&!e.target.closest('dialog,#lob,#rules,#kpb'))return; // 卓に座って最初の状態が届くまで、盤のボタン・札は押せない
  const t=e.target.closest('#hand>.tl');if(t)return tapTile(+t.dataset.id);
+ if(e.target.closest('#auxb'))return $('#aux').classList.toggle('op');
+ if(e.target.closest('#auxc')){const f=$('#aux').classList.toggle('fold');$('#auxc').textContent=f?'▶':'◀';return}
+ if(!e.target.closest('#aux'))$('#aux').classList.remove('op');
+ {const x=e.target.closest('#aux button');if(x){AUX[x.dataset.x]=!AUX[x.dataset.x];ls('riichi-aux',JSON.stringify(AUX));drawAux();return sched()}}
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
  if(b.dataset.len){ls('riichi-len',b.dataset.len);return markLen()}
@@ -1036,7 +1093,7 @@ document.addEventListener('click',e=>{
 });
 function doKan(x){sel=null;mimRec(x.t);if(x.t=='ankan')ankan(S,ME,x.k);else kakan(S,ME,x.k);go()}
 addEventListener('resize',()=>S&&render());
-$('#rot').hidden=ls('riichi-rot')=='1';$('#rotx').onclick=()=>{ls('riichi-rot','1');$('#rot').hidden=true};
+$('#rot').hidden=ls('riichi-rot')=='1';setTimeout(()=>{$('#rot').hidden=true},5000); // 帯は河に重なるので5秒で消す（×で閉じれば次から出さない）$('#rotx').onclick=()=>{ls('riichi-rot','1');$('#rot').hidden=true};
 // 閉じられる板は、板の外（あいている所）を押しても閉じる（本人の決定）。鳴き・結果など選ばないと進めないものは除く
 document.addEventListener('pointerdown',e=>{if(!$('#rot').hidden&&!e.target.closest('#rot,dialog')){ls('riichi-rot','1');$('#rot').hidden=true}},true);
 for(const id of['#dr','#dl','#dlb'])$(id).addEventListener('click',e=>{const d=e.currentTarget;if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;if(id=='#dlb'&&$('#lbcr').hidden)return;if(id=='#dlb')$('#lbc').click();else d.close()});

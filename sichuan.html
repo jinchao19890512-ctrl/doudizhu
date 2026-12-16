@@ -50,7 +50,8 @@
 #cn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding-top:4px}
 #cn .rv{max-width:calc(var(--rw)*8 + 2px);justify-content:center}
 #me{padding:0 12px 6px;display:flex;flex-direction:column;gap:4px}
-#act{display:flex;align-items:center;gap:8px;min-height:48px}
+#act{display:flex;align-items:center;gap:8px;min-height:48px;flex-wrap:wrap}
+#aux{display:flex;gap:3px}#aux button{min-height:44px;min-width:44px;padding:0 6px;font-size:11px;line-height:1.1;border-radius:10px;background:#0b2238aa;color:#cfe;border:1px solid #ffffff33;box-shadow:none}#aux button.on{background:#ffd34d;color:#3a2a00;border-color:#ffd34d;font-weight:800} /* 雀魂の手牌の横の切り替えと同じ。押すと点いて、もう一度で消える */
 #mine{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0}
 #mine .av{width:40px;height:40px;font-size:17px}
 #mine .who{padding-left:2px}
@@ -64,7 +65,6 @@
 #felt #top button.sm{min-height:44px;min-width:44px;border-radius:22px}
 #rot{display:none}
 #tip{position:absolute;left:50%;bottom:calc(var(--tw)*1.4 + 70px);transform:translateX(-50%);z-index:6;max-width:90%;padding:8px 14px;border-radius:12px;background:#000d;color:#fff;font-size:14px;font-weight:700;text-align:center;pointer-events:none}#tip[hidden]{display:none}
-#clk{position:absolute;right:12px;bottom:calc(var(--tw)*1.4 + 70px);z-index:6;min-width:44px;padding:6px 12px;border-radius:22px;background:#c8321a;color:#fff;font-size:20px;font-weight:900;text-align:center;pointer-events:none}#clk.om{background:#000c;font-size:13px}#clk[hidden]{display:none}
 @media (orientation:portrait){#rot:not([hidden]){display:flex;align-items:center;justify-content:center;position:absolute;left:8px;right:8px;top:54px;z-index:4;min-height:44px;padding:0 10px;border-radius:12px;background:#000c;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;animation:in .3s ease-out}}
 #res .yk{display:flex;flex-wrap:wrap;justify-content:center;margin:2px 0 6px}
 #res .yk .tl{--w:20px}
@@ -78,7 +78,7 @@ body #res button.ent-top{min-height:44px}
 .seat .cp{font-size:10px}
 .seat .hd{padding:5px}/* 丸の白い縁取り（3px）が席の端で切れないように */
 /* 上の席：名前を左、鳴きと河を右に上下で */
-#o2{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:8px;align-content:start}#o2 .hd{max-width:150px;grid-row:span 2}#o2 .rv{max-width:none}
+#o2{display:grid;grid-template-columns:auto minmax(0,max-content);column-gap:8px;align-content:start;justify-content:center}#o1,#o3{justify-content:center} /* 名前は自分の河の辺の真ん中に（欢乐麻将と同じく、角に置かない） */#o2 .hd{max-width:150px;grid-row:span 2}#o2 .rv{max-width:none}
 .seat .who .nm,#mine .who .nm{flex-basis:100%;white-space:normal;line-height:1.15}#o1 .who .nm{text-align:right}
 /* 縦：左右の席を広げる */
 @media (orientation:portrait){
@@ -105,6 +105,10 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
  #top h1{display:none}
  #table{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"o3 o2 o1" "o3 cn o1" "ms ms ms";padding:4px 14px 0}
  #o2{padding-top:38px}
+ /* 左右の人：名前を画面の外側の辺に置き、河はその内側に（欢乐麻将と同じ。上の角に寄せない） */
+ #o3,#o1{display:grid;column-gap:6px;align-content:center;justify-content:stretch}
+ #o3{grid-template-columns:auto minmax(0,1fr)}#o3 .hd{grid-row:span 3;max-width:110px;align-self:center}
+ #o1{grid-template-columns:minmax(0,1fr) auto}#o1 .hd{grid-column:2;grid-row:1/span 3;max-width:110px;align-self:center}#o1>:not(.hd){grid-column:1;justify-self:end}
  /* 自分の鳴きは手牌の段の右端に */
  #me{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;padding:0 8px 6px}#act{grid-column:1/-1}#mm{grid-column:2;grid-row:2;padding-bottom:4px;margin-left:10px}#hand{grid-row:2;grid-column:1}
  #o2 .rv{max-width:calc(var(--rw)*10 + 2px)}
@@ -122,7 +126,6 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
 <div id="felt">
  <div id="top"><h1>四川麻雀</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">ルール</button></div>
  <div id="tip" hidden></div>
- <div id="clk" hidden></div>
  <div id="rot" role="button" hidden>横向きにすると牌が大きく見やすくなります（押すと次から出しません）</div>
  <main id="table">
   <section class="seat" id="o2"></section>
@@ -132,7 +135,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
   <div id="ms"></div>
  </main>
  <section id="me">
-  <div id="act"><div id="mine"></div><div id="bs"></div></div>
+  <div id="act"><div id="mine"></div><div id="aux"><button data-x="hu" title="和了れる牌が来たら自動で和了る">自動和了</button><button data-x="nc" title="ポン・カンを聞かずに見送る">鳴きなし</button><button data-x="tg" title="引いた牌をそのまま捨てる">ツモ切り</button></div><div id="bs"></div></div>
   <div id="mm"></div>
   <div id="hand"></div>
  </section>
@@ -712,36 +715,7 @@ function render(){
  $('#mm').innerHTML=`<div class="ml">${S.melds[ME].map(meldH).join('')}</div>`;
  if(!S.melds[ME].length)$('#mm').innerHTML='';
  $('#ms').innerHTML=`<p>${msgTxt()}</p>`;
- drawAct();drawHand();drawRes();fitRv();clock();
-}
-// オンラインだけの手番の時計（決定）：20秒。残り5秒から数字。切れたら見送り／ツモ切り（交換・欠く色はおまかせ）
-// 2回続けて切れたら「おまかせ中」で CPU の手を代わりに打つ。何か押せば戻る。1人対局には出さない
-const LIM=20;let clk={k:null,t0:0,iv:0},miss=0,omk=0;
-const myNeed=()=>!!(ON&&S&&S.phase!='over'&&needs(S).includes(ME));
-function clock(){
- const k=myNeed()?[S.phase,S.st,S.turn,S.wall.length,S.cl?S.cl.id:''].join('|'):null;
- if(k!==clk.k){clearInterval(clk.iv);clk={k,t0:Date.now(),iv:0};
-  if(k)clk.iv=omk?(setTimeout(()=>{if(clk.k===k)timeUp(1)},800),0):setInterval(()=>{if(clk.k!==k)return;if(Date.now()-clk.t0>=LIM*1000)timeUp(0);else drawClk()},250)}
- drawClk();
-}
-function drawClk(){
- const e=$('#clk'),r=Math.ceil(LIM-(Date.now()-clk.t0)/1000);
- if(ON&&omk){e.className='om';e.textContent='おまかせ中（何か押すと戻ります）';e.hidden=false;return}
- e.className='';e.hidden=!(clk.k&&r<=5);e.textContent=r;
- if(clk.k&&r<=5&&r>0&&r!=drawClk.r)SND.play('tick');drawClk.r=r; // 残り5秒から1秒ごと
-}
-function timeUp(cpu){
- clearInterval(clk.iv);const k=clk.k;clk.k='done';
- if(!myNeed()||cpu&&!omk)return;
- if(cpu)cpuMove(S,ME);
- else{
-  if(++miss>=2)omk=1;
-  if(S.phase=='swap')doSwap(S,ME,aiSwap({...S,lvs:[3,3,3,3]},ME));
-  else if(S.phase=='que')doQue(S,ME,queVal(cnt27(S.hands[ME]),cnt27(S.hands[ME])).q);
-  else if(S.st=='claim')doClaim(S,ME,'pass');
-  else{const h=S.hands[ME];doAct(S,ME,{k:'dis',id:S.drawn!=null&&h.includes(S.drawn)?S.drawn:h[h.length-1]})}
- }
- sel=[];go();
+ drawAct();drawHand();drawRes();fitRv();
 }
 // 河が増えて席・中央からはみ出すときは、河と鳴きの牌を1pxずつ小さくして収める（16pxまで）
 function fitRv(){
@@ -759,6 +733,7 @@ function msgTxt(){
 }
 function drawAct(){
  const a=$('#bs');let h='';
+ if(auxPick()){a.innerHTML='';return} // 補助で代わりに押す間はボタンを出さない（うっかり押さないように）
  if(S.phase=='over')h=hideRes?'<button class="go" id="bn">次の局</button>':'';
  else if(S.phase=='swap'&&!S.swp[ME])h=`<button class="bl" id="bauto">おまかせ</button><button class="go" id="bsw" ${okSwap(S,ME,sel)?'':'disabled'}>3枚を渡す</button>`;
  else if(S.phase=='que'&&S.que[ME]<0){const r=queVal(cnt27(S.hands[ME]),cnt27(S.hands[ME])).q;h=`<div class="qs">${[0,1,2].map(s=>`<button data-q="${s}" class="${s==r?'go rec':''}">${SUN[s]}</button>`).join('')}</div>`}
@@ -819,8 +794,23 @@ function deal(keep,dealer){
  sel=[];seenHu=0;hideRes=0;
 }
 function go(){run=1;clearTimeout(timer);push();render();sched()}
+// 補助の切り替え（自動和了・鳴きなし・ツモ切り）。自分の番で、選べるものが決まっているときだけ0.5秒後に代わりに押す
+let AUX=(()=>{try{return JSON.parse(localStorage.getItem('sc-aux'))||{}}catch(e){return{}}})();
+function auxPick(){
+ if(!S||S.phase!='play'||!needs(S).includes(ME))return null;
+ if(S.st=='claim'){const o=S.cl.op[ME];if(!o||S.cl.an[ME]!=null)return null;
+  if(AUX.hu&&o.includes('hu'))return()=>doClaim(S,ME,'hu');
+  if(AUX.nc&&!o.includes('hu'))return()=>doClaim(S,ME,'pass');return null}
+ if(S.st=='act'&&S.turn==ME){const o=actOpts(S,ME),h=S.hands[ME],q=S.que[ME],d=S.drawn;
+  if(AUX.hu&&o.hu)return()=>doAct(S,ME,{k:'hu'});
+  if(AUX.tg&&!o.hu&&!o.kan.length&&d!=null&&h.includes(d)&&(su(d>>2)==q||!h.some(x=>su(x>>2)==q)))return()=>doAct(S,ME,{k:'dis',id:d})} // 欠く色が手に残る間は、引いた牌が欠く色のときだけ
+ return null;
+}
+function aux(){clearTimeout(aux.t);if(auxPick())aux.t=setTimeout(()=>{const f=auxPick();if(f&&f()){sel=[];go()}},500)}
+function drawAux(){for(const b of document.querySelectorAll('#aux button'))b.classList.toggle('on',!!AUX[b.dataset.x])}
+document.addEventListener('click',e=>{const b=e.target.closest('#aux button');if(!b)return;AUX[b.dataset.x]=!AUX[b.dataset.x];try{localStorage.setItem('sc-aux',JSON.stringify(AUX))}catch(_){}drawAux();if(S)aux()});
 function sched(){
- clearTimeout(timer);
+ clearTimeout(timer);aux();drawAux();
  if(S.phase=='over')return;
  if(!ON&&S.hus[seenHu])return; // 1人のときはアガリの板を閉じるまで待つ
  const w=needs(S),cp=w.filter(p=>!human(p));
@@ -848,7 +838,6 @@ function preTiles(){
  return PRE;
 }
 preTiles();
-document.addEventListener('pointerdown',e=>{if(e.isTrusted&&(miss||omk)){miss=0;const w=omk;omk=0;if(S&&w){clk.k=null;clock()}else if(S)drawClk()}},true); // 何か押せば時計の数え直し・おまかせをやめる
 document.addEventListener('click',e=>{
  const g=e.target.closest('#solo,#lbc,[data-t]');
  if(g&&!PREok){e.stopImmediatePropagation();if(g.disabled)return;const t=g.innerHTML;g.disabled=true;g.textContent='牌の絵を読み込み中…';preTiles().then(()=>{g.disabled=false;g.innerHTML=t;g.click()});return}

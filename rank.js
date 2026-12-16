@@ -25,7 +25,9 @@ function db(){
  }).catch(e=>{dbp=null;throw e}));
 }
 const okNm=nm=>(nm=(nm||'').trim())&&nm!='あなた'&&nm!='ゲスト'?nm:'';
-const add=(k,nm,n,w,p)=>{const q=ld(Q,{}),c=q[k]||{nm,n:0,w:0,p:0};c.n+=n;c.w+=w;c.p+=Math.round(+p||0);q[k]=c;sv(Q,q);flush()};
+// 順位で数えるゲーム（まとまりの終わりで1戦）と人数。置き場は rk2（12-16 本人：半荘で遊ぶのに1局ずつは意味がない。古い rk は消さずに残す）。s＝順位の合計、w＝1位の回数
+const PL={riichi:4,riichi3:3,sichuan:4,hanafuda:2},base=k=>(PL[k.split('/')[0]]?'rk2/':'rk/')+k,lastP=k=>PL[k.split('/')[0]]||0;
+const add=(k,nm,n,w,p,s)=>{const q=ld(Q,{}),c=q[k]||{nm,n:0,w:0,p:0};c.n+=n;c.w+=w;c.p+=Math.round(+p||0);if(lastP(k))c.s=(c.s||0)+(s||lastP(k)*n);q[k]=c;sv(Q,q);flush()};
 // 局の途中（結果が出る前）に毎回の描き直しで呼ぶ。最初の1回でその局を「始まった局」として端末に覚え（rank-open）、一人／オンラインをここで決める。
 // 一人の局が終局せずに終わったら負け1と数える：次に別の局が始まったとき、または12時間たっても結果が来ないとき。
 // （サーバーのルールは1回の書き込みで戦数が1以上増えるものしか通さないので、始まった時点では送らず、結果か負けが決まってから1戦として入れる）
@@ -65,7 +67,7 @@ function live2(game,nm,on,S){
  }catch(e){}
 }
 const seen={};
-function done(game,nm,{on,win,p,id},S){
+function done(game,nm,{on,win,p,id,place},S){
  try{
  if(!(nm=okNm(nm))||id==null)return; // id の無い結果は数えない（何度届いても1回にできないため）
  const ids=ld(IDS,[]),u=game+'/'+id;if(ids.includes(u))return;ids.push(u);sv(IDS,ids.slice(-100));
@@ -75,7 +77,7 @@ function done(game,nm,{on,win,p,id},S){
  quit(o);sv(OP,o);if(S)delete S.rk;
  const lv=lvNow();
  if(me?r.x||(r.ch&&r.lv!=lv):!on&&!lv)return; // 段が決まらない・途中で段を変えた1人対局は数えない
- const k=me?r.k:game+'/'+(on?'o':'s'+lv)+'/'+key(nm);add(k,nm,1,win?1:0,p);const h=ld(HS,{});h[k]=((h[k]||'')+(win?'W':'L')).slice(-20);sv(HS,h);resLine(k); // 直近20局の勝ち負け（この端末だけ）
+ const k=me?r.k:game+'/'+(on?'o':'s'+lv)+'/'+key(nm);if(place)win=place==1;add(k,nm,1,win?1:0,p,place);const h=ld(HS,{});h[k]=((h[k]||'')+(win?'W':'L')).slice(-20);sv(HS,h);resLine(k); // 直近20局の勝ち負け（この端末だけ）
  }catch(e){} // 記録に失敗しても対局は続ける
 }
 // 結果の画面に、今の段（オンライン）の自分の成績1行と「ランキングを見る」を出す（定番アプリの結果画面と同じ）。
@@ -90,10 +92,10 @@ function resLine(k){
   d.innerHTML=me.h+'<button type="button" style="border:1px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;min-height:0;width:auto;margin:0;box-shadow:none">ランキングを見る</button>';
   d.querySelector('button').onclick=e=>{e.stopPropagation();show(g,m=='o'?'o':'s',m=='o'?0:+m[1])};
   const b=box.querySelector('.btns');b?box.insertBefore(d,b):(box.id=='ms'&&box.querySelector('p')||box).appendChild(d)}; // #ms は横並びなので文の段落の中へ
- const fill=c=>{const q=ld(Q,{})[k]||{n:0,w:0},n=(c.n||0)+q.n,w=(c.w||0)+q.w; // 送る前の分も足す
+ const fill=c=>{const q=ld(Q,{})[k]||{n:0,w:0},n=(c.n||0)+q.n,w=(c.w||0)+q.w,sm=(c.s||0)+(q.s||0);if(lastP(k)){me.h=`<span>${lab}：${n.toLocaleString()}戦 平均${n?(sm/n).toFixed(2):'-'}位・トップ ${n?Math.round(100*w/n):0}%</span>`;put();return} // 送る前の分も足す
   me.h=`<span>${lab}：${n.toLocaleString()}戦 ${w.toLocaleString()}勝（${n?Math.round(100*w/n):0}%）</span>`;put()};
  let f1=0;const f=c=>{if(!f1){f1=1;fill(c)}};setTimeout(()=>f({}),1500); // 電波が無いと読み込みが返らないので、1.5秒で手元の分だけ出す（後から届けば出し直さない）
- db().then(({D})=>D.ref('rk/'+k).once('value')).then(s=>f(s.val()||{}),()=>f({}));
+ db().then(({D})=>D.ref(base(k)).once('value')).then(s=>f(s.val()||{}),()=>f({}));
  if(!obs){obs=new MutationObserver(()=>last&&last.put&&last.put());for(const b of [R,M])if(b)obs.observe(b,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})}
  me.put=put;
 }
@@ -129,17 +131,17 @@ async function send(){
    // 書くのはこの端末だけなので読んでから書く。ルールは1回に戦数1〜50増えるだけを通すので50局ずつ送る
    // 送る分は送る直前に手元を読み直して引き（待つ間に同じ端末のほかのタブが送った分は残っていない）、失敗したら戻す
    const q3=ld(Q,{}),d=q3[k];if(!d||d.n<=0)continue;
-   const m=Math.min(d.n,50),x={n:m,w:Math.min(d.w,m),p:m==d.n?d.p:Math.round(d.p*m/d.n)};
-   if(m<d.n){d.n-=m;d.w-=x.w;d.p-=x.p;more=true}else delete q3[k];sv(Q,q3);
-   const sub=()=>{const q4=ld(Q,{}),e=q4[k]||{nm,n:0,w:0,p:0};e.n+=x.n;e.w+=x.w;e.p+=x.p;q4[k]=e;sv(Q,q4)};
-   try{const rr=D.ref('rk/'+k),c=(await rr.once('value')).val()||{};await rr.set({nm,n:(c.n||0)+x.n,w:(c.w||0)+x.w,p:(c.p||0)+x.p})}
+   const m=Math.min(d.n,50),x={n:m,w:Math.min(d.w,m),p:m==d.n?d.p:Math.round(d.p*m/d.n),s:m==d.n?d.s||0:Math.round((d.s||0)*m/d.n)};
+   if(m<d.n){d.n-=m;d.w-=x.w;d.p-=x.p;if(d.s)d.s-=x.s;more=true}else delete q3[k];sv(Q,q3);
+   const sub=()=>{const q4=ld(Q,{}),e=q4[k]||{nm,n:0,w:0,p:0};e.n+=x.n;e.w+=x.w;e.p+=x.p;if(x.s)e.s=(e.s||0)+x.s;q4[k]=e;sv(Q,q4)};
+   try{const rr=D.ref(base(k)),c=(await rr.once('value')).val()||{},v={nm,n:(c.n||0)+x.n,w:(c.w||0)+x.w,p:(c.p||0)+x.p};if(lastP(k))v.s=(c.s||0)+x.s;await rr.set(v)}
    catch(e){sub();throw e}
   }
  return more;
 }
 function list(game,m,cb){
  let off=()=>{},stop=0;
- db().then(({D})=>{if(stop)return;const r=D.ref(`rk/${game}/${m}`),h=s=>cb(Object.values(s.val()||{}).filter(x=>x&&x.nm&&x.n>0));r.on('value',h,()=>cb(null));off=()=>r.off('value',h)}).catch(()=>cb(null));
+ db().then(({D})=>{if(stop)return;const r=D.ref(base(game+'/'+m)),h=s=>cb(Object.values(s.val()||{}).filter(x=>x&&x.nm&&x.n>0));r.on('value',h,()=>cb(null));off=()=>r.off('value',h)}).catch(()=>cb(null));
  return()=>{stop=1;off()};
 }
 // 直近の勝ち負けを丸で（定番アプリの「最近の対戦」）。サーバーには1局ごとの記録が無いので、この端末で遊んだ分だけ
@@ -147,7 +149,7 @@ const recent=k=>{const h=ld(HS,{})[k]||'';if(!h)return'';const w=[...h].filter(c
 const taken=nm=>ld(TK,[]).includes((nm||'').trim());
 // ランキングの画面。勝率の順位は MIN 戦以上の人だけ（少ない戦数の勝率は当てにならないため）。名前は人が入れたものなのでエスケープする
 const MIN=30,GN={ddz:'闘地主',daifugo:'大富豪',poker:'ポーカー',blackjack:'ブラックジャック',hanafuda:'花札',matgo:'マッコ',riichi:'日本麻雀',riichi3:'三麻',sichuan:'四川麻雀'};
-const WIN={ddz:'自分の側が勝った局',daifugo:'大富豪・富豪になった回',poker:'チップが増えたハンド',blackjack:'チップが増えたハンド',hanafuda:'上がった月',matgo:'上がった局',riichi:'和了した局（和了率）',riichi3:'和了した局（和了率）',sichuan:'点がプラスだった局'};
+const WIN={ddz:'自分の側が勝った局',daifugo:'大富豪・富豪になった回',poker:'チップが増えたハンド',blackjack:'チップが増えたハンド',hanafuda:'決めた月数（12か月など）を終えて点が上（平均順位の小さい順）',matgo:'上がった局',riichi:'1位（半荘・東風戦の終わりの順位で数える。平均順位の小さい順）',riichi3:'1位（半荘・東風戦の終わりの順位、3人。平均順位の小さい順）',sichuan:'1回の対局の終わりで1位（平均順位の小さい順）'};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pct=x=>x.n?(100*x.w/x.n).toFixed(1)+'%':'-';
 const sg=v=>(v>0?'+':'')+Math.round(v).toLocaleString();
@@ -216,14 +218,14 @@ function show(game,m,lv){
   let me='';try{me=(localStorage.getItem('ddz-nm')||'').trim()}catch(e){}
   if(!a){el.innerHTML='<p class="empty">接続できませんでした。電波のあるところで開き直してください</p>';return}
   const mine=a.find(x=>x.nm==me);
-  const top=a.filter(x=>x.n>=MIN).sort((x,y)=>y.w/y.n-x.w/x.n||y.n-x.n),few=a.filter(x=>x.n<MIN).sort((x,y)=>y.n-x.n);
-  const row=(x,r)=>`<li class="${x.nm==me?'me':''}"><span class="no${r&&r<=3?' m'+r:''}">${r||'-'}</span><span class="nm"><b>${esc(x.nm)}</b><small>${x.n.toLocaleString()}戦 ${x.w.toLocaleString()}勝・点 ${sg(x.p||0)}</small></span><span class="wr">${pct(x)}</span></li>`;
-  const cap=`<div class="cap"><span>順位・名前（${MIN}戦以上）</span><span>勝率</span></div>`;
+  const R2=!!PL[g],av=x=>(x.s||PL[g]*x.n)/x.n,top=a.filter(x=>x.n>=MIN).sort(R2?(x,y)=>av(x)-av(y)||y.n-x.n:(x,y)=>y.w/y.n-x.w/x.n||y.n-x.n),few=a.filter(x=>x.n<MIN).sort((x,y)=>y.n-x.n);
+  const row=(x,r)=>`<li class="${x.nm==me?'me':''}"><span class="no${r&&r<=3?' m'+r:''}">${r||'-'}</span><span class="nm"><b>${esc(x.nm)}</b><small>${x.n.toLocaleString()}戦 ${R2?`トップ ${pct(x)}`:`${x.w.toLocaleString()}勝`}・点 ${sg(x.p||0)}</small></span><span class="wr">${R2?av(x).toFixed(2)+'位':pct(x)}</span></li>`;
+  const cap=`<div class="cap"><span>順位・名前（${MIN}戦以上）</span><span>${R2?'平均順位':'勝率'}</span></div>`;
   const card=(rk,sub,st)=>`<div class="mine"><div class="rk">${rk}<small>${sub}</small></div><div class="st">${st}</div></div>`;
   el.innerHTML=(okNm(me)==''?card('?','あなた','名前を付けると、次の局からあなたの成績も数えます').replace(/<\/div>$/,'<form class="rkn"><input maxlength="8" placeholder="名前（8文字まで）" aria-label="名前"><button>決める</button></form></div>')
     :taken(me)?card('-','あなた',`「${esc(me)}」の成績はほかの端末で記録しています。この端末では数えられないので、別の名前にしてください`)
     :!mine?card('-',esc(me),`まだ記録がありません。${GN[g]}を${md=='s'?`1人（CPU ${LVS[lw-1]}）で`:'オンラインで'}遊ぶと、ここに出ます`)
-    :card(mine.n>=MIN?`${top.indexOf(mine)+1}位`:'-',mine.n>=MIN?`${top.length}人中`:'順位まだ',`<b>${esc(me)}</b><br>${mine.n.toLocaleString()}戦 ${mine.w.toLocaleString()}勝・勝率 ${pct(mine)}<br>点 ${sg(mine.p||0)}`+recent(g+'/'+(md=='s'?'s'+lw:'o')+'/'+key(me))+(mine.n<MIN?`<div class="few">あと${MIN-mine.n}戦で順位に載ります（${mine.n}/${MIN}）<b><i style="width:${Math.round(100*mine.n/MIN)}%"></i></b></div>`:'')))
+    :card(mine.n>=MIN?`${top.indexOf(mine)+1}位`:'-',mine.n>=MIN?`${top.length}人中`:'順位まだ',`<b>${esc(me)}</b><br>${mine.n.toLocaleString()}戦 ${R2?`平均 ${av(mine).toFixed(2)}位・トップ ${pct(mine)}`:`${mine.w.toLocaleString()}勝・勝率 ${pct(mine)}`}<br>点 ${sg(mine.p||0)}`+recent(g+'/'+(md=='s'?'s'+lw:'o')+'/'+key(me))+(mine.n<MIN?`<div class="few">あと${MIN-mine.n}戦で順位に載ります（${mine.n}/${MIN}）<b><i style="width:${Math.round(100*mine.n/MIN)}%"></i></b></div>`:'')))
    +(top.length?cap+`<ol>${top.map((x,i)=>row(x,i+1)).join('')}</ol>`:'')
    +(few.length?`<h3>${MIN}戦未満（順位はまだ。戦数の多い順）</h3><ol>${few.map(x=>row(x,0)).join('')}</ol>`:'')
    +(a.length?'':`<p class="empty">まだだれの記録もありません</p>`);
