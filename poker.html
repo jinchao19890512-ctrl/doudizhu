@@ -597,7 +597,8 @@ let SK=null,BT=-1;function sfx(){const SND=window.SND||{play(){},say(){}}; // so
 const sm=a=>(a||[]).reduce((x,y)=>x+y,0),o=SK,k=SK={h:S.hand,b:(S.board||[]).length,pt:sm(S.put),f:(S.fold||[]).filter(x=>x).length,t:S.turn,ph:S.phase,r:S.res&&S.res.k};if(!o)return;
  if(k.h!=o.h)return SND.play('deal');
  if(k.r&&k.r!=o.r&&S.res.sd&&window.HUB&&HUB.big){const w=Math.max(...ALL.filter(q=>S.res.win[q]>0).map(q=>S.res.vals[q]||0));if(cat(w)>=7)HUB.big(hname(w),'',600)} // フォーカード以上は大きく（札が開いた後）
- if(k.r&&k.r!=o.r){const n=S.res.net[ME];return n&&!S.fold[ME]&&SND.play(n>0?'win':'lose')}
+ if(k.r&&k.r!=o.r){const we=document.querySelector('.ent-why.on');if(we)we.classList.remove('on'); // 結果が出たら、押した時の説明（HUB.tip）を消す：結果の上に「チェック：賭けずに…」が残った（見直し役 v54 ②）
+ const n=S.res.net[ME];return n&&!S.fold[ME]&&SND.play(n>0?'win':'lose')}
  if(k.h==o.h&&o.ph=='bet'&&(k.t!=o.t||k.r&&!o.r)&&o.t>=0&&S.shown[o.t]){const v={'チェック':'check','コール':'call','レイズ':'raise','ベット':'bet','オールイン':'allin','フォールド':'fold'}[S.shown[o.t].txt];if(v)SND.say(v,'en',o.t);if(v=='allin'&&window.HUB&&HUB.big)HUB.big('オールイン',nm(o.t))} // 英語の短い声（12-16 本人）。動いたのは前の手番の人
  if(k.b>o.b)SND.play('draw');else if(k.pt>o.pt)SND.play('chip');else if(k.f>o.f)SND.play('pass');
  if(k.t==ME&&o.t!=ME&&k.ph=='bet')setTimeout(()=>SND.play('turn'),250)}
