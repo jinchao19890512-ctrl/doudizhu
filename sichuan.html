@@ -55,6 +55,7 @@
 #mine{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0}
 #mine .av{width:40px;height:40px;font-size:17px}
 #mine .who{padding-left:2px}
+.rv .tk{opacity:.4}
 #ting{display:flex;margin-left:auto;gap:6px;align-items:center;padding:3px 8px;border-radius:10px;background:#fff8e6;color:#5a3a10;font-size:11px;line-height:1.15}#ting[hidden]{display:none}#ting>b{font-size:18px;color:#c33}#ting span{display:flex;gap:3px;align-items:center}#ting .tl{--w:20px}
 #bs{flex:1 0 auto;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 #bs button{min-width:0;padding:0 12px}#bs .cp{display:flex;align-items:center;gap:4px}#bs .cp .tl{--w:22px}
@@ -367,6 +368,8 @@ function drawFor(S,p,kan){
  const id=S.wall.pop();S.hands[p].push(id);srt(S.hands[p]);
  S.turn=p;S.st='act';S.drawn=id;S.kanDraw=kan?1:0;S.pon=0;
 }
+// 鳴かれた捨て牌は河から外す（残り枚数の数えはこのまま）。画面に薄く残すため、元の並びの位置と牌を S.tk に覚える
+const takeRv=(S,f)=>{const r=S.river[f],t=(S.tk=S.tk||[[],[],[],[]])[f];t.push([r.length-1+t.length,r.pop()])};
 const nextDraw=(S,p)=>S.wall.length?drawFor(S,nxt(S,p),0):finish(S);
 function win(S,p,f,how,from,id){
  S.won[p]={o:++S.nwon,f,how,from,id};
@@ -430,7 +433,7 @@ function resolve(S){
  const cl=S.cl,t=cl.id>>2;S.st='';S.cl=null;
  const hs=[1,2,3].map(i=>(cl.from+i)%4).filter(q=>cl.an[q]=='hu');
  if(hs.length){
-  if(!cl.kk)S.river[cl.from].pop();
+  if(!cl.kk)takeRv(S,cl.from);
   for(const q of hs){
    S.lg0=S.log.length;
    S.hands[q].push(cl.id);srt(S.hands[q]);
@@ -449,7 +452,7 @@ function resolve(S){
  if(cl.kk){S.hands[cl.from].push(cl.id);srt(S.hands[cl.from]);S.hands[cl.from].splice(S.hands[cl.from].indexOf(cl.id),1);return kakanDone(S,cl.from,t)}
  const k=[0,1,2,3].find(q=>cl.an[q]=='pon'||cl.an[q]=='kan');
  if(k==null)return nextDraw(S,cl.from);
- S.river[cl.from].pop();S.afterKan=0;
+ takeRv(S,cl.from);S.afterKan=0;
  const h=S.hands[k];
  if(cl.an[k]=='pon'){
   for(let n=0;n<2;n++)h.splice(h.findIndex(x=>x>>2==t),1);
@@ -680,7 +683,7 @@ function meldH(m){
 const queB=p=>S.que[p]>=0&&(S.phase!='que'||p==ME)?`<span class="qb q${S.que[p]}">欠 ${SUN[S.que[p]]}</span>`:S.phase=='swap'?`<span class="qb">${S.swp[p]?'交換済み':p==ME?'交換を選択中':'選択中'}</span>`:S.phase=='que'?`<span class="qb">${S.que[p]>=0?'決定済み':p==ME?'欠く色を選択中':'選択中'}</span>`:'';
 const wonB=p=>S.won[p]?`<span class="wn">${S.won[p].o}番目に${S.won[p].how=='ts'?'ツモ':'ロン'}</span>`:'';
 // 最後に捨てた牌に印（次の牌が捨てられるか、鳴かれて河から消えるまで）
-const rivH=p=>{const r=S.river[p],l=S.last&&S.last.p==p&&r[r.length-1]==S.last.id;return`<div class="rv">${r.map((x,i)=>tile(x,l&&i==r.length-1?'ls':'')).join('')}</div>`};
+const rivH=p=>{const r=S.river[p],l=S.last&&S.last.p==p&&r[r.length-1]==S.last.id,a=r.map((x,i)=>tile(x,l&&i==r.length-1?'ls':''));for(const[i,x]of(S.tk&&S.tk[p])||[])a.splice(i,0,tile(x,'tk'));return`<div class="rv">${a.join('')}</div>`}; // 鳴かれた・ロンされた牌も、元の場所に薄く残す（日本麻雀と同じ）
 function seatH(p){
  const n=S.hands[p].length,show=S.won[p]||S.phase=='over';
  const w=S.won[p]?S.won[p].id:-1,hand=show?S.hands[p].filter(x=>x!=w).map(x=>tile(x)).join('')+(w>=0?'<span class="gap"></span>'+tile(w,'nw'):''):'';
