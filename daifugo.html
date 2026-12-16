@@ -53,9 +53,11 @@
 .cd.nw{box-shadow:0 0 0 3px #5be37a,0 4px 10px #0006}
 .cd.up.nw{box-shadow:0 0 0 3px var(--acc),0 8px 14px #0006}
 #lbcr[hidden]{display:none}
+body #top button.sm,body #res button.ent-top{min-height:44px}
+#bs button.dim{opacity:.4;box-shadow:none} /* 押せる物は44px以上（lobby.js の40pxより後に効かせる） */
 .lvrow{display:flex;align-items:center;gap:8px;margin:6px 0}.lvrow>b{flex:none;width:4.5em}
 .lvrow .seg{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
-.seg button{min-width:0;min-height:40px;padding:0 4px;border-radius:12px;background:#eef3f8;color:#14212c;box-shadow:none;border:2px solid transparent}
+.seg button{min-width:0;min-height:44px;padding:0 4px;border-radius:12px;background:#eef3f8;color:#14212c;box-shadow:none;border:2px solid transparent}
 .seg button.sel{border-color:#1f5f9a;background:#fff}
 #exl{display:flex;flex-direction:column;gap:2px;margin-top:6px}
 .exr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid #0000000f}
@@ -519,7 +521,8 @@ function drawField(){
 function drawAct(){
  const a=$('#bs');
  if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="bn">${S.res&&S.res.set?'次のセット':'次のゲーム'}</button>`:'';return}
- if(S.turn!=ME){a.innerHTML='';return}
+ // 相手の番もボタンは同じ場所に薄く残し、押したら理由を出す（消すと、押しても何も起きないように見える）
+ if(S.turn!=ME){a.innerHTML=S.phase=='play'&&!gone(S,ME)?['パス','ヒント','出す'].map(t=>`<button class="dim" data-why="1">${t}</button>`).join(''):'';return}
  if(S.phase=='xchg'){const k=nBack(S,ME);a.innerHTML=`<button class="go" id="bx" ${S.sel.length==k?'':'disabled'}>${k}枚を返す</button>`;return}
  const can=!S.last||gen(S.hands[ME],S.last.k,S.rev).length;
  a.innerHTML=`<button id="bp" ${S.last?'':'disabled'} class="${can?'':'go'}">パス</button><button id="bh" class="bl" ${can?'':'disabled'}>ヒント</button><button class="go" id="bo" ${can?'':'disabled'}>出す</button>`;
@@ -664,6 +667,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rn'||b.id=='bn')return next();
+ if(b.dataset.why){S.msg=why();return render()} // 相手の番に押したら理由を出す
  if(S.turn!=ME)return;
  if(b.id=='bx'){if(S.phase=='xchg'&&S.sel.length==nBack(S,ME))backStep(ME,S.sel.slice());return}
  if(S.phase!='play')return;
@@ -678,11 +682,12 @@ const cardAt=(x,y)=>{const el=document.elementFromPoint(x,y);const c=el&&el.clos
 const mark=()=>{for(const c of hand.querySelectorAll('.cd'))c.classList.toggle('hv',drag.has(+c.dataset.id))};
 hand.addEventListener('pointerdown',e=>{if(!S)return;const id=cardAt(e.clientX,e.clientY);if(id==null)return;drag=new Set([id]);hand.setPointerCapture(e.pointerId);mark()});
 hand.addEventListener('pointermove',e=>{if(!drag)return;const id=cardAt(e.clientX,e.clientY);if(id!=null&&!drag.has(id)){drag.add(id);mark()}});
+const why=()=>`今は${nm(S.turn)}の番です${human(S.turn)?'':'（CPU が考えています）'}。自分の番になったら出せます`;
 const finish=()=>{if(!drag)return;const add=[...drag].filter(id=>!S.sel.includes(id)).length;for(const id of drag){const i=S.sel.indexOf(id);i<0?S.sel.push(id):S.sel.splice(i,1)}drag=null;hintI=-1;
  // なぞって選んだ札が出せない形なら、その中で出せる最も大きな組に直す
  if(add>1&&S.phase=='play'){const tg=S.turn==ME&&S.last?S.last.k:null;
   if(!pick(S.sel,tg,S.rev)){const o=gen(S.sel,tg,S.rev).sort((a,b)=>b.length-a.length)[0];if(o)S.sel=o.slice()}}
- if(/ヒント|選んで|出せません|強い/.test(S.msg))S.msg='';render()};
+ if(/ヒント|選んで|出せません|強い|の番です。自分/.test(S.msg))S.msg='';if(S.phase=='play'&&S.turn!=ME&&!gone(S,ME))S.msg=why();render()};
 hand.addEventListener('pointerup',finish);hand.addEventListener('pointercancel',finish);
 const ro=new ResizeObserver(()=>S&&drawHand());ro.observe(hand);
 addEventListener('resize',()=>{if(S){fkey=null;render()}});
