@@ -40,7 +40,7 @@ body .bz .bub{background:#ffd34d;color:#3a1d00;border-radius:3px;font-size:13px;
 #fc .cd{--w:var(--fw,56px);margin-left:var(--ov,0)}
 #fc .cd:first-child{margin-left:0}
 /* 交換は手本（大富豪マスター）と同じく、場の真ん中に黒い帯「カード交換」と選んだ枚数 */
-#xb{width:calc(100% - 12px);background:#000d;color:#fff;text-align:center;padding:12px 10px;border-top:1px solid #c9a24a;border-bottom:1px solid #c9a24a}
+#xb{width:auto;max-width:calc(100% - 56px);background:#000d;color:#fff;text-align:center;padding:12px 10px;border-top:1px solid #c9a24a;border-bottom:1px solid #c9a24a}
 #xb[hidden]{display:none}#xb p{margin:0;font-size:14px;font-weight:700}#xb .n{margin-left:6px;font-size:18px;font-weight:900;color:#f3d48a;white-space:nowrap}
 #xb small{display:block;margin-top:6px;font-size:11px;line-height:1.4;color:#ddd}
 #flw{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:5px solid #ffffff00;pointer-events:none;opacity:0}
@@ -80,10 +80,11 @@ body #res.late{visibility:hidden}
 body #top button.sm,body #res button.ent-top{min-height:44px}
 /* 結果は手本（大富豪マスター）と同じく画面いっぱいの一覧：階級・名前・合計点と増えた点、自分の行に印、下にボタン */
 /* 結果の板：闘地主と同じ「卓の上に浮かぶ板」（hub-ui の共通の形。lobby.js が .btns に「やめる」を足し、#rv で場を見る） */
-body #res{position:fixed;inset:0;left:0;top:0;transform:none;width:auto;max-height:none;border-radius:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#000b;color:#fff;text-align:center;padding:12px;overflow:auto;box-shadow:none}
+body #res{position:fixed;inset:0;left:0;top:0;transform:none;width:auto;max-height:none;border-radius:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#0d1a2b;color:#fff;text-align:center;padding:12px;overflow:auto;box-shadow:none}
 body #res h2{margin:0;font-size:32px;line-height:1.2;padding:6px 40px;color:#fff;border-radius:8px;text-shadow:0 2px 0 #0006}
 body #res :is(h2.win,h2.lose){color:#fff} /* 共通の common.css の #res h2.win（橙）・lose（青）が勝ち、赤・紺の帯に溶けて読めなかった */
 body #res h2.win{background:linear-gradient(#e0475f,#a8183a);box-shadow:0 0 0 3px #ffd34d}body #res h2.lose{background:linear-gradient(#5c6f8f,#34425c);box-shadow:0 0 0 3px #9fb3d1}
+body #res #rv{background:#fff!important;color:#14212c!important;border-radius:99px!important;text-decoration:none!important;padding:0 18px!important;box-shadow:0 2px 0 #0003!important} /* 「場を見る」は下線の字でなく白い丸いボタン（見直し役） */
 body #res .pt{font-size:15px;font-weight:800;background:#0006;border-radius:99px;padding:2px 14px}
 body #res .tot{font-size:16px}body #res .tot b{font-size:30px;color:#ffd34d;margin:0 4px 0 8px;font-variant-numeric:tabular-nums}
 body #res .sub{font-size:13px;opacity:.85;margin:0}
@@ -574,7 +575,7 @@ function render(){
  if(S.turn!=me||S.phase!='play')tip='';
  // 最初の3ゲームだけ、今出ているボタンの意味を小さな1行で（闘地主 7791d5d と同じ形。本人の要望⑭・決まり B8）
  const bt=S.turn==me&&S.phase!='over'&&(+localStorage.getItem('dfg-games')||0)<3?S.phase=='xchg'?'札を押して選ぶ／交換＝選んだ札を相手に渡す':S.sel.length?'出す＝選んだ札を場に出す／キャンセル＝選んだ札を外す':'パス＝この場では出さずに次の人へ／💡＝出せる札を選ぶ':'';
- $('#ms').innerHTML=`<p>${S.phase=='play'&&S.turn==me&&!S.fin.includes(me)?tip||turnTxt:msg||turnTxt}</p>`; // 見直し役 A2：真ん中の文は1行（交換でもらった札は交換の帯、ボタンの意味はヒントで出す）
+ $('#ms').innerHTML=`<p>${S.phase=='play'&&S.turn==me&&!S.fin.includes(me)?tip||turnTxt:msg||turnTxt}${bt?`<small class="tip">${bt}</small>`:''}</p>`; // 見直し役 A2：真ん中の文は1行（交換でもらった札は交換の帯、ボタンの意味はヒントで出す）
  drawAct();drawHand();drawRes();
 }
 let fkey=null,fseen=null,fpv=null;
