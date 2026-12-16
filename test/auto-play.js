@@ -23,7 +23,7 @@
     }
     if (dl.length && bs.length) { bs[0].click(); window.__log.push('dlg:' + bs[0].textContent.trim().slice(0, 8)); return }
     // 手札・場の光っている札・手札の最後
-    const lit = [...document.querySelectorAll('.pick,.hl,.can,.ok,.sel-ok,.glow,.match')].filter(e => e.offsetParent);
+    const lit = [...document.querySelectorAll('.pick,.hl,.can,.sel-ok,.glow,.match')].filter(e => e.offsetParent);
     const h = document.getElementById('hand') || document.getElementById('my');
     const cs = h ? [...(h.querySelector('.cd') ? h.querySelectorAll('.cd') : h.children)].filter(e => e.offsetParent && e.getBoundingClientRect().width > 15) : [];
     const t = lit[0] || cs[cs.length - 1];
