@@ -526,10 +526,9 @@ function render(){
  const cn=c=>`${mo(c)+1}月${TN[ty(c)]}`,pp=[];
  if(S.lastP>=0&&!S.ev.includes('고')&&(S.played||S.flip!=null)){
   const done=S.phase!='pick2'||S.turn!=S.lastP;
-  pp.push(S.played?cn(S.played[0])+(S.played.length>1?`ほか${S.played.length-1}枚`:'')+(!done?'を出す':S.took.includes(S.played[0])?'を出して取り':'を出して場へ'):'めくるだけ');
-  const fw=S.phase=='pick2'&&S.turn==S.lastP?'をめくった':S.took.includes(S.flip)?'をめくって取った':'をめくって場へ';
-  if(S.flip!=null)pp.push(`山から${cn(S.flip)}${fw}`);
-  if(done&&S.took.length)pp[pp.length-1]+=`（計${S.took.length}枚取った）`;
+  pp.push(S.played?cn(S.played[0])+(S.played.length>1?`ほか${S.played.length-1}枚`:'')+(!done?'を出す':S.took.includes(S.played[0])?'で取り':'を場へ'):'めくるだけ');
+  const fw=S.phase=='pick2'&&S.turn==S.lastP?'をめくった':S.took.includes(S.flip)?'で取った':'は場へ';
+  if(S.flip!=null)pp.push(`山の${cn(S.flip)}${fw}`); // 375 で4行に折れていた（実測）ので短く。計◯枚はやめる
  }
  const sp=S.ev&&S.ev.length?S.ev.map(x=>EVN[x]).join(' ')+(S.stole?`（かすを${S.stole}枚もらう）`:''):'';
  const ev=pp.length||sp?who+'：'+pp.join('、')+(pp.length&&sp?'。':'')+sp:'';
@@ -542,7 +541,7 @@ function render(){
    sel!=null?(needPick(sel)?'取る札を場の光っている札から選んでください':'もう一度タップか「出す」でそのまま出します。下のボタンで爆弾・흔들기もできます'):(S.hands[ME].some(c=>S.floor.some(x=>mo(x)==mo(c)))?'あなたの番です。札をタップすると出します。金の枠の札は場の札と合い、出せば取れます':'あなたの番です。場と合う札がありません。タップした札を場に置きます');
  }else if(S.phase=='gk'&&S.turn>=0){sub=`국진, 피 사용선택…（${nm(S.turn)}が9月の盃をかすに使うか選んでいます）`}
  else if(S.phase=='chong'&&S.turn>=0){msg=`${nm(S.turn)}の手に同じ月の4枚がそろいました（총통）`;sub=`${nm(S.turn)}が、上がる（10点）か続けるかを選んでいます…`}
- else if(S.turn>=0)sub=`${nm(S.turn)}が考えています…`;
+ else if(S.turn>=0)sub=ev?'':`${nm(S.turn)}が考えています…`; // 自分の手の説明の間は出さない（2行以内）
  if(ev&&msg==ev&&S.lastP>=0&&S.lastP!=ME&&S.phase!='over')msg=''; // 相手の手は文で説明しない（신맞고は札の動きだけで見せる）
  $('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;
  $('#mul').innerHTML=`<small>この局</small>×${2**(S.shake[0]+S.shake[1]+S.bomb[0]+S.bomb[1])*S.nag}`; // 흔들기・폭탄と流れの持ち越しは、どちらが上がっても掛かる
