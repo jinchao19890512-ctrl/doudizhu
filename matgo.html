@@ -90,7 +90,7 @@
  /* めくった札は山の横に出す（縦に積むと山の列が伸び、場の札が小さく縮められていた） */
  #dk{display:grid;grid-template-columns:auto auto;grid-auto-flow:column;grid-template-rows:auto auto;column-gap:6px;justify-items:center}#dk>div:not(.bk):not(.cd){grid-row:2;grid-column:2;margin:0!important}#dk>.cd{grid-row:1;grid-column:2}
  /* 結果の板が画面の下にはみ出して「次の局」「やめてトップへ」が押せなかった：高さを画面に収め、ボタンの段を板の下に貼りつける */
- #res{max-height:calc(100dvh - 16px);overflow:auto;padding-top:8px}#res h2{font-size:22px}#res td{padding:2px}
+ #res{max-height:calc(100dvh - 16px - var(--rt,45px));overflow:auto;padding-top:8px} /* 板の上端（約45px）の分も引く。引かないと高い板の下のボタンが画面の外へ出た */#res h2{font-size:22px}#res td{padding:2px}
  #res .btns{position:sticky;bottom:-14px;margin:8px -16px -14px;padding:8px 16px 14px;background:#ffe9c2;z-index:1}
  body #res button.ent-top{min-height:44px}
  /* 2枚から選ぶ間だけ、候補の札を大きく（横では場の札が 24×39px と小さい） */
@@ -721,16 +721,16 @@ document.addEventListener('click',e=>{
  if(b.id=='dc')return $('#dr').close();
  if(b.id=='reset'){S.score=[0,0];$('#dr').close();return go()}
  if(b.id=='lob')return lobby();
- if(b.id=='rst'){if(confirm('この局をやめて、最初から配り直しますか？')){S.res=null;newRound();go()}return}
+ if(b.id=='rst'){HUB.ask('この局をやめて、最初から配り直しますか？（この局の点は入りません。通算の点はそのまま）','配り直す','続ける').then(ok=>{if(ok){S.res=null;newRound();go()}});return}
  if(b.id=='lbc'){saveName();$('#dlb').close();render();return sched()}
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){ // 対局中は「最初から1人で対局」：確かめてから配り直す（今の局へは「対局に戻る」。全ゲーム共通の入口）
-  const mid=!$('#lbcr').hidden;if(mid&&!confirm('今の局をやめて、最初から1人で対局しますか？'))return;
-  saveName();$('#dlb').close();leave();solo();if(mid){S.res=null;newRound()}return go()}
+  const mid=!$('#lbcr').hidden,run=()=>{saveName();$('#dlb').close();leave();solo();if(mid){S.res=null;newRound()}go()};
+  if(mid)HUB.ask('今の局をやめて、最初から1人で対局しますか？（この局の点は入りません。通算の点はそのまま）','最初から','やめる').then(ok=>ok&&run());else run();return}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
  if(b.id=='rb'){S.hideRes=0;return render()}
- if(b.id=='rq'){if(confirm('この局をやめてトップへ戻りますか？（1人対局は途中から続けられます／オンラインは席を離れます）'))location.href='./';return}
+ if(b.id=='rq'){HUB.ask('この局をやめてトップへ戻りますか？（1人対局は途中から続けられます／オンラインは席を離れます）','トップへ','続ける').then(ok=>{if(ok)location.href='./'});return}
  if(b.id=='bsr'){fcSeen=S.res.k;return render()}
  if(b.id=='rn'||b.id=='bn'){newRound();return go()}
  if(S.turn!=ME)return;
@@ -797,11 +797,11 @@ async function join(t){
   seats:a=>{if(k!=jn)return;seats=a;if(ON&&S){render();sched()}},
   state:(d,f)=>{if(k!=jn)return;if(ON)recv(d,f);else pendD=[d,f]},
   lost:()=>{if(k!=jn)return;ON=null;seats=[null,null];ME=0;clearTimeout(timer);solo();render(); // オンラインの局を1人用として続けない（相手の手が見え、通算点を上書きするため）
-  alert('席がほかの人に座られました');lobby()}})}catch(e){if(k==jn){jt=null;alert('接続できませんでした')}return}
+  HUB.why('席がほかの人に座られました');lobby()}})}catch(e){if(k==jn){jt=null;HUB.why('接続できませんでした')}return}
  // shortcut: 今座りに行っている卓と同じなら、席の記録が同じ場所なので消さない（古い方の見張りは残る）。気になるなら net.js に席を消さない off を足す
  if(k!=jn){if(T.me!=null&&jt!==T.t&&!(ON&&ON.t==T.t))T.leave();return}
  jt=null;
- if(T.me==null){alert('満席です');return lobby()}
+ if(T.me==null){HUB.why('満席です');return lobby()}
  $('#dlb').close();
  ON=T;ME=T.me;S=null;sel=null;
  if(pendD)recv(...pendD);
