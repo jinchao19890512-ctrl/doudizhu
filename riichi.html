@@ -730,7 +730,7 @@ function aiDiscard(S,p){
   return{id,k,sh:s2,u,v:tileVal(S,p,k,c,path)+(isRed(id)?3:0)};
  });
  if(lv==0){const m=Math.min(...cand.map(x=>x.sh)),b=cand.filter(x=>x.sh==m);return b[Math.floor(Math.random()*b.length)].id}
- cand.sort((a,b)=>a.sh-b.sh||b.u-a.u||a.v-b.v);
+ cand.sort((a,b)=>a.sh-b.sh||(lv>=3&&S.n==3?Math.floor(b.u/4)-Math.floor(a.u/4):b.u-a.u)||a.v-b.v); // 三麻の達人：受け入れが同じくらいなら打点（ドラ・赤・北・役牌）の高い牌を残す
  // むずかしい：1向聴なら、テンパイしたときの待ちの広さ（好形になりやすさ）まで見る
  if(lv>=2&&cand[0].sh==1){
   const top=cand.filter(x=>x.sh==1).slice(0,5);
