@@ -148,6 +148,14 @@ body.land #aux button{width:44px;padding:0;font-size:16px;border-radius:0 10px 1
 body.land #aux b{display:inline}body.land #aux span{display:none}body.land #auxc{display:block;font-size:12px}
 body.land #aux.fold button[data-x]{display:none}
 /* 横（D2）：局・本場・供託・ドラは左上の箱。真ん中の板は風・名前・点数だけ（D6：上のボタンは右上） */
+/* D4（雀魂の写し）：相手の手牌は裏向きで、卓の外側の各辺（上家＝左・対面＝上・下家＝右） */
+.oh{display:none}
+body.land .oh{display:flex;position:absolute;pointer-events:none;gap:1px}
+body.land .oh .tl{--w:calc(var(--t)*.45)}
+body.land #h2{left:50%;top:calc(var(--t)*-.75);transform:translateX(-50%)}
+body.land #h1,body.land #h3{flex-direction:column;top:50%;transform:translateY(-50%)}
+body.land #h1 .tl,body.land #h3 .tl{width:calc(var(--t)*.6);height:calc(var(--t)*.45)}
+body.land #h3{left:calc(var(--t)*-.75)}body.land #h1{right:calc(var(--t)*-.75)}
 #info{display:none}
 body.land #info{display:flex;position:absolute;left:calc(env(safe-area-inset-left,0px) + 4px);top:calc(env(safe-area-inset-top,0px) + 4px);z-index:3;flex-direction:column;align-items:flex-start;gap:2px;background:#0009;border-radius:10px;padding:6px 8px;box-shadow:inset 0 0 0 1px #fff3;font-size:12px;line-height:1.2}
 body.land #info .rd{font-size:16px;font-weight:900}body.land #info small{color:var(--mut)}body.land #info .dr{display:flex;gap:1px;--w:22px}
@@ -165,6 +173,7 @@ body.land #bs{gap:6px}body.land #bs button{min-width:0;padding-left:10px;padding
    <div class="rv" id="r0"></div><div class="rv" id="r1"></div><div class="rv" id="r2"></div><div class="rv" id="r3"></div>
    <div id="cn"><div class="sl" id="l0"></div><div class="sl" id="l1"></div><div class="sl" id="l2"></div><div class="sl" id="l3"></div><div id="mid"></div></div>
    <div class="cor" id="c0"></div><div class="cor" id="c1"></div><div class="cor" id="c2"></div><div class="cor" id="c3"></div>
+   <div class="oh" id="h1"></div><div class="oh" id="h2"></div><div class="oh" id="h3"></div>
    <div class="bb bub y" id="b0" hidden></div><div class="bb bub y" id="b1" hidden></div><div class="bb bub y" id="b2" hidden></div><div class="bb bub y" id="b3" hidden></div>
   </div>
   <div id="side"><div id="ms"></div><div id="bs"></div><button id="auxb" aria-label="補助の切り替え">補助</button><div id="aux"><button id="auxc" aria-label="補助を畳む">◀</button><button data-x="ag"><b>和</b><span>自動和了</span></button><button data-x="nc"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg"><b>切</b><span>ツモ切り</span></button></div></div>
@@ -854,8 +863,10 @@ function render(){
  if(S.n==3){for(const x of['#r2','#l2','#c2'])$(x).innerHTML='';$('#b2').hidden=true;$('#c2').className='cor';$('#l2').className='sl'}
  $('#top h1').textContent=ON?'卓'+ON.t:'日本麻雀';$('#rst').hidden=!!ON;
  const live=S.phase=='turn'||S.phase=='call';
+ for(const r of[1,2,3])$('#h'+r).innerHTML='';
  for(let q=0;q<S.n;q++){
   const r=pos(q),ri=S.river[q];
+  if(r)$('#h'+r).innerHTML=tile(-1).repeat(S.hands[q].length);
   const lastI=S.last&&S.last.p==q&&ri.length&&ri[ri.length-1].id==S.last.id&&!ri[ri.length-1].c&&!S.ck?ri.length-1:-1; // 最後の捨て牌は次の打牌まで光らせる（加槓・北・鳴かれた牌は除く）
   $('#r'+r).innerHTML=ri.map((e,i)=>(i==6||i==12?'<i class="br"></i>':'')+tile(e.id,(e.c?'cl ':'')+(i==lastI?'ls':''),e.r)).join('');
   const w=(q-S.oya+S.n)%S.n;
