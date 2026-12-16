@@ -106,7 +106,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
  #table{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"o3 o2 o1" "o3 cn o1" "ms ms ms";padding:4px 14px 0}
  #o2{padding-top:38px}
  /* 左右の人：名前を画面の外側の辺に置き、河はその内側に（欢乐麻将と同じ。上の角に寄せない） */
- #o3,#o1{display:grid;column-gap:6px;align-content:center;justify-content:stretch}
+ #o3,#o1{display:grid;column-gap:6px;align-content:center;justify-content:stretch;padding-top:50px} /* 左上・右上の50px は共通の「‹」「≡」のために空ける（hub-ui） */
  #o3{grid-template-columns:auto minmax(0,1fr)}#o3 .hd{grid-row:span 3;max-width:110px;align-self:center}
  #o1{grid-template-columns:minmax(0,1fr) auto}#o1 .hd{grid-column:2;grid-row:1/span 3;max-width:110px;align-self:center}#o1>:not(.hd){grid-column:1;justify-self:end}
  /* 自分の鳴きは手牌の段の右端に */

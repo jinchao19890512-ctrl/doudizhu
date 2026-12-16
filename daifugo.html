@@ -84,17 +84,17 @@ body #res .btns{margin-top:12px}
 @media(max-width:420px){.exr{grid-template-columns:1fr}.exr .ex{justify-content:flex-start}}
 /* 横画面：右上に操作ボタン、左上に回と革命、上に向かいの人、左右に両隣、真ん中に場、下いっぱいに手札 */
 @media (orientation:landscape) and (max-height:560px){
- #top{position:absolute;top:0;right:8px;padding-top:4px}
+ #top{position:absolute;top:0;right:58px;padding-top:4px} /* 左上・右上の 50×50 は共通の「‹」「≡」の場所（hub-ui 3dbf2bb） */
  #top h1{display:none}
- #info{position:absolute;top:8px;left:12px}
+ #info{position:absolute;top:8px;left:58px}
  #table{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"o3 o2 o1" "o3 fz o1" "ms ms ms";padding:4px 16px 0;gap:2px}
  #o2{flex-direction:row;gap:4px}
  #fz{min-width:232px} /* 場は4枚出しても読める幅を取る */
- @media (max-width:720px){#o2{margin-left:-90px}#o2 .fan{display:none}} /* 狭い横画面は右上のボタンが向かいの名前を隠すので、裏の札を省いて左に寄せる（枚数は数字で出る） */
+ @media (max-width:960px){#o2{margin-left:-90px}#o2 .fan{display:none}} /* 狭い横画面は右上のボタンが向かいの名前を隠すので、裏の札を省いて左に寄せる（枚数は数字で出る） */
  #o2 .who{align-items:flex-start;text-align:left;padding-left:16px}
  #o1,#o3{align-self:start}
  #o1{padding-top:56px}
- #o3{padding-top:34px} /* 左上の回・革命の表示の下から */
+ #o3{padding-top:52px} /* 左上の「‹」（50×50）と回・革命の表示の下から */
  /* 横画面は高さが足りないので、ボタンは手札の右に縦に並べる */
  /* 自分の名札は手札の左に（上に置くと名札だけの段が横幅いっぱいに空き、場が狭くなる） */
  #me{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"act hand bs";column-gap:8px;align-items:end}

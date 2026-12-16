@@ -103,6 +103,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
  #ms{top:auto;bottom:2px;transform:translateX(-50%);width:min(440px,52%);flex-direction:row;align-items:center;justify-content:center;gap:8px}#ms small{columns:2;column-gap:12px}#ms button.hb{flex:none;margin:0} /* 案内はディーラーの下・自分の欄の上に寄せ、説明は2列（ディーラーの札に重なっていた） */
  .st .cd{--w:36px}
 }
+button.off{opacity:.35;box-shadow:none}
 </style>
 </head>
 <body>
@@ -375,7 +376,7 @@ const lvMoves=(S,p,kind)=>[0,1,2,3].map(l=>kind=='bet'?cpuBet(S,p,l):kind=='ins'
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['タロウ','ケン','リュウ','ハナ','ミキ'];
-let S,timer,ME=0,ON=null,run=0,stopLob=null,HINT=null;
+let S,timer,ME=0,ON=null,run=0,stopLob=null,HINT=null,WHY=null;
 let BET=(()=>{try{const v=+localStorage.getItem('bj-bet');return v>=MINB&&v<=MAXB?v:50}catch(e){return 50}})();
 const fmt=n=>n.toLocaleString('ja-JP');
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
@@ -505,7 +506,7 @@ function render(){
   sub=me?(n>0?'あなたは '+sgn(n)+'！':n<0?'あなたは '+sgn(n):'あなたは ±0'):'';
  }
  const myt=Date.now()>=dealT&&(ph=='ins'&&me&&S.ins[ME]==null||ph=='play'&&S.tp==ME);
- $('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;$('#hbx').innerHTML=myt?'<button id="bh" aria-label="ヒント">💡</button>':''; // 手本と同じく、ボタンの列の右上に電球
+ if(WHY)sub=WHY;$('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;$('#hbx').innerHTML=myt?'<button id="bh" aria-label="ヒント">💡</button>':''; // 手本と同じく、ボタンの列の右上に電球
  // 自分
  const net=R&&me?R.net[ME]:0;
  $('#mine').className=(S.tp==ME?'on':'')+(MH.length>2?' nar':''); // 手が3つ以上なら名前をアイコンの下に置き、名前が札に隠れないようにする
@@ -522,11 +523,11 @@ function drawCtl(){
  if(ph=='bet'&&me&&!S.bet[ME]){
   const b=Math.min(BET,MAXB,S.chips[ME]);
   el.innerHTML=`<div id="cbs">${[[10,'w'],[50,'r'],[100,'b'],[500,'v']].map(([v,c])=>`<button class="ch ${c}" data-b="${v}" aria-label="${v} 足す">${v}</button>`).join('')}</div>
-   <div id="bs"><button id="bclr">クリア</button><button id="bx2" ${b*2>Math.min(MAXB,S.chips[ME])?'disabled':''}>2倍</button><button class="go" id="bdeal" ${b<MINB?'disabled':''}>配る ${fmt(b)}</button></div>`;
+   <div id="bs"><button id="bclr">クリア</button><button id="bx2" ${b*2>Math.min(MAXB,S.chips[ME])?`class="off" aria-disabled="true" data-why="2倍にすると ${fmt(b*2)}。上限は ${fmt(Math.min(MAXB,S.chips[ME]))}（${S.chips[ME]<MAXB?'持ちチップ':'1ハンドの上限'}）"`:''}>2倍</button><button class="go${b<MINB?' off':''}" id="bdeal" ${b<MINB?`aria-disabled="true" data-why="賭けは ${MINB} から。チップを押して足してください"`:''}>配る ${fmt(b)}</button></div>`;
   return;
  }
  if(ph=='ins'&&me&&S.ins[ME]==null){
-  el.innerHTML=`<div id="bs">${isBJ(S.hands[ME][0].c)?`<button id="iy" class="bl${hb('y')}" ${S.chips[ME]<S.bet[ME]/2?'disabled':''}>1：1 で確定</button><button id="in" class="${hb('n')}">しない</button>`:`<button id="iy" class="bl${hb('y')}" ${S.chips[ME]<S.bet[ME]/2?'disabled':''}>入る（${fmt(S.bet[ME]/2)}）</button><button id="in" class="${hb('n')}">入らない</button>`}</div>`;
+  el.innerHTML=`<div id="bs">${isBJ(S.hands[ME][0].c)?`<button id="iy" class="bl${hb('y')}${S.chips[ME]<S.bet[ME]/2?' off':''}" ${S.chips[ME]<S.bet[ME]/2?`aria-disabled="true" data-why="インシュランスには ${fmt(S.bet[ME]/2)} 要ります（持ちチップ ${fmt(S.chips[ME])}）"`:''}>1：1 で確定</button><button id="in" class="${hb('n')}">しない</button>`:`<button id="iy" class="bl${hb('y')}${S.chips[ME]<S.bet[ME]/2?' off':''}" ${S.chips[ME]<S.bet[ME]/2?`aria-disabled="true" data-why="インシュランスには ${fmt(S.bet[ME]/2)} 要ります（持ちチップ ${fmt(S.chips[ME])}）"`:''}>入る（${fmt(S.bet[ME]/2)}）</button><button id="in" class="${hb('n')}">入らない</button>`}</div>`;
   return;
  }
  if(ph=='play'&&S.tp==ME){
@@ -575,6 +576,7 @@ function drawLv(){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.classList.contains('off')){WHY=b.dataset.why;return render()}WHY=null; // 押せない理由を案内に出す（闘地主・大富豪の「出す」と同じ）
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
  if(b.id=='rules')return $('#dr').showModal();
  if(b.id=='lvb'){
