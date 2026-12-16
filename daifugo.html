@@ -21,7 +21,7 @@
 .who .l2{display:flex;gap:5px;align-items:baseline;white-space:nowrap} /* 闘地主どおり名札は2行：名前／身分と点 */
 .opp .l2{flex-wrap:wrap;justify-content:center;max-width:110px;row-gap:0} /* 縦画面：「反則上がり・大貧民 4点 ±0」が画面の右からはみ出したので折り返す（hub-ui の ui-check）*/
 #o1{grid-area:o1}#o2{grid-area:o2}#o3{grid-area:o3}
-#info{grid-area:in;justify-self:center}
+#info{position:fixed;top:calc(env(safe-area-inset-top,0px) + 16px);left:62px;z-index:3} /* 回の表示は左上の「‹」の横（場の真ん中を空ける） */
 /* 残り札（闘地主の記牌器と同じ形）：まだ出ていない札のうち、自分の手札を除いた枚数 */
 #kp{grid-area:kp;justify-self:center;display:flex;background:#000a;border-radius:8px;padding:2px 4px;gap:1px}#kp[hidden]{display:none}
 #kp div{display:flex;flex-direction:column;align-items:center;width:clamp(20px,5.6vw,26px);line-height:1.05}#kp i{font-style:normal;font-size:10px;color:var(--mut)}#kp b{font-size:14px;font-variant-numeric:tabular-nums}#kp .z b{color:#ffffff55}#kp .hi b{color:#ffd34d}
@@ -33,7 +33,7 @@ body .bz .bub{background:#ffd34d;color:#3a1d00;border-radius:3px;font-size:13px;
 /* 手本（大富豪マスター）：前に出た札は左上にずらして下に重ね、出たばかりの札は黄色の枠で少し光る。空の場は丸い印 */
 #fc .pv{position:absolute;left:calc(var(--fw,56px)*-.22);top:calc(var(--fw,56px)*-.2);display:flex;z-index:-1;filter:brightness(.9)}
 #fc.nw>.cd{box-shadow:0 0 0 3px #ffd34d,0 0 14px 2px #ffd34dcc;transition:box-shadow .4s}
-#fz{position:relative}#fz::before{content:'';position:absolute;left:50%;top:50%;width:calc(var(--fw,56px)*1.9);height:calc(var(--fw,56px)*1.9);margin:calc(var(--fw,56px)*-.95);border:2px solid #ffffff22;border-radius:50%;pointer-events:none}
+#fz{position:relative} /* 場の内側の丸い線は仮置きの飾りに見えたのでやめた（第一印象の見直し）。線は卓の楕円1本 */
 #rvk{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);font-size:13px;font-weight:800;letter-spacing:.2em;color:#ffe2a0;background:#000a;border-radius:8px;padding:1px 10px;white-space:nowrap;z-index:2}#rvk:empty{display:none} /* 手本：革命は場の真下の中央 */
 #lk{position:absolute;right:2px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:800;color:#fff;background:#0007;border-radius:8px;padding:2px 8px}#lk:empty{display:none}
 #fc:empty{min-height:0} /* 場が空なら札の高さを取らない（375×667 の交換中、3行の説明に「場に札はありません」が重なった） */
@@ -540,13 +540,13 @@ function render(){
  for(const i of[1,2,3]){
   const p=(ME+i)%4,n=S.hands[p].length,el=$('#o'+i);
   el.className='opp'+(S.turn==p&&S.phase!='over'?' on':'');
-  el.innerHTML=`<div class="av c${p}">${nm(p)[0]}<span class="cnt ${n&&n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span><span class="l2">${role(p)}<span class="sc">${S.score[p]}点</span>${dl(p)}</span></div>${bub(p)}`;
+  el.innerHTML=`<div class="av c${p}">${nm(p)[0]}<span class="cnt ${n&&n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)} <span class="sc">${S.score[p]}点</span></span><span class="l2">${role(p)}${dl(p)}</span></div>${bub(p)}`;
  }
  $('#mine').className=S.turn==ME&&S.phase!='over'?'on':'';
  document.body.classList.toggle('revon',!!S.rev&&S.phase!='over');
  {if(revSeen&&revSeen.r==S.rnd&&revSeen.v!=S.rev&&S.out.length)fx(S.rev?'革命':'革命返し');revSeen={r:S.rnd,v:S.rev}} // 卓の相手の手でも出るように、描くときに変わったかで見る
  if(msgSeen!==undefined&&S.msg!==msgSeen&&!/革命/.test(S.msg||'')){const m=(S.msg||'').match(/8切り|しばり|都落ち/);if(m)fx(m[0])} msgSeen=S.msg; // 手本（大富豪マスター）はローカルルールが起きると大きな文字を出す
- $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span><span class="l2">${role(ME)}<span class="sc">${S.score[ME]}点</span>${dl(ME)}</span></div>${S.shown[ME]?bub(ME):''}`;
+ $('#mine').innerHTML=`<div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)} <span class="sc">${S.score[ME]}点</span></span><span class="l2">${role(ME)}${dl(ME)}</span></div>${S.shown[ME]?bub(ME):''}`;
  $('#info').innerHTML=`第${S.rnd}ゲーム／4`;
  {const c=Array(14).fill(0);for(const x of S.out.concat(S.hands[ME]))c[isJ(x)?13:rk(x)]++;$('#kp').innerHTML=[13,12,11,10,9,8,7,6,5,4,3,2,1,0].map(r=>{const v=(r==13?2:4)-c[r];return`<div class="${v?(r>=11||v==4?'hi':''):'z'}"><i>${r==13?'JK':RN[r]}</i><b>${v}</b></div>`}).join('')} // 残り札：ジョーカー・2・A から // しばりは手本どおり場の右下（#lk）だけに出す
  drawField();
@@ -599,7 +599,7 @@ function drawHand(){
  const cw=Math.round(land?Math.min(92,Math.max(48,innerHeight*.19)):Math.min(86,Math.max(44,innerWidth*.19),innerHeight*.115));
  const rs=document.documentElement.style;
  rs.setProperty('--cw',cw+'px');
- if(!land)rs.setProperty('--fw',Math.round(Math.min(96,Math.max(40,innerWidth*.22),innerHeight*.108))+'px'); // 縦は高さで決める（文の行数で場の枠の高さが変わるので、枠に合わせると札が描き直されてちらつく） // 場の札は手札に近い大きさ（定番は場の札が手札と同じか大きい）
+ if(!land)rs.setProperty('--fw',Math.round(Math.min(120,Math.max(40,innerWidth*.3),innerHeight*.17))+'px'); /* 場の札は幅の約30%（手本どおり大きく） */ // 縦は高さで決める（文の行数で場の枠の高さが変わるので、枠に合わせると札が描き直されてちらつく） // 場の札は手札に近い大きさ（定番は場の札が手札と同じか大きい）
  // 横画面：場の札は場の枠の高さに収める（667×375 で札が向かいの席と説明の文に重なっていた）
  const fit=()=>{if(!land)return;const f=Math.round(Math.min(76,Math.max(36,innerHeight*.19),($('#fz').clientHeight-22)/1.42));if(f+'px'!=rs.getPropertyValue('--fw')){rs.setProperty('--fw',f+'px');fkey=null;drawField()}};
  const n=h.length;if(!n){el.innerHTML='';return fit()}
