@@ -50,7 +50,8 @@
 #cn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding-top:4px}
 #cn .rv{max-width:calc(var(--rw)*8 + 2px);justify-content:center}
 #me{padding:0 12px 6px;display:flex;flex-direction:column;gap:4px}
-#act{display:flex;align-items:center;gap:8px;min-height:48px}
+#act{display:flex;align-items:center;gap:8px;min-height:48px;flex-wrap:wrap}
+#aux{display:flex;gap:3px}#aux button{min-height:44px;min-width:44px;padding:0 6px;font-size:11px;line-height:1.1;border-radius:10px;background:#0b2238aa;color:#cfe;border:1px solid #ffffff33;box-shadow:none}#aux button.on{background:#ffd34d;color:#3a2a00;border-color:#ffd34d;font-weight:800} /* 雀魂の手牌の横の切り替えと同じ。押すと点いて、もう一度で消える */
 #mine{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0}
 #mine .av{width:40px;height:40px;font-size:17px}
 #mine .who{padding-left:2px}
@@ -134,7 +135,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
   <div id="ms"></div>
  </main>
  <section id="me">
-  <div id="act"><div id="mine"></div><div id="bs"></div></div>
+  <div id="act"><div id="mine"></div><div id="aux"><button data-x="hu" title="和了れる牌が来たら自動で和了る">自動和了</button><button data-x="nc" title="ポン・カンを聞かずに見送る">鳴きなし</button><button data-x="tg" title="引いた牌をそのまま捨てる">ツモ切り</button></div><div id="bs"></div></div>
   <div id="mm"></div>
   <div id="hand"></div>
  </section>
@@ -724,6 +725,7 @@ function msgTxt(){
 }
 function drawAct(){
  const a=$('#bs');let h='';
+ if(auxPick()){a.innerHTML='';return} // 補助で代わりに押す間はボタンを出さない（うっかり押さないように）
  if(S.phase=='over')h=hideRes?'<button class="go" id="bn">次の局</button>':'';
  else if(S.phase=='swap'&&!S.swp[ME])h=`<button class="bl" id="bauto">おまかせ</button><button class="go" id="bsw" ${okSwap(S,ME,sel)?'':'disabled'}>3枚を渡す</button>`;
  else if(S.phase=='que'&&S.que[ME]<0){const r=queVal(cnt27(S.hands[ME]),cnt27(S.hands[ME])).q;h=`<div class="qs">${[0,1,2].map(s=>`<button data-q="${s}" class="${s==r?'go rec':''}">${SUN[s]}</button>`).join('')}</div>`}
@@ -784,8 +786,23 @@ function deal(keep,dealer){
  sel=[];seenHu=0;hideRes=0;
 }
 function go(){run=1;clearTimeout(timer);push();render();sched()}
+// 補助の切り替え（自動和了・鳴きなし・ツモ切り）。自分の番で、選べるものが決まっているときだけ0.5秒後に代わりに押す
+let AUX=(()=>{try{return JSON.parse(localStorage.getItem('sc-aux'))||{}}catch(e){return{}}})();
+function auxPick(){
+ if(!S||S.phase!='play'||!needs(S).includes(ME))return null;
+ if(S.st=='claim'){const o=S.cl.op[ME];if(!o||S.cl.an[ME]!=null)return null;
+  if(AUX.hu&&o.includes('hu'))return()=>doClaim(S,ME,'hu');
+  if(AUX.nc&&!o.includes('hu'))return()=>doClaim(S,ME,'pass');return null}
+ if(S.st=='act'&&S.turn==ME){const o=actOpts(S,ME),h=S.hands[ME],q=S.que[ME],d=S.drawn;
+  if(AUX.hu&&o.hu)return()=>doAct(S,ME,{k:'hu'});
+  if(AUX.tg&&!o.hu&&!o.kan.length&&d!=null&&h.includes(d)&&(su(d>>2)==q||!h.some(x=>su(x>>2)==q)))return()=>doAct(S,ME,{k:'dis',id:d})} // 欠く色が手に残る間は、引いた牌が欠く色のときだけ
+ return null;
+}
+function aux(){clearTimeout(aux.t);if(auxPick())aux.t=setTimeout(()=>{const f=auxPick();if(f&&f()){sel=[];go()}},500)}
+function drawAux(){for(const b of document.querySelectorAll('#aux button'))b.classList.toggle('on',!!AUX[b.dataset.x])}
+document.addEventListener('click',e=>{const b=e.target.closest('#aux button');if(!b)return;AUX[b.dataset.x]=!AUX[b.dataset.x];try{localStorage.setItem('sc-aux',JSON.stringify(AUX))}catch(_){}drawAux();if(S)aux()});
 function sched(){
- clearTimeout(timer);
+ clearTimeout(timer);aux();drawAux();
  if(S.phase=='over')return;
  if(!ON&&S.hus[seenHu])return; // 1人のときはアガリの板を閉じるまで待つ
  const w=needs(S),cp=w.filter(p=>!human(p));
