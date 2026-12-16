@@ -50,7 +50,7 @@ body .bz .bub{background:#ffd34d;color:#3a1d00;border-radius:3px;font-size:13px;
 #mine .av{width:40px;height:40px;font-size:17px}
 #mine .who{padding-left:2px}
 #bs{flex:1;min-width:0;min-height:46px;display:flex;justify-content:center;align-items:center;gap:10px} /* 闘地主と同じく、ボタンは名札の横・手札の上の段 */
-#bs button{flex:1 1 0;min-width:0;max-width:120px;padding:0 6px}
+#bs button{flex:1 1 0;min-width:0;max-width:120px;padding:0 6px}#bs button.ent-hint{flex:0 0 48px;padding:0} /* 💡の丸は広げない */
 /* 相手の手札の裏：左右の相手は画面の端に寄せる */
 /* 縦画面：左右の相手の裏の札は、手本（大富豪マスター）と同じく画面の左右の端の真ん中に縦に */
 @media (orientation:portrait){#o1,#o3{padding-top:30px}} /* 両隣は向かいの人より少し下げる */
@@ -557,7 +557,7 @@ function render(){
  if(xc){$('#xb').innerHTML=`<b>カード交換</b><p>${turnTxt}</p>${S.turn==me?`<p class="n">${S.sel.length}/${nBack(S,me)}</p>`:''}`;turnTxt=''} // 交換の知らせは帯に出し、下の文と二重にしない
  if(S.turn!=me||S.phase!='play')tip='';
  // 最初の3ゲームだけ、今出ているボタンの意味を小さな1行で（闘地主 7791d5d と同じ形。本人の要望⑭・決まり B8）
- const bt=S.turn==me&&S.phase!='over'&&(+localStorage.getItem('dfg-games')||0)<3?S.phase=='xchg'?'札を押して選ぶ／交換＝選んだ札を相手に渡す':S.sel.length?'出す＝選んだ札を場に出す／キャンセル＝選んだ札を外す':'パス＝この場では出さずに次の人へ／ヒント＝出せる札を選ぶ':'';
+ const bt=S.turn==me&&S.phase!='over'&&(+localStorage.getItem('dfg-games')||0)<3?S.phase=='xchg'?'札を押して選ぶ／交換＝選んだ札を相手に渡す':S.sel.length?'出す＝選んだ札を場に出す／キャンセル＝選んだ札を外す':'パス＝この場では出さずに次の人へ／💡＝出せる札を選ぶ':'';
  $('#ms').innerHTML=`<p>${S.phase=='play'&&S.turn==me&&!S.fin.includes(me)?tip||turnTxt:msg||turnTxt}${bt?`<small class="tip">${bt}</small>`:''}</p>`; // 見直し役 A2：真ん中の文は1行（交換でもらった札は交換の帯、ボタンの意味はヒントで出す）
  drawAct();drawHand();drawRes();
 }
@@ -587,7 +587,7 @@ function drawAct(){
  if(S.turn!=ME){a.innerHTML=S.phase=='play'&&!gone(S,ME)?(S.sel.length?`<button id="bc">キャンセル</button><button class="dim" data-why="1">出す</button>`:['パス','ヒント'].map(t=>`<button class="dim" data-why="1">${t}</button>`).join('')):'';return}
  if(S.phase=='xchg'){const k=nBack(S,ME);a.innerHTML=`${S.sel.length?'<button id="bc">キャンセル</button>':''}<button class="go${S.sel.length==k?'':' dim'}" id="bx">交換</button>`;return} // 手本：カード交換は「キャンセル」「交換」
  const can=!S.last||gen(S.hands[ME],S.last.k,S.rev).length;
- a.innerHTML=S.sel.length?`<button id="bc">キャンセル</button>${hintI>=0?'<button id="bh" class="bl">次のヒント</button>':''}<button class="go${hintI>=0?' glow':''}" id="bo">出す</button>`:`<button id="bp" ${S.last?'':'disabled'} class="${can?'':'go'}">パス</button><button id="bh" class="bl" ${can?'':'disabled'}>ヒント</button>`;
+ a.innerHTML=S.sel.length?`<button id="bc">キャンセル</button>${hintI>=0?'<button id="bh" class="ent-hint" aria-label="次のヒント" title="次のヒント">💡</button>':''}<button class="go${hintI>=0?' glow':''}" id="bo">出す</button>`:`<button id="bp" ${S.last?'':'disabled'} class="${can?'':'go'}">パス</button><button id="bh" class="ent-hint" aria-label="ヒント" title="ヒント" ${can?'':'disabled'}>💡</button>`;
 }
 function drawHand(){
  const el=$('#hand'),h=S.hands[ME],W=el.clientWidth||320,land=innerWidth>innerHeight;
@@ -712,7 +712,7 @@ function hint(){
  const sc=o=>{const k=pick(o,tg,S.rev);return val(h.filter(x=>!o.includes(x)),S.rev^(isRev(k)?1:0))+str(k,S.rev)*.9+(o.some(isJ)?20:0)};
  const ss=new Map(opts.map(o=>[o,sc(o)]));opts.sort((a,b)=>ss.get(a)-ss.get(b));
  hintI=(hintI+1)%opts.length;S.sel=opts[hintI].slice();
- tip=`ヒント ${hintI+1}／${opts.length}：${kname(pick(S.sel,tg,S.rev),S.sel)}（${hintI?`${hintI+1}番目によい出し方`:'出したあとの手札が一番よくなる出し方'}${tg?'':'。場が空なので何でも出せます'}）`;render();
+ const ht=`${hintI+1}／${opts.length}：${kname(pick(S.sel,tg,S.rev),S.sel)}（${hintI?`${hintI+1}番目によい出し方`:'出したあとの手札が一番よくなる出し方'}${tg?'':'。場が空なので何でも出せます'}）`;tip='ヒント '+ht;render();if(window.HUB&&HUB.hint)HUB.hint(ht); // 共通のヒントの形（💡の丸＋理由1行）
 }
 document.addEventListener('click',e=>{
  if(!S&&!e.target.closest('dialog,#lob,#rules,#kpb'))return; // 卓に座って最初の状態が届くまで、盤のボタン・札は押せない
