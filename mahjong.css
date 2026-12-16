@@ -45,7 +45,7 @@ body.land #b0{top:calc(var(--t)*7.9)}body.land #b2{top:calc(var(--t)*4.9)}body.l
 .sl i{font-style:normal;font-size:calc(var(--t)*.42);background:#fff;color:#c8321a;border-radius:6px;padding:0 4px}
 #mid{position:absolute;left:calc(var(--t)*1.1);top:calc(var(--t)*1.1);width:calc(var(--t)*4.2);height:calc(var(--t)*4.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--t)*.12);text-align:center;line-height:1.1}
 #mid .rd{font-size:calc(var(--t)*.8);font-weight:900;letter-spacing:.04em}
-#mid small{font-size:calc(var(--t)*.45);color:var(--mut)}
+#mid small{font-size:max(12px,calc(var(--t)*.45));color:var(--mut)}
 #mid .dr{display:flex;gap:1px}
 #mid .dr .tl{--w:calc(var(--t)*.68)}
 /* 四隅：相手（と自分）の名前・鳴き */
@@ -143,7 +143,7 @@ body.land .oh.op .tl{--w:calc(var(--t)*.6)}body.land #h2.op{top:calc(var(--t)*-1
 #info{display:none}
 /* 横：左上の「‹」（lobby.js、6〜50px）に局の箱が掛かっていたので、その右へ */
 body.land #info{display:flex;position:absolute;left:calc(env(safe-area-inset-left,0px) + 56px);top:calc(env(safe-area-inset-top,0px) + 4px);z-index:3;flex-direction:column;align-items:flex-start;gap:2px;background:#0009;border-radius:10px;padding:6px 8px;box-shadow:inset 0 0 0 1px #fff3;font-size:12px;line-height:1.2}
-body.land #info .rd{font-size:16px;font-weight:900}body.land #info small{color:var(--mut)}body.land #info .dr{display:flex;gap:1px;--w:22px}
+body.land #info .rd{font-size:16px;font-weight:900}body.land #info small{color:var(--mut);font-size:12px}body.land #info .dr{display:flex;gap:1px;--w:22px}
 body.land #mid>:not(:nth-child(3)){display:none}body.land #mid{font-size:calc(var(--t)*.6)} /* 真ん中は残り枚数だけ */
 body.land #bs{gap:6px}body.land #bs button{min-width:0;padding-left:10px;padding-right:10px}
 
