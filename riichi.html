@@ -81,6 +81,7 @@ body.land #b0{top:calc(var(--t)*7.9)}body.land #b2{top:calc(var(--t)*4.9)}body.l
 #bs button{min-width:84px}
 @media (max-width:420px){#bs{gap:6px}#bs button{min-width:72px;padding-left:10px;padding-right:10px}} /* 縦の狭い画面：ロン・ポン・チー・スキップを1行に */
 #bs button .tl{--w:20px;display:inline-block;vertical-align:middle;margin-left:1px}
+#hand>.tl.tp{box-shadow:0 0 0 2px #ffd34d,0 0 10px #ffd34dcc}
 #bs .cp{display:inline-flex;align-items:center;gap:6px;font-size:17px;font-weight:800} /* common.css の幅480以下の .cp（10px）で「ポン」の字が小さくなっていた */
 /* 手牌 */
 #me{padding:0 4px calc(6px + env(safe-area-inset-bottom,0));display:flex;justify-content:center}
@@ -947,7 +948,8 @@ function drawHand(){
  const base=sortT(h.filter(x=>x!==dr));
  const o=my?turnOpts(S,ME):null;
  const ok=id=>!my||S.riichi[ME]?false:rmode?o.riichi.includes(kd(id)):!(S.kk||[]).includes(kd(id));
- const cls=id=>(sel===id?'up ':'')+(my&&!ok(id)&&!S.riichi[ME]?'dim':'');
+ const tp=my&&!rmode&&!S.riichi[ME]?new Set(h.map(kd).filter(k=>{const c=cnt34(h);c[k]--;return waits(c,S.melds[ME]).length})):new Set(); // 打牌のヒント：切るとテンパイになる牌を、ふだんも明るく（点検役の9）
+ const cls=id=>(sel===id?'up ':'')+(my&&!ok(id)&&!S.riichi[ME]?'dim':tp.has(kd(id))?'tp':'');
  el.innerHTML=base.map(id=>tile(id,cls(id))).join('')+(dr!=null?tile(dr,cls(dr)+' nw'):'')+(S.melds[ME].length||kitaHTML(ME)?`<span class="myml">${meldsHTML(ME)}${kitaHTML(ME)}</span>`:'');
 }
 // 雀魂：立直で切る牌を選ぶと、待ち牌と残り枚数（自分から見えない数）の板を出す（実況 25:05）
