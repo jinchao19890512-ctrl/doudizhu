@@ -44,13 +44,11 @@ body .bz .bub{background:#ffd34d;color:#3a1d00;border-radius:3px;font-size:13px;
 #mine{display:flex;align-items:center;gap:6px;flex:none}
 #mine .av{width:40px;height:40px;font-size:17px}
 #mine .who{padding-left:2px}
-#bs{min-width:0;min-height:46px;display:flex;justify-content:center;align-items:center;gap:8px;padding-top:2px} /* 定番アプリと同じく、ボタンは手札の下の段 */
+#bs{flex:1;min-width:0;min-height:46px;display:flex;justify-content:center;align-items:center;gap:10px} /* 闘地主と同じく、ボタンは名札の横・手札の上の段 */
 #bs button{flex:1 1 0;min-width:0;max-width:120px;padding:0 6px}
 /* 相手の手札の裏：左右の相手は画面の端に寄せる */
-.fan{display:flex;--sw:17px;min-height:24px}.fan .bk{margin-left:-12px;border-radius:3px}.fan .bk:first-child{margin-left:0}
-#o3 .fan{align-self:flex-start}#o1 .fan{align-self:flex-end}
 /* 縦画面：左右の相手の裏の札は、手本（大富豪マスター）と同じく画面の左右の端の真ん中に縦に */
-@media (orientation:portrait){#o1 .fan,#o3 .fan{position:absolute;top:44%;transform:rotate(90deg);z-index:0}#o3 .fan{left:-19px}#o1 .fan{right:-19px;transform:rotate(-90deg)}#o2 .fan{align-self:center}#o1,#o3{padding-top:30px}} /* 向かいの人だけ裏の札のぶん下がらないように */
+@media (orientation:portrait){#o1,#o3{padding-top:30px}} /* 両隣は向かいの人より少し下げる */
 /* 革命中は卓のふちを赤く光らせ、出た瞬間に短く「革命！」 */
 .revon #felt{background:radial-gradient(ellipse at 50% 45%,#c8321e,#8a1a10 75%)} /* 手本（大富豪マスター）：革命中は卓の布が赤くなる */
 .revon #info{background:#b3261e;color:#fff}.revon #info .rv{color:#fff}
@@ -100,19 +98,11 @@ body #res button.lk{align-self:flex-start;background:none;box-shadow:none;border
  #table{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"o3 o2 o1" "o3 fz o1" "ms ms ms";padding:4px 16px 0;gap:2px}
  #o2{flex-direction:row;gap:4px}
  #fz{min-width:232px} /* 場は4枚出しても読める幅を取る */
- @media (max-width:960px){#o2{margin-left:-90px}#o2 .fan{display:none}} /* 狭い横画面は右上のボタンが向かいの名前を隠すので、裏の札を省いて左に寄せる（枚数は数字で出る） */
+ @media (max-width:960px){#o2{margin-left:-90px}} /* 狭い横画面は右上のボタンが向かいの名前を隠すので左に寄せる */
  #o2 .who{align-items:flex-start;text-align:left;padding-left:16px}
  #o1,#o3{align-self:start}
  #o1{padding-top:56px}
  #o3{padding-top:52px} /* 左上の「‹」（50×50）と回・革命の表示の下から */
- /* 横画面は高さが足りないので、ボタンは手札の右に縦に並べる */
- /* 自分の名札は手札の左に（上に置くと名札だけの段が横幅いっぱいに空き、場が狭くなる） */
- #me{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"act hand bs";column-gap:8px;align-items:end}
- #act{padding-bottom:8px}#mine{flex-direction:column;align-items:flex-start}
- #act{grid-area:act}#hand{grid-area:hand}
- /* ボタンは2×2（縦1列だと4つで約204pxになり、場の高さを食っていた） */
- #bs{grid-area:bs;display:grid;grid-template-columns:repeat(2,96px);align-content:end;gap:6px;padding:0 0 6px}
- #bs button{width:96px;max-width:none}
  .bz{min-height:26px}
  #ms p{font-size:13px}
  #felt::before{top:4%;bottom:24%}
@@ -131,9 +121,8 @@ body #res button.lk{align-self:flex-start;background:none;box-shadow:none;border
   <div id="ms"></div>
  </main>
  <section id="me">
-  <div id="act"><div id="mine"></div></div>
+  <div id="act"><div id="mine"></div><div id="bs"></div></div>
   <div id="hand"></div>
-  <div id="bs"></div>
  </section>
  <div id="res" hidden></div>
  <div id="fx" hidden></div>
@@ -520,7 +509,7 @@ function render(){
  for(const i of[1,2,3]){
   const p=(ME+i)%4,n=S.hands[p].length,el=$('#o'+i);
   el.className='opp'+(S.turn==p&&S.phase!='over'?' on':'');
-  el.innerHTML=`<div class="fan">${'<div class="bk"></div>'.repeat(n)}</div><div class="av c${p}">${nm(p)[0]}<span class="cnt ${n&&n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span>${role(p)}<span class="sc">${S.score[p]}点</span>${dl(p)}</div>${bub(p)}`;
+  el.innerHTML=`<div class="av c${p}">${nm(p)[0]}<span class="cnt ${n&&n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span>${role(p)}<span class="sc">${S.score[p]}点</span>${dl(p)}</div>${bub(p)}`;
  }
  $('#mine').className=S.turn==ME&&S.phase!='over'?'on':'';
  document.body.classList.toggle('revon',!!S.rev&&S.phase!='over');
@@ -582,7 +571,7 @@ function drawHand(){
  const n=h.length;if(!n){el.innerHTML='';return fit()}
  const got=S.out.length?[]:S.gv.filter(g=>g.t==ME).flatMap(g=>g.cs);
  const maxPer=Math.max(1,Math.floor((W-cw-8)/(land?24:18))+1),rows=Math.ceil(n/maxPer),per=Math.ceil(n/rows);
- const step=Math.min(cw*.62,per>1?(W-cw-8)/(per-1):cw);
+ const step=Math.min(cw*(land?.8:.62),per>1?(W-cw-8)/(per-1):cw); // 横は闘地主と同じく幅いっぱいに広げる
  let html='';
  for(let i=0;i<rows;i++)html+=`<div class="row">${h.slice(i*per,(i+1)*per).map((id,j)=>card(id,(S.sel.includes(id)?'up ':'')+(got.includes(id)?'nw':'')).replace('class="cd',`style="margin-left:${j?step-cw:0}px" class="cd`)).join('')}</div>`;
  el.innerHTML=html;fit();
