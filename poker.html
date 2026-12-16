@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="common.css">
 <style>
-#felt::before{left:6%;right:6%;top:12%;bottom:26%}
+#felt::before{left:6%;right:6%;top:12%;bottom:26%;border:9px solid #0000002e;background:radial-gradient(#ffffff12,#0000001a 80%);box-shadow:inset 0 0 0 2px #ffffff30,0 6px 18px #0005} /* 縁のある卓（線1本だと作りかけに見えた：見直し v56 ①）。色は透かしなのでスキンの地に合う */
 #top .chip{margin-left:auto}#rz>button.qk{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}#rz>button.qk small{font-size:10px;font-weight:600;opacity:.85} /* 押した時の額を下に（3BB などの意味を知らなくても額で選べる） */#top button.sm{min-height:44px;min-width:44px} /* lobby.js が ‹ ≡ に作り替える前でも押す所は44px（38回目の門：390×844 で 32px だった） */
 #table{flex:1;position:relative;min-height:0;margin:0 4px}
 /* 幅の狭い iPhone：上の列がボタンで埋まるので、ブラインドは列の下（卓の右上の空き）に重ねる */
@@ -49,7 +49,7 @@
 #board{display:flex;gap:4px;min-height:calc(var(--bw,46px)*1.42)}.av .act{position:absolute;left:50%;top:-9px;transform:translateX(-50%);font-size:10px;line-height:1.5;font-weight:800;background:#000c;color:#ffd34d;border-radius:6px;padding:0 5px;white-space:nowrap;pointer-events:none;z-index:3}
 #board .cd{--w:var(--bw,46px)}#board .nw{animation:dealin .25s ease-out backwards,glow 1.6s ease-out .25s}@keyframes glow{0%,50%{box-shadow:0 0 0 3px #ffd34d,0 0 14px #ffd34dcc}} /* 直前に開いた札を金色に光らせる（点検役の一覧、8ゲーム共通） */@keyframes dealin{from{opacity:0;transform:translateY(-10px) scale(.85)}}@media(prefers-reduced-motion:reduce){#board .nw{animation:none}}
 .nm.ac{color:#ffd34d;font-weight:800}
-#board .ph{width:var(--bw,46px);height:calc(var(--bw,46px)*1.42);border-radius:5px;border:2px dashed #ffffff33}
+#board .ph{width:var(--bw,46px);height:calc(var(--bw,46px)*1.42);border-radius:5px;border:2px solid #ffffff2a;background:#0000001a;box-sizing:border-box}#ms p.rs{font-size:20px;font-weight:900;color:#ffe27a} /* 結果の1語は大きく（見直し v56 ③） */
 .cd.dim{filter:brightness(.55)}
 #ms{min-height:36px}
 /* 自分：名前・チップ・手札2枚・操作 */
@@ -95,7 +95,7 @@
  .st .bub{left:50%;transform:translateX(-50%)}.st.sl .bub{left:0;transform:none}.st.sr .bub{left:auto;right:0;transform:none} /* 横の左右の席：吹き出しを外側に寄せる（自分の番でレイズの欄が出ると卓が 48px 縮み、下の席の吹き出しが上の席の D にかかった） */
  .st .sd{position:absolute;top:100%;left:0}.st.tp .sd,.st.tp .hn{position:absolute;top:50%;transform:translateY(-50%);left:calc(100% + 3px);right:auto;bottom:auto;margin:0}.st.tp .hn{left:calc(100% + 56px)}.st.tp .sd .cd{--w:24px}.st.sr .sd,.st.sr .hn{left:auto;right:calc(100% + 3px)}.st.sr .hn{right:calc(100% + 56px)}.st.tp .dl{left:50%;right:auto;top:auto;bottom:calc(100% + 1px);transform:translateX(-50%)} /* 横：見せ札・役は名前の横の卓の内側、±は顔の上（顔の上に重ねると誰が勝ったか読めなかった：見直し役 N8） */.st.tp.t3 .bub{left:auto;right:100%;top:50%;bottom:auto;transform:translateY(-50%);margin-right:4px} /* 横：見せ札は手本どおり顔の上に重ねる（下だと場の札・下の席に重なった）。上の席の吹き出しは左（上だと上のボタンに重なった） */
  #mid{top:45%;gap:3px;width:auto}
- #ms{min-height:0;position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;width:max-content;max-width:min(440px,60vw);text-align:center;white-space:nowrap}#ms p{font-size:12px;line-height:1.1}#ms p small{display:inline;margin-left:8px} /* 横：案内は場の札の下に1行（右の狭い所で折り返した：見直し役 N9） */
+ #ms{min-height:0;position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;width:max-content;max-width:min(440px,60vw);text-align:center;white-space:nowrap}#ms p{font-size:12px;line-height:1.1}#ms p.rs{font-size:15px}#ms p small{display:inline;margin-left:8px} /* 横：案内は場の札の下に1行（右の狭い所で折り返した：見直し役 N9） */
  #me{flex-direction:row;align-items:center;gap:12px;padding-top:2px}
  #ctl{flex:1;max-width:560px;margin-left:auto}
 }
@@ -656,7 +656,7 @@ function render(){
  WK=over&&R?R.k:null;
  $('#pot').innerHTML=over||!tot?'':chips(tot,2).replace('class="am">','class="am">ポット '); // 額は「ポット ○」の1つだけ（前に出ている賭けも足す）。賭けは各席の前（見直し 2）
  const pb0=PB;PB=nb;PH=S.hand;
- $('#board').innerHTML=S.board.map(c=>card(c,b5&&!b5.includes(c)?'dim':'')).join(''); // まだ配っていない場札の空き枠は出さない（見直し 2）
+ $('#board').innerHTML=S.board.map(c=>card(c,b5&&!b5.includes(c)?'dim':'')).join('')+'<i class="ph"></i>'.repeat(5-S.board.length); // 場札の空き枠5つ（手本どおり。無いと卓が作りかけに見えた：見直し v56 ①）
  if(newSt)[...$('#board').children].forEach((c,i)=>{if(i>=pb0&&i<nb){c.classList.add('nw');c.style.animationDelay=(.35+(i-pb0)*.1)+'s'}});
  const SN=['配った直後','フロップ','ターン','リバー'];
  let msg='',sub='';
@@ -670,11 +670,11 @@ function render(){
   sub=!R.sd?`ほかの全員がフォールドしたので、${nm(ws[0])}が ${fmt(R.win[ws[0]])} をもらいました`:S.fold[ME]?'あなたは降りました':R.win[ME]>0?'あなたの'+hdet(R.vals[ME])+(R.pots[0].w.length>1&&R.pots[0].w.includes(ME)?'で引き分け':R.pots[0].w.includes(ME)?'で勝ち':'で、サイドポットを取った'):`${wn}に、あなたの${hdet(R.vals[ME])}が負け${vdiff(R.vals[w0],R.vals[ME])}`;
  }else{
   msg=rbNow.includes(ME)?(land?'買い直し':'あなたは 2,000 に買い直しました'):S.turn==ME?'あなたの番です':''; // 状況の文（配った直後・フロップ・○○が考えています）は出さない：手本に無い（指示役の決め 案4） // ほかの人の買い直しは席の吹き出しで（横の狭い案内の欄では6行になり、右上の席の賭けにかかった）
-  sub=S.hand<=3&&!S.street&&S.phase=='bet'?(land?'':`${nm((S.dealer+1)%N)}（${SB}）と${nm((S.dealer+2)%N)}（${BB}）はブラインド：配る前に必ず出すチップ`):''; /* 横は出さない：上の列に「ブラインド 10／20」があり、1行を足すと左右の席の賭けにかかった（667×375） */ // ブラインドの説明は浮く板でなく真ん中の案内に（席にかぶった：指示役の決め 案4） // 横の案内の欄は狭いので出さない（右上の席の見せ札にかかった）
+  sub=S.hand<=3&&!S.street&&S.phase=='bet'?(land?'':'ブラインド＝配る前に出すチップ'):''; /* 横は出さない：上の列に「ブラインド 10／20」があり、1行を足すと左右の席の賭けにかかった（667×375） */ // ブラインドの説明は浮く板でなく真ん中の案内に（席にかぶった：指示役の決め 案4） // 横の案内の欄は狭いので出さない（右上の席の見せ札にかかった）
  }
  if(PRAC)sub=over?sub+`<br>練習：今日 ${pst().ok}／${pst().n} がおすすめどおり`:PM&&S.turn!=ME?PM:sub;
  if(land&&over)sub=''; else if(land&&PM&&S.turn!=ME){msg=PMS;sub=''} // 横の案内の欄は幅 84px（1行7字）。理由の1行・練習の長い文は右下の席や賭けにかかったので、結果は見出しだけ（役の名前は席の下）、練習は短く
- $('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;
+ $('#ms').innerHTML=`<p${over?' class="rs"':''}>${msg}<small>${sub}</small></p>`;
  $('#hbx').innerHTML=S.phase=='bet'&&S.turn==ME&&!S.fold[ME]?'<button id="bh" class="ent-hint" aria-label="ヒント">💡</button>':''; // BJ と同じ形：操作の列の右上に電球
  $('#mine').className=(S.turn==ME&&!over?'on':'')+(S.fold[ME]?' fd':'');
  const won=over&&R.win[ME]>0;
