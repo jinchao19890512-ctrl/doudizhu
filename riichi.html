@@ -1090,6 +1090,7 @@ setSkin(ls('ddz-skin')||'');
 // 起動：1人の対局が途中なら続きから（ロビーの「閉じて対局に戻る」）
 {
  let d=null;try{d=JSON.parse(ls('riichi-st'))}catch(e){}
+ try{if(d&&d.phase=='over')nextKyoku(d)}catch(e){d=null} // 局の結果の場面で閉じた保存は、開いた時に次の局から（前の局の結果の板を出さない。花札・四川と同じ）。点は結果の時に動いている
  try{if(d&&d.hands&&d.n&&d.phase!='end'){S=d;run=1;render();sched();clearTimeout(timer)}else{S=fresh(loadN());render()}}
  catch(e){S=fresh(loadN());run=0;render()} // 保存が壊れていたら捨てて新しく始める（ロビーは必ず出す）
  lobby();
