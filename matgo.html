@@ -73,6 +73,12 @@
  #table{gap:2px}.cap{gap:1px 8px}.opp .av{width:40px;height:40px;font-size:17px}
  #felt::before{top:4%;bottom:24%}
  #hand{padding-top:8px}
+ /* 結果の板が画面の下にはみ出して「次の局」「やめてトップへ」が押せなかった：高さを画面に収め、ボタンの段を板の下に貼りつける */
+ #res{max-height:calc(100dvh - 16px);overflow:auto;padding-top:8px}#res h2{font-size:22px}#res td{padding:2px}
+ #res .btns{position:sticky;bottom:-14px;margin:8px -16px -14px;padding:8px 16px 14px;background:#ffe9c2;z-index:1}
+ body #res button.ent-top{min-height:44px}
+ /* 2枚から選ぶ間だけ、候補の札を大きく（横では場の札が 24×39px と小さい） */
+ #fl .op .cd.hl{transform:scale(1.5);z-index:3;position:relative}
 }
 </style>
 </head>
