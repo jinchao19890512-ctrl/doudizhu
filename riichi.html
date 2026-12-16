@@ -32,6 +32,7 @@ body #res .btns button,body #res>button.ent-top{min-height:46px}
 #rot{position:absolute;left:50%;top:46px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;background:#000a;border-radius:16px;padding:0 0 0 12px}
 #rot button{min-width:44px;min-height:44px;padding:0;background:none;box-shadow:none;color:#fff;font-size:18px}
 @media (orientation:landscape){#rot{display:none}}
+#hand .hb{flex-basis:100%;height:0} /* 縦2段：1段目の終わり。2段目は残りの手牌＋ツモ牌＋鳴いた面子（四川と同じ） */
 body.land #top{position:absolute;right:calc(env(safe-area-inset-right,0px) + 4px);left:auto;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:3;display:grid;grid-template-columns:1fr 1fr;width:var(--sw);gap:4px;padding:0}
 body.land #top>button.sm{font-size:11px;padding:0 2px;min-width:0}
 body.land #top h1{display:none}
@@ -808,7 +809,7 @@ function layout(){
  const gp=4*(S?S.melds[ME].length+(nk?1:0):0); // 鳴きの組の間は 4px 固定
  let ht=Math.floor(Math.min(land?Math.min(52,H*.125):56,(W-10-gp)/(n+.5+mt))),rows=1;
  // 縦画面で1列だと押しにくい（40px 未満）ときは2段にする。1段目に手牌の半分、2段目に残り・ツモ牌・鳴き
- if(!land&&ht<40){const m=n%3==2?n-1:n,a=Math.ceil(m/2),w=Math.max(a,m-a+1.35+mt)+.1;ht=Math.floor(Math.min(56,(W-10-gp)/w));rows=2;R0.setProperty('--hw',Math.ceil(w*ht+gp)+'px')}else R0.setProperty('--hw','100%'); // m＝ツモ牌を除いた枚数。2段目はツモ牌（前に .35ht）と鳴き
+ layout.a=0;if(!land&&ht<40){const m=n%3==2?n-1:n,a=Math.max(1,Math.min(m-1,Math.ceil((m+1.35+mt)/2))),w=Math.max(a,m-a+1.35+mt)+.1;ht=Math.floor(Math.min(56,(W-10-gp)/w));rows=2;layout.a=a;R0.setProperty('--hw',Math.ceil(w*ht+gp)+'px')}else R0.setProperty('--hw','100%'); // m＝ツモ牌を除いた枚数。2段目はツモ牌（前に .35ht）と鳴き
  const hh=rows*ht*1.333+(rows-1)*ht*.3+20,top=land?0:40;
  const t=land?Math.min((H-hh-8)/(12.8*.9),(W-2*130)/16.8):Math.min((W-8)/14.6,(H-top-hh-110)/14.6);
  const R=document.documentElement.style;R.setProperty('--ht',ht+'px');if(land)R.setProperty('--sw',Math.floor((W-16.8*Math.max(12,Math.floor(t*10)/10))/2)-6+'px');R.setProperty('--t',Math.max(12,Math.floor(t*10)/10)+'px');
@@ -821,7 +822,7 @@ function drawHand(){
  const ok=id=>!my||S.riichi[ME]?false:rmode?o.riichi.includes(kd(id)):!(S.kk||[]).includes(kd(id));
  const tp=my&&!rmode&&!S.riichi[ME]?new Set(h.map(kd).filter(k=>{const c=cnt34(h);c[k]--;return waits(c,S.melds[ME]).length})):new Set(); // 打牌のヒント：切るとテンパイになる牌を、ふだんも明るく（点検役の9）
  const cls=id=>(sel===id?'up ':'')+(my&&!ok(id)&&!S.riichi[ME]?'dim':tp.has(kd(id))?'tp':'');
- H(el,base.map(id=>tile(id,cls(id))).join('')+(dr!=null?tile(dr,cls(dr)+' nw'):'')+(S.melds[ME].length||kitaHTML(ME)?`<span class="myml">${meldsHTML(ME)}${kitaHTML(ME)}</span>`:''));
+ H(el,base.map((id,i)=>(i&&i==layout.a?'<i class="hb"></i>':'')+tile(id,cls(id))).join('')+(dr!=null?tile(dr,cls(dr)+' nw'):'')+(S.melds[ME].length||kitaHTML(ME)?`<span class="myml">${meldsHTML(ME)}${kitaHTML(ME)}</span>`:''));
 }
 // 雀魂：立直で切る牌を選ぶと、待ち牌と残り枚数（自分から見えない数）の板を出す（実況 25:05）
 const waitBoard=h=>{const v=vis(S,ME);return `<span class="wtb">${waits(cnt34(h),S.melds[ME]).map(k=>`<i class="wi">${tile(k*4+1)}<em>${Math.max(0,4-v[k])}枚</em></i>`).join('')}</span>`};
@@ -861,7 +862,7 @@ function drawMsg(){
    if(!S.riichi[ME]&&sel!=null)B.push(`<button class="go" id="dsc">捨てる</button>`); // 「捨てる」は牌を選んだ時だけ出す（押せない灰色のボタンを置かない、指示役 12-17）。2回タップでも捨てられる
    b=B.join('');
    m=S.riichi[ME]?'リーチ中':'あなたの番です';
-   s=o.tsumo?'ツモでアガれます':S.riichi[ME]?'引いた牌は自動で捨てます':sel!=null?'もう一度タップで捨てます':S.drawn==null?'鳴いたので1枚捨てます':'捨てる牌をタップ';
+   s=o.tsumo?'ツモでアガれます':S.riichi[ME]?'引いた牌は自動で捨てます':sel!=null?'もう一度タップで捨てます':S.drawn==null?'鳴いたので1枚捨てます':''; // 2行目は要る時だけ（いつも出していた「捨てる牌をタップ」はやめた。四川と同じ）
   }
  }else if(S.phase=='call'){m=S.ans&&S.ans[ME]!==undefined||!S.ask[ME]?'':'';s='ほかの人を待っています'}
  else if(S.turn>=0){m=`${nm(S.turn)}の番です`;s=evTxt()}
