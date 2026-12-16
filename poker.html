@@ -736,6 +736,10 @@ function drawTables(v,err){
  }).join('');
 }
 function closeLobby(){if(stopLob){stopLob();stopLob=null}$('#dlb').close()}
+// 板の外（暗いところ）を押しても閉じる（本人の決定）。入口の板は対局中（「対局に戻る」が出ている）だけ。選ばないと進めない板は閉じない
+for(const id of['dr','dl','dlb'])$('#'+id).addEventListener('click',e=>{const d=e.currentTarget,r=d.getBoundingClientRect();
+ if(e.target!==d||e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;
+ if(id!='dlb')return d.close();if($('#lbcr').hidden)return;saveName();closeLobby();render()});
 function lobby(){
  $('#nmi').value=myName()=='あなた'?'':myName();
  $('#lbcr').hidden=!(run||ON); // 遊んでいる途中だけ閉じて戻れる

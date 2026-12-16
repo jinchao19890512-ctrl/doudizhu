@@ -780,6 +780,9 @@ function setSkin(k){
 }
 // 牌の絵
 const FN=k=>k<27?['Man','Pin','Sou'][Math.floor(k/9)]+(k%9+1):['Ton','Nan','Shaa','Pei','Haku','Hatsu','Chun'][k-27];
+// 牌の絵を先に読み込む。読み終える（最長8秒）までは配らない（初回に白い牌が出ないように）
+let preOk=false;const PREI=[];
+const PRE=Promise.race([Promise.all([...[...Array(34).keys()].map(FN),'Man5-Dora','Pin5-Dora','Sou5-Dora','Front'].map(n=>{const i=new Image();PREI.push(i);const p=new Promise(r=>{i.onload=i.onerror=r});i.src=`mahjong/${n}.svg`;return p})),new Promise(r=>setTimeout(r,8000))]).then(()=>{preOk=true});
 const TNM=k=>k<27?(k%9+1)+['萬','筒','索'][Math.floor(k/9)]:['東','南','西','北','白','發','中'][k-27];
 function tile(id,x='',side=0){
  if(id<0)return`<i class="tl b ${x}"></i>`;
@@ -958,9 +961,13 @@ function nextHand(){
  nextKyoku(S);hideRes=0;sel=null;go();
 }
 function tapTile(id){
- if(S.turn!=ME||S.phase!='turn'||S.riichi[ME]||kpick)return;
+ const why=t=>{$('#ms').innerHTML=`<small>${t}</small>`}; // 押せない理由を案内に出す（次の描き直しで消える）
+ if(S.phase!='turn'||S.turn!=ME)return why(S.phase=='call'?'鳴くかどうかを、下のボタンで選んでください':'いまは相手の番です');
+ if(S.riichi[ME])return why('リーチ中は、引いた牌を自動で切ります');
+ if(kpick)return why('カンする牌を、ボタンで選んでください');
  const o=turnOpts(S,ME);
- if(rmode?!o.riichi.includes(kd(id)):(S.kk||[]).includes(kd(id)))return;
+ if(rmode&&!o.riichi.includes(kd(id)))return why('この牌を切るとテンパイしません。明るい牌を選んでください');
+ if(!rmode&&(S.kk||[]).includes(kd(id)))return why('鳴いた牌と同じ牌・筋の牌は、すぐには切れません（食い替え）');
  if(sel!==id){sel=id;return render()}
  sel=null;const r=rmode;rmode=0;mimRec(kd(id)+(r?'r':''));discard(S,ME,id,!!r);go();
 }
@@ -980,7 +987,8 @@ document.addEventListener('click',e=>{
  if(b.id=='rst'){if(confirm('この対局をやめて、最初から始めますか？'))newSolo();return}
  if(b.id=='lbc'){saveName();$('#dlb').close();render();return sched()} // 戻した局が CPU の番でも止まらない
  if(b.id=='home')return location.href='./';
- if(b.id=='solo'){if(!$('#lbcr').hidden&&!confirm('いまの対局をやめて、最初から1人で対局しますか？'))return;saveName();$('#dlb').close();leave();return newSolo()} // 対局中は確かめてから配り直す（全ゲーム共通の決まり）
+ if(b.id=='solo'){if(!preOk){if(!b.disabled){const t=b.textContent;b.disabled=true;b.textContent='牌の絵を読み込み中…';PRE.then(()=>{b.disabled=false;b.textContent=t;b.click()})}return} // 絵を読み終えるまでロビーを閉じない（初回に白い牌が出ないように）
+ if(!$('#lbcr').hidden&&!confirm('いまの対局をやめて、最初から1人で対局しますか？'))return;saveName();$('#dlb').close();leave();return newSolo()} // 対局中は確かめてから配り直す（全ゲーム共通の決まり）
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){hideRes=1;return render()}
  if(b.id=='rsh'){hideRes=0;return render()}

@@ -53,7 +53,7 @@
 @keyframes dl{from{transform:translateY(-90px) scale(.7);opacity:0}}@keyframes fl{from{transform:rotateY(90deg)}}
 #ms{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(250px,50%);z-index:1;flex-direction:column}
 /* 自分：名前・チップ・手（スプリットなら2つ）・操作 */
-#me{padding:0 8px calc(6px + env(safe-area-inset-bottom,0));display:flex;flex-direction:column;gap:6px;position:relative;z-index:3}
+#me{padding:0 8px 6px;display:flex;flex-direction:column;gap:6px;position:relative;z-index:3}
 #mrow{display:flex;align-items:flex-end;justify-content:center;gap:8px;min-height:calc(var(--mw,60px)*1.42 + 22px)}
 #mine{display:flex;align-items:center;gap:6px;align-self:center;flex:none}
 #mine.nar{flex-direction:column;gap:2px}#mine.nar .who{align-items:center}
@@ -608,6 +608,12 @@ function drawTables(v,err){
   return`<button data-t="${t}" ${err||full||v===undefined?'disabled':''}><b>卓${t}${full?'（満席）':''}</b><span>${txt}</span></button>`;
  }).join('');
 }
+// 板の外を押したら閉じる（本人の決定）。押した所が板の枠の外のときだけ（板の中の余白では閉じない）。入口の板は遊んでいる途中だけ（「続ける」と同じ）
+document.addEventListener('click',e=>{
+ const d=e.target;if(d.tagName!='DIALOG'||!d.open)return;
+ const r=d.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;
+ if(d.id=='dlb'){if(!$('#lbcr').hidden)$('#lbc').click()}else d.close();
+});
 function closeLobby(){if(stopLob){stopLob();stopLob=null}$('#dlb').close()}
 function lobby(){
  $('#nmi').value=myName()=='あなた'?'':myName();
