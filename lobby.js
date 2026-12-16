@@ -7,6 +7,24 @@ document.addEventListener('click',e=>{const g=e.target;if(!(g instanceof HTMLDia
  if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;
  if(g.dispatchEvent(new Event('cancel',{cancelable:true})))g.close()});
 const d=document.getElementById('dlb');if(!d)return;
+// ── 上の列（手本：欢乐斗地主＝左上に退出1つ・右上の端に「更多」、雀魂＝右上に「設定」1つ）。左上「‹」で入口の板、右上「≡」1つ。
+//    最初から・CPU の強さ・ルール・成績・音はメニューの中。ゲームのボタンはそのまま移すので、ゲーム側の処理は変わらない ──
+const top=document.getElementById('top');
+if(top){
+ const lb=top.querySelector('#lob');if(lb){lb.textContent='‹';lb.setAttribute('aria-label','ロビー')}
+ const hm=document.createElement('button');hm.className='sm';hm.id='hm';hm.type='button';hm.textContent='≡';hm.setAttribute('aria-label','メニュー');
+ const md=document.createElement('dialog');md.id='hmd';
+ for(const id of ['rst','lvb','rules']){const b=top.querySelector('#'+id);if(b)md.appendChild(b)}
+ top.appendChild(hm);document.body.appendChild(md);
+ hm.onclick=()=>md.open?md.close():md.showModal();
+ md.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{if(md.open)md.close()},0)}); // 選んだら閉じる
+ window.HUB=Object.assign(window.HUB||{},{menu(nm,fn){const b=document.createElement('button');b.type='button';b.className='sm';b.textContent=nm;b.onclick=()=>{const r=fn();if(typeof r=='string')b.textContent=r};md.appendChild(b);return b}});
+ // 横画面は、ゲームの #top が中央寄せ・transform のことがあるので、‹ と ≡ を body に出して左上・右上に固定する（手本の置き方）
+ const lb2=top.querySelector('#lob'),mq=matchMedia('(orientation:landscape) and (max-height:500px)');
+ const place=()=>{const L=mq.matches;for(const b of [lb2,hm])if(b)b.classList.toggle('ent-fx',L);if(L){if(lb2)document.body.appendChild(lb2);document.body.appendChild(hm)}else{if(lb2)top.insertBefore(lb2,top.firstChild);top.appendChild(hm)}};
+ place();if(mq.addEventListener)mq.addEventListener('change',place);else mq.addListener(place); // 古い Safari（13以前）は addListener だけ
+ HUB.menu('成績',()=>{const r=document.getElementById('rank');if(r)r.click()});
+}
 try{localStorage.setItem('hub-last',location.pathname.split('/').pop()||'')}catch(e){}
 const q=s=>d.querySelector(s),mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const nmr=q('.nmr'),skr=q('.skr'),lbcr=q('#lbcr'),home=q('#home'),solo=q('#solo'),tbs=q('#tbs');
@@ -23,8 +41,18 @@ button.ent-go{width:100%;min-height:56px;font-size:19px;border-radius:16px;margi
 .ent #lbcr:not([hidden])~.ent-go{background:#e8eff6;color:#1f5f9a;box-shadow:none;min-height:44px;font-size:16px;border-radius:14px}
 .ent-me{margin-top:16px;border-top:1px solid #dde6ee;padding-top:8px}
 .ent-me summary{font-weight:800;color:#1f5f9a;min-height:44px;display:flex;align-items:center;cursor:pointer}
-#res button.ent-top{display:block;margin:8px auto 0;min-height:44px;background:none;box-shadow:none;border:0;color:#7a5a2a;font-size:14px;text-decoration:underline}
-#top button.sm{min-height:44px;min-width:44px;border-radius:22px}`));
+#res button.ent-top{min-height:44px}
+.ent-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px}.ent-card{min-width:0;min-height:64px;border-radius:14px;border:2px solid #cfdbe8;background:#f4f8fc;color:#1a3a6a;font-size:17px;box-shadow:none;padding:0}.ent-card b{font-weight:800}.ent-card.on{border-color:#f0a020;background:#fff4dc}
+.ent-cards[data-mid="1"]::before{content:'強さを選んで最初から';grid-column:1/-1;font-size:13px;color:#5a6b80}
+button.ent-lv.ent-lv2{min-height:44px;font-size:14px;background:none;border:0;box-shadow:none;color:#1f5f9a;padding:0 4px;justify-content:space-between}
+.ent-on #tbs{display:none!important}
+@media(orientation:landscape) and (max-height:500px){#dlb[open]{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:start;width:min(96vw,780px);max-width:none}#dlb[open]>*{grid-column:1/-1}#dlb[open]>.ent-1{grid-column:1}#dlb[open]>.ent-on{grid-column:2;grid-row:span 2}}.ent-on:has(.ent-wait:not([hidden])) .ent-onb{display:none}
+#top button.sm{min-height:44px;min-width:44px;border-radius:22px}
+#top h1{display:none}#top #lob{margin-right:auto;font-size:26px;line-height:1;padding:0 14px}#top #lob.ent-wt{font-size:14px}#top #hm{font-size:22px;padding:0 12px}
+#hmd{position:fixed;inset:calc(54px + env(safe-area-inset-top)) 8px auto auto;margin:0;min-width:220px;max-width:calc(100vw - 16px);padding:8px;border:0;border-radius:16px;background:#fff;color:#1a2a44;box-shadow:0 8px 28px #0007}
+.ent-fx{position:fixed;top:calc(4px + env(safe-area-inset-top));z-index:30;min-width:44px;min-height:44px;padding:0 12px;border:0;border-radius:22px;background:#0b1c33d9;color:#fff;box-shadow:none;font-size:22px;font-weight:700;line-height:1}#lob.ent-fx{left:calc(6px + env(safe-area-inset-left));font-size:26px}#lob.ent-fx.ent-wt{font-size:14px}#hm.ent-fx{right:calc(6px + env(safe-area-inset-right))}
+@media(orientation:landscape) and (max-height:500px){#hmd{top:calc(52px + env(safe-area-inset-top))}}
+#hmd::backdrop{background:#0003}#hmd button{display:block;width:100%;margin:4px 0;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#eef2f7;color:#1a3a6a;box-shadow:none;font-size:16px;font-weight:700;text-align:left}#hmd button[hidden]{display:none}`));
 // 1人で：ゲームの設定（名前とテーマの間にある h3＋.lvs）をそのまま移す
 const one=mk('section','ent-1','<h3>1人で（CPU戦）</h3>');
 for(let e=nmr.nextElementSibling;e&&e!==skH;){const n=e.nextElementSibling;one.appendChild(e);e=n}
@@ -33,8 +61,23 @@ lv.onclick=()=>{const b=document.getElementById('lvb');if(b)b.click()};
 one.appendChild(lv);
 lbcr.querySelector('button').textContent='続ける'; // 12-16 指示役の決定：対局中は主「続ける」／副「最初から1人で対局」
 solo.textContent='1人で対局';solo.className='go ent-go';
-one.append(lbcr,solo); // lbcr が出ているとき（対局中）は「対局に戻る」が主、「1人で対局」は最初から
-const on=mk('section','ent-on');onH.textContent='オンライン対戦';on.append(onH,onP,tbs);
+// 手本（欢乐斗地主の場選び＝場のカードが横一列）：強さ4段をカードにし、押すとその強さで1人対局が始まる（強さ選び＋開始を1回に）
+const LV=['初級','中級','上級','達人'],cards=mk('div','ent-cards');
+const setLv=nm=>{const dl=document.getElementById('dl'),b=document.getElementById('lvb');if(!dl||!b)return;b.click(); // ゲームの強さの板を開いて、全部の席を同じ強さにする
+ // 押すたびに板を作り直すゲームがあるので、毎回探し直す
+ for(let i=0;;i++){const x=dl.querySelectorAll('select')[i];if(!x)break;const o=[...x.options].find(o=>o.text.trim().startsWith(nm));if(o&&x.value!=o.value){x.value=o.value;x.dispatchEvent(new Event('change',{bubbles:true}))}}
+ for(let i=0;;i++){const x=[...dl.querySelectorAll('button')].filter(x=>x.textContent.trim().startsWith(nm))[i];if(!x)break;x.click()}
+ if(dl.open)dl.close()};
+for(const nm of LV){const c=mk('button','ent-card',`<b>${nm}</b>`);c.type='button';c.dataset.elv=nm;c.onclick=()=>{setLv(nm);solo.click()};cards.appendChild(c)}
+lv.classList.add('ent-lv2');solo.hidden=true;
+one.append(lbcr,cards,solo); // lbcr が出ているとき（対局中）は「対局に戻る」が主、「1人で対局」は最初から
+const on=mk('section','ent-on');onH.textContent='オンライン対戦';
+// 手本（快速开始）：「オンラインで遊ぶ」1つ。待っている人がいる卓 → 空いている卓 → 途中で入れる卓の順に選ぶ。卓の番号は見せない（12-16 本人）
+const onb=mk('button','go ent-go ent-onb','オンラインで遊ぶ');onb.type='button';
+onb.onclick=()=>{const bs=[...tbs.querySelectorAll('[data-t]')].filter(b=>!b.disabled),wt=b=>WN[b.dataset.t]||0;
+ const b=bs.filter(b=>b.dataset.n&&wt(b)).sort((x,y)=>wt(y)-wt(x))[0]||bs.find(b=>b.dataset.n)||bs[0];
+ if(!b)return HUB.why('いま入れる卓がありません。少し待ってからもう一度押してください');b.click()};
+on.append(onH,onP,onb,tbs);
 const me=mk('details','ent-me','<summary>名前・テーマ</summary>');me.append(nmr,skH,skr);
 home.textContent='‹ ほかのゲーム';
 const rest=[...d.children].filter(e=>e.tagName!='H2'); // 残りは空になった .btns と版の表示だけ
@@ -46,10 +89,10 @@ home.className='ent-hb';if(rk){rk.className='ent-hb';rk.textContent='成績'}
 head.append(home,...(rk?[rk]:[]),nb);d.insertBefore(head,d.firstChild);
 for(const e of rest)if(!e.textContent.trim())e.remove();else d.appendChild(e);
 // 強さの表示は上の列の「CPU：○○」と同じにする（開くたびに写す）
-const sync=()=>{const b=document.getElementById('lvb');solo.textContent=lbcr.hidden?'1人で対局':'最初から1人で対局';lv.innerHTML=`CPU の強さ<b>${b?b.textContent.replace(/^CPU：/,''):''}</b>`;lv.hidden=!b};
+const sync=()=>{const b=document.getElementById('lvb');solo.textContent=lbcr.hidden?'1人で対局':'最初から1人で対局';const cur=b?b.textContent.replace(/^CPU：/,''):'';lv.innerHTML=`CPU の強さを席ごとに選ぶ<b>${cur}</b>`;lv.hidden=!b;for(const c of cards.children)c.classList.toggle('on',c.dataset.elv==cur);cards.dataset.mid=lbcr.hidden?'':'1'};
 new MutationObserver(sync).observe(d,{attributes:true,attributeFilter:['open']});document.addEventListener('close',sync,true);sync(); // 強さの板を閉じたら写し直す
 // 麻雀は横向きを勧める（強制しない。12-16 台帳「縦でも最低限遊べる」）。縦のときだけ入口の板に1行
-if(/^(riichi|sichuan)\.html$/.test(location.pathname.split('/').pop())){const p=mk('p','ent-rot','横向きにすると牌が大きくなります');one.insertBefore(p,one.children[1]);const mq=matchMedia('(orientation:portrait)'),f=()=>p.hidden=!mq.matches;mq.addEventListener('change',f);f();
+if(/^(riichi|sichuan)\.html$/.test(location.pathname.split('/').pop())){const p=mk('p','ent-rot','横向きにすると牌が大きくなります');one.insertBefore(p,one.children[1]);const mq=matchMedia('(orientation:portrait)'),f=()=>p.hidden=!mq.matches;if(mq.addEventListener)mq.addEventListener('change',f);else mq.addListener(f);f();
  document.head.appendChild(mk('style','','.ent-rot{margin:4px 0 0;padding:8px 10px;border-radius:10px;background:#fff6dc;color:#5a4200;font-size:14px}'))}
 // ── オンラインの待ち合わせ（12-16 本人「自動で CPU と始めるな、人を待て、待つ間 CPU は選べてよい」）──
 // 空席の卓を押したら、すぐ座らずに待つ画面。人数がそろうか、最初に来た人（主催）が「CPU を入れて始める」を押したら、
@@ -60,7 +103,7 @@ let W=null,pass=0; // W＝待っている卓 {t,n,ref,mr,me,at,host}
 const nmOf=()=>{const v=(document.getElementById('nmi')||{}).value;return (v&&v.trim()||localStorage.getItem('ddz-nm')||'ゲスト').slice(0,8)};
 const ld=()=>window.NET?Promise.resolve(NET):new Promise((ok,ng)=>{const s=document.createElement('script');s.src='net.js';s.onload=()=>ok(window.NET);s.onerror=ng;document.head.appendChild(s)});
 const wv=mk('div','ent-wait');wv.hidden=true;on.insertBefore(wv,tbs);
-const lob=document.getElementById('lob'),lobT=lob&&lob.textContent,lobS=t=>{if(lob){lob.textContent=t||lobT;lob.classList.toggle('ent-wt',!!t)}}; // 待つ間 1人で遊んでいるときは、上の「ロビー」に待ちの人数を出す（画面を覆わない）
+const lob=document.getElementById('lob'),lobT=lob&&lob.textContent,lobS=t=>{if(lob){lob.textContent=t?'‹ '+t:lobT;lob.classList.toggle('ent-wt',!!t)}}; // 待つ間 1人で遊んでいるときは、上の「ロビー」に待ちの人数を出す（画面を覆わない）
 const realJoin=t=>{const b=tbs.querySelector(`[data-t="${t}"]`);if(!b)return;pass=1;try{b.disabled=false;b.click()}finally{pass=0}};
 function quit(){if(!W)return;const w=W;W=null;w.ref.off();w.mr.onDisconnect().cancel();w.mr.remove().catch(()=>{});wv.hidden=true;tbs.hidden=false;lobS()}
 function draw(m){
@@ -98,7 +141,7 @@ tbs.addEventListener('click',e=>{
 const N0=t=>{try{const e=mk('div','ent-bar',t);document.body.appendChild(e);setTimeout(()=>e.remove(),4000)}catch(x){}};
 // 卓のボタンの「着席するとCPU◯人と開始」を、待ち合わせの言い方に直す（人数は data-n に残す）
 const onP0=onP.textContent;
-const relabel=()=>{const pt=wOK?onP0.split('空席')[0]+'空いている卓を押すと、人がそろうまで待ちます（主催は CPU を入れて始められます。待つ間は1人で遊べます）。対局中の卓に入ると、CPU の席と交代します。アプリを閉じると、その席は CPU に戻ります。':onP0;if(onP.textContent!=pt)onP.textContent=pt;for(const b of tbs.querySelectorAll('[data-t]')){const s=b.querySelector('span'),c=s&&s.textContent.match(/^空席（着席するとCPU(\d)人と開始）$/);if(c)b.dataset.n=+c[1]+1;if(wOK&&s&&b.dataset.n&&s.textContent.startsWith('空席')){const k=WN[b.dataset.t]||0,x=k?`空席・${k}人が待っています（押すと参加）`:`空席（押すと${b.dataset.n}人そろうまで待ちます）`;if(s.textContent!=x)s.textContent=x}}};
+const relabel=()=>{const pt=wOK?'押すと、待っている人がいればその卓に入り、いなければ人がそろうまで待ちます（主催は CPU を入れて始められます。待つ間は1人で遊べます）。アプリを閉じると、その席は CPU に戻ります。':'押すと、空いている席に座ります（空いている席は CPU が打ちます）。アプリを閉じると、その席は CPU に戻ります。';if(onP.textContent!=pt)onP.textContent=pt;for(const b of tbs.querySelectorAll('[data-t]')){const s=b.querySelector('span'),c=s&&s.textContent.match(/^空席（着席するとCPU(\d)人と開始）$/);if(c)b.dataset.n=+c[1]+1;if(wOK&&s&&b.dataset.n&&s.textContent.startsWith('空席')){const k=WN[b.dataset.t]||0,x=k?`空席・${k}人が待っています（押すと参加）`:`空席（押すと${b.dataset.n}人そろうまで待ちます）`;if(s.textContent!=x)s.textContent=x}}};
 let WN={},wOK=0; // 卓ごとの待っている人数（ほかの人にも見せて、同じ卓に集まれるように）
 new MutationObserver(relabel).observe(tbs,{childList:true,subtree:true});relabel();
 ld().then(N=>N.fb()).then(db=>db.ref('w/'+G).on('value',x=>{const v=x.val()||{};wOK=1;WN={};for(const t in v){const m=v[t]&&v[t].m||{},g=v[t]&&v[t].go||0;WN[t]=Object.values(m).filter(y=>y&&y.at>g).length}relabel()},()=>{wOK=0;relabel()})).catch(()=>{});
@@ -124,6 +167,7 @@ document.head.appendChild(mk('style','',`.ent-head{display:flex;gap:6px;margin:-
 .ent-why.on{opacity:1;transform:translate(-50%,0)}`));
 // 結果の板：やめてトップへ
 const res=document.getElementById('res');
-const addTop=()=>{if(!res.hidden&&res.querySelector('.btns')&&!res.querySelector('.ent-top')){const b=mk('button','ent-top','やめてトップへ');b.type='button';b.onclick=()=>{if(confirm(QT))location.href='./'};res.appendChild(b)}};
+// 手本（欢乐斗地主の結果）：下の列の左が副、右が主。ゲームの .btns の左端に副「やめる」を入れる
+const addTop=()=>{const bs=res.querySelector('.btns');if(!res.hidden&&bs&&!res.querySelector('.ent-top')){const b=mk('button','ent-top','やめる');b.type='button';b.title='やめてトップへ';b.onclick=()=>{if(confirm(QT))location.href='./'};bs.insertBefore(b,bs.firstChild)}};
 if(res){new MutationObserver(addTop).observe(res,{childList:true,attributes:true,attributeFilter:['hidden']});addTop()} // 読み直しで lobby.js より先に結果の板が出ている時も付ける
 })();
