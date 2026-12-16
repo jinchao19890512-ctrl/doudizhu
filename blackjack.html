@@ -107,6 +107,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
 }
 button.off{opacity:.35;box-shadow:none}
 @media (orientation:landscape) and (max-height:560px) and (max-width:719px){.st .cd{--w:30px}#ms{width:min(460px,68%)}.st.sp2 .cd{--w:20px}.st.sp3 .cd{--w:15px}.st .hd.many .cd+.cd{margin-left:calc(var(--w)*-.82)}} /* 幅の狭い横（667×375）：CPU の札を小さく、席は POS.n */
+/* HUB.why は1行（nowrap）。BJ の理由は長いので狭い画面では折り返す */.ent-why{white-space:normal!important;max-width:calc(100vw - 24px);text-align:center}
 #dask p{margin:0 0 14px;font-weight:700;line-height:1.5}#dask .btns{display:flex;gap:8px}#dask .btns button{flex:1;min-height:44px}
 </style>
 </head>
@@ -381,7 +382,7 @@ const lvMoves=(S,p,kind)=>[0,1,2,3].map(l=>kind=='bet'?cpuBet(S,p,l):kind=='ins'
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['タロウ','ケン','リュウ','ハナ','ミキ'];
-let S,timer,ME=0,ON=null,run=0,stopLob=null,HINT=null,WHY=null,PM=null;
+let S,timer,ME=0,ON=null,run=0,stopLob=null,HINT=null,PM=null;
 // 練習モード（基本戦略からずれたら知らせる・今日の正答）とカウントの表示（1人対局だけ）。≡ で切り替え、既定は切
 let PRAC=localStorage.getItem('bj-prac')=='1',CNT=localStorage.getItem('bj-cnt')=='1';
 const today=()=>new Date().toLocaleDateString('ja-JP'),pst=()=>{try{const v=JSON.parse(localStorage.getItem('bj-prac-st'));if(v&&v.d==today())return v}catch(e){}return{d:today(),ok:0,n:0}};
@@ -414,6 +415,8 @@ const loadChips=()=>{try{const v=JSON.parse(localStorage.getItem('bj-chips'));if
 const soloGame=()=>{try{const v=JSON.parse(localStorage.getItem('bj-st'));if(v&&['hands','act','bet','put','ins','chips'].every(k=>Array.isArray(v[k])&&v[k].length==N)&&Array.isArray(v.dl)&&Array.isArray(v.shoe)&&v.lvs&&v.phase){v.v=0;return v}}catch(e){}const c=loadChips();S=newGame(loadLv(),loadNc(),c.c,c.r);startHand(S,actArr());return S};
 const save=()=>{try{localStorage.setItem('bj-st',JSON.stringify(S))}catch(e){}};
 // このハンドに加わる席：座っている人と、空いた席の S.nc 人の CPU
+// 保存した1人の局に戻す。前のハンドが終わっていれば（精算は済み）結果を出さずに次のハンドの賭けから（開いた時に前の結果を出さない、C4）
+const resume=()=>{S=soloGame();if(S.phase=='over')startHand(S,actArr())};
 const actArr=()=>{const a=ALL.map(human);let k=S.nc;for(const p of[1,4,2,3,0])if(!a[p]&&k>0){a[p]=true;k--}return a}; // 左右に交互に座らせる
 
 // 札の絵は Adrian Kennard さんの SVG トランプ（CC0、www.me.uk/cards）
@@ -513,6 +516,7 @@ function render(){
   if(S.tp==ME&&HINT&&HINT.k==hkey())sub='ヒント：'+HINT.t;
   else if(S.ins[ME]&&!S.la)sub='インシュランスは外れました（ディーラーはブラックジャックではありません）';
   else if(S.tp==ME&&S.hand<=3){const L=legal(S,ME);sub='ヒット＝もう1枚引く<br>スタンド＝ここで止める'+(L.dbl?'<br>ダブル＝2倍賭けて1枚引く':'')+(L.split?'<br>スプリット＝2つの手に分ける':'')+(L.sur?'<br>サレンダー＝半額で降りる':'')}
+ if(PRAC&&S.tp==ME&&!(HINT&&HINT.k==hkey())){const bt=bustTx(S.hands[ME][S.th].c);if(bt)sub=(sub?sub+'<br>':'')+'練習：'+bt}
  }else if(ph=='dealer'){msg='ディーラーの番です';sub=S.rev?'16 以下は引き、17 以上で止まります':''}
  else{
   const n=me?R.net[ME]:0;
@@ -525,7 +529,7 @@ function render(){
   if(me&&PRAC){const v=pst();sub+='<br>練習：'+(PM||`基本戦略どおり（今日 ${v.ok}／${v.n}）`)}
  }
  const myt=Date.now()>=dealT&&(ph=='ins'&&me&&S.ins[ME]==null||ph=='play'&&S.tp==ME);
- if(PM&&(ph=='play'||ph=='dealer')&&!(S.tp==ME&&HINT&&HINT.k==hkey()))sub='練習：'+(land?PM.replace(/あなた |ディーラー /g,''):PM);if(WHY)sub=WHY;$('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;$('#hbx').innerHTML=myt?'<button id="bh" aria-label="ヒント">💡</button>':''; // 手本と同じく、ボタンの列の右上に電球
+ if(PM&&(ph=='play'||ph=='dealer')&&!(S.tp==ME&&HINT&&HINT.k==hkey()))sub='練習：'+(land?PM.replace(/あなた |ディーラー /g,''):PM);$('#ms').innerHTML=`<p>${msg}<small>${sub}</small></p>`;$('#hbx').innerHTML=myt?'<button id="bh" aria-label="ヒント">💡</button>':''; // 手本と同じく、ボタンの列の右上に電球
  // 自分
  const net=R&&me?R.net[ME]:0;
  $('#mine').className=(S.tp==ME?'on':'')+(MH.length>2?' nar':''); // 手が3つ以上なら名前をアイコンの下に置き、名前が札に隠れないようにする
@@ -560,12 +564,15 @@ function drawCtl(){
  }
  el.innerHTML=`<p class="wait">${!me?'このハンドは見ています':ph=='bet'?'配るのを待っています':ph=='ins'?'ほかの人がインシュランスを決めています':ph=='play'?(S.tp<ME?'自分の番を待っています':'ほかの人の番です'):'ディーラーが引いています'}</p>`;
 }
+// ヒットでバーストする確率（まだ見えていない札＝山＋ディーラーの伏せ札から。ソフトの手は1枚でバーストしない）。ポーカーの「勝率 ○%」に当たる目安
+function bustP(cs){const{t,soft}=tot(cs);if(soft||t<12)return 0;const u=S.shoe.concat(S.rev?[]:S.dl.slice(1));if(!u.length)return 0;return Math.round(u.filter(c=>t+(val(c)==11?1:val(c))>21).length/u.length*100)}
+const bustTx=cs=>{const p=bustP(cs);return p?`ヒットでバーストする確率 ${p}%`:''};
 function hint(){
  if(S.phase=='ins'){HINT={k:hkey(),a:'n',t:'入らない（基本戦略ではインシュランスは損です）'};return render()}
  const L=legal(S,ME);if(!L)return;
  const h=S.hands[ME][S.th],a=basic(h.c,S.dl[0],L),c=chart(h.c,S.dl[0],L);
  const why={D:'（ダブルできないのでヒット）',X:'（ダブルできないのでスタンド）',R:'（サレンダーできないのでヒット）'}[c];
- HINT={k:hkey(),a,t:ACT[a]+(a!={D:'d',X:'d',R:'r'}[c]&&why?why:'')+`　あなた ${ttx(h.c)} 対 ディーラー ${val(S.dl[0])==11?'A':val(S.dl[0])}`};
+ HINT={k:hkey(),a,t:ACT[a]+(a!={D:'d',X:'d',R:'r'}[c]&&why?why:'')+`　あなた ${ttx(h.c)} 対 ディーラー ${val(S.dl[0])==11?'A':val(S.dl[0])}`+(bustTx(h.c)?'<br>'+bustTx(h.c):'')};
  render();
 }
 // 自分の操作 f を状態にかける。卓で同時に書いて負けたときは送り直さない（net.js が押した人に「もう一度」と知らせる。新しい局面ではその操作が出せないことがある）
@@ -598,7 +605,7 @@ function drawLv(){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.classList.contains('off')){WHY=b.dataset.why;return render()}WHY=null; // 押せない理由を案内に出す（闘地主・大富豪の「出す」と同じ）
+ if(b.classList.contains('off'))return HUB.why(b.dataset.why); // 押せない理由は8ゲーム共通の HUB.why（lobby.js）
  if(b.dataset.sk!=null)return setSkin(b.dataset.sk);
  if(b.id=='rules')return $('#dr').showModal();
  if(b.id=='lvb'){
@@ -614,7 +621,7 @@ document.addEventListener('click',e=>{
  if(b.id=='lbc'){saveName();closeLobby();return render()}
  if(b.id=='home')return location.href='./';
  if(b.id=='solo'){ // 対局中は「最初から1人で対局」：確かめてからチップを 1,000 に戻して配り直す。対局前は1人用の局面から始める
-  const mid=!$('#lbcr').hidden,f=()=>{saveName();closeLobby();leave();if(mid){S=newGame(loadLv(),loadNc());startHand(S,actArr())}else if(S.v)S=soloGame();go()};
+  const mid=!$('#lbcr').hidden,f=()=>{saveName();closeLobby();leave();if(mid){S=newGame(loadLv(),loadNc());startHand(S,actArr())}else if(S.v)resume();go()};
   return mid?ask('今の対局をやめて、チップを 1,000 に戻して最初から1人で対局しますか？',f):f()}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='bn')return next();
@@ -665,7 +672,7 @@ function lobby(){
  if(stopLob)stopLob();stopLob=NET.lobby('blackjack',drawTables);
 }
 $('#dlb').addEventListener('cancel',e=>{if(run||ON){saveName();if(stopLob){stopLob();stopLob=null}setTimeout(render)}else e.preventDefault()});
-function leave(){const on=ON;if(ON){ON.T&&ON.T.leave();ON=null}clearTimeout(timer);ME=0;mimK='';if(on)S=soloGame()} // 卓を離れたら1人用の局に戻す（卓の局のまま保存すると1人用の保存が上書きされる）
+function leave(){const on=ON;if(ON){ON.T&&ON.T.leave();ON=null}clearTimeout(timer);ME=0;mimK='';if(on)resume()} // 卓を離れたら1人用の局に戻す（卓の局のまま保存すると1人用の保存が上書きされる）
 async function join(t){
  saveName();
  if(ON&&ON.t==t){closeLobby();return}
@@ -685,11 +692,11 @@ async function join(t){
 }
 NET.here('blackjack');
 window.claude?.hot?.snapshot?.(()=>S);
-const start=d=>{if(d&&d.hands){S=d;go()}else{S=soloGame();render();sched();lobby()}}; // 続きが CPU やディーラーの番でも止まらない
+const start=d=>{if(d&&d.hands){S=d;go()}else{resume();render();sched();lobby()}}; // 続きが CPU やディーラーの番でも止まらない
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 // ≡ に「練習モード」「カウントを表示」（hub-ui の HUB.menu、音と同じ置き場）。押すと切り替えて新しい名前を返す
-addEventListener('DOMContentLoaded',()=>{const T=[['練習モード','bj-prac',()=>PRAC=!PRAC,()=>PRAC],['カウントを表示（1人対局）','bj-cnt',()=>CNT=!CNT,()=>CNT]],nm=t=>t[0]+'：'+(t[3]()?'入':'切');
+addEventListener('DOMContentLoaded',()=>{const T=[['練習モード','bj-prac',()=>PRAC=!PRAC,()=>PRAC],['カウントを表示（1人対局）','bj-cnt',()=>CNT=!CNT,()=>CNT]],nm=t=>t[0]+'：'+(t[3]()?'オン':'オフ');
  for(const t of T){const fn=()=>{const v=t[2]();try{localStorage.setItem(t[1],v?'1':'0')}catch(e){}if(S)render();return nm(t)};
   if(window.HUB&&HUB.menu)HUB.menu(nm(t),fn);
   else{const b=document.createElement('button');b.className='sm';b.textContent=nm(t);b.onclick=()=>b.textContent=fn();$('#dr').appendChild(b)} // shortcut: HUB.menu（hub-ui 3dbf2bb）が無い版ではルールの画面に置く。入ったら消す
