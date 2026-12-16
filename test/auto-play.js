@@ -3,16 +3,19 @@
   if (window.__auto) return 'already';
   window.__log = [];
   const vis = e => e && e.getClientRects().length && !e.disabled && getComputedStyle(e).visibility != 'hidden';
-  const pref = ['ヒント', '出す', 'ロン', 'ツモ', 'あがる', '上がる', 'ストップ', '스톱', '勝負', 'こいこいしない', 'スタンド', 'チェック', 'コール', 'この3枚を渡す', 'おまかせ', '萬', 'パス', 'しない', 'ならない', '奪わない', 'スキップ', 'ない', '次へ', 'OK', '配る'];
+  const pref = ['ヒント', '交換', '出す', 'ロン', 'ツモ', 'あがる', '上がる', 'ストップ', '스톱', '勝負', 'こいこいしない', 'スタンド', 'チェック', 'コール', 'オールイン', 'この3枚を渡す', '枚を返す', 'おまかせ', '萬', 'パス', 'しない', 'ならない', '奪わない', 'スキップ', 'ない', '次へ', 'OK', '配る'];
   let hintDone = false;
   window.__auto = setInterval(() => {
     const res = document.getElementById('res');
-    if (res && !res.hidden && res.offsetParent !== null) { clearInterval(window.__auto); window.__log.push('RES'); return }
+    if (res && !res.hidden && res.getClientRects().length) { clearInterval(window.__auto); window.__log.push('RES'); return } // offsetParent は position:fixed の板（闘地主）でいつも null なので使わない
+    const ms = document.getElementById('ms'); // ポーカーは結果の板を出さない：ハンドの終わり（#ms に「○○の勝ち」）で止まる
+    if (/poker\.html/.test(location.pathname) && ms && /の勝ち/.test(ms.textContent)) { clearInterval(window.__auto); window.__log.push('HAND'); return }
     const dl = [...document.querySelectorAll('dialog[open]')].filter(d => d.id != 'dlb');
     const scope = dl.length ? dl : [document];
     const bs = scope.flatMap(s => [...s.querySelectorAll('button')]).filter(vis).filter(b => !/ロビー|最初から|CPU|ルール|残り札|配り直す|クリア|ランキング|閉じる/.test(b.textContent));
     for (const p of pref) {
-      const b = bs.find(b => b.textContent.trim().startsWith(p));
+      const lb = b => (b.textContent.trim() || b.getAttribute('aria-label') || '') + (b.classList.contains('ent-hint') ? 'ヒント' : ''); // 💡 の丸（.ent-hint）もヒント
+      const b = bs.find(b => lb(b).startsWith(p) || (p == 'ヒント' && b.classList.contains('ent-hint')) || (p == '枚を返す' && /^\d枚を返す/.test(lb(b))));
       if (b) {
         if (p == 'ヒント') { if (hintDone) continue; hintDone = true } else hintDone = false;
         b.click(); window.__log.push(p); return
@@ -24,7 +27,7 @@
     const h = document.getElementById('hand') || document.getElementById('my');
     const cs = h ? [...(h.querySelector('.cd') ? h.querySelectorAll('.cd') : h.children)].filter(e => e.offsetParent && e.getBoundingClientRect().width > 15) : [];
     const t = lit[0] || cs[cs.length - 1];
-    if (t) { t.click(); window.__log.push('tap') }
+    if (t) { const r = t.getBoundingClientRect(), o = { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, pointerId: 1, isPrimary: true }; t.dispatchEvent(new PointerEvent('pointerdown', o)); t.dispatchEvent(new PointerEvent('pointerup', o)); t.click(); window.__log.push('tap') } // 大富豪は PointerEvent で札を選ぶ
   }, 500);
   return 'start';
 })()
