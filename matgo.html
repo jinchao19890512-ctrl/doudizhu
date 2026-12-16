@@ -616,6 +616,7 @@ function drawRes(){
  if(R.w<0){el.innerHTML=`<h2>流れ（나가리）</h2><p class="sub">誰も上がらないまま札がなくなりました。次の局は点が${Math.min(S.nag*2,8)}倍です</p><div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">次の局</button></div>`;return}
  const win=R.w==ME,bd=S.bon?S.bon[ME]-S.bon[1-ME]:0;
  el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利！':'敗北…'}</h2>
+ ${R.rows[0]&&/^총통/.test(R.rows[0][0])?(()=>{const m=cntM(S.hands[R.w]).indexOf(4);return`<p class="sub" style="font-weight:800">총통（手に同じ月の札4枚）で${win?'あなた':nm(R.w)}の勝ち</p><div class="ex" style="justify-content:center">${S.hands[R.w].filter(c=>mo(c)==m).map(c=>card(c)).join('')}</div>`})():''}
  <p class="amt" style="color:${win?'#d9661f':'#2554b8'}">${sgn((win?R.pay:-R.pay)+bd)}点</p>
  <details><summary>くわしく（${win?'あなた':nm(R.w)}が${R.stop?'ストップして':''}上がり）</summary>
  <table>${R.rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}
