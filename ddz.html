@@ -642,7 +642,7 @@ function drawAct(){
  a.innerHTML=`${S.sel.length?`<button id="bc">キャンセル</button>`:`<button id="bp" ${S.last?'':'disabled'} class="${can?'':'go'}">パス</button>`}<button id="bh" class="ent-hint" aria-label="ヒント" ${can?'':'disabled'}><span class="vh">ヒント</span>💡</button><button class="go${hintI<0?'':' hl'}" id="bo" ${can?'':'disabled'}>出す</button>`;
 }
 function drawHand(){
- const el=$('#hand'),h=S.hands[ME],W=el.clientWidth||320,land=innerWidth>innerHeight;
+ const el=$('#hand'),h=S.hands[ME],W=HW||el.clientWidth||320,land=innerWidth>innerHeight;
  // 横画面は手札を大きく1列、縦画面は幅に合わせて2段まで
  const cw=Math.round(land?Math.min(92,Math.max(48,innerHeight*.19)):Math.min(86,Math.max(44,innerWidth*.19),innerHeight*.115));
  document.documentElement.style.setProperty('--cw',cw+'px');
@@ -856,7 +856,8 @@ const finish=()=>{if(!drag)return;const add=[...drag].filter(id=>!S.sel.includes
   if(!k||tg&&!beats(k,tg)){const o=gen(S.sel,tg).sort((a,b)=>b.length-a.length)[0];if(o)S.sel=o.slice()}}
  if(/ヒント|選んで|出せません|強い|浮かせて|組み|形/.test(S.msg))S.msg='';render()};
 hand.addEventListener('pointerup',finish);hand.addEventListener('pointercancel',finish);
-const ro=new ResizeObserver(()=>S&&drawHand());ro.observe(hand);
+var HW=0; // 手札の幅は ResizeObserver から受け取る（描くたびに clientWidth を読むと、場の札を書き換えた直後の配置の計算をその場でやらせ、4倍遅くで1回 0.4秒止まった）
+const ro=new ResizeObserver(es=>{HW=es[0].contentRect.width;S&&drawHand()});ro.observe(hand);
 addEventListener('resize',()=>{if(S){zkey.fill('');render()}});
 
 const EX=[
