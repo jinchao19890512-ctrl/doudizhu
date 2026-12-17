@@ -94,7 +94,7 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 #mine{display:flex;align-items:center;gap:4px;position:relative;flex:none}
 #mine .av{width:40px;height:40px;font-size:17px}
 #mine .av .crown{top:-12px;width:22px;height:22px;margin-left:-11px}
-#bs{grid-column:2;display:flex;justify-content:center;align-items:center;gap:10px}#bs .bc-s{width:44px;height:44px;min-width:0;padding:0;border-radius:50%;font-size:18px} /* パスは常に出し、選んだ札の取り消しは札の押し直しが主・✕は脇に小さく（指示役。大富豪 4b3079b とそろえる） *//* 💡の「ヒント」の文字は lobby.js の .ent-hint::after が共通に足す（hub-ui。ゲームでは書かない） */#bs button{white-space:nowrap;flex-shrink:0}@media(max-width:420px){#bs{gap:6px}#bs button:not(.bc-s):not(.ent-hint){min-width:60px;padding:0 10px}} /* 縦 375 で札を選ぶと ✕ が増えて「出す」が右に半分はみ出した（hub-automate の報告） */#bs .no{background:linear-gradient(#5b9cf0,#2f6fd6);color:#fff;border-color:#2a5cb8} /* 不出・しない は青（手本の今の版） */@media(orientation:landscape){#info{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));z-index:6;font-size:14px;color:#fff}} /* 倍率は横では右下（手本の今の版）。縦は手札の右下に重なるので底牌の横のまま */#mz{grid-column:2/4}#mine{justify-self:start}
+#bs{grid-column:2;display:flex;justify-content:center;align-items:center;gap:10px}#bs .bc-s{width:44px;height:44px;min-width:0;padding:0;border-radius:50%;font-size:18px} /* パスは常に出し、選んだ札の取り消しは札の押し直しが主・✕は脇に小さく（指示役。大富豪 4b3079b とそろえる） *//* 💡の「ヒント」の文字は lobby.js の .ent-hint::after が共通に足す（hub-ui。ゲームでは書かない） */#bs button{white-space:nowrap;flex-shrink:0}@media(max-width:420px){#bs{gap:6px}#bs button:not(.bc-s):not(.ent-hint){min-width:60px;padding:0 10px}} /* 縦 375 で札を選ぶと ✕ が増えて「出す」が右に半分はみ出した（hub-automate の報告） */#bs .no{background:linear-gradient(#5b9cf0,#2f6fd6);color:#fff;border-color:#2a5cb8} /* 不出・しない は青（手本の今の版） */@media(orientation:landscape){#info{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));z-index:6;font-size:14px;color:#fff}} /* 倍率は横では右下（手本の今の版）。縦は手札の右下に重なるので底牌の横のまま */#mz{grid-column:1/4;grid-row:1}#mz .cd{--w:var(--cw)}body:has(#bs:empty+#mz .cd) #ms{visibility:hidden} /* 出した札が真ん中の案内の行にかぶるので、その間は案内を消す（手本に案内の行は無い。自分の番は #mz が隠れるのでヒント等は出る） */ /* 自分の出した札は手札のすぐ上の真ん中に手札と同じ大きさ（手本の今の版、hub-review dz18 高②。前は 2/4 で右寄り・卓の札の大きさ） */#mine{justify-self:start}
 #hand{touch-action:none;padding-top:14px;position:relative}
 .row{display:flex;justify-content:center}
 .row+.row{margin-top:calc(var(--cw)*-.55)}.row+.row .cd.up{transform:translateY(calc(var(--cw)*-.1))} /* 上の段の字にかぶった */
@@ -112,7 +112,7 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 /* 結果の板（卓の中央） */
 /* 結果：手本（欢乐斗地主、終局の約2秒後）＝卓を暗くして中央に王冠と帯「勝利／敗北」、この局の点、総点、下中央にボタン1つ */
 #res{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#0f2238;color:#fff;text-align:center;padding:12px;overflow:auto;animation:in .3s ease-out 1.8s backwards} /* 不透明：後ろの手札と案内が透けた（見直し役 375） */body #res{max-height:none} /* lobby.js の高さの上限で下の手札がのぞいた（大富豪と同じ） */
-#res[hidden],#lbcr[hidden]{display:none}
+#res[hidden],#lbcr[hidden]{display:none}#res.wb{visibility:hidden;animation:none}#res.nd{animation-delay:0s}
 /* 共通の名札（指示役 12-17）：丸い顔＋右に名前と点、手番は丸の輪が光る（.on）、親・地主などの印（.role）は名札の左上の角。
    書き方：.av と .who を <div class="hub-nt">（縦は class="hub-nt v"）で包む。手番は on。<div class="hub-nt [v] [on]"><div class="av c0">名<span class="cnt">枚</span></div><div class="who"><span class="nm">名前<i class="cp">（CPU）</i></span><span class="role ld">地主</span><span class="sc">0点</span></div></div> */
 .hub-nt{position:relative;display:inline-flex;align-items:center;gap:6px;padding:2px 8px 2px 2px;border-radius:30px;background:#0006;width:max-content;max-width:100%}
@@ -688,8 +688,8 @@ function drawRes(){
  if(R)window.RANK&&RANK.done('ddz',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.d[ME]>0,p:R.d[ME],id:R.k},S);else window.RANK&&RANK.live('ddz',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。同じ局は id で1回
  if(!R||S.hideRes){el.hidden=true;return}
  el.hidden=false;
- if(el.dataset.k==R.k)return;el.dataset.k=R.k;el.classList.remove('done');el.onanimationend=()=>el.classList.add('done'); // 出る動き（1.8秒待つ）は新しい結果の時だけ。「場を見る」から戻った時にやり直すと1.8秒見えなかった
- const win=R.d[ME]>0;if(window.HUB&&HUB.big&&Date.now()-R.k<15000)HUB.big((R.lw?'地主':'農民')+'の勝利',sgn(R.d[ME])+'点'); // 勝ち負けは大きな帯（終わった直後だけ）
+ if(el.dataset.k==R.k)return;el.dataset.k=R.k;el.classList.remove('done','wb','nd');el.onanimationend=()=>el.classList.add('done'); // 出る動き（1.8秒待つ）は新しい結果の時だけ。「場を見る」から戻った時にやり直すと1.8秒見えなかった
+ const win=R.d[ME]>0;if(window.HUB&&HUB.big&&Date.now()-R.k<15000){el.classList.add('wb');HUB.big((R.lw?'地主':'農民')+'の勝利',sgn(R.d[ME])+'点').then(()=>{if(el.dataset.k==R.k)el.classList.replace('wb','nd')})} // 勝ち負けは大きな帯（終わった直後だけ）。板は帯（春天・爆弾の後に並ぶ）が全部消えてから出す：前は 1.8秒で出て、春天1.2秒＋勝利1.2秒の帯が板の字に重なった（hub-review dz18 高③）
  el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利！':'敗北'}</h2>
  <div class="pt">${sgn(R.d[ME])}</div>
  <div class="tot">総点<b>${S.score[ME]}</b></div>
