@@ -320,7 +320,10 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
 .hub-fly.bk{position:fixed;z-index:59;pointer-events:none;width:min(5.5vw,9vh,44px);height:auto;aspect-ratio:5/7;margin:0} /* 裏の絵はスキンの .bk（common.css） */
 @media (orientation:landscape){body.hub-tr .ent-fx,body.hub-tr #hm.ent-fx{top:calc(2px + env(safe-area-inset-top));background:#0b1c3380}}
 `}));
+// 使い方：HUB.icon(ボタンの要素)（横の hub-tr で ≡ の左に丸い印として並ぶ。呼んだ順に右から。縦は元の場所のまま）
 {let wq=Promise.resolve();window.HUB=Object.assign(window.HUB||{},{
+ icon(el){if(!el)return;const n=document.querySelectorAll('.hub-ic').length,ph=document.createComment('hub-ic'),mq=matchMedia('(orientation:landscape)');el.classList.add('hub-ic');el.style.setProperty('--i',n);el.before(ph);
+  const mv=()=>{if(mq.matches&&document.body.classList.contains('hub-tr'))document.body.appendChild(el);else ph.after(el)};mq.addEventListener('change',mv);mv();return el}, /* 横は body へ（#top に transform があると fixed が効かない）、縦は元の場所へ戻す */
  win(t,win=true,ms=1800){wq=wq.then(()=>new Promise(ok=>{const e=mk('div','hub-win'+(win?'':' lose'),'<i></i><b></b>');e.lastChild.textContent=t;document.body.appendChild(e);setTimeout(()=>{e.remove();ok()},ms)}));return wq},
  deal(seats,o={}){const n=o.n||13,step=o.step||40,L=seats.filter(Boolean);if(!L.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
   const f=o.from?.getBoundingClientRect?.(),fx=f?f.left+f.width/2:innerWidth/2,fy=f?f.top+f.height/2:innerHeight*.4,all=[];
