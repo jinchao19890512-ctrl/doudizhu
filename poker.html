@@ -456,6 +456,15 @@ function equity3(S,p,T,lite,U=5){
  }
  return n?w/n:0;
 }
+// 相手が上位 X の手のどれか、として勝率を出す（短い持ちの押す・払うの判断）
+// shortcut: 2人だけで比べる。後ろに残る人は数えない（短い持ちでは降りる人が多いため）。3人以上で困ったら equity3 に替える
+function eqR(S,p,X,T){
+ const my=S.hole[p],hs=COMBO.filter((h,i)=>PRE[i]<=X&&!my.includes(h[0])&&!my.includes(h[1]));let w=0;
+ for(let t=0;t<T;t++){const o=hs[Math.floor(Math.random()*hs.length)],u=new Set([...my,...o]),b=[];
+  while(b.length<5){const x=Math.floor(Math.random()*52);if(!u.has(x)){u.add(x);b.push(x)}}
+  const a=ev(my.concat(b)),v=ev(o.concat(b));w+=a>v?1:a==v?.5:0}
+ return w/T;
+}
 // lite：上級が使う。相手の数は読まない（だれもふつうの人の値として打つ）
 function aiPro(S,p,lite){
  const L=legal(S,p),pot=S.put.reduce((a,b)=>a+b,0),h=S.hole[p],st=S.street,r=Math.random(),stack=S.chips[p];
@@ -463,6 +472,14 @@ function aiPro(S,p,lite){
  const live=ALL.filter(q=>!S.fold[q]),opp=live.filter(q=>q!=p),nO=opp.length,pos=(p-S.dealer+N)%N,odds=L.toCall/(pot+L.toCall);
  if(st==0){
   const c=pct(h),rs=opp.filter(q=>S.ag[q][0]==2),lim=opp.filter(q=>S.ag[q][0]==1).length;
+  // 短い持ち：全部賭けるか降りるか（Nash の push/fold 表の近似。https://www.holdemresources.net/hu-nash）
+  const eff=Math.min(stack+S.bet[p],Math.max(...opp.map(q=>S.chips[q]+S.bet[q])))/BB,ps=q=>(q-S.dealer+N)%N,AI={a:'r',to:L.max};
+  const pr=x=>x==1?.45+(15-eff)*.03:x==0?.3+(15-eff)*.02:x==2?.3:OPEN[x]+(15-eff)*.01; // 席ごとの全部賭けの幅（後ろが少ないほど広い）
+  if(eff<=15&&!rs.length&&!lim){if(c<=pr(pos)||pos<=1&&h[0]>>2==h[1]>>2)return AI;return L.toCall?F:C}
+  if(eff<=20&&rs.length){ // 上げ・全部賭けを受けた：相手の幅に対する勝率とポットオッズで、全部賭けて返すか降りる（ついていくだけはしない）
+   const X=Math.max(...rs.map(q=>S.chips[q]==0?pr(ps(q)):OPEN[ps(q)]));
+   return eqR(S,p,X,lite?100:300)>odds?AI:F;
+  }
   if(!rs.length){ // だれも上げていない
    if(c<=(lim?Math.min(OPEN[pos],.12):OPEN[pos]))return R(BB*2.5+BB*lim);
    if(L.toCall==0)return C;
@@ -475,6 +492,7 @@ function aiPro(S,p,lite){
    // BB の守り：定石は 37〜58%（Pokerskill BB defense）。上級は狭いまま
    const cw=!lite&&pos==2&&rs.length==1&&!lim?Math.min(.58,.2+rr*.9):rr*(pos==2?1:.7);
    if(c<=cw&&L.toCall<=stack*.1)return C;
+   if(h[0]>>2==h[1]>>2&&rs.length==1&&L.toCall*15<=Math.min(stack,...rs.map(q=>S.chips[q])))return C; // セット狙い：両方の持ちがコール額の15倍以上ある時だけ（インプライドオッズ）
    if(!lite&&rr>=.25&&c<=cw+.06&&r<.5)return R(S.cur*(pos<=2?3.5:3)); // ブラフの3ベット：ついていく幅のすぐ外の手で
    return F;
   }
