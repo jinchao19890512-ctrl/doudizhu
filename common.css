@@ -125,3 +125,19 @@ dialog .btns[hidden]{display:none}
    ゲームのページ（#dlb がある）は lobby.js が hub-ready を付けるまで隠す。lobby.js が読めなくても 3 秒で出す（1.5 秒では混んだ PC で lobby.js より先に出て古い上の段が見えた：闘地主担当） */
 body:has(#dlb):not(.hub-ready){visibility:hidden;animation:hubShow 0s 3s forwards!important} /* !important：「動きを減らす」の animation:none!important に消されると、ずっと隠れたままになる（点検役） */
 @keyframes hubShow{to{visibility:visible}}
+
+/* 結果の全画面（HUB.result、トランプ4つ共通 12-17）：暗くして、王冠・赤い帯の題・点と合計・順位の行・「次へ」1つ。縦横とも1画面に収める */
+.hub-res{position:fixed;inset:0;z-index:70;background:#000000e0;display:grid;place-items:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));animation:entsay0 .25s ease-out both}
+.hub-res .in{width:min(400px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;text-align:center}
+.hub-res .cr{width:56px;height:45px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 32'%3E%3Cpath d='M4 26 2 8l10 8 8-13 8 13 10-8-2 18z' fill='%23ffd34d' stroke='%235a2a00' stroke-width='1.6' stroke-linejoin='round'/%3E%3Crect x='4' y='26' width='32' height='4' rx='1.5' fill='%23e0a92a' stroke='%235a2a00' stroke-width='1.2'/%3E%3Ccircle cx='20' cy='17' r='2.4' fill='%23e53935'/%3E%3C/svg%3E") center/contain no-repeat}
+.hub-res .bd{display:block;width:100%;padding:8px 12px;border-radius:8px;background:linear-gradient(#e53935,#b71c1c);color:#ffd34d;font-size:28px;font-weight:900;line-height:1.2;-webkit-text-stroke:1px #5a0000;paint-order:stroke fill;box-shadow:0 3px 8px #0008}
+.hub-res.lose .bd{background:linear-gradient(#5b6b7d,#36424f);color:#fff;-webkit-text-stroke:0}
+.hub-res .sb{margin:0;font-size:20px;font-weight:800}
+.hub-res table{border-collapse:collapse;font-size:16px;font-weight:700}.hub-res td{padding:3px 12px;white-space:nowrap}.hub-res td:first-child{text-align:left;color:#ffd34d}.hub-res td:last-child{text-align:right}.hub-res tr.me{background:#ffffff1f}
+.hub-res .wy{margin:0;font-size:14px;line-height:1.4;color:#dde6ee;max-width:100%}
+.hub-res .go{min-width:180px;min-height:48px;border:0;border-radius:24px;font-size:18px;font-weight:800;background:linear-gradient(#ffc24a,var(--acc,#f59a23));color:#3a1d00;box-shadow:0 3px 8px #0008}
+.hub-res .lk,.hub-res-back{min-height:44px;border:0;background:none;color:#dde6ee;font-size:14px;text-decoration:underline}
+.hub-res-back{position:fixed;z-index:70;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#000b;border-radius:22px;padding:0 18px;text-decoration:none;color:#fff;font-weight:800}
+@media (max-height:500px){.hub-res .in{gap:4px}.hub-res .cr{width:40px;height:32px}.hub-res .bd{font-size:22px;padding:4px 12px}.hub-res .sb{font-size:17px}.hub-res td{padding:1px 12px;font-size:15px}.hub-res .go{min-height:44px}}
+/* 自分の番のボタンの列（トランプ4つ共通、指示役 12-17：自分の番だけ出す・真ん中から少し左）：<div class="hub-acts" hidden>…</div>。番が来たら hidden を外す */
+.hub-acts{display:flex;gap:10px;justify-content:center;align-items:center;margin-right:10%}.hub-acts[hidden]{display:none!important}.hub-acts>button{min-height:44px}

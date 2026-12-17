@@ -28,11 +28,7 @@ dialog table{border-collapse:collapse;font-size:13px;margin:4px 0}dialog td,dial
 /* 押す所は 44px 以上（lobby.js の 40px より強く当てる） */
 body #top>button.sm{min-height:44px;min-width:44px}
 body #res .btns button,body #res>button.ent-top{min-height:46px}
-/* 縦画面のときだけ、横向きを勧める一言（閉じたら出さない） */
 /* 「横向きにすると…」は ‹ と ≡ の間の帯に出す（卓・上の名札にかぶらない）。自分の最初の番で消す */
-#rot{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);max-width:calc(100% - 112px);overflow:hidden;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;background:#000a;border-radius:16px;padding:0 0 0 12px}#rot[hidden]{display:none} /* 上の display:flex が共通の [hidden] より強く、× で消えなかった（点検役） */
-#rot button{min-width:44px;min-height:44px;padding:0;background:none;box-shadow:none;color:#fff;font-size:18px}
-@media (orientation:landscape){#rot{display:none}}
 #hand .hb{flex-basis:100%;height:0} /* 縦2段：1段目の終わり。2段目は残りの手牌＋ツモ牌＋鳴いた面子（四川と同じ） */
 body.land #top{position:absolute;right:calc(env(safe-area-inset-right,0px) + 4px);left:auto;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:3;display:grid;grid-template-columns:1fr 1fr;width:var(--sw);gap:4px;padding:0}
 body.land #top>button.sm{font-size:11px;padding:0 2px;min-width:0}
@@ -43,7 +39,6 @@ body.land #top h1{display:none}
 </head>
 <body>
 <div id="felt">
- <div id="rot" hidden>横向きにすると、卓が広く見えます<button id="rotx" aria-label="閉じる">×</button></div>
  <div id="top"><h1>日本麻雀</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">ルール</button></div>
  <div id="info"></div>
  <main id="tb">
@@ -54,7 +49,7 @@ body.land #top h1{display:none}
    <div class="oh" id="h1"></div><div class="oh" id="h2"></div><div class="oh" id="h3"></div>
    <div class="bb" id="rkx" hidden>荒牌流局</div><div class="bb bub y" id="b0" hidden></div><div class="bb bub y" id="b1" hidden></div><div class="bb bub y" id="b2" hidden></div><div class="bb bub y" id="b3" hidden></div>
   </div>
-  <div id="side"><div id="ms"></div><div id="bs"></div><button id="auxb" class="ent-hint" aria-label="補助（自動和了・鳴きなし・ツモ切り）">💡</button><div id="aux"><button id="auxc" aria-label="補助を畳む">◀</button><button data-x="ag"><b>和</b><span>自動和了</span></button><button data-x="nc"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg"><b>切</b><span>ツモ切り</span></button></div></div>
+  <div id="side"><div id="ms"></div><div id="bs"></div><button id="auxb" class="ent-hint" aria-label="補助（自動和了・鳴きなし・ツモ切り）">💡</button><div id="aux"><button id="auxc" aria-label="補助を畳む">◀</button><button data-x="sr"><b>理</b><span>自動整理</span></button><button data-x="ag"><b>和</b><span>自動和了</span></button><button data-x="nc"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg"><b>切</b><span>ツモ切り</span></button></div></div>
  </main>
  <section id="me"><div id="hand"></div></section>
  <div id="res" class="hub-bd" hidden></div>
@@ -783,8 +778,7 @@ function render(){
   }else H(el,sh+(r==1?ml+hd:hd+ml));
  }
  const di=doraInd(S);
- {const t=`<div class="rd">${RND(S)}</div><small>${S.honba}本場　供託${S.kyotaku}</small><small>残り ${S.live.length}枚</small><div class="dr">${[0,1,2,3,4].map(i=>tile(i<di.length?di[i]:-1)).join('')}</div><small>ドラ表示</small>`;H($('#info'),t);H($('#mid'),t)}
- if(S.turn==ME&&S.phase=='turn'||S.phase=='over'||S.phase=='end')$('#rot').hidden=true;
+ {const t=`<div class="rd">${RND(S)}</div><small>${S.honba}本場　供託${S.kyotaku}</small><small>残り ${S.live.length}枚</small><div class="dr">${[0,1,2,3,4].map(i=>tile(i<di.length?di[i]:-1)).join('')}</div><small>ドラ表示</small>`;H($('#info'),`<div class="dr">${[0,1,2,3,4].map(i=>tile(i<di.length?di[i]:-1)).join('')}</div><div class="stk"><span><i class="b1"></i>×${S.kyotaku}</span><span><i class="b2"></i>×${S.honba}</span></div>`);H($('#mid'),`<div class="rd">${RND(S)}</div><small>残り ${S.live.length}</small>`)} // 雀魂：左上は王牌と供託・本場の棒×数、真ん中の板は局と残り
  {const t3=S.river.some(v=>v.length>12)?[...document.querySelectorAll('.rv .tl')].map(e=>e.getBoundingClientRect()):[];for(const e of document.querySelectorAll('.cor .hub-nt')){const b=e.getBoundingClientRect();e.classList.toggle('thru',t3.some(x=>x.right>b.left+1&&x.left<b.right-1&&x.bottom>b.top+1&&x.top<b.bottom-1))}} // 川が3段目に届き名札にかかる時だけ、名札を薄くして下の牌を見せる（指示役 案B。牌は小さくしない） // 「横向きにすると…」は自分の最初の番で消す（卓と河にかぶるため）
  drawHand();drawMsg();drawRes();drawAux();fit();placeAux();
 }
@@ -820,13 +814,13 @@ function layout(){
  const R=document.documentElement.style;R.setProperty('--ht',ht+'px');if(land)R.setProperty('--sw',Math.floor((W-16.8*Math.max(12,Math.floor(t*10)/10))/2)-6+'px');R.setProperty('--t',Math.max(12,Math.floor(t*10)/10)+'px');
 }
 function drawHand(){
- const h=S.hands[ME],el=$('#hand'),my=S.turn==ME&&S.phase=='turn';
+ const h=S.hands[ME],el=$('#hand'),my=S.turn==ME&&S.phase=='turn';if(!my||!h.includes(tipId))tipId=null;
  const dr=my&&S.drawn!=null&&h.includes(S.drawn)?S.drawn:null;
- const base=sortT(h.filter(x=>x!==dr));
+ const base=AUX.sr===false?h.filter(x=>x!==dr):sortT(h.filter(x=>x!==dr)); // 理を切ると持った順のまま
  const o=my?turnOpts(S,ME):null;
  const ok=id=>!my||S.riichi[ME]?false:rmode?o.riichi.includes(kd(id)):!(S.kk||[]).includes(kd(id));
- const tp=my&&!rmode&&!S.riichi[ME]?new Set(h.map(kd).filter(k=>{const c=cnt34(h);c[k]--;return waits(c,S.melds[ME]).length})):new Set(); // 打牌のヒント：切るとテンパイになる牌を、ふだんも明るく（点検役の9）
- const cls=id=>(sel===id?'up ':'')+(my&&!ok(id)&&!S.riichi[ME]?'dim':tp.has(kd(id))?'tp':'');
+ const tp=TIP()&&my&&!rmode&&!S.riichi[ME]?new Set(h.map(kd).filter(k=>{const c=cnt34(h);c[k]--;return waits(c,S.melds[ME]).length})):new Set(); // 打牌のヒント：切るとテンパイになる牌を、ふだんも明るく（点検役の9）
+ const cls=id=>(sel===id?'up ':'')+(tipId===id?'tip ':'')+(my&&!ok(id)&&!S.riichi[ME]?'dim':tp.has(kd(id))?'tp':'');
  H(el,base.map((id,i)=>(i&&i==layout.a?'<i class="hb"></i>':'')+tile(id,cls(id))).join('')+(dr!=null?tile(dr,cls(dr)+' nw'):'')+(S.melds[ME].length||kitaHTML(ME)?`<span class="myml">${meldsHTML(ME)}${kitaHTML(ME)}</span>`:''));
 }
 // 雀魂：立直で切る牌を選ぶと、待ち牌と残り枚数（自分から見えない数）の板を出す（実況 25:05）
@@ -915,7 +909,8 @@ function drawRes(){
 // ── 進め方：状態を変えたら go()：送る（1人なら保存）→ 描く → 次を予約 ──
 function go(){run=1;clearTimeout(timer);push();render();sched()}
 function push(){if(ON&&ON.T)ON.T.push(S);else if(!ON)ls('riichi-st',JSON.stringify(S))}
-let AUX={};try{AUX=JSON.parse(ls('riichi-aux'))||{}}catch(e){}
+let AUX={};try{AUX=JSON.parse(ls('riichi-aux'))||{}}catch(e){}if(AUX.sr===undefined)AUX.sr=true; // 理（自動整理）は雀魂と同じく既定で入り
+const TIP=()=>!document.documentElement.classList.contains('hub-nohint');let tipId=null; // 💡：設定でオン/オフ（オフで雀魂と同じ画面）。押すと勧める打牌を光らせる
 function drawAux(){const rs=!$('#res').hidden;$('#auxb').hidden=rs;if(rs)$('#aux').classList.remove('op'); /* 結果の板が出ている間は補助を出さない（縦で「補助」が板の やめる・場を見る に重なっていた。ui-check） */$('#auxb').classList.toggle('on',!!(AUX.ag||AUX.nc||AUX.tg));for(const b of document.querySelectorAll('#aux button'))b.classList.toggle('on',!!AUX[b.dataset.x]),b.setAttribute('aria-pressed',!!AUX[b.dataset.x])}
 // 補助：自動和了＝ロン・ツモできるとき自動でアガる／鳴きなし＝ポン・チー・カンの確認を出さない（ロンは聞く）／ツモ切り＝引いた牌をそのまま切る（ツモ・カン・北・九種九牌ができるときは止まる）
 function auxStep(){
@@ -985,7 +980,7 @@ function tapTile(id){
 document.addEventListener('click',e=>{
  if(!S&&!e.target.closest('dialog,#lob,#rules,#kpb'))return; // 卓に座って最初の状態が届くまで、盤のボタン・札は押せない
  const t=e.target.closest('#hand>.tl');if(t)return tapTile(+t.dataset.id);
- if(e.target.closest('#auxb'))return $('#aux').classList.toggle('op');
+ if(e.target.closest('#auxb')){if(S.turn!=ME||S.phase!='turn')return;try{const a=aiTurn(S,ME);tipId=a&&a.t=='discard'?a.id:null}catch(_){tipId=null}return drawHand()} // 💡：CPU と同じ考えで勧める牌を光らせる
  if(e.target.closest('#auxc')){const f=$('#aux').classList.toggle('fold');$('#auxc').textContent=f?'▶':'◀';placeAux();return}
  if(!e.target.closest('#aux'))$('#aux').classList.remove('op');
  {const x=e.target.closest('#aux button');if(x){AUX[x.dataset.x]=!AUX[x.dataset.x];ls('riichi-aux',JSON.stringify(AUX));drawAux();return sched()}}
@@ -1022,9 +1017,7 @@ document.addEventListener('click',e=>{
 });
 function doKan(x){sel=null;mimRec(x.t);if(x.t=='ankan')ankan(S,ME,x.k);else kakan(S,ME,x.k);go()}
 addEventListener('resize',()=>S&&render());
-$('#rot').hidden=ls('riichi-rot')=='1';setTimeout(()=>{$('#rot').hidden=true},5000);$('#rotx').onclick=()=>{ls('riichi-rot','1');$('#rot').hidden=true}; // 帯は河に重なるので5秒で消す（×で閉じれば次から出さない）。× の処理がコメントの中に入っていて押しても消えなかった（点検役）
 // 閉じられる板は、板の外（あいている所）を押しても閉じる（本人の決定）。鳴き・結果など選ばないと進めないものは除く
-document.addEventListener('pointerdown',e=>{if(!$('#rot').hidden&&!e.target.closest('#rot,dialog')){ls('riichi-rot','1');$('#rot').hidden=true}},true);
 for(const id of['#dr','#dl','#dlb'])$(id).addEventListener('click',e=>{const d=e.currentTarget;if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;if(id=='#dlb'&&$('#lbcr').hidden)return;if(id=='#dlb')$('#lbc').click();else d.close()});
 
 // ── ロビーと卓（共通の通信 net.js） ──
@@ -1123,6 +1116,7 @@ setSkin(ls('ddz-skin')||'');
  lobby();
  $('#dlb').addEventListener('close',()=>{if(S&&!ON)sched()});
 }
+document.addEventListener('DOMContentLoaded',()=>{if(window.HUB&&HUB.menu){HUB.menu('トップへ',()=>{$('#lob').click()});const hm=$('#hm');if(hm)hm.addEventListener('click',()=>{for(const b of document.querySelectorAll('#hmd button'))if(/^ヒント/.test(b.textContent))b.hidden=false})};new MutationObserver(()=>{tipId=null;try{drawHand()}catch(_){}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}); // 「‹」は雀魂に無いので消し、抜け道は ≡ の中に // ヒントのオン/オフをすぐ手牌の明るさにも
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
