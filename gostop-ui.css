@@ -159,3 +159,7 @@
 /* 演出の字（ゴー・뻑・폭탄など）：신맞고どおり場の真ん中に大きく太い立体の字（黄の地・茶の縁・下へ厚み） */
 #gs .gs-say{font-size:max(40px,calc(var(--H)*.2));line-height:1;color:#ffd23a;-webkit-text-fill-color:#ffd23a;-webkit-text-stroke:3px #7a3b00;paint-order:stroke fill;text-shadow:0 3px 0 #e08a00,0 6px 0 #b35a00,0 9px 0 #7a3b00,0 12px 14px #000a;z-index:12}
 @keyframes gs-say{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}25%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.05)}}
+/* 相手が決めている間（ボタンの無い問いの板）：신맞고どおり場の真ん中の小さい横長の帯 */
+#gs #gsq:not(:has(button)){height:auto;min-height:0;padding:calc(var(--H)*.03) calc(var(--L)*.03);top:calc(var(--H)*.3);left:50%;width:max-content;max-width:calc(var(--L)*.6);transform:translateX(-50%)}
+#gs #gsq:not(:has(button)) h3{font-size:max(14px,calc(var(--H)*.04));margin:0}
+#gs.gs-v #gsq:not(:has(button)){left:50%;width:max-content;max-width:calc(var(--W) - 16px);padding:12px 16px;min-height:0}
