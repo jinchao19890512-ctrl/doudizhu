@@ -14,7 +14,7 @@ button{font:inherit;font-weight:800;min-height:44px;min-width:76px;padding:0 16p
 button:active{transform:translateY(2px);box-shadow:0 1px 0 #0005}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 button:disabled{opacity:.35;box-shadow:none}
-button.go{background:linear-gradient(#ffc24a,var(--acc));color:#3a1d00}
+button.go{background:linear-gradient(var(--acc-m,#ffc24a),var(--acc));color:var(--acc-ink,#3a1d00)}
 button.bl{background:linear-gradient(#7fd3ff,#2f8fd8);color:#fff}
 button.sm{white-space:nowrap;min-height:32px;min-width:0;padding:0 12px;font-size:13px;background:#0008;color:var(--ink);box-shadow:none;border-radius:16px}
 button.sm.sel{background:#ffd34d;color:#3a1d00}
@@ -104,6 +104,8 @@ dialog .btns[hidden]{display:none}
 .sk-cool .bk{border-radius:3px;background:repeating-linear-gradient(45deg,#d9ad4f22 0 2px,transparent 2px 7px),#121722;box-shadow:inset 0 0 0 2px #d9ad4f,inset 0 0 0 5px #121722,inset 0 0 0 6px #3fd2ff66,0 2px 4px #0008}
 .sk-cool .av .cnt{background:linear-gradient(#2b3346,#121722);box-shadow:inset 0 0 0 2px #d9ad4f,0 2px 4px #0006}
 .sk-cool button.go{background:linear-gradient(#f6dc8f,#c9a14a);color:#2a1d00}
+/* スキンのボタン・印の色は全部スキンの変数から作る（固定の橙とスキンの色を1つの部品で混ぜると、クールで上が橙・下が水色に割れた：本人の iPhone 12-18）。既定は各規則の var(--acc-t,#元の色) の控えの色のまま */
+.sk-cute,.sk-cool{--acc-t:color-mix(in srgb,var(--acc) 30%,#fff);--acc-m:color-mix(in srgb,var(--acc) 70%,#fff);--acc-e:color-mix(in srgb,var(--acc) 40%,#000);--acc-s:color-mix(in srgb,var(--acc) 45%,#000);--acc-ink:color-mix(in srgb,var(--acc) 22%,#000);--win-t:color-mix(in srgb,var(--win) 25%,#fff);--win-m:color-mix(in srgb,var(--win) 75%,#fff);--win-b:color-mix(in srgb,var(--win) 70%,#000);--win-e:color-mix(in srgb,var(--win) 35%,#000);--hl:color-mix(in srgb,var(--felt) 45%,#fff);--hl2:color-mix(in srgb,var(--felt) 25%,#fff)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* 共通の名札（指示役 12-17）：丸い顔＋右に名前と点、手番は丸の輪が光る（.on）、親・地主などの印（.role）は名札の左上の角。
    書き方：.av と .who を <div class="hub-nt">（縦は class="hub-nt v"）で包む。手番は on。<div class="hub-nt [v] [on]"><div class="av c0">名<span class="cnt">枚</span></div><div class="who"><span class="nm">名前<i class="cp">（CPU）</i></span><span class="role ld">地主</span><span class="sc">0点</span></div></div> */
@@ -136,7 +138,7 @@ body:has(#dlb,#lob,#rot):not(.hub-ready){visibility:hidden;animation:hubShow 0s 
 .hub-res .sb{margin:0;font-size:20px;font-weight:800}
 .hub-res table{border-collapse:collapse;font-size:16px;font-weight:700}.hub-res td{padding:3px 12px;white-space:nowrap}.hub-res td:first-child{text-align:left;color:#ffd34d}.hub-res td:last-child{text-align:right}.hub-res tr.me{background:#ffffff1f}
 .hub-res .wy{margin:0;font-size:14px;line-height:1.4;color:#dde6ee;max-width:100%}
-.hub-res .go{min-width:180px;min-height:48px;border:0;border-radius:24px;font-size:18px;font-weight:800;background:linear-gradient(#ffc24a,var(--acc,#f59a23));color:#3a1d00;box-shadow:0 3px 8px #0008}
+.hub-res .go{min-width:180px;min-height:48px;border:0;border-radius:24px;font-size:18px;font-weight:800;background:linear-gradient(var(--acc-m,#ffc24a),var(--acc,#f59a23));color:var(--acc-ink,#3a1d00);box-shadow:0 3px 8px #0008}
 .hub-res .lk,.hub-res-back{min-height:44px;border:0;background:none;color:#dde6ee;font-size:14px;text-decoration:underline}
 .hub-res-back{position:fixed;z-index:70;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#000b;border-radius:22px;padding:0 18px;text-decoration:none;color:#fff;font-weight:800}
 @media (max-height:500px){.hub-res .in{gap:4px}.hub-res .cr{width:40px;height:32px}.hub-res .bd{font-size:22px;padding:4px 12px}.hub-res .sb{font-size:17px}.hub-res td{padding:1px 12px;font-size:15px}.hub-res .go{min-height:44px}}
@@ -176,7 +178,7 @@ body.hub-tr .hub-nt>.who{position:absolute;left:50%;bottom:2px;transform:transla
 body.hub-tr .hub-nt .av .cnt{right:auto;left:calc(100% + 1vw);bottom:12%;top:auto}body.hub-tr .hub-nt.r .av .cnt{left:auto;right:calc(100% + 1vw)} /* 札数は顔から離して卓の側に（手本：左の人は顔の右下 x27-30 y40-46）。右の人の名札に class="r" で顔の左へ */
 body.hub-tr .hub-nt:has(.cp) .av::before{left:8%;top:60%;bottom:auto} /* ロボットの印も絵の内側（左上）。外の左下だと手札の上の縁にかかった */
 body.hub-tr .hub-nt.on .av{filter:drop-shadow(0 0 6px #ffd34d) drop-shadow(0 0 2px #ffd34d)} /* 手番は人の形に沿って光る */body.hub-tr .hub-nt .av .cnt{color:#fff}
-body.hub-tr #felt{background:radial-gradient(60% 30% at 50% 0,#fff3,#fff0),linear-gradient(#0000 0,color-mix(in srgb,var(--bg) 60%,#0000) 30%,var(--bg) 46%) 0 0/100% 46% no-repeat,repeating-linear-gradient(90deg,color-mix(in srgb,var(--bg) 78%,#cfe8ff) 0 15%,color-mix(in srgb,var(--bg) 88%,#cfe8ff) 15% 16.5%,color-mix(in srgb,var(--bg) 78%,#cfe8ff) 16.5% 24%) 0 0/100% 46% no-repeat,linear-gradient(color-mix(in srgb,var(--bg) 70%,#9cd0ff) 0,var(--bg) 46%,color-mix(in srgb,var(--bg) 85%,#000) 100%)}
+body.hub-tr #felt{background:radial-gradient(60% 30% at 50% 0,#fff3,#fff0),linear-gradient(#0000 0,color-mix(in srgb,var(--bg) 60%,#0000) 30%,var(--bg) 46%) 0 0/100% 46% no-repeat,repeating-linear-gradient(90deg,color-mix(in srgb,var(--bg) 78%,var(--hl2,#cfe8ff)) 0 15%,color-mix(in srgb,var(--bg) 88%,var(--hl2,#cfe8ff)) 15% 16.5%,color-mix(in srgb,var(--bg) 78%,var(--hl2,#cfe8ff)) 16.5% 24%) 0 0/100% 46% no-repeat,linear-gradient(color-mix(in srgb,var(--bg) 70%,var(--hl,#9cd0ff)) 0,var(--bg) 46%,color-mix(in srgb,var(--bg) 85%,#000) 100%)}
 body.hub-tr .hub-band{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;gap:14px;height:max(7vh,26px);padding:0 calc(12px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(12px + env(safe-area-inset-left));background:linear-gradient(#0000,#000b 35%);color:#fff;font-size:14px;font-weight:700;box-sizing:border-box}
 body.hub-tr .hub-ic{position:fixed;top:calc(2px + env(safe-area-inset-top));right:calc(6px + env(safe-area-inset-right) + (var(--i,0) + 1)*50px);z-index:30;width:44px;height:44px;min-width:0;padding:0;border:0;border-radius:50%;background:#0b1c3380;color:#fff;font-size:11px;line-height:1.05;white-space:normal;word-break:keep-all;overflow:hidden;display:grid;place-items:center;box-shadow:none}
 body.hub-tr #hm.ent-fx{width:44px;padding:0;border-radius:50%}
