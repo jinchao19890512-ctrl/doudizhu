@@ -494,7 +494,7 @@ function flyFlip(){ // 名前は前のまま（render から呼ぶ）
   const id=+e.dataset.id,o=P.r[id],wasF=P.floor.includes(id);
   const toCap=e.closest('#opcap,#mycap');
   if(pl.includes(id)){ // 出した札：手（CPU は顔）から場の同じ月へ、そのあと取り札へ
-   const src=o?o.b:P.opp,m=mid(mo(id),1);any=1;
+   const src=o?o.b:P.opp&&P.deck&&{left:P.opp.left+P.opp.width/2-P.deck.width/2,top:P.opp.top+P.opp.height/2-P.deck.height/2,width:P.deck.width,height:P.deck.height},m=mid(mo(id),1);any=1;
    fly(e,src,toCap&&m?[[src,0],[m,AT.a[1]/AT.T],[m,AT.c[0]/AT.T],[null,AT.c[1]/AT.T],[null,1]]:[[src,0],[null,AT.a[1]/AT.T],[null,1]],AT.T)}
   else if(id===f&&!(o&&o.w=='dk')){ // めくった札：少し待って山に出し、場の同じ月へ、そのあと取り札へ
    const d0=P.deck,bw=document.getElementById('gs').clientHeight*.196,d=d0&&{left:d0.left+d0.width/2-bw/2,top:d0.top+d0.height/2-bw/.653/2,width:bw,height:bw/.653},m=mid(mo(id),2),s1=AT.a[1]/AT.T;any=1; // めくった札は山の横に出す（手本）
