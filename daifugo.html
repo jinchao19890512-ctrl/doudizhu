@@ -191,7 +191,7 @@ body.nolob #top #lob{position:fixed;left:calc(env(safe-area-inset-left,0px) + 8p
   <div id="hand"></div>
  </section>
  <div id="res" class="hub-bd" hidden></div>
-<div id="strip"><span id="stp"></span><span id="sts"></span></div>
+<div id="strip" class="hub-band"><span id="stp"></span><span id="sts"></span></div>
  <div id="fx" hidden></div><i class="ra" id="ra0"></i><i class="ra" id="ra1"></i><i class="ra" id="ra2"></i><i class="ra" id="ra3"></i>
 </div>
 
@@ -918,6 +918,7 @@ async function join(t){
 }
 window.claude?.hot?.snapshot?.(()=>S);
 try{if(localStorage.getItem('dfg-kp')){$('#kp').hidden=false;$('#kpb').classList.add('sel')}}catch(e){}
+try{window.HUB&&HUB.icon&&HUB.icon($('#kpb'))}catch(e){} // 手本：右上の丸い印（hub-ui 1c3ee2b）。HUB.icon が無い版では今のまま
 const start=d=>{if(d&&d.hands&&d.hands.length==4){S=d;S.sel=S.sel||[];if(S.phase=='over')deal(S.score,S.nt,S.rnd,S.bl);go()}else{S=loadSt();resum=!!S&&S.phase!='over';if(!S)deal();render();lobby()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
