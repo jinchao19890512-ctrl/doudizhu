@@ -556,8 +556,9 @@ function role(p){
  if(bad)return'<span class="role ld">反則上がり</span>';
  return''; // 「前回 ○○」は手本に無いのでやめた（指示役の決め A）
 }
-const dl=p=>S.res?`<b class="dl ${S.res.d[p]>0?'plus':'minus'}">${sgn(S.res.d[p])}</b>`:'';
-const bub=p=>{const z=S.shown[p];return`<div class="bz">${z?`<span class="bub ${z.y?'y':''}">${z.txt}</span>`:''}</div>`};
+const dl=p=>S.res&&!(window.HUB&&HUB.tableResult)?`<b class="dl ${S.res.d[p]>0?'plus':'minus'}">${sgn(S.res.d[p])}</b>`:''; // 共通の1段目が席の脇に±点を出すので、名札には出さない
+const bub=p=>{const z=S.shown[p];return`<div class="bz">${z&&!(window.HUB&&HUB.say)?`<span class="bub ${z.y?'y':''}">${z.txt}</span>`:''}</div>`}; // 共通の HUB.say があればそちら（hub-ui 172971e：席の脇に残す）
+const sayT=[];
 // 従う番に、何を出せばよいかを文で示す
 const need=(k,cs)=>(k.b&&!k.j?`${k.b.split(',').map(x=>SU[x]).join('')}しばり中。`:'')+(k.j?'ジョーカーに勝てるのは♠3だけ。出すか、パス':k.t=='one'?`${cname(cs[0])}より強い1枚を出すか、パス`:k.t=='grp'?`${RN[k.m]}の${k.n}枚組より強い${k.n}枚組を出すか、パス`:`より強い${k.n}枚の階段（同じマーク）を出すか、パス`);
 const kname=(k,cs)=>k.jj?'ジョーカー2枚':k.t=='one'?cname(cs[0]):k.t=='grp'?`${RN[k.m]}が${k.n}枚`:`${SU[k.s]}の階段（${k.n}枚）`;
@@ -595,6 +596,8 @@ function render(){
  $('#stp').textContent=`合計 ${S.score[ME]}点`;$('#sts').textContent=S.phase=='over'?'':[S.rev?'革命中':'',S.last&&S.last.k.b?S.last.k.b.split(',').map(i=>SU[i]).join('')+'しばり':''].filter(Boolean).join('・'); // 手本今：下の端の左に持ち豆、右に倍。大富豪は合計の点と、続く状態（革命・しばり）
  {const c=Array(14).fill(0);for(const x of S.out.concat(S.hands[ME]))c[isJ(x)?13:rk(x)]++;$('#kp').innerHTML=[13,12,11,10,9,8,7,6,5,4,3,2,1,0].map(r=>{const v=(r==13?2:4)-c[r];return`<div class="${v?(r>=11||v==4?'hi':''):'z'}"><i>${r==13?'JK':RN[r]}</i><b>${v}</b></div>`}).join('')} // 残り札：ジョーカー・2・A から // しばりは手本どおり場の右下（#lk）だけに出す
  drawField();
+ if(window.HUB&&HUB.say&&S.phase!='over')for(let q=0;q<4;q++){const z=(q!=ME||S.shown[ME])&&S.shown[q],t=z?z.txt:'';if(sayT[q]!==t){sayT[q]=t;HUB.say(q==ME?$('#mine'):$('#o'+(q-ME+4)%4),t,0)}} // パスは次の番まで残す（手本の「不出」）
+ else sayT.length=0;
  const me=ME;
  let turnTxt='';
  if(S.phase=='xchg')turnTxt=S.turn==me?`${nm(S.title.indexOf(3-S.title[me]))}に返す札を${nBack(S,me)}枚選んでください`:`${nm(S.turn)}が返す札を選んでいます…`;
@@ -671,19 +674,18 @@ function drawLv(){
  const cur=lvRaw,vs=[0,1,2,3].concat(MIM.map(x=>'p:'+x.nm));
  $('#lvr').innerHTML=cs.length?cs.map(p=>`<div class="lvrow"><b>${nm(p)}</b><div class="seg">${vs.concat(vs.includes(cur(p))?[]:[cur(p)]).map(v=>`<button data-p="${p}" data-lv="${esc(v)}" class="${cur(p)===v?'sel':''}">${esc(typeof v=='string'?v.slice(2)+'（CPU）':LV[v])}</button>`).join('')}</div></div>`).join(''):'<p>CPU の席はありません</p>';
 }
-function drawRes(){
- const el=$('#res'),R=S.res;
+let resK=null,resUI=null;
+function drawRes(){ // 手本今の2段：卓は明るいまま各席の脇に勝ち負けと±点（HUB.tableResult）→ 結果の画面（HUB.result）。共通部品（hub-ui 172971e）
+ const R=S.res;$('#res').hidden=true;
  if(R)window.RANK&&RANK.done('daifugo',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:place(ME)<=1,place:place(ME)+1,p:R.d[ME],id:R.k},S);else window.RANK&&RANK.live('daifugo',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。勝ち＝大富豪・富豪
- if(!R||S.hideRes){el.hidden=true;return}
- el.hidden=false;
- if(el.dataset.k==R.k+(S.fv||''))return;if(!S.fv){el.classList.add('late');clearTimeout(el._lt);el._lt=setTimeout(()=>el.classList.remove('late'),1200)} // タイマーで出す（CSS の動きは裏のタブで止まることがある）el.dataset.k=R.k+(S.fv||''); // fv：セットの終わりの「最終結果」を見ている
- const i=place(ME),win=i<=1;
- if(R.set&&S.fv){const k=R.set.indexOf(ME);el.innerHTML=`<h2 class="${k<=1?'win':'lose'}">最終結果</h2><div class="tot">あなたは<b>${k+1}</b>位</div><p class="sub">4ゲームの合計</p><div class="rl">${R.set.map((q,j)=>`<div class="rw${q==ME?' me':''}"><b>${j+1}位</b><span>${nm(q)}</span><em>${S.score[q]}点</em></div>`).join('')}</div><div class="btns"><button id="rv">場を見る</button><button class="go" id="rn">次のセット</button></div>`;return} // 手本：最後のラウンドの一覧の「最終結果へ」で、合計の順位だけの画面
- el.innerHTML=`<div class="crown" aria-hidden="true">♛</div><h2 class="${win?'win':'lose'}">${TT[i]}</h2>
- <div class="pt">${sgn(R.d[ME])}点</div><div class="tot">合計<b>${S.score[ME]}</b>点</div>
- ${S.ochi>=0?`<p class="sub">${S.ochi==ME?'あなたは都落ち':`${nm(S.ochi)}は都落ち`}</p>`:''}
- <div class="rl">${S.fin.map((q,j)=>`<div class="rw${q==ME?' me':''}"><b>${TT[j]}</b><span>${nm(q)}</span><em>${S.score[q]}点<small>${sgn(R.d[q])}点</small></em></div>`).join('')}</div>
- <div class="btns"><button id="rv">場を見る</button>${R.set?'<button class="go" id="rf">最終結果へ</button>':'<button class="go" id="rn">次へ</button>'}</div>`; // 手本：王冠と帯に結果、点、ボタンは「继续」1つ // 花札の型：見出し・大きな点・合計・理由1行・くわしく。#rv は .btns の中（lobby.js が左下に小さく並べ替える） // 「場を見る」は左下に小さく（8ゲーム共通） // 手本（hub-ui 3dbf2bb）：下の列は左に副「やめる」（lobby.js が入れる）、右に主
+ if(!R){if(resUI){resUI.close();resUI=null}resK=null;return}
+ const k=R.k+(S.fv?'f':'');if(resK===k)return;resK=k;
+ const seat=q=>q==ME?$('#mine'):$('#o'+(q-ME+4)%4),i=place(ME),win=i<=1;
+ const show=()=>{if(resK!==k||!S.res)return;if(resUI)resUI.close();
+  if(R.set&&S.fv){const j=R.set.indexOf(ME);resUI=HUB.result({win:j<=1,title:'最終結果',sub:`あなたは ${j+1}位（4ゲームの合計）`,rows:R.set.map((q,n)=>[`${n+1}位`,nm(q),S.score[q]+'点',q==ME?1:0]),next,nextLabel:'次のセット',look:true});return}
+  resUI=HUB.result({win,title:TT[i],sub:`${sgn(R.d[ME])}点　合計 ${S.score[ME]}点`,rows:S.fin.map((q,n)=>[TT[n],nm(q),sgn(R.d[q])+'点',q==ME?1:0]),why:S.ochi>=0?(S.ochi==ME?'あなたは都落ち':`${nm(S.ochi)}は都落ち`):'',next:R.set?()=>{S.fv=1;render()}:next,nextLabel:R.set?'最終結果へ':'次へ',look:true})};
+ if(S.fv||!window.HUB||!HUB.tableResult)return show();
+ HUB.tableResult([0,1,2,3].map(q=>({el:seat(q),win:place(q)<=1,delta:sgn(R.d[q])})),2500).then(show);
 }
 
 // rnd：セットの中で何ゲーム目か。4ゲームで1セット（公式ルールブック77条9）。新しいセットは点を0にし、交換・都落ちなしで、ブラインドを選び直す（13・80条）
