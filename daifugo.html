@@ -100,7 +100,7 @@ body #res .btns{display:flex;justify-content:center;gap:8px;margin-top:8px;width
 body:not(.ent-peek):has(#res:not([hidden]):not(.late)) :is(#fz,#info,#hand,#mine){visibility:hidden} /* 結果の板の字の後ろに場の札・「第1ゲーム／4」が透けて読みにくかった（39回目の確かめ）。「場を見る」で板を隠せば戻る */
 body.ent-peek #kpb{display:none} /* 場を見る中は要らない（「相手の札」が「結果に戻る」に4px 重なった） */
 #bs button.dim,#bs button:disabled{opacity:.4;box-shadow:none} /* 押せないボタンは薄く。「出す」は札を選ぶまで薄いまま常に出す（見直し役：最初の番に札を押せばよいと分からなかった） */
-#bs button.ent-hint.hl{flex:0 0 auto;width:auto;min-width:64px;border-radius:24px;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:2px}#bs button.ent-hint.hl small{font-size:13px;font-weight:700}#bs button.xs{flex:0 0 44px;width:44px;min-width:0;padding:0;font-size:16px;border-radius:50%;opacity:.85} /* 💡に「ヒント」の字、キャンセルは脇に小さく */
+#bs button.ent-hint.hl{flex:0 0 auto;width:auto} /* 「ヒント」の字は共通（lobby.js の .ent-hint::after）が足す。ここでは幅を縛らないだけ（hub-ui 12-17） */#bs button.xs{flex:0 0 44px;width:44px;min-width:0;padding:0;font-size:16px;border-radius:50%;opacity:.85} /* キャンセルは脇に小さく */
 #bs button.glow{animation:glow .9s ease-in-out infinite alternate} /* ヒントのあとは「出す」を光らせる */
 @keyframes glow{from{box-shadow:0 0 0 2px #fff8}to{box-shadow:0 0 0 3px #fff,0 0 16px 5px #ffd34d}}
 /* 指が触れている札は、離す前に少し浮かせて見せる（隣を押したら離す前に気づける） */
@@ -610,10 +610,10 @@ function drawAct(){
  if(S.phase=='over'){a.innerHTML=S.hideRes?'<button class="go" id="br">結果に戻る</button>':'';return} // 場を見ている間は「結果に戻る」（8ゲーム共通）
  // 相手の番もボタンは同じ場所に薄く残し、押したら理由を出す（消すと、押しても何も起きないように見える）
  // ボタンは手本どおり：札を選んでいなければ「パス」（＋ヒント）、選んだら「キャンセル」「出す」
- if(S.turn!=ME){a.innerHTML=S.phase=='play'&&!gone(S,ME)?(S.sel.length?'<button id="bc" class="xs" aria-label="キャンセル（選んだ札を外す）" title="キャンセル">✕</button>':'')+'<button class="dim" data-why="1">パス</button><button class="ent-hint hl dim" data-why="1" aria-label="ヒント" title="ヒント">💡<small>ヒント</small></button><button class="dim" data-why="1">出す</button>':'';return} // パス・ヒント・出すは常に同じ並び（闘地主と同じ。指示役 12-17）
+ if(S.turn!=ME){a.innerHTML=S.phase=='play'&&!gone(S,ME)?(S.sel.length?'<button id="bc" class="xs" aria-label="キャンセル（選んだ札を外す）" title="キャンセル">✕</button>':'')+'<button class="dim" data-why="1">パス</button><button class="ent-hint hl dim" data-why="1" aria-label="ヒント" title="ヒント">💡</button><button class="dim" data-why="1">出す</button>':'';return} // パス・ヒント・出すは常に同じ並び（闘地主と同じ。指示役 12-17）
  if(S.phase=='xchg'){const k=nBack(S,ME);a.innerHTML=`${S.sel.length?'<button id="bc">キャンセル</button>':''}<button class="go${S.sel.length==k?'':' dim'}" id="bx">交換</button>`;return} // 手本：カード交換は「キャンセル」「交換」
  const can=!S.last||gen(S.hands[ME],S.last.k,S.rev).length;
- a.innerHTML=`${S.sel.length?'<button id="bc" class="xs" aria-label="キャンセル（選んだ札を外す）" title="キャンセル">✕</button>':''}<button id="bp" ${S.last?'':'disabled'} class="${S.last&&!can?'go':''}">パス</button><button id="bh" class="ent-hint hl" aria-label="${hintI>=0?'次のヒント':'ヒント'}" title="ヒント" ${can?'':'disabled'}>💡<small>ヒント</small></button><button class="go${hintI>=0?' glow':''}" id="bo" ${S.sel.length?'':'disabled'}>出す</button>`; // 札を選んでもパスは消さない。選んだ札は押し直して外す、「キャンセル」は脇に小さく（闘地主と同じ。指示役 12-17）
+ a.innerHTML=`${S.sel.length?'<button id="bc" class="xs" aria-label="キャンセル（選んだ札を外す）" title="キャンセル">✕</button>':''}<button id="bp" ${S.last?'':'disabled'} class="${S.last&&!can?'go':''}">パス</button><button id="bh" class="ent-hint hl" aria-label="${hintI>=0?'次のヒント':'ヒント'}" title="ヒント" ${can?'':'disabled'}>💡</button><button class="go${hintI>=0?' glow':''}" id="bo" ${S.sel.length?'':'disabled'}>出す</button>`; // 札を選んでもパスは消さない。選んだ札は押し直して外す、「キャンセル」は脇に小さく（闘地主と同じ。指示役 12-17）
 }
 function drawHand(){
  const el=$('#hand'),h=S.hands[ME],W=el.clientWidth||320,land=innerWidth>innerHeight;
