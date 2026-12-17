@@ -652,7 +652,7 @@ function render(){
  WK=over&&R?R.k:null;
  $('#pot').innerHTML=over||!tot?'':chips(tot,2).replace('class="am">','class="am">ポット '); // 額は「ポット ○」の1つだけ（前に出ている賭けも足す）。賭けは各席の前（見直し 2）
  const pb0=PB;PB=nb;PH=S.hand;
- $('#board').innerHTML=S.board.map(c=>card(c,b5&&!b5.includes(c)?'dim':'')).join('')+'<i class="ph"></i>'.repeat(5-S.board.length); // 場札の空き枠5つ（手本どおり。無いと卓が作りかけに見えた：見直し v56 ①）
+ $('#board').innerHTML=S.board.map(c=>card(c,b5&&!b5.includes(c)?'dim':'')).join(''); // 配る前の空き枠は出さない（作り直し：欢乐斗地主の約束事。#board の min-height で卓の高さは保つ）
  if(newSt)[...$('#board').children].forEach((c,i)=>{if(i>=pb0&&i<nb){c.classList.add('nw');c.style.animationDelay=(.35+(i-pb0)*.1)+'s'}});
  const SN=['配った直後','フロップ','ターン','リバー'];
  let msg='',sub='';
@@ -706,11 +706,11 @@ function drawCtl(){
  el.innerHTML=(L.canRaise?`<div id="rz">${[['m','最小'],['b','3BB'],['p','ポット'],['a','最大']].map(([q,t])=>`<button class="sm qk" data-q="${q}">${t}<small>${fmt(qv(q))}</small></button>`).join('')}<div class="rzr"><button class="sm" data-q="-" aria-label="減らす">−</button><input type="range" id="sl" min="${L.min}" max="${L.max}" step="10" value="${RZ}" aria-label="賭ける額"><button class="sm" data-q="+" aria-label="増やす">＋</button></div></div>`:'')+
   `<div id="bs"><button id="bf" ${L.toCall?'':'class="off" aria-disabled="true"'}>フォールド${tip('手を捨てて降りる')}</button><button id="bc">${L.toCall?(L.toCall>=S.chips[ME]?'オールイン ':'コール ')+fmt(L.toCall):'チェック'}${tip(L.toCall?'同じ額を出す':'賭けずに次へ')}</button>${L.canRaise?`<button class="go" id="br"></button>`:`<button class="go off" id="br" aria-disabled="true" data-why="${S.chips[ME]<=L.toCall?'チップが足りないので、レイズできません':'ほかの人が全員オールインなので、レイズできません'}">${S.cur?'レイズ':'ベット'}</button>`}</div>`; // 押せない時も消さずに理由を出す（BJ と同じ）
  rzLabel();
- {const hn=HINT&&HINT.k==hkey()&&$('#'+HINT.a);if(hn){hn.classList.add('hint');hn.querySelector('.tp')?.remove();hn.insertAdjacentHTML('beforeend',`<small class="tp">${HINT.t}</small>`)}} // ヒントはおすすめのボタンの中に（案内の欄に出すと横で席に重なった）
+ {const hn=HINT&&HINT.k==hkey()&&$('#'+HINT.a);if(hn)hn.classList.add('hint')} // ヒントはおすすめのボタンの中に（案内の欄に出すと横で席に重なった）
 }
 const rzLabel=()=>{const b=$('#br');if(b&&!b.classList.contains('off'))b.innerHTML=(RZ>=S.bet[ME]+S.chips[ME]?'オールイン '+fmt(RZ):S.cur?fmt(RZ)+' までレイズ':'ベット '+fmt(RZ))+tip(S.cur?'額を上げる':'先に賭ける')};
 // 最初の3ハンドだけ、ボタンの下に意味を1行（要望⑭）
-const tip=t=>S&&S.hand<=3?`<small class="tp">${t}</small>`:''; // 押す前に読めるよう、最初の3ハンドはいつもボタンの下に（見直し役 N7）。4ハンド目からは押した時に HUB.tip（htip）
+const tip=t=>''; // ボタンは1行の字だけ（作り直し：欢乐斗地主のボタンは字1つ。意味の説明は2行目に出さない） // 押す前に読めるよう、最初の3ハンドはいつもボタンの下に（見直し役 N7）。4ハンド目からは押した時に HUB.tip（htip）
 const htip=id=>{if(!(window.HUB&&HUB.tip)||S.hand<=3)return;const L=legal(S,ME);const ai=id=='bc'&&L.toCall>=S.chips[ME]||id=='br'&&RZ>=S.bet[ME]+S.chips[ME];HUB.tip('poker-'+(ai?'ai':id=='bc'&&!L.toCall?'bk':id=='br'&&!S.cur?'bb':id),ai?'オールイン：持っているチップを全部出す':{bf:'フォールド：手を捨てて、このハンドを降りる',bc:L.toCall?'コール：同じ額を出して続ける':'チェック：賭けずに次へ回す',br:S.cur?'レイズ：額を上げて、相手にもっと出させる':'ベット：先に賭けて、相手に出させる'}[id])};
 function drawRes(){
  const el=$('#res'),R=S.res;
