@@ -139,3 +139,5 @@ body:has(#dlb):not(.hub-ready){visibility:hidden;animation:hubShow 0s 3s forward
 .hub-res .lk,.hub-res-back{min-height:44px;border:0;background:none;color:#dde6ee;font-size:14px;text-decoration:underline}
 .hub-res-back{position:fixed;z-index:70;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#000b;border-radius:22px;padding:0 18px;text-decoration:none;color:#fff;font-weight:800}
 @media (max-height:500px){.hub-res .in{gap:4px}.hub-res .cr{width:40px;height:32px}.hub-res .bd{font-size:22px;padding:4px 12px}.hub-res .sb{font-size:17px}.hub-res td{padding:1px 12px;font-size:15px}.hub-res .go{min-height:44px}}
+/* 自分の番のボタンの列（トランプ4つ共通、指示役 12-17：自分の番だけ出す・真ん中から少し左）：<div class="hub-acts" hidden>…</div>。番が来たら hidden を外す */
+.hub-acts{display:flex;gap:10px;justify-content:center;align-items:center;margin-right:10%}.hub-acts[hidden]{display:none!important}.hub-acts>button{min-height:44px}
