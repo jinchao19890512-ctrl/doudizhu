@@ -74,8 +74,34 @@ for (const g of (GAMES.length ? GAMES : ALL)) for (const [w, h] of SIZES) {
   await T.ev(`document.querySelectorAll('dialog[open]').forEach(d=>{if(d.id!='dlb')return;d.close()});1`);
   await shot('対局中');
   // 対局中に結果の板（.hub-bd・#res）が見えていたら1件。中身の無い空の板は上の数え方に掛からない（四川の横で空の黄色い帯が出ていた：指示役）
-  { const r = await T.ev(`[...document.querySelectorAll('#res,.hub-bd')].filter(e=>{const s=getComputedStyle(e),b=e.getBoundingClientRect();return !e.hidden&&s.display!='none'&&s.visibility!='hidden'&&+s.opacity>0&&b.height>0&&b.width>0}).map(e=>(e.id?'#'+e.id:'.'+e.className)+' '+Math.round(e.getBoundingClientRect().width)+'×'+Math.round(e.getBoundingClientRect().height))`);
+  { const vb = () => T.ev(`[...document.querySelectorAll('#res,.hub-bd')].filter(e=>{const s=getComputedStyle(e),b=e.getBoundingClientRect();return !e.hidden&&s.display!='none'&&s.visibility!='hidden'&&+s.opacity>0&&b.height>0&&b.width>0}).map(e=>(e.id?'#'+e.id:'.'+e.className)+' '+Math.round(e.getBoundingClientRect().width)+'×'+Math.round(e.getBoundingClientRect().height))`);
+    let r = await vb();
+    // 配った時点で局が終わる役（花札の手四・くっつき、マッコの총통）は本物の結果の板。1回だけ始め直して、まだ出ていれば数える（花札担当）
+    if (Array.isArray(r) && r.length) { await T.ev(`localStorage.clear();window.FAKEFB&&FAKEFB.clear();1`); await T.call('Page.navigate', { url: `${BASE}/${g}.html` }); await sl(1800);
+      for (let i = 0; i < 100 && !(await T.ev(`!!document.querySelector('.ent-head')`)); i++) await sl(200);
+      await T.ev(`(()=>{const c=${q('.ent-1>.ent-go')};if(c)c.click();else{const s=${q('#solo')};s&&s.click()}return 1})()`); await sl(2500);
+      await T.ev(`document.querySelectorAll('dialog[open]').forEach(d=>{if(d.id!='dlb')return;d.close()});1`); r = await vb() }
     if (Array.isArray(r)) for (const x of r) { rows.push([g, w + '×' + h, '対局中', '結果の板が出ている', x, '']); total++ } }
+  // 名札の角の印（.cp の CPU・.role の身分）と、その名札の外の文字・押す所との間が 4px 未満なら1件（日本麻雀の上の席で「CPU」と隣の「親」が1語に読めた：見直し役）
+  const nameMarks = async st => { const r = await T.ev(`(()=>{const out=[],vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!='hidden'&&+s.opacity>0?r:null},nm=e=>(e.id?'#'+e.id:'.'+((e.className&&typeof e.className=='string')?e.className.trim().split(/\s+/)[0]:e.tagName.toLowerCase()))+'「'+(e.textContent||'').trim().slice(0,8)+'」';
+    const marks=[...document.querySelectorAll('.hub-nt .cp,.hub-nt .role')].filter(vis);
+    const others=[...document.querySelectorAll('body *')].filter(e=>!e.closest('dialog,#rot,.bub,.ent-why')&&vis(e)&&(e.matches('button,.cp,.role')||[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())));
+    for(const m of marks){const a=vis(m),nt=m.closest('.hub-nt');for(const o of others){if(nt.contains(o)||o.contains(nt))continue;const b=vis(o),gap=Math.max(b.left-a.right,a.left-b.right,b.top-a.bottom,a.top-b.bottom);if(gap<4&&!(o.matches('.hub-nt .cp,.hub-nt .role')&&marks.indexOf(o)<marks.indexOf(m)))out.push(nm(m)+' と '+nm(o)+' '+Math.round(gap)+'px')}}
+    for(const m of marks){if(!m.matches('.role'))continue;const av=m.closest('.hub-nt').querySelector('.av'),b=av&&vis(av),a=vis(m);if(!b)continue;const x=Math.min(a.right,b.right)-Math.max(a.left,b.left),y=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(x>0&&y>0)out.push(nm(m)+' が自分の丸に '+Math.round(x)+'×'+Math.round(y)+'px かかる')} // 身分の札が丸の角にかかる（四川・日本麻雀：指示役）
+    return [...new Set(out)]})()`);
+    if (Array.isArray(r)) for (const x of r) { rows.push([g, w + '×' + h, st, '名札の印が隣の文字に近い', x, '']); total++ } };
+  // 名札（丸・点を含む全体）が手札（#hand・#my の中の札）や押す所に重なれば1件。配った直後＝手札がいちばん多い時に測る（本人の iPhone 横の花札で、自分の名札が手札の右の2枚に重なっていた：指示役）
+  const nameHand = async st => { const r = await T.ev(`(()=>{const out=[],vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!='hidden'&&+s.opacity>0?r:null},nm=e=>(e.id?'#'+e.id:'.'+((e.className&&typeof e.className=='string'?e.className.trim().split(/ +/)[0]:e.tagName.toLowerCase())))+'「'+(e.textContent||'').trim().slice(0,8)+'」';
+    const tags=[...document.querySelectorAll('.hub-nt')].filter(vis);
+    const cards=[...document.querySelectorAll('#hand *,#my *')].filter(e=>{const r=vis(e);return r&&r.width>=20&&r.height>=20&&r.width<200&&!e.closest('.hub-nt')});
+    const btns=[...document.querySelectorAll('button')].filter(b=>vis(b)&&!b.closest('dialog,.hub-nt,#rot')&&!b.closest('#hand,#my'));
+    for(const t of tags){const a=vis(t),seen=new Set();for(const o of [...cards,...btns]){if(t.contains(o)||o.contains(t))continue;const b=vis(o),x=Math.min(a.right,b.right)-Math.max(a.left,b.left),y=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(x>2&&y>2){const k=(o.matches('button')?'押す所 ':'手札 ')+nm(o);if(!seen.has(k)){seen.add(k);out.push(nm(t)+' と '+k+' '+Math.round(x)+'×'+Math.round(y)+'px')}}}}
+    return out})()`);
+    if (Array.isArray(r)) for (const x of r) { rows.push([g, w + '×' + h, st, '名札が手札・押す所に重なる', x, '']); total++ } };
+  await nameHand('対局中（配った直後）');
+  await nameMarks('対局中');
+  // ポーカー：CPU が賭けてチップ（.am）が出た後でも測る（始めた直後はチップが無く、CPU の印×チップを見落とした：指示役）
+  if (g == 'poker') { for (let i = 0; i < 40 && !(await T.ev(`[...document.querySelectorAll('.am')].some(e=>e.getBoundingClientRect().width>0&&/[0-9]/.test(e.textContent))`)); i++) await sl(200); await nameMarks('対局中（賭けた後）') }
   for (const [st, open] of [['≡の中', `${q('#hm')}.click()`], ['CPUの強さ', `firebase.database().ref('prof/${g}').set(null);${q('#lvb')}.click()`], ['CPUの強さ（人まね3人・長い名前）', `firebase.database().ref('prof/${g}').set({k1:{nm:'ともだちのたろう',n:999,m:[1,1,1,1],x:0},k2:{nm:'ミキ',n:999,m:[1,1,1,1],x:0},k3:{nm:'きん',n:999,m:[1,1,1,1],x:0}});${q('#lvb')}.click()`], ['ルール', `${q('#rules')}.click()`], ['成績', `(document.getElementById('rank')||{click(){}}).click()`]]) {
     if (open.includes('firebase')) for (let i = 0; i < 100 && !(await T.ev(`typeof (window.firebase||{}).database=='function'`)); i++) await sl(200); // 配信が遅いと firebase がまだ揃っていない
     let oe, any = false;
