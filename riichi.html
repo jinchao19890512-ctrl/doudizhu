@@ -885,18 +885,18 @@ function drawRes(){
  el.hidden=true; // 結果は共通の MJ.result（mahjong-res.js、雀魂の2画面）。#res は使わない
  if(!R||hideRes||ryHold()){if(drawRes.cl)drawRes.cl();drawRes.cl=null;drawRes.k=null;return}
  if(drawRes.k==R.k)return;drawRes.k=R.k;
- const nmx=q=>nm(q)+(q==ME&&nm(q)!='あなた'?'（あなた）':''),seats=(d,f)=>[...Array(S.n).keys()].sort((a,b)=>S.score[b]-S.score[a]).map(q=>({name:nmx(q)+(f?f(q):''),score:S.score[q],d:d[q],me:q==ME}));
+ const nmx=q=>nm(q)+(q==ME&&nm(q)!='あなた'?'（あなた）':''),seats=(d,f)=>[...Array(S.n).keys()].sort((a,b)=>S.score[b]-S.score[a]).map(q=>({name:nmx(q)+(f?f(q):''),score:S.score[q],d:d[q],me:q==ME,pos:pos(q),img:`faces/c${q}.svg`}));
  let o;
  if(S.phase=='end'){
   const r=R.rank.indexOf(ME)+1,b=S.n==3?35000:25000;
-  o={title:'終局',win:r==1,why:`${S.len==1?'東風戦':'半荘戦'}が終わりました（${r}位）`,wins:[],seats:R.rank.map(q=>({name:nmx(q),score:R.score[q],d:R.score[q]-b,me:q==ME})),nextLabel:'もう一度'};
+  o={title:'終局',win:r==1,why:`${S.len==1?'東風戦':'半荘戦'}が終わりました（${r}位）`,wins:[],seats:R.rank.map(q=>({name:nmx(q),score:R.score[q],d:R.score[q]-b,me:q==ME,pos:pos(q),img:`faces/c${q}.svg`})),nextLabel:'もう一度'};
  }else if(R.t=='ryuu'){
   const why=R.abort?`途中流局：${R.abort}。点は動きません`:(R.ng&&R.ng.length?`流し満貫：${R.ng.map(nm).join('・')}（満貫ツモと同じ点）。`:'')+`聴牌は${[...Array(S.n).keys()].filter(q=>R.ten[q]).map(nm).join('と')||'誰もいません'}`;
   o={title:R.abort?'途中流局':'流局',win:R.d[ME]>=0,why:why+'。'+nextTxt(),wins:[],seats:seats(R.d,R.abort?null:q=>R.ten[q]?'　テンパイ':'　ノーテン')};
  }else{
   const all=[R,...(R.more||[])],me=all.some(x=>x.w==ME),tot=Z(S);for(const x of all)x.d.forEach((v,q)=>tot[q]+=v);
   o={title:all.length>1?'ダブロン':R.tsumo?'ツモ':'ロン',win:me,why:(R.tsumo?'':`${nm(R.from)}から。`)+nextTxt(),seats:seats(tot),
-   wins:all.map(x=>({who:`${nmx(x.w)}の${x.tsumo?'ツモ':'ロン'}`,hand:x.hand.map(y=>tile(y)).join('')+'<span style="width:8px;flex:none"></span>'+tile(x.win)+(x.melds.length?'<span style="width:8px;flex:none"></span>'+x.melds.map(m=>meldHTML(m,x.w)).join('<span style="width:4px;flex:none"></span>'):''),dora:x.dora.map(y=>tile(y)).join(''),ura:x.ura.map(y=>tile(y)).join(''),yaku:x.yaku.map(([a,b])=>[a,b=='役満'?b:b+'翻']),total:x.ym?'':`${x.fu}符 ${x.han}翻`,label:x.label,pts:x.pts+'点',
+   wins:all.map(x=>({who:nmx(x.w),face:`faces/c${x.w}.svg`,hand:x.hand.map(y=>tile(y)).join('')+'<span style="width:8px;flex:none"></span>'+tile(x.win)+(x.melds.length?'<span style="width:8px;flex:none"></span>'+x.melds.map(m=>meldHTML(m,x.w)).join('<span style="width:4px;flex:none"></span>'):''),dora:x.dora.map(y=>tile(y)).join(''),ura:x.ura.map(y=>tile(y)).join(''),yaku:x.yaku.map(([a,b])=>[a,b=='役満'?b:b+'翻']),total:x.ym?'':`${x.fu}符 ${x.han}翻`,label:x.label,pts:x.pts+'点',
     notes:[x.honba?`${x.honba}本場（${x.tsumo?'1人100':S.n==3?'200':'300'}点ずつ）を含む`:'',x.kt?`供託（リーチ棒）＋${x.kt*1000}`:'',x.pao>=0?`包：${nm(x.pao)}が役満を確定させたので払う`:''].filter(Boolean)}))};
  }
  drawRes.cl=MJ.result(Object.assign(o,{next:()=>{drawRes.cl=null;nextHand()},nextLabel:o.nextLabel||'次の局',look:true}));
