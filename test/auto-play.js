@@ -7,7 +7,7 @@
   let hintDone = false, playN = -1, playTry = 0; // 「出す」の後に手札が減らなければ：もう一度「出す」（反則上がりの確かめ）、それでもだめなら「パス」（大富豪の担当）
   const handN = () => { const h = document.getElementById('hand') || document.getElementById('my'); return h ? h.querySelectorAll('.cd,.tl').length || h.children.length : -1 };
   window.__auto = setInterval(() => {
-    const res = document.getElementById('res');
+    const res = document.querySelector('.hub-res,.mj-res') || document.getElementById('res'); // 共通の結果（HUB.result・MJ.result）も結果の板（大富豪の担当）
     if (res && !res.hidden && res.getClientRects().length) { clearInterval(window.__auto); window.__log.push('RES'); return } // offsetParent は position:fixed の板（闘地主）でいつも null なので使わない
     const ms = document.getElementById('ms'); // ポーカーは結果の板を出さない：ハンドの終わり（#ms に「○○の勝ち」）で止まる
     if (/poker\.html/.test(location.pathname) && ms && /の勝ち/.test(ms.textContent)) { clearInterval(window.__auto); window.__log.push('HAND'); return }
