@@ -167,11 +167,15 @@ button.off{opacity:.35;box-shadow:none}
 }
 .ent-say.keep.win,.ent-say.keep.lose{font-size:0!important;min-width:15vw;padding:0 1vw;background:linear-gradient(90deg,#0000,#000a 15%,#000a 85%,#0000);border-radius:4px;text-align:center}
 .ent-say.keep.win small,.ent-say.keep.lose small{display:block;font-size:min(6vh,6vw);line-height:min(8vh,8vw);font-weight:900;color:#ffd54a;text-shadow:0 2px 0 #7a4a00,0 0 6px #000}
-.ent-say.keep.lose small{color:#e0e6f0;text-shadow:0 2px 0 #334,0 0 6px #000}
+.ent-say.keep.lose small{color:#f2a65a;text-shadow:0 2px 0 #6a2a00,0 0 6px #000}
 #table{cursor:pointer}
+
+.bjbig{position:fixed;left:50%;top:54vh;transform:translate(-50%,-50%);z-index:55;pointer-events:none;font-size:min(12vh,12vw);font-weight:900;letter-spacing:.06em;color:#ffd54a;-webkit-text-stroke:2px #7a4a00;text-shadow:0 4px 0 #7a4a00,0 0 14px #000a;white-space:nowrap}
+.bjbig.lose{color:#f2a65a;-webkit-text-stroke-color:#6a2a00;text-shadow:0 4px 0 #6a2a00,0 0 14px #000a}
+@media (orientation:landscape) and (max-height:560px){.ent-why{left:5vw!important;right:auto!important;top:5vh!important;bottom:auto!important;transform:none!important;max-width:40vw}} /* 案内は手本の「该不该炸」の位置（左上）。真ん中下だと自分の札にかかった */
 </style>
 </head>
-<body>
+<body class="hub-tr">
 <div id="felt">
  <div id="top"><h1>ブラックジャック</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">ルール</button></div>
  <main id="table">
@@ -606,11 +610,11 @@ function render(){if(ON&&S&&S.phase=='bet'&&!drv()&&human(ME)&&S.cb&&S.cb[ME]==S
  // 自分
  const net=R&&me?R.net[ME]:0;
  $('#mine').className=MH.length>2?'nar':''; // 手が3つ以上なら名前をアイコンの下に置き、名前が札に隠れないようにする
- $('#mine').innerHTML=`<div class="hub-nt${S.tp==ME?' on':''}"><div class="av c${ME}">${nm1(ME)}</div><div class="who"><span class="nm">${nmOrAct(ME)}</span><span class="sc">${fmt(S.chips[ME])}</span></div></div>`;
+ $('#mine').innerHTML=`<div class="hub-nt me${S.tp==ME?' on':''}"><div class="av c${ME}">${nm1(ME)}</div><div class="who"><span class="nm">${nmOrAct(ME)}</span><span class="sc">${fmt(S.chips[ME])}</span></div></div>`;
  // 勝った人へディーラーからチップが飛ぶ（ポーカーと同じ演出。結果が出た1回だけ）
  if(ph=='over'&&R&&R.k!=WK&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=$('#dealer').getBoundingClientRect();ALL.filter(q=>R.win[q]>0).forEach(q=>{const t=$('.av.c'+q);if(!t)return;const tr=t.getBoundingClientRect(),c=document.createElement('div');c.innerHTML=bigChip(R.win[q]);c.style.cssText=`position:fixed;left:${r.left+r.width/2-25}px;top:${r.bottom+6}px;z-index:6;pointer-events:none;transition:transform .6s ease-in .05s,opacity .3s ease-in .55s`;document.body.appendChild(c);requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform=`translate(${tr.left+tr.width/2-r.left-r.width/2}px,${tr.top+tr.height/2-r.bottom-31}px)`;c.style.opacity=0}));setTimeout(()=>c.remove(),1500)})}
  WK=ph=='over'&&R?R.k:null;
- if(ph=='over'&&R&&R.k!=TRK&&window.HUB&&HUB.tableResult){TRK=R.k;const mn=R.net[ME]||0;if(me&&HUB.big)HUB.big(mn>0?'勝ち':mn<0?'負け':'引き分け');HUB.tableResult(ALL.filter(q=>S.act[q]&&R.net[q]).map(q=>({el:trEl(q),win:R.net[q]>0,delta:sgn(R.net[q])})),2500).then(()=>{if(!ON&&S&&S.phase=='over'&&S.res&&S.res.k==R.k)next()})} // 毎ハンドの板は出さない（指示役の決め）。全画面の結果はやめる時だけ
+ if(ph=='over'&&R&&R.k!=TRK&&window.HUB&&HUB.tableResult){TRK=R.k;const mn=R.net[ME]||0;let bg=null;if(me){bg=document.createElement('div');bg.className='bjbig'+(mn<0?' lose':'');bg.textContent=mn>0?'勝ち':mn<0?'負け':'引き分け';document.body.appendChild(bg)} /* 手本の「农民胜利」：±の間ずっと真ん中に大字 */HUB.tableResult(ALL.filter(q=>S.act[q]&&R.net[q]).map(q=>({el:trEl(q),win:R.net[q]>0,delta:sgn(R.net[q])})),2500).then(()=>{bg&&bg.remove();if(!ON&&S&&S.phase=='over'&&S.res&&S.res.k==R.k)next()})} // 毎ハンドの板は出さない（指示役の決め）。全画面の結果はやめる時だけ
  // 自分の手のブラックジャック・バーストは、8ゲーム共通の大きな文字（HUB.big、マッコの形）で1回だけ。配る・引く札の動きの後に
  if(me&&S.hands[ME])S.hands[ME].forEach((h,k)=>{const e=h.bust?'b':isBJ(h.c)&&S.hands[ME].length==1?'j':'';if(!e)return;const key=`${S.hand}-${k}-${e}`;if(BG[key])return;BG[key]=1;const w=Math.max(400,dealT-Date.now()+200);BGT=Math.max(BGT,Date.now()+w)+1300;HUB.big(e=='b'?'バースト':'ブラックジャック！',e=='b'?tot(h.c).t+'':'3：2',w)});
  $('#my').innerHTML=me&&S.hands[ME].length?hands(ME,1):'';{const v=me?(S.hands[ME].length?S.hands[ME].reduce((a,h)=>a+h.b,0):S.bet[ME]||(ph=='bet'?Math.min(BET,MAXB,S.chips[ME]):0)):0;$('#betv').innerHTML=v&&ph!='over'?`賭け <b>${fmt(v)}</b>`:''} // 手本：右下の角に「倍 180」→ BJ は今の賭け額
