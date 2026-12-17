@@ -487,7 +487,7 @@ function flyFlip(){ // 名前は前のまま（render から呼ぶ）
  const P=pre;pre=null;if(!P||!document.body.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const pl=S.played||[],f=S.flip,mid=(m,k)=>{const id=P.floor.find(x=>mo(x)==m);const b=id!=null&&P.r[id]&&P.r[id].b;return b?{left:b.left+8*k,top:b.top+10*k,width:b.width,height:b.height}:P.deck&&{left:P.deck.left+P.deck.width*1.7+8*k,top:P.deck.top+10*k,width:P.deck.width,height:P.deck.height}}; // 場に同じ月が無い（쪽など）ときも、いったん場の空いた所に置いてから取る（手本と同じ）
  const fly=(e,src,keys,T)=>{const b=e.getBoundingClientRect();if(!src||!b.width)return;
-  const fr=(r,o,extra)=>Object.assign({offset:o,transform:`translate(${r.left-b.left}px,${r.top-b.top}px) scale(${r.width/b.width})`},extra||{});
+  const fr=(r,o,extra)=>Object.assign({offset:o,transform:`translate(${r.left+r.width/2-b.left-b.width/2}px,${r.top+r.height/2-b.top-b.height/2}px) scale(${r.width/b.width})`},extra||{});
   e.animate(keys.map(([r,o,x])=>r?fr(r,o,x):{offset:o,transform:'none'}),{duration:T,easing:'ease-in-out',fill:'backwards'});e.style.zIndex=5};
  let any=0;
  for(const e of document.querySelectorAll('#hand .cd[data-id],#mid .gs-mg .cd[data-id],#opcap .cd[data-id],#mycap .cd[data-id],#dk .cd[data-id]')){
@@ -497,8 +497,8 @@ function flyFlip(){ // 名前は前のまま（render から呼ぶ）
    const src=o?o.b:P.opp,m=mid(mo(id),1);any=1;
    fly(e,src,toCap&&m?[[src,0],[m,AT.a[1]/AT.T],[m,AT.c[0]/AT.T],[null,AT.c[1]/AT.T],[null,1]]:[[src,0],[null,AT.a[1]/AT.T],[null,1]],AT.T)}
   else if(id===f&&!(o&&o.w=='dk')){ // めくった札：少し待って山に出し、場の同じ月へ、そのあと取り札へ
-   const d0=P.deck,d=d0&&{left:d0.left+d0.width*1.05,top:d0.top,width:d0.width,height:d0.height},m=mid(mo(id),2),s1=AT.a[1]/AT.T;any=1; // めくった札は山の横に出す（手本）
-   fly(e,d,toCap&&m?[[d,0,{opacity:0}],[d,s1,{opacity:0}],[d,s1+.05,{opacity:1}],[d,s1+.2],[m,.55],[m,AT.c[0]/AT.T],[null,AT.c[1]/AT.T],[null,1]]:[[d,0,{opacity:0}],[d,s1,{opacity:0}],[d,s1+.05,{opacity:1}],[d,s1+.2],[null,.62],[null,1]],AT.T)}
+   const d0=P.deck,bw=document.getElementById('gs').clientHeight*.196,d=d0&&{left:d0.left+d0.width/2-bw/2,top:d0.top+d0.height/2-bw/.653/2,width:bw,height:bw/.653},m=mid(mo(id),2),s1=AT.a[1]/AT.T;any=1; // めくった札は山の横に出す（手本）
+   fly(e,d,toCap&&m?[[d,0,{opacity:0}],[d,s1,{opacity:0}],[d,s1+.05,{opacity:1}],[d,s1+.22],[m,.6],[m,AT.c[0]/AT.T],[null,AT.c[1]/AT.T],[null,1]]:[[d,0,{opacity:0}],[d,s1,{opacity:0}],[d,s1+.05,{opacity:1}],[d,s1+.32],[null,.72],[null,1]],AT.T)}
   else if(o&&(wasF||o.w=='dk')&&toCap){any=1;fly(e,o.b,[[o.b,0],[o.b,AT.c[0]/AT.T],[null,AT.c[1]/AT.T],[null,1]],AT.T)} // 場から取った札
   else if(o&&toCap&&o.w!=e.closest('[id]').id&&o.w!='dk'){any=1;fly(e,o.b,[[o.b,0],[o.b,AT.d[0]/AT.T],[null,1]],AT.T)} // 相手からもらったかす
  }

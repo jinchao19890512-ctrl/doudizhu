@@ -55,7 +55,7 @@ const pt=(p,n)=>{$(p?'#optl':'#mytl').innerHTML=(n?`<b>${n}</b>`:'')+'点'};
 function geo(){const m=$('#mid'),W=m.clientWidth,H=G.clientHeight,fw=FW,fh=fw/.653;
  return V?{X:W/2,Y:m.clientHeight/2,fw,fh}:{X:W*.507,Y:H*.323,fw,fh}}
 function field(ids,o={}){
- const m=$('#mid'),{X,Y,fw,fh}=geo(),g=V?fw:fw*1.6,T=V?SLOTV:SLOT,by={};for(const id of ids)(by[O.month(id)]??=[]).push(id);
+ const m=$('#mid'),{X,Y,fw,fh}=geo(),g=V?fw:fw*1.6*Math.max(1,(m.clientWidth/G.clientHeight)/(16/9*.777)),T=V?SLOTV:SLOT,by={};for(const id of ids)(by[O.month(id)]??=[]).push(id);
  for(const k in SL)if(!by[k])delete SL[k];const used=new Set(Object.values(SL));
  for(const k of Object.keys(by).sort((a,b)=>a-b))if(SL[k]==null){const i=T.findIndex((_,j)=>!used.has(j));SL[k]=i;used.add(i)}
  m.innerHTML=`<div class="gs-dk" id="dk" style="left:${X}px;top:${Y}px"><div class="bk"></div>${o.wait!=null?O.card(o.wait,''):''}</div>`
