@@ -21,16 +21,16 @@
 /* 席：卓の楕円のまわりに置く（位置は JS が % で入れる） */
 .st{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;width:96px;z-index:2;text-align:center}
 .st.dn{transform:translate(-50%,-40px)}.st.dn:not(.pl) .sd,.st.dn:not(.pl) .hn{transform:translateX(8px)}.st.dn.pl .sd,.st.dn.pl .hn{transform:translateX(-8px)} /* 下の左右の見せ札は外へ 8px（自分の札が名札の分だけ右に寄り、右下の見せ札が 6px かかった） */ /* 縦の下の左右：見せた札で席が伸びても顔を動かさない（上へずれて場の札に重なった） */
-#mine .who{background:#000b;border-radius:8px;padding:1px 8px;line-height:1.25;min-width:60px}.sc.ac{color:#fff}#mine .who{position:relative}.who2 .db,#mine .who .db{right:-8px;top:-8px;left:auto;transform:none;width:20px;height:20px;font-size:12px}.who2 .db{top:auto;bottom:-6px} /* D は親の名札の角に（浮いていて誰が親か分からなかった） */#mine.on .av{box-shadow:0 0 0 4px #ffd34d,0 0 22px 6px #ffd34d}#mine.on .who{box-shadow:0 0 0 2px #ffd34d} /* 自分の手番の印（席は共通の名札 .hub-nt.on） */ /* 名札：名前と持ちチップを顔の真下の1枚の板に。直前の手は持ちチップの行に（手本 PokerStars：指示役の決め 案2） */
+#mine .who{background:#000b;border-radius:8px;padding:1px 8px;line-height:1.25;min-width:60px}.sc.ac{color:#fff}#mine .who{position:relative}.who2:has(>.db){padding-right:12px}#mine .who:has(>.db){padding-left:12px} /* D の丸（右下の角）がチップの数にかかった：点検役 */.who2 .db,#mine .who .db{right:-8px;top:-8px;left:auto;transform:none;width:20px;height:20px;font-size:12px}.who2 .db{top:auto;bottom:-6px} /* D は親の名札の角に（浮いていて誰が親か分からなかった） */#mine.on .av{box-shadow:0 0 0 4px #ffd34d,0 0 22px 6px #ffd34d}#mine.on .who{box-shadow:0 0 0 2px #ffd34d} /* 自分の手番の印（席は共通の名札 .hub-nt.on） */ /* 名札：名前と持ちチップを顔の真下の1枚の板に。直前の手は持ちチップの行に（手本 PokerStars：指示役の決め 案2） */
 .st .hc{position:absolute;bottom:-4px;right:-26px;display:flex}
 .st .hc .bk{--sw:20px;border-radius:3px}.st .hc .bk+.bk{margin-left:-12px}
 .st .sd{display:flex;gap:2px;margin-top:2px}.st .sd .cd{--w:30px}
 .st .hn{font-size:12px;font-weight:800;background:#ffd34d;color:#3a1d00;border-radius:6px;padding:0 6px;white-space:nowrap}
 .st .bub{position:absolute;bottom:100%;margin-bottom:2px;font-size:13px;padding:2px 10px;z-index:3}
 .st .hn.mk{background:#000a;color:#ddd}
-.st.up .sd{position:absolute;bottom:calc(100% + 19px)}.st.up .hn{position:absolute;bottom:100%;margin-bottom:1px}
+.st.up .sd{position:absolute;bottom:calc(100% + 28px)}.st.up .hn{position:absolute;bottom:100%;margin-bottom:1px}
 .st.fd{opacity:.45}.st.wn .av{box-shadow:0 0 0 3px #ffd34d,0 0 18px #ffd34d}
-.st .dl{font-size:16px;position:absolute;top:50%;transform:translateY(-50%);right:calc(100% + 4px);white-space:nowrap} /* 点の±は顔の横、卓の内側（共通の形 B） */.st.pl .dl{right:auto;left:calc(100% + 4px);top:-8px;transform:none}.st.tp .dl{right:auto;left:calc(100% + 4px)}.st.sr .dl{left:auto;right:calc(100% + 4px);top:-10px;transform:none}.st.pb .dl{left:50%;right:auto;top:auto;bottom:calc(100% + 2px);transform:translateX(-50%)} /* 縦の下の左右は顔の上（横だと真ん中の案内にかかった） */.st.pb:not(.pl) .dl{left:auto;right:0;transform:none}.st.pb.pl .dl{left:0;transform:none} /* 外側へ寄せる（3行の案内の端にかかった） */
+.st .dl{font-size:16px;position:absolute;top:50%;transform:translateY(-50%);right:calc(100% + 4px);white-space:nowrap} /* 点の±は顔の横、卓の内側（共通の形 B） */.st.pl .dl{right:auto;left:calc(100% + 4px);top:-8px;transform:none}.st.tp .dl{right:auto;left:calc(100% + 4px)}.st.sr .dl{left:auto;right:calc(100% + 4px);top:-10px;transform:none}.st.pb .dl{left:50%;right:auto;top:auto;bottom:calc(100% + 2px);transform:translateX(-50%)} /* 縦の下の左右は顔の上（横だと真ん中の案内にかかった） */.st.pb:has(.v) .dl{top:auto;bottom:calc(100% + 14px);left:50%;right:auto;transform:translateX(-50%)}.st.up:has(.v) .hn{margin-bottom:10px}.st.pl .hub-nt.v .cp{left:-6px;right:auto} /* 縦の「CPU」の印は名札の外側の上の角（左の列は左上）、下の左右の±は内側の上へはみ出す（印・見せ札とかぶっていた：hub-review） */ /* 外側へ寄せる（3行の案内の端にかかった） */
 /* 賭けたチップの山・ディーラーボタン */
 .bt{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:flex-end;gap:3px;z-index:1;pointer-events:none}
 .stk{display:flex;align-items:flex-end;gap:1px}
@@ -54,6 +54,7 @@
 #mrow{display:flex;align-items:center;justify-content:center;position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%)} /* 手本 PokerStars：自分は卓の縁の下の中央、札を名札に大きく重ねる */
 #mine{display:flex;align-items:center;gap:6px}
 #bh{position:absolute;right:10px;bottom:calc(100% + 6px);width:44px;height:44px;min-height:44px;min-width:0;border-radius:50%;padding:0;font-size:20px;z-index:4}#bs button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
+#me #res.hub-bd{position:static;transform:none;width:auto;max-width:none;max-height:none;margin:8px 0 0;padding:4px 12px;gap:1px;box-shadow:0 0 0 2px #ffd34d,0 3px 8px #0006}#me #res.hub-bd .why{font-size:min(18px,4.8vw);font-weight:900;margin:0}#me #res.hub-bd small{font-size:12px;display:block}@media (orientation:portrait) and (max-height:700px){#mid:has(#ms.ov) #board .cd{--w:40px}}@media (orientation:landscape) and (max-height:560px){#mid:has(#ms.ov) #board .cd{--w:36px}#me #res.hub-bd{flex-direction:row;align-items:center;gap:8px;padding:3px 8px 3px 14px;overflow:hidden}#me #res.hub-bd .why{flex:0 0 auto;white-space:nowrap}#me #res.hub-bd small{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}#me #res.hub-bd .btns{flex:0 0 auto;flex-wrap:nowrap;position:static;margin:0!important;padding:0!important;gap:6px}#me #res.hub-bd .btns::after{display:none}#me #res.hub-bd .btns>*{flex:0 0 auto;white-space:nowrap;margin:0;min-height:44px}} /* 横は板を1行（見出し・理由・ボタン）にして低く（指示役の決め）：理由が長ければ省略、全文は場を見るの後に戻って読む */ /* 横も結果の時だけ場札を小さく（板で卓が縮み、席の役の名前が場札にかかった） */ /* 板で卓が縮む低い縦画面では、結果の時だけ場札を小さく（左右の席の±が場札にかかった） */ /* 共通の結果の板：札・ポット・±を隠さないよう、下の操作の欄の上に置き、後ろは暗くしない（置き場と暗さだけ上書き） */
 #res .why{text-align:center;font-size:15px;font-weight:700;margin:6px 0 2px}#res .pt{text-align:center;font-size:28px;font-weight:900;margin:2px 0;font-variant-numeric:tabular-nums}#res .pt small{font-size:14px}
 #bs button .tp{display:block;font-size:12px;font-weight:600;opacity:.8;line-height:1.2;margin-top:1px;white-space:nowrap}#bs button.off{opacity:.35;box-shadow:none}#bs #bf.off{opacity:1;box-shadow:0 3px 0 #00000070} /* 共通の決め：脇（フォールド・チェック／コール）は不透明の白、主役（ベット／レイズ）だけ橙。フォールドが押せないように見えた */
 #mine .av{width:40px;height:40px;font-size:17px}#mine .who{padding-right:14px} /* 札は名札の右の余白に重ねる（名前・持ちチップは隠さない） */
@@ -111,9 +112,8 @@
  </main>
  <section id="me">
   <div id="mrow"><div id="mine"></div><div id="my"></div></div>
-  <div id="ctl"></div><div id="hbx"></div>
+  <div id="res" class="hub-bd" hidden></div><div id="ctl"></div><div id="hbx"></div>
  </section>
- <div id="res" hidden></div>
 </div>
 
 <dialog id="dr">
@@ -518,7 +518,8 @@ const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あな
 const human=p=>ON?!!ON.seats[p]:p==0;
 const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'); // 名前は他人が付けるので HTML として扱わない
 const sn=(x,p)=>(x=(x||'').trim())&&x!='あなた'&&x!='ゲスト'?x:'ゲスト'+(p+1); // 名前の無い人は相手の画面では「ゲストN」（番号は卓の席で、どの端末でも同じ）
-const rn=p=>ON?(p==ME?myName():ON.seats[p]?sn(ON.seats[p].nm,p):CPU[p]):p==0?myName():CPU[p],nm=p=>esc(rn(p));
+const rn=p=>ON?(p==ME?((ON.seats[ME]&&ON.seats[ME].nm||'').trim()||myName()):ON.seats[p]?sn(ON.seats[p].nm,p):CPU[p]):p==0?myName():CPU[p],nm=p=>esc(rn(p));
+// 卓の自分の名前は席の記録から（同じブラウザの別タブは ddz-nm を共有し、ほかの人の名前が出た：hub-ui の切り分け）
 const nm1=p=>esc([...rn(p)][0]||''); // 顔の丸の1文字：エスケープ前の名前から取る（「&」や絵文字の半分にならない）
 // CPU の手番・次の札を開くのは、座っている人のうち一番若い席の端末
 const drv=()=>!ON||ME==ON.seats.findIndex(x=>x);
@@ -669,7 +670,7 @@ function render(){
  }
  if(PRAC)sub=over?sub+`<br>練習：今日 ${pst().ok}／${pst().n} がおすすめどおり`:PM&&S.turn!=ME?PM:sub;
  if(land&&over)sub=''; else if(land&&PM&&S.turn!=ME){msg=PMS;sub=''} // 横の案内の欄は幅 84px（1行7字）。理由の1行・練習の長い文は右下の席や賭けにかかったので、結果は見出しだけ（役の名前は席の下）、練習は短く
- $('#ms').classList.toggle('ov',over);$('#ms').innerHTML=`<p${over?' class="rs"':''}>${msg}<small>${land?sub:sub.replace('に、あなた','に、<br>あなた')}</small></p>`; // 理由は「あなたの」の前で改行（語の途中で折れた）
+ $('#ms').classList.toggle('ov',over);$('#ms').innerHTML=over?'':`<p>${msg}<small>${sub}</small></p>`;$('#res').hidden=!over;if(over)$('#res').innerHTML=`<p class="why">${msg}</p>${sub&&(land||innerHeight>700)?`<small>${land?sub:sub.replace('に、あなた','に、<br>あなた')}</small>`:''}<div class="btns">${ON?'<p class="wait">まもなく次のハンドです</p>':'<button class="go" id="rn">次のハンド</button>'}<button id="rv">場を見る</button></div>`; /* 卓では「次」を出さない：配る役でない人が押すと卓がずれる。場を見る・やめるは共通の lobby.js */ // 結果は共通の結果の板に（指示役 43回目）。札・ポット・±を隠さないよう、下の操作の欄の上に置き、後ろは暗くしない // 理由は「あなたの」の前で改行（語の途中で折れた）
  $('#hbx').innerHTML=S.phase=='bet'&&S.turn==ME&&!S.fold[ME]?'<button id="bh" class="ent-hint" aria-label="ヒント">💡</button>':''; // BJ と同じ形：操作の列の右上に電球
  $('#mine').className=(S.turn==ME&&!over?'on':'')+(S.fold[ME]?' fd':'');
  const won=over&&R.win[ME]>0;
@@ -697,7 +698,7 @@ PMS='おすすめ：'+r.nm;PM=a==r.a?null:`練習：おすすめは${r.nm}（勝
 }
 function drawCtl(){
  const el=$('#ctl');
- if(S.phase=='over'){el.innerHTML=ON?'<p class="wait">まもなく次のハンドです</p>':`<div id="bs"><button class="go" id="bn">次のハンド</button></div>`;return} // 卓ではボタンを出さない：配る役でない人が押すと、別の配りが送られて食い違う。配る役が約3秒で次へ
+ if(S.phase=='over'){el.innerHTML='';return} // 次のハンドは結果の板の中（#rn） // 卓ではボタンを出さない：配る役でない人が押すと、別の配りが送られて食い違う。配る役が約3秒で次へ
  if(S.turn!=ME){el.innerHTML=`<p class="wait">${S.fold[ME]?'降りました。このハンドが終わるのを待っています':S.chips[ME]?'':'オールインしています'}</p>`;return}
  const L=legal(S,ME),pot=potTot(),key=S.hand+'-'+S.street+'-'+S.cur;
  if(key!=RK){RK=key;RZ=L.min}
@@ -714,7 +715,7 @@ const htip=id=>{if(!(window.HUB&&HUB.tip)||S.hand<=3)return;const L=legal(S,ME);
 function drawRes(){
  const el=$('#res'),R=S.res;
  if(R)window.RANK&&RANK.done('poker',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.net[ME]>0,p:R.net[ME],id:R.k},S);else window.RANK&&RANK.live('poker',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S,S.put&&S.put[ME]||0); // 人の成績（rank.js）。降りて終わったハンドも数える
- el.hidden=true; // 要望⑱（指示役の決め）：手本 PokerStars どおり、勝負の後に結果の板は出さない。見せ札・伏せた・案内の欄の役の1行・チップが勝った人へ動く、で見せ、約3.5秒で次のハンド
+ // 結果の板（#res.hub-bd）は render で場の下（横は上）に出す。要望⑱（前の決め）：手本 PokerStars どおり、勝負の後に結果の板は出さない。見せ札・伏せた・案内の欄の役の1行・チップが勝った人へ動く、で見せ、約3.5秒で次のハンド
 }
 // 自分が状態を変えたら go()：保存（卓なら送る）→ 描く → 次の手番を予約
 function go(){run=1;clearTimeout(timer);if(ON)ON.T.push(S);else save();render();sched()}
