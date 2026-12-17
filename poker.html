@@ -82,7 +82,7 @@
 .chl .ch{--chw:22px}
 /* 横画面：上のボタンを左上に寄せ、自分の欄を1列に */
 @media (orientation:landscape) and (max-height:560px){
- #top .chip{position:fixed;right:10px;bottom:8px;top:auto;margin:0;z-index:3}#ctl .hub-acts,#ctl .rzr{margin-right:150px} /* ブラインドは右下の帯（手本 欢乐斗地主 今のスマホ版の横：右下に「倍」の帯） */
+ #top .chip:not(.hub-band){position:fixed;right:10px;bottom:8px;top:auto;margin:0;z-index:3}#ctl .hub-acts,#ctl .rzr{margin-right:150px} /* ブラインドは右下の帯（手本 欢乐斗地主 今のスマホ版の横：右下に「倍」の帯） */
  #top{padding:3px 8px 0}#top button.ent-fx,button.ent-fx{min-width:44px;min-height:44px} /* hub-ui の ‹ ≡ は 44px のまま（ui-check で 33×32 だった） */#top .chip{margin-right:52px} /* 右上の「≡」（hub-ui、横は固定）の 50px を空ける */
  #top h1{font-size:15px}
  .rzr{flex:2 1 260px} #rz>button.sm{min-width:44px} /* 横は早押しと額の行を1行に */
@@ -120,7 +120,7 @@
 .lvd div{display:flex;flex-direction:column;padding:6px 2px;font-size:14px}.lvd span{font-size:13px;color:#4a5a64}
 
 body .dl{font-weight:900;font-size:22px;-webkit-text-stroke:1.5px #5a2a00;paint-order:stroke fill;text-shadow:0 2px 4px #000a}body .dl.plus{color:#ffd34d}body .dl.minus{color:#cfd8dc;-webkit-text-stroke-color:#263238}body #ms p.rs{color:#ffd34d;font-size:min(26px,6vw);-webkit-text-stroke:1.5px #5a2a00;paint-order:stroke fill;text-shadow:0 2px 4px #000a} /* hub-review 高③：毎ハンドの結果は全員の±を大きな字で、見出しは金の飾り文字（手本 結果_卓、共通 .ent-say と同じ色と縁） */
-@media(orientation:portrait){#ctl{order:1}#mrow{position:static;transform:none;order:2;align-self:center}#mine{position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0));z-index:4}#my{position:relative}body #my .hn{left:100%;bottom:50%;transform:none;margin:0 0 0 4px}body .ent-say.res{height:30px;min-width:0;padding:0 18px}body .ent-say.res small{font-size:24px;-webkit-text-stroke-width:2px}} /* 縦は手本に絵が無い。±の帯は横の大きさだと場の札と見出しにかかった */ /* hub-review 高①②の縦：ボタンは手札の上、手札を大きく、自分は左下の隅 */
+@media(orientation:portrait){#ctl{order:1}#mrow{position:static;transform:none;order:2;align-self:center}#mine{position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0));z-index:4}#my{position:relative}body #my .hn{left:100%;bottom:50%;transform:none;margin:0 0 0 4px}body .ent-say.res{height:30px;min-width:0;padding:0 18px}#ms.ov p.rs small{display:none}body .ent-say.res small{font-size:24px;-webkit-text-stroke-width:2px}} /* 縦は手本に絵が無い。±の帯は横の大きさだと場の札と見出しにかかった */ /* hub-review 高①②の縦：ボタンは手札の上、手札を大きく、自分は左下の隅 */
 </style>
 </head>
 <body>
@@ -637,13 +637,14 @@ const sm=a=>(a||[]).reduce((x,y)=>x+y,0),o=SK,k=SK={h:S.hand,b:(S.board||[]).len
  if(k.r&&k.r!=o.r&&S.res.sd&&window.HUB&&HUB.big){const w=Math.max(...ALL.filter(q=>S.res.win[q]>0).map(q=>S.res.vals[q]||0));if(cat(w)>=7)HUB.big(hname(w),'',600)} // フォーカード以上は大きく（札が開いた後）
  if(k.r&&k.r!=o.r){const we=document.querySelector('.ent-why.on');if(we)we.classList.remove('on'); // 結果が出たら、押した時の説明（HUB.tip）を消す：結果の上に「チェック：賭けずに…」が残った（見直し役 v54 ②）
  const n=S.res.net[ME];return n&&!S.fold[ME]&&SND.play(n>0?'win':'lose')}
- if(k.h==o.h&&o.ph=='bet'&&(k.t!=o.t||k.r&&!o.r)&&o.t>=0&&S.shown[o.t]){const v={'チェック':'check','コール':'call','レイズ':'raise','ベット':'bet','オールイン':'allin','フォールド':'fold'}[S.shown[o.t].txt];if(v)SND.say(v,'en',o.t);if(v=='allin'&&window.HUB&&HUB.big)HUB.big('オールイン',nm(o.t))} // 英語の短い声（12-16 本人）。動いたのは前の手番の人
+ if(k.h==o.h&&o.ph=='bet'&&(k.t!=o.t||k.r&&!o.r)&&o.t>=0&&S.shown[o.t]){const v={'チェック':'check','コール':'call','レイズ':'raise','ベット':'bet','オールイン':'allin','フォールド':'fold'}[S.shown[o.t].txt];if(v)SND.say(v,'en',o.t);} // 英語の短い声（12-16 本人）。動いたのは前の手番の人
  if(k.b>o.b)SND.play('draw');else if(k.pt>o.pt)SND.play('chip');else if(k.f>o.f)SND.play('pass');
  if(k.t==ME&&o.t!=ME&&k.ph=='bet')setTimeout(()=>SND.play('turn'),250)}
 let PB=0,PH=-1,WK=null; // 前に描いた場の札の枚数とハンド（通りが変わった時だけ動きをつける）
 function render(){
  if(!S)return;
- sfx();document.body.classList.add('hub-tr'); // トランプの卓の型（common.css、hub-ui 789710c）
+ sfx();document.body.classList.add('hub-tr');$('#top .chip').classList.toggle('hub-band',innerWidth>innerHeight&&innerHeight<=560); // 横は手本の幅いっぱいの下の帯（共通 hub-band）
+ if(!render.ic&&window.HUB&&HUB.icon){render.ic=1;HUB.icon($('#rules'))} // 右上の丸い印（共通 HUB.icon） // トランプの卓の型（common.css、hub-ui 789710c）
  {const c=ALL.filter(p=>!human(p)).map(p=>S.lvs[p]);$('#lvb').textContent='CPU：'+(c.every(x=>x===c[0])?lvName(c[0]):'席ごと')}
  $('#top h1').textContent=ON?'卓'+ON.t:'ポーカー';$('#rst').hidden=!!ON;
  const land=innerWidth>innerHeight&&innerHeight<=560,P=POS[land?'l':'p'],over=S.phase=='over',R=S.res;
