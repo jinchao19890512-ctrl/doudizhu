@@ -232,3 +232,4 @@ body.land .gx.rc{left:50%!important;top:50%!important;width:100vw;height:34vh;di
 body.land .gx.rc::before{content:'';width:30vh;height:34vh;margin-right:2vw;background:var(--fc) 50% 100%/contain no-repeat}
 @keyframes rc{0%{opacity:0;transform:translate(-30%,-50%)}15%{opacity:1;transform:translate(-50%,-50%)}80%{opacity:1}100%{opacity:0;transform:translate(-55%,-50%)}}
 #hand.deal>.tl{animation:dl .25s ease-out backwards}@keyframes dl{from{opacity:0;transform:translateY(-40%)}} /* 雀魂：配牌は左から4枚ずつ出る */
+body.land #hand>.tl{height:calc(var(--ht)*1.7)}body.land #h3{left:calc(var(--t)*1.1);top:calc(var(--t)*-3.6);transform:rotateY(80deg)}body.land #h1{right:calc(var(--t)*.5);top:calc(var(--t)*-1.4);transform:rotateY(-80deg)}body.land #h1 .tl,body.land #h3 .tl{height:calc(var(--t)*.74)} /* 雀魂：手牌1枚 幅4%・高さ約15%。上家・下家の裏の手牌は細い列（上家は奥寄り、下家は手前寄り） */
