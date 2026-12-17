@@ -69,6 +69,7 @@ button.ent-hint{width:48px;min-width:48px;height:48px;padding:0;border-radius:50
 .ent-say{position:fixed;z-index:55;pointer-events:none;color:#ffd34d;font-weight:900;font-size:24px;line-height:1.1;-webkit-text-stroke:1.5px #5a2a00;paint-order:stroke fill;text-shadow:0 2px 4px #000a;white-space:nowrap;animation:entbig 1.2s ease-out both;transform:none} /* 席の横の金の飾り文字（手本 欢乐斗地主の「不出」「叫地主」、12-17 作り直し） */
 .ent-say.keep{animation:entsay0 .2s ease-out both}@keyframes entsay0{from{opacity:0}}
 .ent-say small{display:block;text-align:center;font-size:20px;color:#fff;-webkit-text-stroke:1px #000}.ent-say.lose{color:#cfd8dc;-webkit-text-stroke-color:#263238}
+.ent-say.res{display:flex;align-items:center;justify-content:center;gap:8px;min-width:22vw;height:max(8vh,32px);padding:0 14px;box-sizing:border-box;font-size:14px;color:#fff;-webkit-text-stroke:0;background:linear-gradient(90deg,#00000000,#0000008c 18%,#0000008c 82%,#00000000)}.ent-say.res small{font-size:max(7vh,26px);line-height:1;font-weight:900;color:#ffe066;-webkit-text-stroke:3px #9a3c00;paint-order:stroke fill;text-shadow:0 2px 0 #5a1e00}.ent-say.res.lose small{color:#ff9a5c;-webkit-text-stroke-color:#7a1c08;text-shadow:0 2px 0 #4a0e00} /* 結果の1段目は ±点 が主役（手本 ポーカー：各席の上に大きな金の飾り文字の±、全員分。勝ち負けの字は小さく上に） */
 .hub-left{position:fixed;z-index:54;pointer-events:none;animation:entsay0 .2s ease-out both}
 @keyframes entsay{0%{opacity:0}15%{opacity:1}85%{opacity:1}100%{opacity:0}}.ent-say{animation-name:entsay}
 .ent-ask{max-width:min(340px,calc(100vw - 32px));border:0;border-radius:18px;padding:18px 16px 14px;color:#16222c;background:#fff}.ent-ask::backdrop{background:#0008}.ent-ask p{margin:0 0 14px;font-size:16px;line-height:1.5}.ent-ask .btns{display:flex;gap:8px}.ent-ask .btns button{flex:1;min-height:48px}.ent-ask .btns .ent-yes{background:#f08c00!important;color:#fff!important;border:0!important}.ent-ask .btns .ent-no{background:#fff!important;color:#1f5f9a!important;border:1px solid #b9c9d8!important;box-shadow:none!important}
@@ -226,26 +227,26 @@ window.HUB=Object.assign(window.HUB||{},{handRows(n,W,cw,min=30){const maxPer=Ma
 console.assert(HUB.handRows(13,355,71).rows==2&&HUB.handRows(5,355,71).rows==1,'handRows'); // 375幅の大富豪13枚は2段
 // ── 大きな文字（役・特別な出来事。マッコの形：真ん中に56px・1.2秒・続く時は順に）と席の吹き出し（パス・チェック・ポン）
 // 使い方：HUB.big('爆弾','2倍') ／ 札の動きの後なら HUB.big('猪鹿蝶','',600)（600ms 待ってから）。HUB.say(席の要素,'パス')
-{let bq=Promise.resolve();const sy=new Map();window.HUB=Object.assign(window.HUB||{},{
+{let bq=Promise.resolve();const sy=new Map(),sayTop=(r,h)=>r.top-h-6>=4?r.top-h-6:r.bottom+6; /* 席の上に入らなければ席の下へ（大富豪の横 844×390：上の席の顔が top 15 で、字が 4 に張り付き顔に重なった） */window.HUB=Object.assign(window.HUB||{},{
  big(t,sub='',wait=0){bq=bq.then(()=>new Promise(ok=>setTimeout(()=>{const e=mk('div','ent-big','<b></b><small></small>');e.firstChild.textContent=t;e.lastChild.textContent=sub;document.body.appendChild(e);setTimeout(()=>{e.remove();ok()},1200)},wait)));return bq},
  say(el,t,ms=1200){if(!el)return;const o=sy.get(el);if(o)o.remove();sy.delete(el);if(!t)return; // ms=0 で次に呼ぶまで残す（手本の「不出」は次の番まで残る）。HUB.say(席,'') で消す
   const r=el.getBoundingClientRect(),e=mk('div','ent-say'+(ms?'':' keep'));e.textContent=t;document.body.appendChild(e);sy.set(el,e);
-  e.style.left=Math.max(4,Math.min(innerWidth-e.offsetWidth-4,r.left+r.width/2-e.offsetWidth/2))+'px';e.style.top=Math.max(4,r.top-e.offsetHeight-6)+'px';if(ms)setTimeout(()=>{e.remove();if(sy.get(el)==e)sy.delete(el)},ms);return e},
+  e.style.left=Math.max(4,Math.min(innerWidth-e.offsetWidth-4,r.left+r.width/2-e.offsetWidth/2))+'px';e.style.top=sayTop(r,e.offsetHeight)+'px';if(ms)setTimeout(()=>{e.remove();if(sy.get(el)==e)sy.delete(el)},ms);return e},
  // 結果は全画面（トランプ4つ共通、大富豪担当の下書き・手本の「胜利」の画面）：暗くして、勝ちは王冠、帯に題、点と合計、順位を1行ずつ、ボタンは「次へ」1つ。理由の1行（本人の要望）と「場を見る」は渡した時だけ
- // 使い方：HUB.result({win:true,title:'大富豪',sub:'+6点　合計 14点',rows:[['1位 大富豪','あなた','+6',1],['2位 富豪','ミキ','+4']],why:'8切りで流して…',next:()=>次の局(),look:true})。戻り値の close() で消す
+ // 使い方：HUB.result({win:true,title:'大富豪',sub:'+6点　合計 14点',rows:[['1位 大富豪','あなた','+6',1],['2位 富豪','ミキ','+4',0,残り札の要素（無ければ省く）]],why:'8切りで流して…',next:()=>次の局(),look:true})。戻り値の close() で消す
  result(o){document.querySelectorAll('.hub-res,.hub-res-back').forEach(x=>x.remove()); // 「場を見る」の後に外から close・作り直しても「結果に戻る」を残さない（点検役）
  const e=mk('div','hub-res'+(o.win===false?' lose':''),'<div class="in" role="dialog" aria-modal="true">'+(o.win?'<i class="cr"></i>':'')+'<b class="bd"></b><p class="sb"></p><table></table><p class="wy"></p><button type="button" class="go"></button></div>'),z=e.firstChild,f=(k,v)=>{const x=z.querySelector(k);if(v)x.textContent=v;else x.remove()};
-  f('.bd',o.title);f('.sb',o.sub);f('.wy',o.why);const T=z.querySelector('table');for(const r of o.rows||[]){const tr=T.insertRow();if(r[3])tr.className='me';for(const c of r.slice(0,3))tr.insertCell().textContent=c}if(!T.rows.length)T.remove();
+  f('.bd',o.title);f('.sb',o.sub);f('.wy',o.why);const T=z.querySelector('table');for(const r of o.rows||[]){const tr=T.insertRow();if(r[3])tr.className='me';for(const c of r.slice(0,3))tr.insertCell().textContent=c;if(r[4]){const td=tr.insertCell();td.className='cd';td.appendChild(r[4].cloneNode(true))}} /* 5つ目に残り札の要素（写して出す） */if(!T.rows.length)T.remove();
   const close=()=>{e.remove();document.querySelectorAll('.hub-res-back').forEach(x=>x.remove())},g=z.querySelector('.go');g.textContent=o.nextLabel||'次へ';g.onclick=()=>{close();o.next&&o.next()};
   if(o.look){const l=mk('button','lk','場を見る');l.type='button';z.appendChild(l);const back=mk('button','hub-res-back','結果に戻る');back.type='button';l.onclick=()=>{e.hidden=true;document.body.appendChild(back)};back.onclick=()=>{back.remove();e.hidden=false;g.focus()}}
-  document.body.appendChild(e);g.focus();return{close,el:e}},
+  document.body.appendChild(e);for(const x of e.querySelectorAll('td.cd>*')){const h=x.offsetHeight,k=h>34?34/h:1,td=x.parentNode,wd=x.offsetWidth,b=document.createElement('div');b.style.cssText='overflow:hidden;width:'+Math.ceil(wd*k)+'px;height:'+Math.ceil(h*k)+'px';x.style.cssText+=';width:'+wd+'px;transform:scale('+k+');transform-origin:0 0';td.appendChild(b);b.appendChild(x)} /* transform は場所を縮めないので、縮めた大きさの箱に入れる */ /* 残り札は高さ34pxに縮める（ゲームごとに札の大きさが違う） */g.focus();return{close,el:e}},
  // 下の帯「倍 N」：HUB.rate(12)（右下の角）／HUB.rate(12, 下の帯の要素)（帯の中。縦は右下の角が手札にかかるので帯の中に置く）。変わった時だけ跳ねる。HUB.rate(null) で消す
  rate(n,box){let e=document.querySelector('.hub-rate');if(n==null){if(e)e.remove();return}if(!e)e=mk('div','hub-rate','倍<b></b>');if(box){if(e.parentNode!=box)box.appendChild(e);e.classList.add('in')}else if(!e.parentNode)document.body.appendChild(e);const b=e.querySelector('b');if(b.textContent!=String(n)){b.textContent=n;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}},
  // 結果の1段目（手本は2段：卓は明るいまま各席の脇に金の字の勝ち負けと±点、残り札を表に数秒 → HUB.result）。指示役 12-17
- // 使い方：await HUB.tableResult([{el:席の要素,win:true,delta:'+6',cards:残り札の要素（写して出すので卓の上の物を渡してよい。無ければ省く）},…],2500); HUB.result({…})
+ // 使い方：await HUB.tableResult([{el:席の要素,win:true,delta:'+6',word:false（勝ち負けの字を出さず±だけ。ポーカーの毎ハンド）,cards:残り札の要素（写して出すので卓の上の物を渡してよい。無ければ省く）},…],2500); HUB.result({…})
  tableResult(L,ms=2500){const made=[];for(const o of L){if(!o.el)continue;const w=HUB.say(o.el,o.win?'勝ち':'負け',0);if(!w)continue;w.classList.add(o.win?'win':'lose');
-   if(o.delta!=null&&o.delta!==''){const d=mk('small');d.textContent=o.delta;w.appendChild(d);w.style.top=Math.max(4,o.el.getBoundingClientRect().top-w.offsetHeight-6)+'px'} // ±点を足して高くなった分、上へ置き直す（顔に重なった）
-   if(o.cards){const c=mk('div','hub-left');c.appendChild(o.cards.cloneNode(true));document.body.appendChild(c);const r=o.el.getBoundingClientRect();c.style.left=Math.max(4,Math.min(innerWidth-c.offsetWidth-4,r.left+r.width/2-c.offsetWidth/2))+'px';c.style.top=Math.min(innerHeight-c.offsetHeight-4,r.bottom+4)+'px';made.push(c)}}
+   if(o.delta!=null&&o.delta!==''){w.classList.add('res');if(o.word===false)w.firstChild.remove();const d=mk('small');d.textContent=o.delta;w.appendChild(d);const r=o.el.getBoundingClientRect();w.style.top=sayTop(r,w.offsetHeight)+'px';w.style.left=Math.max(4,Math.min(innerWidth-w.offsetWidth-4,r.left+r.width/2-w.offsetWidth/2))+'px'} /* ±で広くなった分も、画面の中へ置き直す */ // ±点を足して高くなった分、上へ置き直す（顔に重なった）
+   if(o.cards){const c=mk('div','hub-left');c.appendChild(o.cards.cloneNode(true));document.body.appendChild(c);const r=o.el.getBoundingClientRect();c.style.left=Math.max(4,Math.min(innerWidth-c.offsetWidth-4,r.left+r.width/2-c.offsetWidth/2))+'px';c.style.top=Math.min(innerHeight-c.offsetHeight-4,Math.max(r.bottom,w.getBoundingClientRect().bottom)+4)+'px' /* 字が席の下に出た時は、その下へ */;made.push(c)}}
   return new Promise(ok=>setTimeout(()=>{for(const o of L)HUB.say(o.el,'');made.forEach(c=>c.remove());ok()},ms))}})}
 // 最初の3回だけボタンの意味を1行（HUB.why で）。使い方：HUB.tip('ddz-pass','パス：この回は出さずに次の人へ')
 window.HUB=Object.assign(window.HUB||{},{tip(k,t){try{const n=+localStorage['tip-'+k]||0;if(n>=3)return;localStorage['tip-'+k]=n+1}catch(e){}HUB.why(t,3500)}}); // 説明の1行は読み切れるよう3.5秒（日本麻雀の担当）
@@ -261,7 +262,9 @@ window.HUB=Object.assign(window.HUB||{},{ask(t,y='はい',n='戻る'){if(HUB._ye
  d.addEventListener('cancel',e=>{e.preventDefault();done(false)});document.body.appendChild(d);d.showModal()})}});
 // ── 対局中の確かめ ──
 const QT='この局をやめてトップへ戻りますか？（1人対局は途中から続けられます／オンラインは席を離れます）';
-home.addEventListener('click',e=>{if(!lbcr.hidden&&!HUB._yes){e.stopImmediatePropagation();e.preventDefault();HUB.ask(QT,'やめてトップへ','このまま続ける').then(ok=>{if(ok)location.href='./'})}},true);
+// やめる時にゲームの結果を見せる（指示役 12-17「HUB.result はやめる時・成績を開いた時だけ」、ポーカー担当）：HUB.onLeave(go=>HUB.result({…,next:go}))。go() で今までどおり確かめてトップへ
+const leave=()=>{const go=()=>HUB.ask(QT,'やめてトップへ','このまま続ける').then(ok=>{if(ok)location.href='./'});if(HUB._leave){document.querySelectorAll('dialog[open]').forEach(d=>d.close());HUB._leave(go)}else go()};HUB.onLeave=fn=>{HUB._leave=fn};HUB.leave=leave; /* 麻雀の結果の板（mahjong-res.js）の「やめる」から呼ぶ */ // 開いた板（showModal）は z-index より上に出るので、先に閉じて結果を見せる
+home.addEventListener('click',e=>{if(!lbcr.hidden&&!HUB._yes){e.stopImmediatePropagation();e.preventDefault();leave()}},true);
 // 副「最初から1人で対局」：1人対局中はゲームの「最初から」（確かめの一言つきで配り直す）、オンライン中はゲームの 1人で対局（席を離れる）
 solo.addEventListener('click',e=>{const r=document.getElementById('rst');
   if(lbcr.hidden||!r||r.hidden){if(nextLv){setLv(nextLv);nextLv=''}return} // 局が終わってから始める時も、選んであった強さで
@@ -290,7 +293,7 @@ const res=document.getElementById('res');
 // 手本（欢乐斗地主の結果）：下の列の左が副、右が主。ゲームの .btns の左端に副「やめる」を入れる
 const addTop=()=>{const bs=res.querySelector('.btns'),rv=res.querySelector('#rv');if(bs&&!res.hidden){const pb=getComputedStyle(res).paddingBottom;bs.style.bottom='-'+pb;bs.style.marginBottom='-'+pb;bs.style.paddingBottom=pb} // 下に貼りつけたボタンの下から、板の下の余白のぶん中身が透けないように（日本麻雀の担当）
 if(bs&&rv&&rv.parentElement!==bs)bs.appendChild(rv); // 場を見る が .btns の外（マッコは上の行）でも、下の左に小さく並べる
-if(!res.hidden&&bs&&!res.querySelector('.ent-top')){const b=mk('button','ent-top','やめる');b.type='button';b.title='やめてトップへ';b.onclick=()=>HUB.ask(QT,'やめてトップへ','このまま続ける').then(ok=>{if(ok)location.href='./'});bs.insertBefore(b,bs.firstChild)}};
+if(!res.hidden&&bs&&!res.querySelector('.ent-top')){const b=mk('button','ent-top','やめる');b.type='button';b.title='やめてトップへ';b.onclick=leave;bs.insertBefore(b,bs.firstChild)}};
 // 「場を見る」は lobby.js が受け持つ（ゲームの状態は { } の中で触れないので、板を class で隠すだけ。ゲームは結果の画面のまま）
 if(res){const back=mk('button','ent-back','結果に戻る');back.type='button';back.hidden=true;document.body.appendChild(back);
  const place=()=>{const W=innerWidth,H=innerHeight,w=back.offsetWidth,h=back.offsetHeight,m=8; // 場を見る中に押す物・札に重ならない所へ置く（ゲームごとに空いている所が違う）
