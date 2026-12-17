@@ -108,7 +108,7 @@ body #res .btns{display:flex;justify-content:center;gap:8px;margin-top:8px;width
 body:not(.ent-peek):has(#res:not([hidden]):not(.late)) :is(#fz,#info,#hand,#mine){visibility:hidden} /* 結果の板の字の後ろに場の札・「第1ゲーム／4」が透けて読みにくかった（39回目の確かめ）。「場を見る」で板を隠せば戻る */
 body.ent-peek #kpb{display:none} /* 場を見る中は要らない（「相手の札」が「結果に戻る」に4px 重なった） */
 #bs button.dim,#bs button:disabled{opacity:.4;box-shadow:none} /* 押せないボタンは薄く。「出す」は札を選ぶまで薄いまま常に出す（見直し役：最初の番に札を押せばよいと分からなかった） */
-#bs button.ent-hint.hl{flex:1 1 0;width:auto;min-width:48px;max-width:120px;height:44px;border-radius:22px} /* 手本今：「提示」はパス・出すと同じ長丸（hub-review ⑯） */ /* 「ヒント」の字は共通（lobby.js の .ent-hint::after）が足す。ここでは幅を縛らないだけ（hub-ui 12-17） */#bs button.xs{flex:0 0 auto;max-width:none;min-width:0;padding:0 10px;font-size:12px;opacity:.85}#bs button.xs .cn{display:none}@media (max-width:500px){#bs button.xs{flex:0 0 44px;width:44px;padding:0;font-size:16px;border-radius:50%}#bs button.xs .cw{display:none}#bs button.xs .cn{display:inline}} /* 闘地主 1858036 と同じ：広い画面は小さな「キャンセル」、500px 以下は × の丸 */ /* キャンセルは脇に小さく */
+#bs button.ent-hint.hl{flex:1 1 0;width:auto;min-width:48px;max-width:120px;height:44px;border-radius:22px} /* 手本今：「提示」はパス・出すと同じ長丸（hub-review ⑯） */ /* 「ヒント」の字は共通（lobby.js の .ent-hint::after）が足す。ここでは幅を縛らないだけ（hub-ui 12-17） */#bs button.xs{flex:0 0 auto;max-width:none;min-width:0;padding:0 10px;font-size:12px;opacity:.85}#bs button.xs .cn{display:none}@media (max-width:500px){#bs button.xs{flex:0 0 44px;width:44px;padding:0;font-size:16px;border-radius:50%}#bs button.xs .cw{display:none}#bs button.xs .cn{display:inline}}#bs #bp{background:linear-gradient(#6ec3ff,#1f78d1);color:#fff}#bs #bh,#bs #bo{background:linear-gradient(#ffc24a,#f08a00);color:#3a1d00} /* 手本：不出は青、提示・出牌は橙の長丸（指示役②） */ /* 闘地主 1858036 と同じ：広い画面は小さな「キャンセル」、500px 以下は × の丸 */ /* キャンセルは脇に小さく */
 #bs button.glow{animation:glow .9s ease-in-out infinite alternate} /* ヒントのあとは「出す」を光らせる */
 @keyframes glow{from{box-shadow:0 0 0 2px #fff8}to{box-shadow:0 0 0 3px #fff,0 0 16px 5px #ffd34d}}
 /* 指が触れている札は、離す前に少し浮かせて見せる（隣を押したら離す前に気づける） */
@@ -158,14 +158,14 @@ body.ent-peek #kpb{display:none} /* 場を見る中は要らない（「相手�
  #o3{left:9vw}#o1{right:7vw}
  #o2{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transform:translateX(-50%);padding:0;z-index:3}
  #o1 .hub-nt,#o3 .hub-nt,#mine .hub-nt{flex-direction:column;gap:3px;padding:0;background:none;box-shadow:none}
- #o1 .av,#o3 .av,#mine .av{width:min(19vh,76px);height:min(19vh,76px);font-size:min(9vh,32px)}
+ #o1 .av,#o3 .av{width:min(19vh,76px);height:min(19vh,76px);font-size:min(9vh,32px)}#mine .av{width:min(13vh,52px);height:min(13vh,52px);font-size:22px} /* 手本：自分の顔は左下に小さく、手札を左へ広げる（指示役①） */
  #fz{position:fixed;inset:0;min-width:0;z-index:2;pointer-events:none}#fz>:not(.sl){pointer-events:auto}
  #sl3{left:27vw;top:23vh;transform:none}
  #sl1{left:auto;right:27vw;top:23vh;transform:none}
  #sl2{top:20vh}
  #sl0{bottom:auto;top:44vh}
- #mine{position:fixed;left:1vw;top:57vh;width:13vw;justify-content:center}
- #hand{padding-left:14vw}
+ #mine{position:fixed;left:1vw;top:60vh;width:10vw;justify-content:center}
+ #hand{padding-left:11vw}#hand .row{justify-content:flex-start}
  #bs button:not(.xs){min-width:12vw}
  #felt::before{top:44%;bottom:-40%;left:8%;right:5%} /* 手本：卓は画面の下半分（楕円の上の縁 y44%、左右 x8〜95%、下は画面の外）。相手の顔は卓の外（hub-review ①） */
  .ent-say.keep.win,.ent-say.keep.lose{display:flex;align-items:center;justify-content:center;gap:10px;min-width:22vw;height:max(8vh,30px);padding:0 12px;border-radius:6px;font-size:18px;background:linear-gradient(90deg,#d84315f0,#ff8f00c0)} /* 手本：結果の±は各席の脇の色の帯に大きな太字（hub-review ②） */
@@ -686,7 +686,7 @@ function drawHand(){
  const got=S.out.length?[]:S.gv.filter(g=>g.t==ME).flatMap(g=>g.cs);
  // 段の数と重なりは共通部品 HUB.handRows（闘地主の式：重なり30px 以上、足りなければ2段）。横は1段で幅いっぱいに広げる
  const rows=1,per=n; // 手本：縦でも1段（2段をやめた。hub-review 高）
- const step=Math.min(land?Math.min(cw*.8,innerWidth*.05):cw*.62,per>1?(W-cw-8)/(per-1):cw);
+ const step=Math.min(land?cw*.8:cw*.62,per>1?(W-cw-8)/(per-1):cw);
  let html='';
  for(let i=0;i<rows;i++)html+=`<div class="row">${hs.slice(i*per,(i+1)*per).map((id,j)=>card(id,(S.sel.includes(id)?'up ':'')+(got.includes(id)?'nw':'')).replace('class="cd',`style="margin-left:${j?step-cw:0}px" class="cd`)).join('')}</div>`;
  el.innerHTML=html;fit();
