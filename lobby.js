@@ -2,11 +2,6 @@ setTimeout(()=>document.body.classList.add('hub-ready')); // 隠していた本�
 // 全ゲーム共通の入口の板（案A）。各ゲームの #dlb を同じ並びに組み直すだけで、lobby()・join()・保存のキーはゲームのまま使う
 // 並び：ゲーム名 → 1人で（ゲームの設定・CPU の強さ・主ボタン）→ オンライン（卓）→ 名前・テーマ（たたむ）→ ‹ ほかのゲーム
 // 結果の板には「やめてトップへ」を足す。トップの「最近遊んだ」のため、開いたゲームを hub-last に残す
-// 横だけのゲーム（作り直し：手本の雀魂・欢乐斗地主・신맞고は横だけ）：<body class="hub-land">（花札系は gs-land）なら、縦では「横にしてください」の絵で全面を覆う。ゲームが自分の #rot を持てばそちらに任せる。開いた板（showModal の dialog）は z-index より上に出るので、縦の間は隠す（指示役・マッコ担当）
-(()=>{const on=()=>document.body&&document.body.matches('.hub-land,.gs-land')&&!document.getElementById('rot');const go=()=>{if(!on())return;
- const r=document.createElement('div');r.id='rot';r.className='hub-rot';r.setAttribute('role','alert');r.innerHTML='<i aria-hidden="true"></i><b>横にしてください</b><span>このゲームは横向きで遊びます</span>';document.body.appendChild(r);
- document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.hub-rot{display:none}@media (orientation:portrait){body:has(.hub-rot) dialog{display:none!important}.hub-rot{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b1622;color:#fff;font:700 20px/1.4 system-ui,sans-serif;text-align:center}.hub-rot span{font-size:14px;font-weight:400;opacity:.8}.hub-rot i{width:46px;height:78px;border:4px solid #fff;border-radius:10px;animation:hubRot 1.8s ease-in-out infinite}}@keyframes hubRot{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}'}))};
- if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 (()=>{
 // ── 板の外（あいている所）を押したら閉じる（12-16 本人）。閉じてよいかはゲームの cancel に聞く（入口の板は対局前は閉じない）──
 document.addEventListener('click',e=>{const g=e.target;if(!(g instanceof HTMLDialogElement)||!g.open)return;const r=g.getBoundingClientRect();
