@@ -970,7 +970,7 @@ async function join(t){
  if(me<0){JOV(0);HUB.why('満席です');return lobby()}
  $('#dlb').close();JOV(1);
  const sr=db.ref(`seat/${t}/${me}`),cr=db.ref('.info/connected');
- ON={t,db,sr,cr,uid,st:db.ref('st/'+t),seats:[null,null,null],need:Math.min(3,document.querySelectorAll('.ent-wait li').length||1)}; // need＝待ち合わせの板に並んでいた人数（lobby.js）ME=me;S=null;clearTimeout(timer);zkey.fill('');
+ ON={t,db,sr,cr,uid,st:db.ref('st/'+t),seats:[null,null,null],need:Math.min(3,document.querySelectorAll('.ent-wait li').length||1)};ME=me;S=null;clearTimeout(timer);zkey.fill(''); // need＝待ち合わせの板に並んでいた人数（lobby.js）
  // アプリを閉じたら席は CPU に戻る。iPhone がスリープから戻ってつながり直したら、席を取り直す
  cr.on('value',ON.oc=async x=>{
   if(!x.val()||!ON||ON.sr!==sr)return;
