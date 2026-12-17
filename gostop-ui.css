@@ -141,3 +141,11 @@
 #gs.gs-v #res .wl{width:170px;height:64px;font-size:30px}#gs.gs-v #res.w .wl{width:230px}#gs.gs-v #res .am{font-size:40px}
 #gs.gs-v #gsa .two{align-self:flex-start;margin-left:4px}#gs.gs-v #gsa .two button{width:calc(var(--W)*.3)} /* 縦は右下の「場を見る」とボタンが重ならないよう左に寄せる */
 .gs-nt .av.cpu::before{content:'';position:absolute;left:-5px;bottom:-5px;width:20px;height:20px;z-index:2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9.5' fill='%2337474f' stroke='%23fff' stroke-width='1'/%3E%3Cpath d='M10 3.2v2' stroke='%23cfd8dc' stroke-width='1.2'/%3E%3Ccircle cx='10' cy='3' r='1.1' fill='%23ffca28'/%3E%3Crect x='4.6' y='5.6' width='10.8' height='8.6' rx='2.4' fill='%23cfd8dc'/%3E%3Crect x='3.3' y='8.4' width='1.3' height='3' rx='.6' fill='%23cfd8dc'/%3E%3Crect x='15.4' y='8.4' width='1.3' height='3' rx='.6' fill='%23cfd8dc'/%3E%3Ccircle cx='7.8' cy='9.4' r='1.3' fill='%2300bcd4'/%3E%3Ccircle cx='12.2' cy='9.4' r='1.3' fill='%2300bcd4'/%3E%3Crect x='7.4' y='11.9' width='5.2' height='1' rx='.5' fill='%2337474f'/%3E%3C/svg%3E") center/100% no-repeat;pointer-events:none} /* CPU はロボットの印（本人の決め。common.css の .hub-nt と同じ絵・同じ位置＝顔の左下） */
+#mul li.hd{color:#6a3d12;opacity:.75} /* 見出しの1行（花札の月） */
+.gs-note{position:absolute;z-index:15;left:calc(var(--L)*.5);top:calc(var(--H)*.125);transform:translateX(-50%);width:max-content;max-width:calc(var(--L) - 16px);box-sizing:border-box;padding:6px 14px;border-radius:16px;background:#141e2de6;color:#fff;font-size:max(13px,calc(var(--H)*.032));font-weight:700;text-align:center;pointer-events:none}.gs-note[hidden]{display:none}
+#gs.gs-v .gs-note{left:50%;top:calc(var(--fy) + 4px);max-width:calc(var(--W) - 16px)}
+#gs:not(.gs-v) #opnt{margin-right:52px;padding-right:6px} /* 横：右上の ≡（44×44）を名札の外に（名札の中に空けると箱に ≡ が乗って見えた） */
+#gs:not(.gs-v) #opnt .gs-bar{max-width:100%}#gs:not(.gs-v) #opnt .gs-bar i{flex:0 1 auto;min-width:3px} /* 狭くなった名札でも残り札の棒が切れない */
+#gs.gs-v .gs-bd .two button{font-size:22px} /* 縦：高さの比（.05H＝33〜42px）だと「1回続行」「こいこい」が幅 146〜152px で2行になり下が切れた */
+#gs.gs-v #gsq{padding-bottom:60px} /* 縦：右下の「場を見る」（下から8〜52px）の上にボタンを置く */
+#gs.gs-v .gs-dk .cd{left:45%;top:-8%} /* 縦：めくって待つ札を山の右半分に重ねる（右の枠の束と重ならない） */
