@@ -255,3 +255,5 @@ body.land #fcs>.oh{position:fixed;display:flex;flex-direction:column;gap:1px;tra
 body.land #h2{top:calc(var(--t)*-7.6);left:calc(50% + var(--t)*1.1)}body.land #h2 .tl{--w:calc(var(--t)*.9)} /* 対面の裏の手牌 40-66/0-6（雀魂） */
 body.land.nch #f3{margin-top:4vh}body.land.nch #fcs>#h1{left:calc(var(--sl) + var(--sw)*.755)} /* 切り欠きの時は卓が縮むので、上家の顔は左上の箱の下へ、下家の列は顔から離す */
 body.land #bs{max-width:52vw} /* チーが3通り出てもボタンが自分の顔（26-31%）まで伸びないよう、超えたら上の段へ */
+body.land #fcs>.oh{transform-origin:0 0}body.land #fcs>#h3{left:calc(var(--sl) + var(--sw)*.225);width:calc(var(--sw)*.03);transform:skewX(-8deg)}body.land #fcs>#h1,body.land.nch #fcs>#h1{left:calc(var(--sl) + var(--sw)*.77);width:calc(var(--sw)*.035);transform:skewX(12deg)}body.land #fcs>.oh .tl{border-bottom-width:3px;border-radius:3px} /* 横の裏の手牌は卓の傾きに沿った斜めの列（雀魂）：上家は下ほど左、下家は下ほど右。両端を雀魂の箱へ */
+.ent-why{top:47%!important}@media (orientation:portrait){.ent-why{top:47%!important}} /* 縦も47%：ヒント・自分のアイコン・鳴きのボタン（67%〜）より上 */
