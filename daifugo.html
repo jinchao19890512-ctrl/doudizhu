@@ -576,7 +576,7 @@ function render(){
  if(xc){$('#xb').innerHTML=`<p>${turnTxt}${S.turn==me?` <b class="n">${S.sel.length}/${nBack(S,me)}</b>`:''}</p>`;turnTxt=''} // 手本どおり1行の帯（見出し・説明3行はやめた。指示役の決め A） // 交換の知らせは帯に出し、下の文と二重にしない
  if(S.turn!=me||S.phase!='play')tip='';
  // 最初の3ゲームだけ、今出ているボタンの意味を小さな1行で（闘地主 7791d5d と同じ形。本人の要望⑭・決まり B8）
- const bt=S.turn==me&&S.phase!='over'&&(+localStorage.getItem('dfg-games')||0)<3?S.phase=='xchg'?'札を押して選ぶ／交換＝選んだ札を相手に渡す':S.sel.length?'出す＝選んだ札を場に出す／キャンセル＝選んだ札を外す':'パス＝この場では出さずに次の人へ／💡＝出せる札を選ぶ':'';
+ const bt=S.turn==me&&S.phase!='over'&&(+localStorage.getItem('dfg-games')||0)<3?S.phase=='xchg'?'札を押して選ぶ／交換＝選んだ札を相手に渡す':S.sel.length?'出す＝選んだ札を場に出す／キャンセル＝選んだ札を外す':'札を押して「出す」／パス＝出さずに次の人へ／💡＝出せる札を選ぶ':'';
  $('#ms').innerHTML=`<p>${S.phase=='play'&&S.turn==me&&!S.fin.includes(me)?tip||turnTxt:msg||turnTxt}${bt?`<small class="tip">${bt}</small>`:''}</p>`; // 見直し役 A2：真ん中の文は1行（交換でもらった札は交換の帯、ボタンの意味はヒントで出す）
  drawAct();drawHand();drawRes();
 }
@@ -586,7 +586,7 @@ function drawField(){
  const F=S.fld,el=$('#fz'),key=F?F.cs.join()+(F.dead?'d':''):'';
  el.classList.toggle('dead',!!(F&&F.dead));
  $('#fl').innerHTML=F&&!F.dead?nm(F.p)+'の札':''; // 空の場は何も出さない（hub-ui 案 C）
- $('#lk').textContent=S.last&&S.last.k.b?S.last.k.b.split(',').map(i=>SU[i]).join('')+'縛り':'';$('#rvk').textContent=S.rev&&S.phase!='over'?'◆ 革命 ◆':''; // 手本：縛りは場の右、革命は場の真下の中央 // 手本：縛りの間は場の右下に小さく残す
+ $('#lk').textContent=S.last&&S.last.k.b?S.last.k.b.split(',').map(i=>SU[i]).join('')+'しばり':'';$('#rvk').textContent=S.rev&&S.phase!='over'?'◆ 革命 ◆':''; // 手本：縛りは場の右、革命は場の真下の中央 // 手本：縛りの間は場の右下に小さく残す
  if(fkey===key)return;fkey=key;
  const fc=$('#fc'),nw=key!==fseen;fseen=key;
  if(F&&F.dead){fpv=null;fc.classList.remove('nw');if(!nw)return fc.innerHTML='';const a=fc.animate([{transform:'none',opacity:1},{transform:'translateX(-20%)',opacity:0}],{duration:380,easing:'ease-in',fill:'forwards'});a.onfinish=()=>{if(fkey===key){fc.innerHTML='';a.cancel()}};return} // 手本：流れたら札が横へ滑って消え、空の場を見せる
@@ -669,7 +669,7 @@ function playStep(p,cs,auto){
   S.shown=S.shown.map((z,q)=>q!=p&&z&&z.txt=='パス'?z:null); // 手本は出した札を場にだけ見せ、席の吹き出しは出さない（パスは流れるまで残す）
   if(E.rev)t.push(E.rev==1?'革命！ 強さが逆になります':'革命返し！ 強さが元に戻ります');
   if(E.lock)t.push(`${E.lock.split(',').map(x=>SU[x]).join('')}しばり！ 場が流れるまで同じマークだけ`);
-  if(E.cut)t.push(E.cut=='8'?'8切り！ 8を出すと場が流れます':E.cut=='s3'?'スペ3返し！ ジョーカー1枚には♠3で勝ち、場が流れます':'返せる札が無いので場が流れます'); // 初めての人にも意味が分かるように、名前に短い説明を添える
+  if(E.cut)t.push(E.cut=='8'?'8切り！ 場が流れ、8を出した人から出します':E.cut=='s3'?'スペ3返し！ ジョーカー1枚には♠3で勝ち、場が流れます':'返せる札が無いので場が流れます'); // 初めての人にも意味が分かるように、名前に短い説明を添える
   if(E.fin)t.push(`${nm(p)}が上がり！`);
   if(E.foul)t.push(`${nm(p)}は反則上がり（最後に 2・ジョーカー・8切り・♠3 を出した）`);
   if(E.ochi!=null)t.push(`${nm(E.ochi)}は都落ち…（前の大富豪が1番に上がれず、大貧民に）`);
