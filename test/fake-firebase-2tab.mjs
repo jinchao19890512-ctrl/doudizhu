@@ -10,7 +10,7 @@ await A.ev(`localStorage.removeItem('FAKEFB');localStorage.removeItem('FAKEFB-od
 await A.call('Page.navigate', { url: U }); await sl(3000);
 const B = await mk(); await B.call('Page.navigate', { url: U }); await sl(3000);
 const out = {};
-// 1) A 待つ → CPU を入れて始める
+// 1) A 待つ → 今すぐ CPU と始める
 await A.ev(`document.querySelector('#nmi').value='試しA';document.querySelector('#tbs [data-t="1"]').click();1`); await sl(1500);
 out.A1 = await st(A);
 await A.ev(`document.querySelector('.ent-wb .go').click();1`); await sl(3000);

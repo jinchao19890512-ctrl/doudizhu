@@ -29,7 +29,7 @@
 .sl b{display:grid;place-items:center;width:calc(var(--t)*.85);height:calc(var(--t)*.85);border-radius:4px;background:#fff2;color:#fff}
 .sl.oy b{background:#d9661f}
 .sl .pl{font-style:normal;font-weight:900;color:#fff;background:#2554b8;border-radius:6px;padding:0 .4em;font-size:calc(var(--t)*.6)}.sl .pl.p1{background:linear-gradient(#ffd34d,#f5a400);color:#5a3500}.sl.fin b{display:none} /* 雀魂の終局：各席に順位・名前・持ち点（実況 3:13:00） */
-.sl span{color:#ffe27a}
+.sl span,.sl em{display:none} /* 名前と点は四隅の名札（.cor .hd）へ移した。真ん中の板は風・リーチ棒・順位・点の増減だけ */
 .sl em{font-style:normal;font-size:calc(var(--t)*.45);font-weight:700;color:#fff;max-width:calc(var(--t)*2.2);overflow:hidden;text-overflow:ellipsis}
 .sl i.st{display:block;width:calc(var(--t)*1.1);height:calc(var(--t)*.22);background:radial-gradient(circle,#c8321a 0 30%,#fff 34%);border-radius:3px;padding:0} /* リーチ棒 */
 /* 宣言（ロン・ポン…）は、その人の辺の真ん中（板の上）に出す */
@@ -44,7 +44,7 @@ body.land #b0{top:calc(var(--t)*7.9)}body.land #b2{top:calc(var(--t)*4.9)}body.l
 .sl i{font-style:normal;font-size:calc(var(--t)*.42);background:#fff;color:#c8321a;border-radius:6px;padding:0 4px}
 #mid{position:absolute;left:calc(var(--t)*1.1);top:calc(var(--t)*1.1);width:calc(var(--t)*4.2);height:calc(var(--t)*4.2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--t)*.12);text-align:center;line-height:1.1}
 #mid .rd{font-size:calc(var(--t)*.8);font-weight:900;letter-spacing:.04em}
-#mid small{font-size:calc(var(--t)*.45);color:var(--mut)}
+#mid small{font-size:max(12px,calc(var(--t)*.45));color:var(--mut)}
 #mid .dr{display:flex;gap:1px}
 #mid .dr .tl{--w:calc(var(--t)*.68)}
 /* 四隅：相手（と自分）の名前・鳴き */
@@ -52,13 +52,11 @@ body.land #b0{top:calc(var(--t)*7.9)}body.land #b2{top:calc(var(--t)*4.9)}body.l
 #c3{left:0;top:0}#c2{right:0;top:0;align-items:flex-end}#c1{right:0;bottom:0;align-items:flex-end;justify-content:flex-end}#c0{left:0;bottom:0;justify-content:flex-end}
 .cor .hd{display:flex;align-items:center;gap:5px}
 #c2 .hd,#c1 .hd{flex-direction:row-reverse;text-align:right}
-.cor .av{width:calc(var(--t)*1.5);height:calc(var(--t)*1.5);font-size:calc(var(--t)*.7);box-shadow:0 0 0 2px #ffffffcc,0 2px 4px #0006}
-.cor .nm{font-size:13px}
 .cor .ml{display:flex;flex-wrap:wrap;gap:3px;--w:calc(var(--t)*.62)}
 #c2 .ml,#c1 .ml{justify-content:flex-end}
 .mld{display:flex;align-items:flex-end}
 .cor .bub{font-size:15px;padding:3px 12px;position:absolute;z-index:3}
-#c0 .wt{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:11px;line-height:1.15;background:#fff8e6;color:#5a3a10;border-radius:10px;padding:3px 8px;--w:calc(var(--t)*.6);width:max-content;max-width:100%}.wt>b{font-size:14px;color:#c33}.wt>span{display:flex;gap:3px;align-items:center}.wt small{font-size:10px} /* 四川の #ting と同じ形 */
+#c0 .wt{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px;line-height:1.15;background:#fff8e6;color:#5a3a10;border-radius:10px;padding:3px 8px;--w:calc(var(--t)*.6);width:max-content;max-width:100%}.wt>b{font-size:14px;color:#c33}.wt>span{display:flex;gap:3px;align-items:center}.wt small{font-size:12px} /* 四川の #ting と同じ形 */
 #c0 .wt b{margin-right:3px}
 #c0 .wt .fr{color:#c33;font-weight:700}
 /* 案内とボタン */
@@ -80,6 +78,8 @@ body.land #b0{top:calc(var(--t)*7.9)}body.land #b2{top:calc(var(--t)*4.9)}body.l
 #hand .myml{display:flex;gap:4px;margin-left:calc(var(--ht)*.35);--w:calc(var(--ht)*.72)}
 /* 結果の板 */
 #res{width:min(380px,94%)}
+/* 横の結果の板を1画面に（四川・日本麻雀の共通）：幅は ‹ ≡ に掛からない 100vw−124px、明細の tbody を2列（ぶち抜きは tr.hh 手牌・tr.tot 合計）、4人の増減の表 .tot4 は4列、.why と .myd は横に並べる。ボタンの並びは lobby.js の共通の型のまま（ui-check が見る） */
+body.land #res{width:min(calc(100vw - 124px),740px)}body.land #res tbody{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}body.land #res tr{display:flex;justify-content:space-between;gap:6px}body.land #res tr.hh,body.land #res tr.tot{grid-column:1/-1}body.land #res tr.hh td{width:100%} /* 横：明細を2列にして1画面に収める */body.land #res table.tot4 tbody{grid-template-columns:repeat(4,1fr)}body.land #res .sub{margin:2px 0} /* 横：4人の増減は1行に */body.land #res h2{margin:0;line-height:1.1;font-size:22px}body.land #res .sub{margin:0;line-height:1.3}body.land #res td{padding-top:1px;padding-bottom:1px}body.land #res .why,body.land #res .myd{margin:0 12px 2px 0;display:inline-block} /* 横：見出しと行の余白を詰める（ボタンの並びは共通の型のまま） */
 #res .rh{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:0;margin:4px 0;--w:22px}
 #res .rh .gap{width:6px}
 #res .rdr{display:flex;justify-content:center;align-items:center;gap:2px;font-size:12px;margin-bottom:4px;--w:18px}
@@ -106,13 +106,13 @@ body.land #mid{width:calc(var(--t)*6.4);height:calc(var(--t)*2.4);display:grid;g
 body.land #mid>.rd,body.land #mid>small:nth-of-type(1),body.land #mid>small:nth-of-type(2){grid-column:1}
 body.land #mid>.dr{grid-column:2;grid-row:1/3}body.land #mid>small:nth-of-type(3){grid-column:2;grid-row:3}
 body.land .cor{width:calc(var(--t)*5.3);height:calc(var(--t)*3.3)}
-body.land #side{position:absolute;right:0;bottom:2px;width:var(--sw);z-index:2;box-sizing:border-box;padding-left:8px} /* 左端が下家の裏の手牌（#h1）に6px重なり、案内の字がかかっていた */
+body.land #side{position:absolute;right:0;bottom:2px;width:var(--sw);z-index:2;box-sizing:border-box;padding-left:18px} /* 左端が下家の裏の手牌（#h1）に6px重なり、案内の字がかかっていた */
 body.land #ms{font-size:14px}
 /* 補助の切り替え（雀魂の画面の端の小さな切り替えに当たる）。縦は案内の下、横は左の列の下 */
 #side{position:relative}
 /* 縦：「補助」を押すと3つの切り替えが上に開く（高さを取らない）。横：左の列の下に3つを縦に並べる */
-#auxb{position:absolute;left:4px;top:0;min-width:44px;min-height:44px;padding:0 8px;font-size:12px;background:#0006;box-shadow:inset 0 0 0 1px #fff5;color:#fffc}
-#auxb.on{box-shadow:inset 0 0 0 2px #ffd34d;color:#ffd34d}
+#auxb{position:absolute;left:4px;top:0} /* 補助＝💡 の白い丸（lobby.js の button.ent-hint）。ほかのゲームのヒントと同じ部品 */
+#auxb.on{box-shadow:0 0 0 3px #ffd34d,0 2px 6px #0005}
 #aux{display:none;gap:4px;flex-direction:column;position:absolute;left:4px;bottom:calc(100% + 4px);z-index:5;background:#000c;border-radius:12px;padding:6px}
 #aux.op{display:flex}
 body.land #auxb{display:none}
@@ -131,15 +131,35 @@ body.land #aux.fold button[data-x]{display:none}
 /* D4（雀魂の写し）：相手の手牌は裏向きで、卓の外側の各辺（上家＝左・対面＝上・下家＝右） */
 .oh{display:none}
 body.land .oh{display:flex;position:absolute;pointer-events:none;gap:1px}
-body.land .oh .tl{--w:calc(var(--t)*.45)}
-body.land #h2{left:50%;top:calc(var(--t)*-.75);transform:translateX(-50%)}
+body.land .oh .tl{--w:calc(var(--t)*.62)}body.land .oh .tl.b{border-bottom:calc(var(--t)*.12) solid #dfe6f0;border-radius:3px} /* 相手の裏の手牌：細い枠に見えたので大きく、牌の厚み（白い底）を付けて立てて見せる（欢乐麻将・雀魂と同じ） */
+body.land #h2{left:50%;top:calc(var(--t)*-1.05);transform:translateX(-50%)}
 body.land #h1,body.land #h3{flex-direction:column;top:50%;transform:translateY(-50%)}
-body.land #h1 .tl,body.land #h3 .tl{width:calc(var(--t)*.6);height:calc(var(--t)*.45)}
-body.land #h3{left:calc(var(--t)*-.75)}body.land #h1{right:calc(var(--t)*-.75)}
+body.land #h1 .tl,body.land #h3 .tl{width:calc(var(--t)*.85);height:calc(var(--t)*.6);border-bottom:0;border-right:calc(var(--t)*.12) solid #dfe6f0}body.land #h1 .tl{border-right:0;border-left:calc(var(--t)*.12) solid #dfe6f0}
+body.land #h3{left:calc(var(--t)*-1.1)}body.land #h1{right:calc(var(--t)*-1.1)}
 body.land .oh.op .tl{--w:calc(var(--t)*.6)}body.land #h2.op{top:calc(var(--t)*-1)}body.land #h1.op .tl,body.land #h3.op .tl{width:calc(var(--t)*.6);height:calc(var(--t)*.8);transform:rotate(90deg);margin:calc(var(--t)*-.1) 0}body.land #h3.op{left:calc(var(--t)*-1)}body.land #h1.op{right:calc(var(--t)*-1)}
 #info{display:none}
 /* 横：左上の「‹」（lobby.js、6〜50px）に局の箱が掛かっていたので、その右へ */
 body.land #info{display:flex;position:absolute;left:calc(env(safe-area-inset-left,0px) + 56px);top:calc(env(safe-area-inset-top,0px) + 4px);z-index:3;flex-direction:column;align-items:flex-start;gap:2px;background:#0009;border-radius:10px;padding:6px 8px;box-shadow:inset 0 0 0 1px #fff3;font-size:12px;line-height:1.2}
-body.land #info .rd{font-size:16px;font-weight:900}body.land #info small{color:var(--mut)}body.land #info .dr{display:flex;gap:1px;--w:22px}
+body.land #info .rd{font-size:16px;font-weight:900}body.land #info small{color:var(--mut);font-size:12px}body.land #info .dr{display:flex;gap:1px;--w:22px}
 body.land #mid>:not(:nth-child(3)){display:none}body.land #mid{font-size:calc(var(--t)*.6)} /* 真ん中は残り枚数だけ */
 body.land #bs{gap:6px}body.land #bs button{min-width:0;padding-left:10px;padding-right:10px}
+/* 横も縦と同じく、補助の切り替え4つは 💡 を押した時だけ開く（左の縁に暗い四角を常に置かない、指示役 12-17） */
+body.land #auxb:not([hidden]){display:grid;place-items:center}body.land #auxb{position:fixed;left:calc(env(safe-area-inset-left,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 116px)} /* 左の縁、局の箱（#info）の下。案内（#side）にかぶらない */
+body.land #aux{display:none;position:fixed;left:calc(env(safe-area-inset-left,0px) + 68px);top:calc(env(safe-area-inset-top,0px) + 116px);bottom:auto;transform:none}
+body.land #aux.op{display:flex}
+body.land #auxc{display:none!important}
+body.land #res .rh,body.land #res .rdr{margin-top:2px;margin-bottom:2px} /* 667×375 のアガリの板が 4px はみ出してスクロールが出ていた */
+/* 名札に風（真ん中の板の東西南北と同じ字。親は橙）。縦は名札を河の外側へ：自分は卓の下（手牌の上の左）、対面は上の真ん中、左右の相手は上の左右の角（指示役 12-17 案B） */
+.cor .wd{display:inline-grid;place-items:center;width:17px;height:17px;margin-right:3px;border-radius:3px;background:#fff3;font-size:12px;vertical-align:1px}.cor .wd.oy{background:#d9661f}
+@media (orientation:portrait){#auxb{left:auto;right:4px}#c2{left:50%;right:auto;transform:translateX(-50%);align-items:center}#c1{top:0;bottom:auto;justify-content:flex-start}#c0{bottom:auto;top:calc(100% + 2px);justify-content:flex-start}}
+/* 相手の手牌の枚数：縦は裏の手牌（.oh）を出さないので、名札の丸に枚数を出す。横は裏の手牌があるので出さない */
+body.land .cor .av .cnt{display:none}
+body.land #res table:not(.tot4) tbody{grid-template-columns:repeat(3,1fr)} /* 横：役が多い（跳満など）と 667×375 で 44px はみ出していた。役の表は3列 */
+body.land #res .rh,body.land #res .rdr{display:inline-flex;vertical-align:middle;margin-left:4px;margin-right:4px} /* 横：ドラ表示を手牌の右に並べて1行詰める */
+/* 名札は共通の .hub-nt（common.css、hub-ui b0cd59e）。丸・名前・点・手番の金の輪・親（左上）・CPU（右上）は共通の決めに任せ、ここは置き場と風の札だけ（43回目、指示役） */
+.cor .hub-nt{max-width:none;flex-shrink:0}#c1{align-items:flex-end} /* 名札は .cor の幅で縮めない（名前が「…」に切れた）。右の相手は左へ伸ばす */
+body.land #res.hub-bd:not([hidden]){display:block} /* 共通の板は縦一列（flex column）だが、横は手牌とドラ表示・理由と点を横に並べて1画面に収めるので block のまま */
+body.land #res.hub-bd{padding-top:6px;padding-bottom:6px}
+#res.hub-bd{gap:0;padding:10px 14px} /* 共通の板の子の間 6px と余白で、縦 375 の役が多い板が 607→663 に伸び最後の点が隠れた。間は各行の margin に任せる */
+@media (orientation:portrait){#res table tbody{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}#res tr{display:flex;justify-content:space-between;gap:6px}#res td{padding-top:2px;padding-bottom:2px}#res tr.tot{grid-column:1/-1}} /* 縦も役と点の表を2列に（合計の行は横いっぱい）（共通の板で縦375の跳満が643に収まらず、点の最後の行が隠れた） */
+.cor .hub-nt.thru{opacity:.45;pointer-events:none} /* 川の3段目にかかる名札は薄く（riichi.html の render が .thru を付ける） */

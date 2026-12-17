@@ -94,12 +94,12 @@ function resLine(k){
  // 結果の板が出ていればそこ、出ていなければ案内 #ms（BJ・見せ合わずに終わったポーカーのハンド）
  last={g,m,h:''};const me=last,lab=m=='o'?'オンライン':LVS[m[1]-1];
  const put=()=>{const box=R&&!R.hidden?R:M;if(last!=me||!me.h||!box)return;const ex=document.querySelector('.rkr');if(ex){if(box.contains(ex))return;ex.remove()} /* 置き場が変わったら移す */const d=document.createElement('div');d.className='rkr';
-  d.style.cssText='display:flex;flex-basis:100%;width:100%;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;font-size:14px;font-weight:700';
+  d.style.cssText='display:flex;flex:none;width:100%;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;font-size:14px;font-weight:700';
   d.innerHTML=me.h+'<button type="button" style="border:1px solid currentColor;background:transparent;color:inherit;border-radius:999px;padding:4px 14px;font-size:13px;font-weight:700;min-height:44px;width:auto;margin:0;box-shadow:none">ランキングを見る</button>';
   d.querySelector('button').onclick=e=>{e.stopPropagation();show(g,m=='o'?'o':'s',m=='o'?0:+m[1])};
   const b=box.querySelector('.btns');b?box.insertBefore(d,b):(box.id=='ms'&&box.querySelector('p')||box).appendChild(d)}; // #ms は横並びなので文の段落の中へ
- const fill=c=>{const q=ld(Q,{})[k]||{n:0,w:0},n=(c.n||0)+q.n,w=(c.w||0)+q.w,sm=(c.s||0)+(q.s||0);if(lastP(k)){me.h=`<span>${lab}：${n.toLocaleString()}戦 平均${n?(sm/n).toFixed(2):'-'}位・トップ ${n?Math.round(100*w/n):0}%</span>`;put();return} // 送る前の分も足す
-  const pp=(c.p||0)+(q.p||0);me.h=MON[g]?`<span>${lab}：${n.toLocaleString()}${g=='poker'?'ハンド':'局'} 1${g=='poker'?'ハンド':'局'}あたり ${n?sg1(pp/n):'-'}・勝率 ${n?Math.round(100*w/n):0}%</span>`:`<span>${lab}：${n.toLocaleString()}戦 ${w.toLocaleString()}勝（${n?Math.round(100*w/n):0}%）</span>`;put()};
+ const fill=c=>{const q=ld(Q,{})[k]||{n:0,w:0},n=(c.n||0)+q.n,w=(c.w||0)+q.w,sm=(c.s||0)+(q.s||0);if(lastP(k)){me.h=`<span>${lab}：${n.toLocaleString()}戦 平均${n?(sm/n).toFixed(2):'-'}位・1位 ${n?Math.round(100*w/n):0}%</span>`;put();return} // 送る前の分も足す
+  const pp=(c.p||0)+(q.p||0);me.h=MON[g]?`<span>${lab}：${n.toLocaleString()}${/^(poker|blackjack)$/.test(g)?'ハンド':'局'} 1${/^(poker|blackjack)$/.test(g)?'ハンド':'局'}あたり ${n?sg1(pp/n):'-'}・勝率 ${n?Math.round(100*w/n):0}%</span>`:`<span>${lab}：${n.toLocaleString()}戦 ${w.toLocaleString()}勝（${n?Math.round(100*w/n):0}%）</span>`;put()};
  let f1=0;const f=c=>{if(!f1){f1=1;fill(c)}};setTimeout(()=>f({}),1500); // 電波が無いと読み込みが返らないので、1.5秒で手元の分だけ出す（後から届けば出し直さない）
  db().then(({D})=>D.ref(base(k)).once('value')).then(s=>f(s.val()||{}),()=>f({}));
  if(!obs){obs=new MutationObserver(()=>last&&last.put&&last.put());for(const b of [R,M])if(b)obs.observe(b,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})}
@@ -154,14 +154,14 @@ function list(game,m,cb){
 }
 // 直近の勝ち負けを丸で（定番アプリの「最近の対戦」）。サーバーには1局ごとの記録が無いので、この端末で遊んだ分だけ
 const recent=k=>{const h=ld(HS,{})[k]||'';if(!h)return'';if(lastP(k)){const d=[...h].filter(c=>c>='1'&&c<='9').map(Number);if(!d.length)return'';const P=lastP(k),W=Math.max(d.length-1,1)*12,y=v=>(v-1)*12+6,x=i=>d.length>1?i*12:W/2; // 雀魂の「対戦記録」：1位〜ラスの段に点を打った折れ線（左が古い）
- return`<div class="rec"><span>対戦記録（直近${d.length}戦の順位。左が古い）</span><div class="rg"><span>${Array.from({length:P},(_,i)=>`<i>${i+1}位</i>`).join('')}</span><svg viewBox="-6 0 ${W+12} ${P*12}" preserveAspectRatio="none" aria-hidden="true">${Array.from({length:P},(_,i)=>`<line x1="-6" x2="${W+6}" y1="${y(i+1)}" y2="${y(i+1)}" stroke="#d3dde6" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}<polyline points="${d.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="#d9822b" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div></div>`}const w=[...h].filter(c=>c=='W').length;return`<div class="rec"><span>直近${h.length}局 ${w}勝（${Math.round(100*w/h.length)}%）</span><span>${[...h].map(c=>`<i class="${c=='W'?'w':''}"></i>`).join('')}</span></div>`};
+ return`<div class="rec"><span>対戦記録（直近${d.length}戦の順位。左が古い）</span><div class="rg"><span>${Array.from({length:P},(_,i)=>`<i>${i+1}位</i>`).join('')}</span><svg viewBox="-6 0 ${W+12} ${P*12}" preserveAspectRatio="none" aria-hidden="true">${Array.from({length:P},(_,i)=>`<line x1="-6" x2="${W+6}" y1="${y(i+1)}" y2="${y(i+1)}" stroke="#d3dde6" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}<polyline points="${d.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="#d9822b" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div></div>`}const w=[...h].filter(c=>c=='W').length;return`<div class="rec"><span>直近${h.length}${/^(poker|blackjack)$/.test(cur.g)?'ハンド':'局'} ${w}勝（${Math.round(100*w/h.length)}%）</span><span>${[...h].map(c=>`<i class="${c=='W'?'w':''}"></i>`).join('')}</span></div>`};
 const taken=nm=>ld(TK,[]).includes((nm||'').trim());
 // ランキングの画面。勝率の順位は MIN 戦以上の人だけ（少ない戦数の勝率は当てにならないため）。名前は人が入れたものなのでエスケープする
 const MINg=g=>g=='poker'?100:30,GN={ddz:'闘地主',daifugo:'大富豪',poker:'ポーカー',blackjack:'ブラックジャック',hanafuda:'花札',matgo:'マッコ',riichi:'日本麻雀',riichi3:'三麻',sichuan:'四川麻雀'};
 const WIN={ddz:'自分の側が勝った局',poker:'チップが増えたハンド',blackjack:'チップが増えたハンド',daifugo:'1位（大富豪）で上がった回。毎局の上がり順で数える（平均順位の小さい順）',hanafuda:'決めた月数（12か月など）を終えて点が上（平均順位の小さい順）',matgo:'上がった局（流れた局は数えない）',riichi:'1位（半荘・東風戦の終わりの順位で数える。平均順位の小さい順）',riichi3:'1位（半荘・東風戦の終わりの順位、3人。平均順位の小さい順）',sichuan:'1回の対局の終わりで1位（平均順位の小さい順）'};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pct=x=>x.n?(100*x.w/x.n).toFixed(1)+'%':'-';
-const prc=x=>{const P=PL[cur.g];if(P>2&&!x.c2&&!x.c3)return`トップ ${pct(x)}`;const l=x.n-x.w-(P>2?x.c2||0:0)-(P>3?x.c3||0:0);return`1位 ${pct(x)}・ラス ${x.n?(100*l/x.n).toFixed(1)+'%':'-'}`},sg1=v=>(v>0?'+':'')+(Math.round(v*10)/10).toLocaleString(),sg=v=>(v>0?'+':'')+Math.round(v).toLocaleString(),sgc=v=>`<span class="${v>0?'pos':v<0?'neg':''}">${sg(v)}</span>`;
+const prc=x=>{const P=PL[cur.g];if(P>2&&!x.c2&&!x.c3)return`1位 ${pct(x)}`;const l=x.n-x.w-(P>2?x.c2||0:0)-(P>3?x.c3||0:0);return`1位 ${pct(x)}・ラス ${x.n?(100*l/x.n).toFixed(1)+'%':'-'}`},sg1=v=>(v>0?'+':'')+(Math.round(v*10)/10).toLocaleString(),sg=v=>(v>0?'+':'')+Math.round(v).toLocaleString(),sgc=v=>`<span class="${v>0?'pos':v<0?'neg':''}">${sg(v)}</span>`;
 let dlg=null,cur={g:'ddz',m:'s',lv:4},stopL=()=>{},fold=0; // fold：ゲームの中から開いた＝そのゲームに絞り、ゲームの切り替えを畳む
 // 並びは定番のランキング画面に合わせる：上に対象の切り替え（ゲームは横に流す1列、一人／オンラインは2択）、自分の順位のカード、
 // 1行＝順位・名前（下に戦数と点）・勝率（大きく）。1〜3位は色の丸。長い名前は「…」で切る
@@ -173,19 +173,19 @@ const CSS=`#rkd{padding:0;overflow-x:hidden;width:min(440px,calc(100vw - 20px));
 #rkd .btns{display:flex;margin-top:14px}#rkd #rkx{flex:1;background:#1f5f9a;color:#fff;box-shadow:none;border:0;border-radius:14px;min-height:44px;font-weight:800}
 #rkd .rkg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:2px 0 6px;margin:0}#rkd .rkg button{width:100%!important;padding:6px 4px!important}
 #rkd .rkg::-webkit-scrollbar{display:none}
-#rkd .rec{margin-top:6px;font-size:12px;color:#5a6a78}#rkd .rec span{display:flex;gap:2px;margin-top:2px}#rkd .rec i{flex:0 1 8px;min-width:3px;height:8px;border-radius:2px;background:#c9d4de}#rkd .rec i.w{background:#1f5f9a}#rkd .rec .rg{display:flex;gap:6px;margin-top:4px;position:relative}#rkd .rec .rg>span:first-child{display:flex;flex-direction:column;justify-content:space-between;gap:0;margin:0;font-size:11px;line-height:12px}#rkd .rec .rg>span i{font-style:normal;background:none;height:auto;min-width:0;flex:none;border-radius:0}#rkd .rec .rg svg{flex:1;height:auto;min-height:36px;display:block}
+#rkd .rec{margin-top:6px;font-size:12px;color:#5a6a78}#rkd .rec span{display:flex;gap:2px;margin-top:2px}#rkd .rec i{flex:0 1 8px;min-width:3px;height:8px;border-radius:2px;background:#c9d4de}#rkd .rec i.w{background:#1f5f9a}#rkd .rec .rg{display:flex;gap:6px;margin-top:4px;position:relative}#rkd .rec .rg>span:first-child{display:flex;flex-direction:column;justify-content:space-between;gap:0;margin:0;font-size:12px;line-height:14px}#rkd .rec .rg>span i{font-style:normal;background:none;height:auto;min-width:0;flex:none;border-radius:0}#rkd .rec .rg svg{flex:1;height:auto;min-height:36px;display:block}
 #rkd .few{margin-top:6px;font-size:13px;font-weight:700;color:#8a5a00}#rkd .few b{display:block;height:6px;margin-top:4px;border-radius:3px;background:#d3dde6;overflow:hidden}#rkd .few i{display:block;height:100%;background:#f0b429}
 #rkd .rkg button,#rkd .rkm button,#rkd .rka{flex:none;border:1px solid #c9d4de;background:#fff;color:#16222c;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;min-height:44px;box-shadow:none;width:auto;margin:0}
 #rkd .rkg button.sel,#rkd .rkm button.sel{background:#1f5f9a;border-color:#1f5f9a;color:#fff}
 #rkd .rkm{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #c9d4de;border-radius:999px;overflow:hidden}
 #rkd .rkm button{border:0;border-radius:0}
-#rkd .rkv{grid-template-columns:repeat(4,1fr) 1.4fr}#rkd .rka{font-size:13px;padding:6px 12px}#rkd .rkt h2{min-width:0;word-break:keep-all;overflow-wrap:anywhere}#rkd #rkme:empty{display:none}#rkd #rkme{margin-top:10px}#rkd .pos{color:#1a7f37}#rkd .neg{color:#c0392b}#rkd li.fw{opacity:.62}#rkd li.fw.me{opacity:1}#rkd .rkc{font-size:11px;color:#5a6a78;margin:6px 0 2px 4px}
+#rkd .rkv{grid-template-columns:repeat(4,1fr) 1.4fr}#rkd .rka{font-size:13px;padding:6px 12px}#rkd .rkt h2{min-width:0;word-break:keep-all;overflow-wrap:anywhere}#rkd #rkme:empty{display:none}#rkd #rkme{margin-top:10px}#rkd .pos{color:#1a7f37}#rkd .neg{color:#c0392b}#rkd li.fw{opacity:.62}#rkd li.fw.me{opacity:1}#rkd .rkc{font-size:12px;color:#5a6a78;margin:6px 0 2px 4px}
 #rkd .mine{flex-wrap:wrap}#rkd .rkn{display:flex;gap:6px;flex:1 0 100%;max-width:100%;box-sizing:border-box}#rkd .rkn input{flex:1;min-width:0;min-height:44px;box-sizing:border-box;font-size:16px;padding:6px 8px;border:1px solid #c9d4de;border-radius:8px}#rkd .rkn button{flex:none;width:auto;min-height:44px;margin:0;padding:6px 14px;border:0;border-radius:8px;background:#1f5f9a;color:#fff;font-weight:700;box-shadow:none}
 #rkd .rkv button{padding:5px 0;font-size:13px;min-width:0}
 #rkd .rkb{padding:8px 12px 12px}#rkd .rkw{margin:2px 4px 8px;font-size:16px;font-weight:800;color:#1f5f9a}#rkd .rkn input{background:#fff;color:#16222c}
 #rkd .mine{display:flex;align-items:center;gap:12px;background:#eef3f8;border-radius:12px;padding:10px 12px;margin:0 0 8px}
 #rkd .mine .rk{font-size:26px;font-weight:800;min-width:3.2em;text-align:center;line-height:1.1}
-#rkd .mine .rk small{display:block;font-size:11px;font-weight:600;color:#5a6a78}
+#rkd .mine .rk small{display:block;font-size:12px;font-weight:600;color:#5a6a78}
 #rkd .mine .st{flex:1;font-size:14px;line-height:1.5;min-width:0;position:static;transform:none;display:block;width:auto;z-index:auto;text-align:left;align-items:initial;gap:0}
 #rkd .mine .st b{font-size:15px}
 #rkd .cap{display:flex;justify-content:space-between;font-size:12px;color:#5a6a78;padding:4px 4px 2px;border-bottom:1px solid #e3e9ef}
@@ -214,7 +214,7 @@ function show(game,m,lv){
   dlg.addEventListener('close',()=>{stopL();stopL=()=>{}});
   try{matchMedia('(max-height:500px)').addEventListener('change',()=>{if(dlg.open)show()})}catch(e){} // 縦横を変えたら自分のカードの置き場を変える
  }
- const MIN=MINg(cur.g),MO=!!MON[cur.g],U=cur.g=='poker'?'ハンド':'局';
+ const MIN=MINg(cur.g),MO=!!MON[cur.g],U=/^(poker|blackjack)$/.test(cur.g)?'ハンド':'局';
  const tab=(k,v,lab)=>`<button type="button" class="${cur[k]==v?'sel':''}" data-${k}="${v}">${lab}</button>`;
  const tm=(m,lv,lab)=>`<button type="button" class="${cur.m==m&&(m=='o'||cur.lv==lv)?'sel':''}" data-m="${m}" data-lv="${lv}">${lab}</button>`;
  dlg.innerHTML=`<div class="rkh"><div class="rkt"><h2>${fold?GN[cur.g]+'の<wbr>':''}ランキング</h2>${fold?'<button type="button" class="rka" data-all="1">ほかのゲーム</button>':''}</div>
@@ -229,7 +229,7 @@ function show(game,m,lv){
   if(!a){el.innerHTML='<p class="empty">接続できませんでした。電波のあるところで開き直してください</p>';return}
   const mine=a.find(x=>x.nm==me);
   const R2=!!PL[g],av=x=>(x.s||PL[g]*x.n)/x.n,pn=x=>(x.p||0)/x.n,top=a.filter(x=>x.n>=MIN).sort(R2?(x,y)=>av(x)-av(y)||y.n-x.n:MO?(x,y)=>pn(y)-pn(x)||y.n-x.n:(x,y)=>y.w/y.n-x.w/x.n||y.n-x.n),few=a.filter(x=>x.n<MIN).sort((x,y)=>y.n-x.n);
-  const row=(x,r)=>`<li class="${x.nm==me?'me':''}${r?'':' fw'}"><span class="no${r&&r<=3?' m'+r:''}">${r||'-'}</span><span class="nm"><b>${esc(x.nm)}</b><small>${x.n.toLocaleString()}${MO?U:'戦'} ${R2?`トップ ${pct(x)}`:`${MO?`勝率 ${pct(x)}`:`${x.w.toLocaleString()}勝`}・収支 ${sgc(x.p||0)}`}${r?'':`・あと${MIN-x.n}${MO?U:'戦'}`}</small></span><span class="wr">${R2?av(x).toFixed(2)+'位':MO?sg1(pn(x)):pct(x)}</span></li>`;
+  const row=(x,r)=>`<li class="${x.nm==me?'me':''}${r?'':' fw'}"><span class="no${r&&r<=3?' m'+r:''}">${r||'-'}</span><span class="nm"><b>${esc(x.nm)}</b><small>${x.n.toLocaleString()}${MO?U:'戦'} ${R2?`1位 ${pct(x)}`:`${MO?`勝率 ${pct(x)}`:`${x.w.toLocaleString()}勝`}・収支 ${sgc(x.p||0)}`}${r?'':`・あと${MIN-x.n}${MO?U:'戦'}`}</small></span><span class="wr">${R2?av(x).toFixed(2)+'位':MO?sg1(pn(x)):pct(x)}</span></li>`;
   const cap=`<div class="cap"><span>順位・名前（${MIN}${MO?U:'戦'}以上）</span><span>${R2?'平均順位':MO?`1${U}の収支`:'勝率'}</span></div>`;
   const card=(rk,sub,st)=>`<div class="mine">${rk?`<div class="rk">${rk}<small>${sub}</small></div>`:''}<div class="st">${st}</div></div>`;
   const land=matchMedia('(max-height:500px)').matches,me2=dlg.querySelector('#rkme');
