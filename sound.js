@@ -39,9 +39,9 @@ const VOICE={
 Object.assign(VOICE.zh,{sandaiyi:'三带一',sandaiyidui:'三带一对'});
 const vs=l=>SY?SY.getVoices().filter(v=>v.lang.toLowerCase().replace('_','-').startsWith(l)):[];if(SY){SY.getVoices();SY.addEventListener&&SY.addEventListener('voiceschanged',()=>SY.getVoices())}
 // 言語の設定：localStorage 'hub-lang'（既定 ja）。⚙の「言語」は hub-ui と決める。今は ja だけ、zh・ko・en は言語を切り替えたときの辞書
-const LANG=()=>localStorage.getItem('hub-lang')||'ja';
-// 日本語の辞書に8ゲームの名前を全部。読み上げにはかなで渡す（漢字・数字は読み違える。12-17 本人「8切りがはちぎりになってる、やぎりのはず」）
-Object.assign(VOICE.ja,{jiao:'じぬしになる',bujiao:'ならない',qiang:'うばう',buqiang:'うばわない',jiabei:'ばいにする',bujiabei:'ばいにしない',buyao:'パス',zhadan:'ばくだん',wangzha:'ロケット',feiji:'ひこうき',shunzi:'かいだん',liandui:'にまいぐみのかいだん',chuntian:'かんぷう',sandaiyi:'さんまいといちまい',sandaiyidui:'さんまいとにまいぐみ',peng:'ポン',gang:'カン',hu:'ロン',zimo:'ツモ',go1:'ワンゴー',go2:'ツーゴー',go3:'スリーゴー',go:'ゴー',stop:'ストップ',godori:'ゴドリ',hongdan:'ホンダン',cheongdan:'チョンダン',chodan:'チョダン',jjok:'チョク',ppeok:'ポク',ttadak:'タダク',poktan:'ばくだん',heundeulgi:'フンドゥルギ',chongtong:'チョントン',sseul:'スル',ppeokmeokgi:'ぽくとり',jappeok:'じぶんのぽく',bisamgwang:'ビサムグァン',check:'チェック',call:'コール',raise:'レイズ',bet:'ベット',allin:'オールイン',fold:'フォールド',blackjack:'ブラックジャック',bust:'バースト',kakumei:'かくめい',kakumeigaeshi:'かくめいがえし',yagiri:'やぎり',supe3:'すぺさんがえし',miyakoochi:'みやこおち',shoubu:'しょうぶ'});
+const LANG=()=>{try{return localStorage.getItem('hub-lang')||'ja'}catch(e){return 'ja'}};
+// 日本語の辞書に8ゲームの名前を全部。マッコはカタカナの音写でなく意味の日本語（12-17 本人「カタカナだとわからん、言葉作っていい」、表はマッコ担当の matgo-用語-日本語）。読み上げにはかなで渡す（漢字・数字は読み違える。12-17 本人「8切りがはちぎりになってる、やぎりのはず」）
+Object.assign(VOICE.ja,{jiao:'じぬしになる',bujiao:'ならない',qiang:'うばう',buqiang:'うばわない',jiabei:'ばいにする',bujiabei:'ばいにしない',buyao:'パス',zhadan:'ばくだん',wangzha:'ロケット',feiji:'ひこうき',shunzi:'かいだん',liandui:'にまいぐみのかいだん',chuntian:'かんぷう',sandaiyi:'さんまいといちまい',sandaiyidui:'さんまいとにまいぐみ',peng:'ポン',gang:'カン',hu:'ロン',zimo:'ツモ',go1:'いっかいぞっこう',go2:'にかいぞっこう',go3:'さんかいぞっこう',go:'ぞっこう',stop:'あがり',godori:'ごとり',hongdan:'あかたん',cheongdan:'あおたん',chodan:'くさたん',jjok:'おきどり',ppeok:'くっつき',ttadak:'よんまいどり',poktan:'ばくだん',heundeulgi:'さんまいみせ',chongtong:'よんまいそろい',sseul:'ばさらい',ppeokmeokgi:'くっつきどり',jappeok:'じぶんどり',bisamgwang:'あめいりさんこう',check:'チェック',call:'コール',raise:'レイズ',bet:'ベット',allin:'オールイン',fold:'フォールド',blackjack:'ブラックジャック',bust:'バースト',kakumei:'かくめい',kakumeigaeshi:'かくめいがえし',yagiri:'やぎり',supe3:'すぺさんがえし',miyakoochi:'みやこおち',shoubu:'しょうぶ'});
 function say(n,l='ja',seat=0){
  if(!on('se'))return;l=LANG();const t=(VOICE[l]||{})[n]||(l!='ja'&&VOICE.ja[n]),V=vs(VOICE[l]&&VOICE[l][n]?l:'ja'); // 掛け声は設定の言語で言う。ゲームが渡す言語（本場）は使わない（12-17 本人「日本語設定は全部日本語、切り替えたらその言語」）
  if(!t||!V.length)return play('yaku');
@@ -99,7 +99,7 @@ function topCfg(){
 }
 const boot=()=>{menu();topCfg()};
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-window.SND={play,say,menu:ITEMS};
+window.SND={play,say,lang:LANG,menu:ITEMS};
 })();
 // net.js が読めなかった時（電波が弱い・読み込みの失敗）でも、ゲームが NET.lobby などを呼ぶ所で止まらないように、「つながらない」形の NET を置く。
 // net.js は sound.js より先に読まれるので、読めていればこの行は何もしない。どのゲームも sound.js を net.js の後に読む（ポーカー担当：卓が「接続中…」のまま押せなかった）
