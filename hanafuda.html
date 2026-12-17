@@ -738,7 +738,7 @@ document.addEventListener('click',e=>{
  if(b.id=='solo'){(!$('#lbcr').hidden?ask('今の対局をやめて、点数を0に戻して最初から1人で対局しますか？','1人で始める','戻る'):Promise.resolve(true)).then(ok=>{if(!ok)return;saveName();$('#dlb').close();leave();newSeries();go()});return}
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rv'){S.hideRes=1;return render()}
- if(b.id=='rn')return nextMonth();
+ if(b.id=='rn')return S.phase=='over'&&S.res&&S.res.k?nextMonth():0; /* 月が終わった時だけ。オンラインで相手が先に進めた後の古いボタンで、月がもう1つ進んだ */
  if(S.turn!=ME)return;
  if(b.id=='bh'&&S.phase=='play'){hintM=aiMove(S,ME,1);S.sel=-1;render();const t=hintWhy(hintM);window.HUB&&HUB.hint?HUB.hint(t):$('#ms').innerHTML=`<p><small>💡 ${t}</small></p>`;return}
  if((b.id=='ky'||b.id=='kn')&&S.phase=='koi'){S.kmsg=b.id=='ky'?'あなた：こいこい！':'';if(b.id=='ky')banner('こいこい','あなた');mimRec(b.id=='ky');koi(S,ME,b.id=='ky');return go()}
