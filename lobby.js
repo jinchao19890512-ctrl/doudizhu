@@ -1,4 +1,5 @@
 setTimeout(()=>document.body.classList.add('hub-ready')); // 隠していた本体を出す（common.css の body:has(#dlb):not(.hub-ready)）。この下を読み終えた後に走るので板は作り直し済み。途中で例外が出ても必ず出る（点検役）
+window.HUB=Object.assign(window.HUB||{},{hintOn(){try{return localStorage.getItem('hub-hint')!='0'}catch(e){return true}}}); // ヒント（💡）のオン/オフ。ゲームはオフなら手本どおりの形に（≡の「ヒント：オン／オフ」と同じ鍵）
 // 全ゲーム共通の入口の板（案A）。各ゲームの #dlb を同じ並びに組み直すだけで、lobby()・join()・保存のキーはゲームのまま使う
 // 並び：ゲーム名 → 1人で（ゲームの設定・CPU の強さ・主ボタン）→ オンライン（卓）→ 名前・テーマ（たたむ）→ ‹ ほかのゲーム
 // 結果の板には「やめてトップへ」を足す。トップの「最近遊んだ」のため、開いたゲームを hub-last に残す
@@ -31,7 +32,7 @@ if(top){
  // ヒント（💡）のオン/オフ。8ゲーム共通、既定はオン。オフで💡を隠し、手本と同じ画面にする（本人 12-17「設定でオンとオフができるように、オフにすると参考画面と同じはず」）。麻雀の補助の切り替え（#auxb）は手本にある物なので隠さない
  {const K='hub-hint',off=()=>{try{return localStorage.getItem(K)=='0'}catch(e){return false}},ap=()=>document.documentElement.classList.toggle('hub-nohint',off()),lb=()=>'ヒント：'+(off()?'オフ':'オン');
   document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.hub-nohint .ent-hint:not(#auxb){display:none!important}'}));ap();
-  HUB.menu(lb(),()=>{try{localStorage.setItem(K,off()?'1':'0')}catch(e){}ap();return lb()})}
+  const hb=HUB.menu(lb(),()=>{try{localStorage.setItem(K,off()?'1':'0')}catch(e){}ap();return lb()}),upd=()=>hb.hidden=!document.querySelector('.ent-hint:not(#auxb)');upd();hm.addEventListener('click',upd)} // 💡の無いゲーム（マッコなど）では出さない。💡は局の途中で出ることもあるので、≡を開くたびに見る（点検役・指示役）
 }
 try{localStorage.setItem('hub-last',location.pathname.split('/').pop()||'')}catch(e){}
 const q=s=>d.querySelector(s),mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
