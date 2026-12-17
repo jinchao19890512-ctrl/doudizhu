@@ -553,7 +553,7 @@ const $=s=>document.querySelector(s);
 const CPU=['タロウ','ケン','リュウ','ハナ','ミキ','ジョー'];
 // 確かめは hub-ui の HUB.ask、知らせは HUB.why（アプリの中では confirm が出ず自動でキャンセルになるため。lobby.js feed9cd 以降が要る）
 const ask=(t,y,n)=>HUB.ask(t,y,n),note=t=>HUB.why(t);
-let S,timer,ME=0,ON=null,RK='',RZ=0,RO=false,TR=-1,WT='',DH=-1,run=0,stopLob=null,SAY=[]; //SAY：席ごとに出している飾り文字（手が変わった時だけ出し直す）
+let S,timer,ME=0,ON=null,RK='',RZ=0,RO=false,TR=-1,WT='',DL=0,run=0,stopLob=null,SAY=[]; //SAY：席ごとに出している飾り文字（手が変わった時だけ出し直す）
 const fmt=n=>n.toLocaleString('ja-JP');
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
 const human=p=>ON?!!ON.seats[p]:p==0;
@@ -643,7 +643,7 @@ const sm=a=>(a||[]).reduce((x,y)=>x+y,0),o=SK,k=SK={h:S.hand,b:(S.board||[]).len
 let PB=0,PH=-1,WK=null; // 前に描いた場の札の枚数とハンド（通りが変わった時だけ動きをつける）
 function render(){
  if(!S)return;
- sfx();document.body.classList.add('hub-tr');if(DH!==S.hand&&S.phase!='over'&&window.HUB&&HUB.deal){DH=S.hand;requestAnimationFrame(()=>HUB.deal([document.querySelector('#mine'),...document.querySelectorAll('#seats .st .hub-nt')],{n:2,from:document.querySelector('#pot')}))} // 配る所（共通 HUB.deal、2枚ずつ）。shortcut: 札の表示は待たずに飛ばすだけ、待たせる時は go() を deal の後に // トランプの卓の型（common.css、hub-ui 789710c）
+ sfx();document.body.classList.add('hub-tr'); // トランプの卓の型（common.css、hub-ui 789710c）
  {const c=ALL.filter(p=>!human(p)).map(p=>S.lvs[p]);$('#lvb').textContent='CPU：'+(c.every(x=>x===c[0])?lvName(c[0]):'席ごと')}
  $('#top h1').textContent=ON?'卓'+ON.t:'ポーカー';$('#rst').hidden=!!ON;
  const land=innerWidth>innerHeight&&innerHeight<=560,P=POS[land?'l':'p'],over=S.phase=='over',R=S.res;
@@ -720,7 +720,7 @@ function render(){
  $('#mine').innerHTML=`<div class="av c${ME}">${nm1(ME)}</div><div class="who">${ME==S.dealer?'<b class="db">D</b>':''}<span class="nm">${nm(ME)}</span>${(t=>t?`<span class="sc ac">${t}</span>`:`<span class="sc">${fmt(S.chips[ME])}</span>`)(lab(ME))}</div>`;
  if(over)says(true);else requestAnimationFrame(()=>S&&says(S.phase=='over')); /* ハンドの終わりは席の飾り文字をすぐ消す（rAF 待ちの間、結果の±・見出しに重なって見えた：hub-review）*/ // 操作の段まで描いて席の位置が決まってから置く（直後に置くと、後の段で卓の高さが変わり顔にかかった）
  const mine=S.hole[ME],mv=S.board.length?ev(mine.concat(S.board)):null;
- $('#my').innerHTML=mine.map(c=>card(c,S.fold[ME]?'dim':over&&R.sd&&b5&&!b5.includes(c)?'dim':'')).join('')+(mv!=null&&!S.fold[ME]?`<span class="hn">${hname(mv)}</span>`:'');
+ $('#my').innerHTML=DL?'<i class="bk"></i><i class="bk"></i>':mine.map(c=>card(c,S.fold[ME]?'dim':over&&R.sd&&b5&&!b5.includes(c)?'dim':'')).join('')+(mv!=null&&!S.fold[ME]?`<span class="hn">${hname(mv)}</span>`:'');
  drawCtl();drawRes();
 }
 // ヒント（要望）：CPU 用の勝率の計算（相手の札は見ない。相手の打ち方から手の幅を見積もる）で勝率を出し、払う額とポットの割合で勧める
@@ -772,7 +772,7 @@ function sched(){
  if(!human(S.turn)&&drv())timer=setTimeout(cpu,idle?80:900)
 }
 function cpu(){if(!S)return;const p=S.turn;if(p<0||human(p)||S.phase!='bet')return;const v=S.lvs[p],d=typeof v=='string'?mimAct(S,p,v.slice(2)):aiAct(S,p);act(S,p,d.a,d.to);go()}
-function next(){if(!S||S.phase!='over')return;PM=null;startHand(S);S.hideRes=0;go()}
+function next(){if(!S||S.phase!='over')return;PM=null;startHand(S);S.hideRes=0;if(window.HUB&&HUB.deal){DL=1;render();HUB.deal([document.querySelector('#mine'),...document.querySelectorAll('#seats .st .hub-nt')],{n:2,from:document.querySelector('#pot')}).then(()=>{DL=0;go()})}else go()} // 手本：配り終わってから自分の札が表に出る（共通 HUB.deal を待つ）
 // 卓の状態が届いた（版が古いものは捨てる。force は自分の書き込みが負けたとき）
 function recv(d,force){
  if(!d){if(drv()){S=newGame(loadLv());startHand(S);go()}return}
