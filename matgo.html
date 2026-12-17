@@ -216,7 +216,7 @@ function acts(S){
  const p=S.turn,h=S.hands[p],fc=cntM(S.floor),hc=cntM(h),out=[],bm={};
  for(const c of h){
   const m=mo(c),f=S.floor.filter(x=>mo(x)==m);
-  if(hc[m]==3&&fc[m]==1&&!bm[m]){bm[m]=1;out.push({c,bomb:1})}
+  if((hc[m]==3&&fc[m]==1||hc[m]==2&&fc[m]==2)&&!bm[m]){bm[m]=1;out.push({c,bomb:1})} // 3장 폭탄と2장 폭탄（한게임の수류탄：場2＋手2）
   if(f.length==2&&diff(f))for(const x of f)out.push({c,pick:x});else out.push({c});
   if(hc[m]==3&&!fc[m]&&!S.rev[p].includes(c))out.push({c,shake:1});
  }
@@ -235,7 +235,8 @@ function step(S,a,ch){
  else if(a.bomb){
   const m=mo(a.c),cs=h.filter(x=>mo(x)==m),f=fl(m);
   for(const x of cs)rm(h,x);for(const x of f)rm(S.floor,x);
-  take.push(...cs,...f);steal++;S.bomb[p]++;S.dummy[p]+=2;S.ev.push('폭탄');S.played=cs;st={m,k:'x'};
+  const b3=cs.length==3;take.push(...cs,...f);steal++;if(b3)S.bomb[p]++;S.dummy[p]+=b3?2:1; // 2장 폭탄は倍なし・めくるだけ1回（한게임「수류탄(2장)은 피 뺏기만」、回数は피망「2장 폭탄은 1회」）
+ S.ev.push('폭탄');S.played=cs;st={m,k:'x'};
  }else{
   const c=a.c,m=mo(c),f=fl(m);rm(h,c);S.played=[c];
   if(a.shake){S.shake[p]++;S.rev[p].push(c,...h.filter(x=>mo(x)==m));S.ev.push('흔들기')}
@@ -608,7 +609,7 @@ function drawAct(){
  const A=myActs(),h=[];
  if(A.some(x=>x.flip))h.push(`<button id="bf">めくるだけ<wbr>（残り${S.dummy[ME]}）</button>`);
  if(sel!=null){
-  if(A.some(x=>x.bomb&&mo(x.c)==mo(sel)))h.push(`<button class="go" id="bb">爆弾<small><span class="nw">3枚まとめて出す・</span><span class="nw">点が2倍</span></small></button>`);
+  if(A.some(x=>x.bomb&&mo(x.c)==mo(sel)))h.push(S.hands[ME].filter(x=>mo(x)==mo(sel)).length==2?`<button class="go" id="bb">爆弾<small><span class="nw">2枚まとめて出す・</span><span class="nw">かす1枚</span></small></button>`:`<button class="go" id="bb">爆弾<small><span class="nw">3枚まとめて出す・</span><span class="nw">点が2倍</span></small></button>`);
   if(A.some(x=>x.shake&&x.c==sel))h.push(`<button class="bl" id="bk">振って出す<small><span class="nw">3枚を見せる・</span><span class="nw">点が2倍</span></small></button>`);
   if(!needPick(sel))h.push(`<button class="go" id="bo">出す</button>`);
  }
@@ -751,6 +752,7 @@ const SP=[
  ['一掃（쓸）','自分の番の終わりに場の札が0枚になる。かすを1枚もらう。チョク・ポク・タダク・一掃は、最後の番（山の最後の1枚）ではかすをもらえない',[]],
  ['振る（흔들기）','同じ月の3枚を手に持ち、場にその月が無いとき、見せてから出せる。点が2倍',[36,37,38]],
  ['爆弾（폭탄）','同じ月の3枚を手に持ち、場にその月が1枚あるとき、3枚まとめて出して4枚取る。かすを1枚もらい、点が2倍。あとの2回は「めくるだけ」で番を進められる',[24,25,26,27]],
+ ['2枚の爆弾（수류탄）','場に同じ月が2枚あり、残りの2枚を手に持つとき、2枚まとめて出して4枚取る。かすを1枚もらう（点は2倍にならない）。あとの1回は「めくるだけ」',[20,21,22,23]],
  ['総統（총통）','配られた手札に同じ月が4枚あれば、10点で上がるか、そのまま続けるかを選べる（両方にあれば先手から）。配った場に同じ月が4枚あれば、その局は先手の5点の上がり',[]],
  ['첫뻑・연뻑・쓰리뻑','最初の番でポクすると相手から7点（첫뻑）、最初の2番続けてポクすると14点（연뻑）。1局でポク3回はその場で7点の上がり（쓰리뻑）。最初の3番続けてなら、さらに21点（7＋14＋21＋7＝49点）',[]]];
 const EX=[
