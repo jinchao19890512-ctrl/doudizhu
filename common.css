@@ -158,3 +158,12 @@ body:has(#dlb,#lob,#rot):not(.hub-ready)::before{content:'読み込み中…';vi
 .hub-rate.in{position:static;display:inline-flex;margin-left:auto}.hub-rate b{font-size:18px;color:#ffd34d;font-variant-numeric:tabular-nums}.hub-rate.pop b{animation:entbig .5s ease-out}
 /* ボタンの列の形（手本：横長の丸角、しない方は青・する方は橙）。<button class="no">パス</button><button class="go">出す</button> */
 .hub-acts>button{border-radius:24px;min-width:88px;padding:0 18px;font-weight:800;font-size:17px;border:0;box-shadow:0 3px 6px #0006}.hub-acts>button.no{background:linear-gradient(#5aa9ff,#2a6fd6);color:#fff}
+
+/* トランプの卓の型（横）：相手は大きな人物の札（手本 欢乐斗地主：顔の箱 幅12%・高さ約30%、名前は下、残り枚数は顔の右下）。自分（.hub-nt.me）は小さめ。ページの body に class="hub-tr" を付けた時だけ（本人 12-17「根本的にレイアウトが違う」、hub-review の layout	rump-手本.jpg） */
+@media (orientation:landscape){
+body.hub-tr .hub-nt{flex-direction:column;align-items:center;background:none;box-shadow:none;padding:0;gap:2px;max-width:none}
+body.hub-tr .hub-nt .av{width:min(12vw,28vh);height:min(12vw,28vh);font-size:min(6vw,14vh);border-radius:16%;border-width:3px}
+body.hub-tr .hub-nt .nm{font-size:13px;text-shadow:0 1px 2px #000;max-width:min(14vw,34vh)}
+body.hub-tr .hub-nt.me .av{width:min(9vw,20vh);height:min(9vw,20vh);font-size:min(4.5vw,10vh)}
+body.hub-tr .hub-nt .cnt{position:absolute;right:-4px;bottom:22px;transform:none}
+}
