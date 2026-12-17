@@ -306,5 +306,26 @@ if(res){const back=mk('button','ent-back','結果に戻る');back.type='button';
  back.onclick=()=>peek(false);
  new MutationObserver(ms=>{if(res.hidden||ms.some(m=>m.type=='childList'&&m.target===res)){peek(false);res.style.animation=''}}).observe(res,{childList:true,attributes:true,attributeFilter:['hidden']})} // 次の局で板が消えた・中身が次の結果に替わったら元に
 if(res){new MutationObserver(addTop).observe(res,{childList:true,attributes:true,attributeFilter:['hidden']});addTop()} // 読み直しで lobby.js より先に結果の板が出ている時も付ける
+// ── トランプ4つ共通（本人 20時「手本と見た目が違う所は全部直す」）：①勝ち負けの大きな絵 ②札を配る動き ③横の ‹・≡ を手本の角に
+// 使い方：HUB.win('農民の勝ち',true) ／ HUB.win('地主の負け',false)（真ん中 x35〜65% y48〜60% に1.8秒、手本の「农民胜利」の大字。HUB.big と同じ順番待ち）
+// 使い方：await HUB.deal([席0の要素,席1の要素,席2の要素],{n:17,from:山の要素})（山から各席へ裏の札が順に飛ぶ。from が無ければ画面の真ん中。動きを減らす設定なら飛ばさない）
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:`
+.hub-win{position:fixed;left:50%;top:54%;z-index:61;pointer-events:none;width:min(38vw,460px);aspect-ratio:3/1;display:grid;place-items:center;transform:translate(-50%,-50%);animation:hubwin 1.8s ease-out both}
+.hub-win::before{content:"";position:absolute;inset:-60% -10%;background:repeating-conic-gradient(from 0deg,#ffe9a066 0 6deg,#ffe9a000 6deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 30%,#0000 100%);mask:radial-gradient(closest-side,#000 30%,#0000 100%);animation:hubrays 1.8s linear both}
+.hub-win i{position:absolute;left:4%;right:4%;top:30%;bottom:22%;background:linear-gradient(#e0412a,#a81d12);clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);box-shadow:inset 0 3px 0 #ff8a6a}
+.hub-win b{position:relative;font-size:min(11vh,6vw,64px);font-weight:900;letter-spacing:.06em;white-space:nowrap;color:#ffe066;-webkit-text-stroke:3px #7a2a00;paint-order:stroke fill;text-shadow:0 3px 0 #4a1400,0 0 18px #ffd34d99}
+.hub-win.lose::before{display:none}.hub-win.lose i{background:linear-gradient(#5a6f8a,#33445c);box-shadow:inset 0 3px 0 #8da3bf}.hub-win.lose b{color:#e3eef5;-webkit-text-stroke-color:#1d3a52;text-shadow:0 3px 0 #0d1f30}
+@keyframes hubwin{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}20%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
+@keyframes hubrays{to{rotate:40deg}}
+.hub-fly{position:fixed;z-index:59;pointer-events:none;width:min(5.5vw,9vh,44px);aspect-ratio:5/7;border-radius:4px;border:2px solid #fff;background:repeating-linear-gradient(45deg,#2b6cb0 0 4px,#1f4f86 4px 8px);box-shadow:0 2px 4px #0006}
+@media (orientation:landscape){body.hub-tr .ent-fx,body.hub-tr #hm.ent-fx{top:calc(2px + env(safe-area-inset-top));background:#0b1c3380}}
+`}));
+{let wq=Promise.resolve();window.HUB=Object.assign(window.HUB||{},{
+ win(t,win=true,ms=1800){wq=wq.then(()=>new Promise(ok=>{const e=mk('div','hub-win'+(win?'':' lose'),'<i></i><b></b>');e.lastChild.textContent=t;document.body.appendChild(e);setTimeout(()=>{e.remove();ok()},ms)}));return wq},
+ deal(seats,o={}){const n=o.n||13,step=o.step||40,L=seats.filter(Boolean);if(!L.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
+  const f=o.from?.getBoundingClientRect?.(),fx=f?f.left+f.width/2:innerWidth/2,fy=f?f.top+f.height/2:innerHeight*.4,all=[];
+  for(let k=0;k<n*L.length;k++){const r=L[k%L.length].getBoundingClientRect(),c=mk('div','hub-fly');document.body.appendChild(c);const w=c.offsetWidth,h=c.offsetHeight;c.style.left=fx-w/2+'px';c.style.top=fy-h/2+'px';
+   const a=c.animate([{transform:'translate(0,0) rotate(0)'},{transform:`translate(${r.left+r.width/2-fx}px,${r.top+r.height/2-fy}px) rotate(${(k%3-1)*12}deg)`,opacity:.9}],{duration:260,delay:k*step,easing:'ease-out',fill:'forwards'});all.push(a.finished.then(()=>c.remove()))}
+  return Promise.all(all)}})}
 })();
 
