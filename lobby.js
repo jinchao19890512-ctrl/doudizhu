@@ -11,12 +11,14 @@ const d=document.getElementById('dlb');if(!d)return;
 // ── オンラインの卓に座ってから最初の卓の状態が届くまで（0〜3秒）、前の1人対局の画面や CPU 名が見えていた（四川：指示役）。
 //    人がそろった時と NET.join の呼び出しから「卓に着いています…」で覆い、中身のある状態が届く・座れない・席を失う・抜ける・8秒のどれかで外す ──
 let jov=null,jtm=0,HOLD=null;const jOff=()=>{clearTimeout(jtm);if(jov){jov.remove();jov=null}},jOn=()=>{clearTimeout(jtm);jtm=setTimeout(jOff,8000);if(jov)return;jov=document.createElement('div');jov.className='hub-joining';jov.setAttribute('role','status');jov.innerHTML='<span>卓に着いています…</span>';document.body.appendChild(jov)};
+// 名前の無い人は、タブごとに決まった「ゲストN」で卓と待ち合わせに出す（net.js の匿名の入りがタブごとなので、番号もタブごと）（各ゲームが自分の席の番号で付けると、タブごとに同じ人が違う番号に見えた：指示役）
+const gstNm=()=>{let k='';try{k=sessionStorage.getItem('ddz-gn')||'';if(!/^[0-9]{3}$/.test(k))sessionStorage.setItem('ddz-gn',k=String(100+Math.floor(Math.random()*900)))}catch(e){k=k||'100'}return 'ゲスト'+k},nmFix=x=>(x=(x||'').trim())&&x!='あなた'&&x!='ゲスト'?x:gstNm();
 if(window.NET&&NET.join&&!NET.stub&&!NET.join.__hub){const J=NET.join;NET.join=function(g,t,n,nm,h){h=h||{};jOn();
  // 待ち合わせでそろった卓は、待っていた人数が席に着くまで（最大5秒）空の卓の知らせ（null）をゲームに渡さない。先に座った人だけで配ると、まだ来ていない人の席の CPU が入札・打牌していた（闘地主担当）
  const H=HOLD&&HOLD.t==t&&Date.now()<HOLD.until?HOLD:null;HOLD=null;let pend=null,cnt=0,ht=0;const rel=()=>{clearTimeout(ht);if(pend){const p=pend;pend=null;h.state&&h.state(...p)}};
  const h2=Object.assign({},h,{seats:a=>{cnt=a.filter(Boolean).length;const r=h.seats&&h.seats(a);if(pend&&H&&cnt>=H.n)rel();return r},
   state:(x,f)=>{if(x)jOff();if(!x&&H&&cnt<H.n&&Date.now()<H.until){pend=[x,f];clearTimeout(ht);ht=setTimeout(rel,H.until-Date.now());return}pend=null;clearTimeout(ht);return h.state&&h.state(x,f)},lost:(...a)=>{jOff();return h.lost&&h.lost(...a)}});
- return J.call(this,g,t,n,nm,h2).then(T=>{if(!T||T.me==null)jOff();if(T&&T.leave){const L=T.leave;T.leave=(...a)=>{jOff();return L.apply(T,a)}}return T},e=>{jOff();throw e})};NET.join.__hub=1}
+ return J.call(this,g,t,n,nmFix(nm),h2).then(T=>{if(!T||T.me==null)jOff();if(T&&T.leave){const L=T.leave;T.leave=(...a)=>{jOff();return L.apply(T,a)}}return T},e=>{jOff();throw e})};NET.join.__hub=1}
 // ── 上の列（手本：欢乐斗地主＝左上に退出1つ・右上の端に「更多」、雀魂＝右上に「設定」1つ）。左上「‹」で入口の板、右上「≡」1つ。
 //    最初から・CPU の強さ・ルール・成績・音はメニューの中。ゲームのボタンはそのまま移すので、ゲーム側の処理は変わらない ──
 const top=document.getElementById('top');
@@ -156,7 +158,7 @@ const p=mk('p','ent-rot','横向きにすると牌が大きくなります');one
 // 置き場：w/<ゲーム>/<卓>/m/<uid>={nm,at}、w/<ゲーム>/<卓>/go=始めた時刻。ルールが無くて書けないときは、今までどおりすぐ座る
 const G=(location.pathname.split('/').pop()||'').replace('.html','');
 let W=null,pass=0,rj=null; // W＝待っている卓 {t,n,ref,mr,me,at,host}
-const nmOf=()=>{const v=(document.getElementById('nmi')||{}).value;return (v&&v.trim()||localStorage.getItem('ddz-nm')||'ゲスト').slice(0,8)};
+const nmOf=()=>{const v=(document.getElementById('nmi')||{}).value;return nmFix(v&&v.trim()||localStorage.getItem('ddz-nm')).slice(0,8)};
 const ld=()=>window.NET&&!NET.stub?Promise.resolve(NET):new Promise((ok,ng)=>{const s=document.createElement('script');s.src='net.js';s.onload=()=>ok(window.NET);s.onerror=ng;document.head.appendChild(s)});
 const wv=mk('div','ent-wait');wv.hidden=true;on.insertBefore(wv,tbs);
 const lob=document.getElementById('lob'),lobT=lob&&lob.textContent,lobS=t=>{if(lob){lob.textContent=t?'‹ '+t:lobT;lob.classList.toggle('ent-wt',!!t)}}; // 待つ間 1人で遊んでいるときは、上の「ロビー」に待ちの人数を出す（画面を覆わない）
