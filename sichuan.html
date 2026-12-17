@@ -35,7 +35,7 @@ body.land #res.hub-bd .btns{flex-wrap:nowrap}body.land #res.hub-bd .btns>#rv{ord
 body.land #res.hub-bd:not([hidden]){display:block;padding-top:8px;padding-bottom:6px}#res.hub-bd{gap:2px}#res.hub-bd>table{align-self:stretch;width:100%}#res.hub-bd>.rkr{order:-1;box-sizing:border-box;padding-right:30px!important} /* 右上の ≡ に掛からない */#res.hub-bd td:first-child{text-align:left} /* 縦：成績の1行は板の頭に（下だとボタンの帯に隠れる） */ /* 共通の板（hub-bd、hub-ui 19030a5）は縦に積む flex で、横の明細2列・1行の得点が崩れて 434/366 にはみ出した。横は前の流れに戻す */body.land #res:has(.rkr) h2{text-align:left}body.land #res .rkr{position:absolute;top:4px;right:10px;width:auto!important;flex-basis:auto!important;margin:0!important;justify-content:flex-end!important;font-size:13px!important} /* 横：成績の1行（rank.js）を題の右へ。下に足すと、ボタンの帯に隠れていた（hub-rank） */
 body:not(.land) #c0 .wt{width:max-content;max-width:min(330px,calc(100vw - 40px))} /* 待ちが多いと #c0 の幅（名札の幅）で1つずつ縦に積まれ、名札が手牌に掛かった */
 @media (orientation:portrait){.cor .hub-nt .role{left:2px;top:-1px}.cor .hub-nt .cp{left:30px;right:auto;top:-1px}} /* 縦：左上の席が親の時「親」が「‹」に 22×3 かかった（点検役）。日本麻雀 3fb9070・3f42f1c と同じく印を名札の内側へ */
-.sl b{display:block;font-weight:800;color:#ffd34d;font-size:calc(var(--t)*.5)}.cor .av>b{left:auto;right:-7px} /* 四川だけ：辺の風（親から東南西北）。欠く色・アガリの札は顔の右下（左下は共通のロボット）。ほかの作り直しの行は mahjong.css の共通（日本麻雀 a9a1265） */
+.cor .av>b{left:auto;right:-7px} /* 四川だけ：辺の風（親から東南西北）。欠く色・アガリの札は顔の右下（左下は共通のロボット）。ほかの作り直しの行は mahjong.css の共通（日本麻雀 a9a1265） */
 @media (orientation:portrait){#rot{top:calc(env(safe-area-inset-top,0px) + 60px)}} /* 縦：共通の左上の箱（#info 4〜53px）の下へ（重なった 95×7） */
 body.mact #ms>p{display:block} /* 換三張・定缺の案内は欢乐麻将どおり出す（共通は #ms>p を消す） */
 body.mact #ms,body.mact #bs{position:fixed;left:50%;right:auto;top:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);z-index:6;text-shadow:0 1px 3px #000,0 0 6px #000}body.mact #ms{bottom:calc(var(--hb,72px) + 64px)}body.mact #bs{bottom:calc(var(--hb,72px) + 8px)}body.mact #bs{display:flex;flex-direction:row;gap:8px;justify-content:center}body.mact #bs .qs button{width:56px;height:56px;border-radius:50%;font-size:22px}
@@ -681,7 +681,7 @@ if(S&&S.river&&S.river.some(x=>x.length))$('#rot').hidden=true; // 捨て牌が�
  for(let q=0;q<4;q++){
   const r=pos(q),fd=fe<2600&&render.fp.d[q];
   $('#l'+r).className='sl'+(S.turn==q&&play?' tn':'')+(S.won[q]?' wo':'');
-  $('#l'+r).innerHTML=`<b>${'東南西北'[(q-S.dealer+4)%4]}</b><span>${S.score[q]}</span>`;const tb=queB(q)+wonB(q),tg=`${fd?`<u class="fpt ${fd>0?'plus':'minus'}" style="animation-delay:-${fe}ms">${sgn(fd)}</u>`:''}`; // 欠く色・ロン/ツモ・±点は名札に（欢乐麻将は各席の顔の横に出す。真ん中の板では誰のか分からない）
+  $('#l'+r).innerHTML=`<b>${'東南西北'[(q-S.dealer+4)%4]}</b><span>${S.score[q]}</span>`;$('#l'+r).classList.toggle('oy',q==S.dealer);const tb=queB(q)+wonB(q),tg=`${fd?`<u class="fpt ${fd>0?'plus':'minus'}" style="animation-delay:-${fe}ms">${sgn(fd)}</u>`:''}`; // 欠く色・ロン/ツモ・±点は名札に（欢乐麻将は各席の顔の横に出す。真ん中の板では誰のか分からない）
   $('#r'+r).innerHTML=rivH(q);$('#r'+r).classList.toggle('many',[0,1,2,3].some(x=>S.river[x].length+((S.tk&&S.tk[x])||[]).length>18)); // 1人でも18枚を超えたら4人とも小さく（左右で大きさが違って見えた）
   const show=S.phase=='over'; // 和了った席の手牌は伏せたまま倒す（欢乐麻将 VA 183〜187秒）。開くのは局の終わり
   if(r)$('#h'+r).classList.toggle('dn',!!S.won[q]&&!show);
