@@ -584,11 +584,11 @@ function drawCtl(){
  if(ph=='bet'&&me&&!S.bet[ME]){
   const b=Math.min(BET,MAXB,S.chips[ME]);
   el.innerHTML=`<div id="cbs">${[[10,'w'],[50,'r'],[100,'b'],[500,'v']].map(([v,c])=>`<button class="ch ${c}" data-b="${v}" aria-label="${v} 足す">${v}</button>`).join('')}</div>
-   <div id="bs"><button id="bclr">クリア</button><button id="bx2" ${b*2>Math.min(MAXB,S.chips[ME])?`class="off" aria-disabled="true" data-why="2倍にすると ${fmt(b*2)}。上限は ${fmt(Math.min(MAXB,S.chips[ME]))}（${S.chips[ME]<MAXB?'持ちチップ':'1ハンドの上限'}）"`:''}>2倍</button><button class="go${b<MINB?' off':''}" id="bdeal" ${b<MINB?`aria-disabled="true" data-why="賭けは ${MINB} から。チップを押して足してください"`:''}>配る ${fmt(b)}</button></div>`;
+   <div id="bs" class="hub-acts row"><button id="bclr" class="pas">クリア</button><button id="bx2" class="go${b*2>Math.min(MAXB,S.chips[ME])?` off" aria-disabled="true" data-why="2倍にすると ${fmt(b*2)}。上限は ${fmt(Math.min(MAXB,S.chips[ME]))}（${S.chips[ME]<MAXB?'持ちチップ':'1ハンドの上限'}）"`:'"'}>2倍</button><button class="go${b<MINB?' off':''}" id="bdeal" ${b<MINB?`aria-disabled="true" data-why="賭けは ${MINB} から。チップを押して足してください"`:''}>配る ${fmt(b)}</button></div>`;
   return;
  }
  if(ph=='ins'&&me&&S.ins[ME]==null){
-  el.innerHTML=`<div id="bs">${isBJ(S.hands[ME][0].c)?`<button id="iy" class="bl${hb('y')}${S.chips[ME]<S.bet[ME]/2?' off':''}" ${S.chips[ME]<S.bet[ME]/2?`aria-disabled="true" data-why="インシュランスには ${fmt(S.bet[ME]/2)} 要ります（持ちチップ ${fmt(S.chips[ME])}）"`:''}>1：1 で確定</button><button id="in" class="${hb('n')}">しない</button>`:`<button id="iy" class="bl${hb('y')}${S.chips[ME]<S.bet[ME]/2?' off':''}" ${S.chips[ME]<S.bet[ME]/2?`aria-disabled="true" data-why="インシュランスには ${fmt(S.bet[ME]/2)} 要ります（持ちチップ ${fmt(S.chips[ME])}）"`:''}>入る（${fmt(S.bet[ME]/2)}）</button><button id="in" class="${hb('n')}">入らない</button>`}</div>`;
+  el.innerHTML=`<div id="bs" class="hub-acts row">${isBJ(S.hands[ME][0].c)?`<button id="iy" class="go${hb('y')}${S.chips[ME]<S.bet[ME]/2?' off':''}" ${S.chips[ME]<S.bet[ME]/2?`aria-disabled="true" data-why="インシュランスには ${fmt(S.bet[ME]/2)} 要ります（持ちチップ ${fmt(S.chips[ME])}）"`:''}>1：1 で確定</button><button id="in" class="pas${hb('n')}">しない</button>`:`<button id="iy" class="go${hb('y')}${S.chips[ME]<S.bet[ME]/2?' off':''}" ${S.chips[ME]<S.bet[ME]/2?`aria-disabled="true" data-why="インシュランスには ${fmt(S.bet[ME]/2)} 要ります（持ちチップ ${fmt(S.chips[ME])}）"`:''}>入る（${fmt(S.bet[ME]/2)}）</button><button id="in" class="pas${hb('n')}">入らない</button>`}</div>`;
   return;
  }
  if(ph=='play'&&S.tp==ME){
