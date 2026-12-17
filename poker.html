@@ -475,8 +475,9 @@ function aiPro(S,p,lite){
   // 短い持ち：全部賭けるか降りるか（Nash の push/fold 表の近似。https://www.holdemresources.net/hu-nash）
   const eff=Math.min(stack+S.bet[p],Math.max(...opp.map(q=>S.chips[q]+S.bet[q])))/BB,ps=q=>(q-S.dealer+N)%N,AI={a:'r',to:L.max};
   const pr=x=>x==1?.45+(15-eff)*.03:x==0?.3+(15-eff)*.02:x==2?.3:OPEN[x]+(15-eff)*.01; // 席ごとの全部賭けの幅（後ろが少ないほど広い）
-  if(eff<=15&&!rs.length&&!lim){if(c<=pr(pos)||pos<=1&&h[0]>>2==h[1]>>2)return AI;return L.toCall?F:C}
-  if(eff<=20&&rs.length){ // 上げ・全部賭けを受けた：相手の幅に対する勝率とポットオッズで、全部賭けて返すか降りる（ついていくだけはしない）
+  if(lite){if(eff<=10&&(!rs.length&&!lim&&c<=.15||rs.length&&c<=.1))return AI} // 上級は簡単な形：10BB 以下で上位の手だけ全部賭ける・受ける（段の差：指示役 12-17）
+  else if(eff<=15&&!rs.length&&!lim){if(c<=pr(pos)||pos<=1&&h[0]>>2==h[1]>>2)return AI;return L.toCall?F:C}
+  if(!lite&&eff<=20&&rs.length){ // 上げ・全部賭けを受けた：相手の幅に対する勝率とポットオッズで、全部賭けて返すか降りる（ついていくだけはしない）
    const X=Math.max(...rs.map(q=>S.chips[q]==0?pr(ps(q)):OPEN[ps(q)]));
    return eqR(S,p,X,lite?100:300)>odds?AI:F;
   }
@@ -492,7 +493,7 @@ function aiPro(S,p,lite){
    // BB の守り：定石は 37〜58%（Pokerskill BB defense）。上級は狭いまま
    const cw=!lite&&pos==2&&rs.length==1&&!lim?Math.min(.58,.2+rr*.9):rr*(pos==2?1:.7);
    if(c<=cw&&L.toCall<=stack*.1)return C;
-   if(h[0]>>2==h[1]>>2&&rs.length==1&&L.toCall*15<=Math.min(stack,...rs.map(q=>S.chips[q])))return C; // セット狙い：両方の持ちがコール額の15倍以上ある時だけ（インプライドオッズ）
+   if(!lite&&h[0]>>2==h[1]>>2&&rs.length==1&&L.toCall*15<=Math.min(stack,...rs.map(q=>S.chips[q])))return C; // セット狙い：両方の持ちがコール額の15倍以上ある時だけ（インプライドオッズ）
    if(!lite&&rr>=.25&&c<=cw+.06&&r<.5)return R(S.cur*(pos<=2?3.5:3)); // ブラフの3ベット：ついていく幅のすぐ外の手で
    return F;
   }
