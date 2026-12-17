@@ -92,5 +92,10 @@ function base(hs,wall){const S=M.newHand([0,0,0,0],0,1);S.hands=hs.map(ids);S.wa
  eq('36 同じ牌で2人ロン',S.d,[-2,1,1,0]);
  eq('37 一炮多響の次の親は放銃した人',S.nd0,0);
 }
+// 鳴かれた・ロンされた捨て牌：河からは外し（残り枚数の数えは変えない）、S.tk に元の位置と牌を覚える
+{let ok=1,hits=0;for(let g=0;g<40;g++){const S=M.newHand([0,0,0,0],g%4,1);S.lvs=[1,1,1,1];for(let n=0;S.phase!='over'&&n<3000;n++)for(const p of M.needs(S))if(S.phase!='over')M.cpuMove(S,p);
+ for(let p=0;p<4;p++)for(const[i,x]of(S.tk&&S.tk[p])||[]){hits++;if(S.river.some(r=>r.includes(x)))ok=0;if(i<0||i>S.river[p].length+S.tk[p].length)ok=0}}
+ eq('44 鳴かれた牌は河に無く、S.tk に元の位置つきで残る',[hits>0,ok],[true,1])}
+
 console.log(`\n${n-bad}/${n} 一致`);
 if(bad)process.exit(1);

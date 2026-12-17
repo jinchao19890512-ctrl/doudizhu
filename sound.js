@@ -74,7 +74,7 @@ const ITEMS=[['se','効果音'],['bgm','音楽']].map(([k,t])=>{const name=()=>`
 function menu(){
  if(window.HUB&&HUB.menu){for(const i of ITEMS)HUB.menu(i.name(),i.fn);return}
  const top=document.getElementById('top');if(!top||document.getElementById('sndm'))return;
- const b=document.createElement('button');b.className='sm';b.id='sndm';b.type='button';b.textContent='≡';b.setAttribute('aria-label','メニュー');b.style.marginLeft='auto';
+ const b=document.createElement('button');b.className='sm';b.id='sndm';b.type='button';b.textContent='≡';b.setAttribute('aria-label','メニュー');b.style.marginLeft='auto';b.style.minWidth=b.style.minHeight='44px'; // 押せる大きさは 44px 以上（日本麻雀で 17×44 だった）
  const p=document.createElement('div');p.id='sndp';p.hidden=true;
  p.innerHTML='<label><input type="checkbox" data-k="se"> 効果音</label><label><input type="checkbox" data-k="bgm"> 音楽</label>';
  const st=document.createElement('style');st.textContent='#sndp{position:absolute;right:8px;top:100%;z-index:60;background:#fff;color:#14212c;border-radius:14px;box-shadow:0 6px 24px #0006;padding:6px 14px;min-width:150px}#sndp label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer}#sndp input{width:22px;height:22px;margin:0}';
@@ -97,3 +97,9 @@ const boot=()=>{menu();topCfg()};
 if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 window.SND={play,say,menu:ITEMS};
 })();
+// net.js が読めなかった時（電波が弱い・読み込みの失敗）でも、ゲームが NET.lobby などを呼ぶ所で止まらないように、「つながらない」形の NET を置く。
+// net.js は sound.js より先に読まれるので、読めていればこの行は何もしない。どのゲームも sound.js を net.js の後に読む（ポーカー担当：卓が「接続中…」のまま押せなかった）
+if(!window.NET){const E='接続できませんでした（1人での対局は可能です）',no=()=>Promise.reject(new Error(E));window.NET={stub:1,fb:no,join:no,here:()=>Promise.resolve(),counts:cb=>{setTimeout(()=>cb(null,E));return()=>{}},lobby:(g,cb)=>{setTimeout(()=>cb(null,E));return()=>{}},GAMES:['ddz','daifugo','poker','hanafuda','matgo','riichi','sichuan','blackjack'],uid:()=>null}}
+// 開いた直後に隠した本体（common.css の body:has(#dlb):not(.hub-ready)）を、lobby.js が読めなくても3秒で必ず出す。
+// CSS の animation だけだと「動きを減らす」の設定や古い写しで効かないことがあるので、JS でも止め綱を張る（点検役・指示役）
+setTimeout(()=>{if(document.body)document.body.classList.add('hub-ready')},3000);
