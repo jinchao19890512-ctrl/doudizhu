@@ -94,7 +94,7 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 #mine{display:flex;align-items:center;gap:4px;position:relative;flex:none}
 #mine .av{width:40px;height:40px;font-size:17px}
 #mine .av .crown{top:-12px;width:22px;height:22px;margin-left:-11px}
-#bs{grid-column:2;display:flex;justify-content:center;gap:10px}#mz{grid-column:2/4}#mine{justify-self:start}
+#bs{grid-column:2;display:flex;justify-content:center;align-items:center;gap:10px}#bs .bc-s{width:44px;height:44px;min-width:0;padding:0;border-radius:50%;font-size:18px} /* パスは常に出し、選んだ札の取り消しは札の押し直しが主・✕は脇に小さく（指示役。大富豪 4b3079b とそろえる） *//* 💡の「ヒント」の文字は lobby.js の .ent-hint::after が共通に足す（hub-ui。ゲームでは書かない） */#bs button{white-space:nowrap;flex-shrink:0}#mz{grid-column:2/4}#mine{justify-self:start}
 #hand{touch-action:none;padding-top:14px;position:relative}
 .row{display:flex;justify-content:center}
 .row+.row{margin-top:calc(var(--cw)*-.55)}.row+.row .cd.up{transform:translateY(calc(var(--cw)*-.1))} /* 上の段の字にかぶった */
@@ -119,18 +119,18 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 .hub-nt .av{width:44px;height:44px;font-size:19px}.hub-nt .av:has(.cnt){margin-right:12px}.hub-nt .av .cnt{right:-12px;bottom:-4px;height:26px;min-width:22px;font-size:13px}
 .hub-nt .who{gap:0;line-height:1.2;text-align:left;min-width:0}
 .hub-nt .nm{font-size:13px;color:#fff;overflow:hidden;text-overflow:ellipsis;max-width:7em;white-space:nowrap}
-.hub-nt .cp{position:absolute;top:-9px;right:-6px;left:auto;z-index:2;font-size:0;font-style:normal} /* 「（CPU）」は名前に足さず、丸の右上の角の小さな印に（名前の幅を食わない：指示役） */
+.hub-nt:not(.v):has(.cp){padding-bottom:17px}.hub-nt .cp{position:absolute;top:auto;bottom:2px;right:8px;left:auto;z-index:2;font-size:0;font-style:normal} /* hub-ui a7209bb：CPU 印は名札の内側の下 */ /* 「（CPU）」は名前に足さず、丸の右上の角の小さな印に（名前の幅を食わない：指示役） */
 .hub-nt .cp::after{content:'CPU';display:block;font-size:12px;font-weight:800;line-height:15px;padding:0 4px;border-radius:6px;background:#000b;color:#fff;letter-spacing:.02em}
 /* 縦の形（楕円に並ぶ席：ポーカー）：丸の下に名前と点 */
 .hub-nt.v{flex-direction:column;gap:2px;padding:2px 6px 4px;border-radius:14px}
 .hub-nt.v .who{align-items:center;text-align:center}
 .hub-nt.v .av:has(.cnt){margin-right:0}
-.hub-nt.v .role{left:-6px}.hub-nt.v .cp{right:-6px;left:auto}
+.hub-nt.v .role{left:-2px}.hub-nt.v:has(.cp){padding-bottom:19px}.hub-nt.v .cp{top:auto;bottom:3px;right:auto;left:50%;transform:translateX(-50%)}
 .hub-nt .sc{font-size:13px}
-.hub-nt .role{position:absolute;top:-9px;left:-6px;z-index:2;font-size:12px;padding:0 5px;line-height:16px}
+.hub-nt .role{position:absolute;top:-16px;left:-2px;z-index:2;font-size:12px;padding:0 5px;line-height:16px} /* hub-ui a7209bb：身分の札は上へ */
 .hub-nt.on .av{box-shadow:0 0 0 3px #ffd34d,0 0 18px #ffd34dcc;animation:pulse 1.1s ease-in-out infinite}
 /* ここまで共通の名札の写し（hub-ui 6eebb1a common.css） */.role{font-size:12px} /* 自分の席の札も12px */
-/* 開いた直後の古い画面を隠す（hub-ui a4e69bc common.css の写し。lobby.js が hub-ready を付けるまで、3秒で必ず出す。hub-ui ad342f9） */body:has(#dlb):not(.hub-ready){visibility:hidden;animation:hubShow 0s 3s forwards!important}@keyframes hubShow{to{visibility:visible}}#res.done{animation:none}
+/* 開いた直後の古い画面を隠す（hub-ui a4e69bc common.css の写し。lobby.js が hub-ready を付けるまで、3秒で必ず出す。hub-ui ad342f9） */body:has(#dlb,#lob,#rot):not(.hub-ready){visibility:hidden;animation:hubShow 0s 3s forwards!important}/* hub-ui 2dcda32：開いた dialog は UA の dialog:modal{visibility:visible} で body の hidden を受け継がず古い入口の板が見えていた。隠す間は dialog も隠し、白い板に「読み込み中…」 */body:has(#dlb,#lob,#rot):not(.hub-ready) dialog{visibility:hidden;animation:hubShow 0s 3s forwards!important}body:has(#dlb,#lob,#rot):not(.hub-ready)::before{content:'読み込み中…';visibility:visible;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483000;width:min(360px,88vw);box-sizing:border-box;padding:28px 16px;border-radius:18px;background:#fff;color:#1d2b3a;font:700 16px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 10px 30px #0006}@keyframes hubShow{to{visibility:visible}}#res.done{animation:none}
 body:not(.ent-peek):has(#res:not([hidden])) #ms{visibility:hidden} /* 結果の板の下に真ん中の文の行（「あなたの勝利！」）が透けていた。「場を見る」で板を隠せば戻る（大富豪 f0b702d と同じ形） */
 /* 名札1枚（自分の席だけ。相手は共通の名札 .hub-nt） */#mine .who{flex-direction:column!important;align-items:center!important;gap:1px;background:#0009;border-radius:14px;padding:3px 10px!important;white-space:nowrap;width:max-content}@media (max-width:420px){#mine .who{font-size:11px;gap:4px;padding:2px 7px!important}#mine .who .nm{font-size:12px}} /* 縦375で上の2人の名札が真ん中の3枚に重ならない */.who .l2{display:flex;gap:4px;align-items:center}.who .l2:empty{display:none} /* 大富豪とそろえる：1行目「名前 点」、2行目は役と倍があるときだけ */.who .sc::after{content:'点';font-size:.8em;margin-left:1px}#res.done{animation:none}
 #res h2{margin:0;font-size:34px;line-height:1.2;padding:6px 56px;color:#fff;border-radius:8px;text-shadow:0 2px 0 #0006;position:relative}
@@ -138,6 +138,7 @@ body:not(.ent-peek):has(#res:not([hidden])) #ms{visibility:hidden} /* 結果の�
 #res h2.win{background:linear-gradient(#e0475f,#a8183a);box-shadow:0 0 0 3px #ffd34d}#res h2.lose{background:linear-gradient(#5c6f8f,#34425c);box-shadow:0 0 0 3px #9fb3d1}
 #res .pt{font-size:20px;font-weight:800;background:#0006;border-radius:99px;padding:2px 14px}
 #res .tot{font-size:16px}#res .tot b{font-size:42px;color:#ffd34d;margin-left:8px;font-variant-numeric:tabular-nums}
+/* hub-ui 25e0c5c lobby.js の覆いの写し */.hub-joining{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#000a}.hub-joining span{background:#fff;color:#1d2b3a;font-weight:700;font-size:16px;padding:12px 20px;border-radius:999px}
 #res .sub{font-size:13px;opacity:.85;margin:0}#res .sub .nw{white-space:nowrap}
 /* 結果の板のボタン：.btns に #rn と #rv を置けば lobby.js（hub-ui）が「やめる」左・#rn 右・「場を見る」下に小さく並べる。場を見るの小さな形は本人の要望 */
 #res .btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}#res .btns button{min-width:140px}#res .btns>#rv{order:4;flex-basis:100%;min-width:0;min-height:44px;background:none;box-shadow:none;border:0;color:inherit;opacity:.8;font-size:14px;text-decoration:underline}
@@ -543,6 +544,8 @@ function aiBid(S,p,lv=2){
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['ケン','リュウ','ハナ'],BASE=10;
+// lobby.js が途中で止まって HUB が無い時の控え（入口の「最初から1人で」が HUB.ask で止まった：点検役）。lobby.js が読めればそちらが上書きする
+window.HUB=Object.assign({ask:t=>Promise.resolve(confirm(t)),why:t=>console.warn(t),big:()=>{}},window.HUB||{});
 let S,timer,hintI=-1,ME=0,ON=null; // ME＝自分の席、ON＝卓に座っているときの通信の状態
 const zkey=['','',''];
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
@@ -656,11 +659,11 @@ function drawAct(){
  const a=$('#bs');
  if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="bn">次の局</button>`:'';return}
  // 札を選んでいれば「キャンセル」（大富豪と同じ。相手の番でも選んだ札を全部外せる）
- if(S.turn!=ME){a.innerHTML=S.phase=='play'&&S.sel.length?'<button id="bc">キャンセル</button>':'';return}
+ if(S.turn!=ME){a.innerHTML=S.phase=='play'&&S.sel.length?'<button id="bc" class="bc-s" aria-label="キャンセル（選んだ札を外す）">✕</button>':'';return}
  const B={call:['地主になる','ならない'],rob:['奪う','奪わない'],dbl:['倍にする','しない']}[S.phase];
  if(B){a.innerHTML=`<button data-bid="0">${B[1]}</button><button class="go" data-bid="1">${B[0]}</button>`;return}
  const can=!S.last||gen(S.hands[ME],S.last.k).length;
- a.innerHTML=`${S.sel.length?`<button id="bc">キャンセル</button>`:`<button id="bp" ${S.last?'':'disabled'} class="${can?'':'go'}">パス</button>`}<button id="bh" class="ent-hint" aria-label="ヒント" ${can?'':'disabled'}><span class="vh">ヒント</span>💡</button><button class="go${hintI<0?'':' hl'}" id="bo" ${can?'':'disabled'}>出す</button>`;
+ a.innerHTML=`${S.sel.length?`<button id="bc" class="bc-s" aria-label="キャンセル（選んだ札を外す）">✕</button>`:''}<button id="bp" ${S.last?'':'disabled'} class="${can?'':'go'}">パス</button><button id="bh" class="ent-hint" aria-label="ヒント" ${can?'':'disabled'}>💡</button><button class="go${hintI<0?'':' hl'}" id="bo" ${can?'':'disabled'}>出す</button>`;
 }
 function drawHand(){
  const el=$('#hand'),h=S.hands[ME],W=HW||el.clientWidth||320,vw=VW||innerWidth,vh=VH||innerHeight,land=vw>vh;
@@ -687,7 +690,7 @@ function drawRes(){
  el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利！':'敗北'}</h2>
  <div class="pt">${sgn(R.d[ME])}</div>
  <div class="tot">総点<b>${S.score[ME]}</b></div>
- <p class="sub">${R.lw?'地主':'農民'}の${R.wn}が先に上がった（${[...R.rows.slice(1).map(([a,b])=>'<span class=nw>'+(({完封:'完封（農民が1枚も出せず）',逆完封:'逆完封（地主が1回しか出せず）'}[a]||a.replace(/（[^）]*）/g,'').replace('爆弾・ロケット','爆弾'))+b.replace(/（.*/,''))+'</span>'),'<span class=nw>倍率'+multOf(ME)+'</span>'].join('・')}）</p>
+ <p class="sub">${R.lw?'地主':'農民'}の${R.wn}が先に上がった（${[...R.rows.slice(1).map(([a,b])=>'<span class=nw>'+(({完封:'完封（農民が1枚も出せず）',逆完封:'逆完封（地主が1回しか出せず）'}[a]||a.replace(/（[^）]*）/g,'').replace('爆弾・ロケット','爆弾'))+b.replace(/（.*/,''))+'</span>'),'<span class=nw>倍率'+multOf(ME)+'</span>'].join('・')}）<span class=nw> → 基本点${BASE}×倍率${multOf(ME)}${ME==S.land?'（農民2人分）':''}＝${Math.abs(R.d[ME])}点</span></p>
  <div class="btns"><button class="go" id="rn">次の局</button><button id="rv">場を見る</button></div>`;
 }
 
@@ -803,14 +806,18 @@ function push(){
  const j=JSON.stringify({...S,sel:undefined,hideRes:undefined});
  ON.st.transaction(c=>(c?c.v:0)==v0?{v:v0+1,j}:undefined,(e,ok,snap)=>{if(!ok&&ON)recv(snap&&snap.val(),1)},false);
 }
+// 座ってから最初の卓の状態が届くまで、前の1人対局の画面や CPU 名が見えていた（3人目で約1.5秒）。hub-ui 25e0c5c と同じ「卓に着いています…」で覆い、届く・抜ける・8秒で外す
+// （闘地主は NET.join を使わないので lobby.js の外し方が当たらない。lobby.js が先に出した覆いもここで外す）
+function JOV(on){let e=document.querySelector('.hub-joining');clearTimeout(JOV.t);if(!on){if(e)e.remove();return}JOV.t=setTimeout(()=>JOV(0),8000);if(!e){e=document.createElement('div');e.className='hub-joining';e.setAttribute('role','status');e.innerHTML='<span>卓に着いています…</span>';document.body.appendChild(e)}}
 function recv(d,force){
- if(!d){if(drv()){deal();go()}return}
+ // 主催は、待ち合わせでそろった人の席が埋まるまで配らない（主催以外は lobby.js が1.5秒遅れて座るので、その席の CPU が人の前に入札していた）。最大5秒（hub-ui 1faa0d4 とそろえる）、来なければ空いた席は CPU で始める
+ if(!d){if(drv()){const t0=Date.now(),o=ON,s0=S,go1=()=>{if(ON!==o||S!==s0)return;if(!ON||ON.seats.filter(x=>x).length>=ON.need||Date.now()-t0>5000){deal();go();JOV(0)}else setTimeout(go1,200)};go1()}return}
  if(S&&S.v!=null&&d.v<=S.v&&!force)return;
  const prev=S;S=JSON.parse(d.j);S.v=d.v;
  S.sel=prev&&prev.sel?prev.sel.filter(x=>S.hands[ME].includes(x)):[];
  if(S.phase=='dbl'&&S.land==ME&&(!prev||prev.phase!='dbl'))S.sel=S.bottom.slice();
  S.hideRes=prev&&prev.res&&S.res&&prev.res.k==S.res.k?prev.hideRes:0;
- hintI=-1;zkey.fill('');render();sched();
+ hintI=-1;zkey.fill('');render();sched();JOV(0);
 }
 function next(){deal(S.score);go()}
 
@@ -950,20 +957,20 @@ $('#dlb').addEventListener('cancel',e=>{if(run||ON){saveName();setTimeout(render
 function leave(){
  // 席の uid が自分のときだけ消す（つながり直す間に座った人の席を消さない）。.info/connected は自分の見張りだけ外す
  if(ON){const u=ON.uid;ON.cr.off('value',ON.oc);ON.sr.onDisconnect().cancel();ON.sr.transaction(c=>!c||c.uid==u?null:undefined);ON.db.ref('seat/'+ON.t).off();ON.st.off();ON=null}
- clearTimeout(timer);ME=0;
+ clearTimeout(timer);ME=0;JOV(0);
 }
 async function join(t){
  saveName();
- const db=await fb(),uid=firebase.auth().currentUser.uid,name=myName();
+ const db=await fb(),uid=firebase.auth().currentUser.uid,name=(n=>n&&n!='あなた'?n:'ゲスト'+(sessionStorage['ddz-gn']||(sessionStorage['ddz-gn']=100+Math.floor(Math.random()*900))))(myName()); // hub-ui 1e8a31e：名前なしは「ゲストN」（lobby.js の待ち合わせと同じ鍵で同じ番号）
  if(lobRef){lobRef.off();lobRef=null}
  if(ON&&ON.t==t){$('#dlb').close();return}
  leave();
  let me=-1;
  for(let n=0;n<3&&me<0;n++){const r=await db.ref(`seat/${t}/${n}`).transaction(c=>c&&c.uid!=uid?undefined:{uid,nm:name});if(r.committed)me=n}
- if(me<0){HUB.why('満席です');return lobby()}
- $('#dlb').close();
+ if(me<0){JOV(0);HUB.why('満席です');return lobby()}
+ $('#dlb').close();JOV(1);
  const sr=db.ref(`seat/${t}/${me}`),cr=db.ref('.info/connected');
- ON={t,db,sr,cr,uid,st:db.ref('st/'+t),seats:[null,null,null]};ME=me;S=null;clearTimeout(timer);zkey.fill('');
+ ON={t,db,sr,cr,uid,st:db.ref('st/'+t),seats:[null,null,null],need:Math.min(3,document.querySelectorAll('.ent-wait li').length||1)};ME=me;S=null;clearTimeout(timer);zkey.fill(''); // need＝待ち合わせの板に並んでいた人数（lobby.js）
  // アプリを閉じたら席は CPU に戻る。iPhone がスリープから戻ってつながり直したら、席を取り直す
  cr.on('value',ON.oc=async x=>{
   if(!x.val()||!ON||ON.sr!==sr)return;
