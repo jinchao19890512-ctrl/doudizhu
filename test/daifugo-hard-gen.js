@@ -26,6 +26,22 @@ const moves=S=>{const h=S.hands[0],tg=S.last?S.last.k:null,o=[],seen=new Set();
  if(S.last)add(null);return o};
 const val=(S,m)=>{const T=cl(S);M.step(T,0,m);const v=done(T);return v==null?win(T):v};
 const out=[],seenPos=new Set();let tried=0;
+if(process.argv[5]=='pz'){ // パスの記録を読む問：相手の手は「残りの札」の一部。相手が前に1枚の札 z にパスした＝z に勝つ1枚を持たない。それに合う全部の手で勝てる手が正解
+ const comb=(a,k)=>k==0?[[]]:a.length<k?[]:comb(a.slice(1),k-1).map(c=>[a[0],...c]).concat(comb(a.slice(1),k));
+ while(out.length<N&&tried<N*3000){tried++;memo.clear();
+  const d=[...Array(54).keys()];for(let i=d.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
+  const a=3+Math.floor(rnd()*2),b=2+Math.floor(rnd()*2),e=2+Math.floor(rnd()*2),h0=d.slice(0,a),pool=d.slice(a,a+b+e),z=d[a+b+e],rev=0;
+  const zk=M.kinds([z])[0],hs=comb(pool,b),cons=hs.filter(h=>!M.gen(h,zk,rev).length);if(!cons.length||cons.length==hs.length)continue;
+  const S0=mkS(h0,cons[0],null,rev),ms=moves(S0);if(ms.length<2)continue;
+  const rate=(m,H)=>{let w=0;for(const h of H){memo.clear();const S=mkS(h0,h,null,rev);w+=val(S,m)}return w/H.length};
+  const rc=ms.map(m=>rate(m,cons)),ra=ms.map(m=>rate(m,hs));
+  const W=ms.filter((_,i)=>rc[i]==1);if(!W.length)continue;const bw=Math.max(...ms.map((m,i)=>rc[i]==1?ra[i]:-1));
+  const trap=ms.filter((_,i)=>rc[i]<1&&ra[i]>bw);if(!trap.length)continue; // 記録を読まないと、こちらの方が勝ちやすく見える
+  const sk=key(h0)+'|'+key(pool)+'|'+nm(z);if(seenPos.has(sk))continue;seenPos.add(sk);
+  out.push({h0:h0.map(nm),pool:pool.map(nm),b,z:nm(z),ok:W.map(key),ng:ms.filter((_,i)=>rc[i]<1).map(key),trap:trap.map(key),cons:cons.map(h=>key(h))});
+ }
+ console.log(JSON.stringify(out));process.exit(0);
+}
 while(out.length<N&&tried<N*400){tried++;
  const d=[...Array(54).keys()];for(let i=d.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
  const a=3+Math.floor(rnd()*3),b=2+Math.floor(rnd()*3),h0=d.slice(0,a),h1=d.slice(a,a+b),rev=rnd()<.15?1:0;
