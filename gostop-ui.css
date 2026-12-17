@@ -180,3 +180,10 @@
 #gs .gs-say.sm{font-size:max(22px,calc(var(--H)*.085));-webkit-text-stroke-width:2px} /* 札のできごと（뻑など）は束の上に小さく（見直しの9） */
 /* 続行・上がりなど大きい字は枠付き（手本の「2고」）：字の後ろに暗い札形の地 */
 #gs .gs-say:not(.sm){padding:.12em .4em;border-radius:.25em;background:radial-gradient(closest-side,#0007,#0000)}
+/* 結果の板（見直しの10）：신맞고どおり下を詰め、右上に勝った側の人物、勝ちは金貨・紙吹雪 */
+#res.gs-res{top:calc(var(--H)*.22);max-height:calc(var(--H)*.64)}
+#res .two{margin-top:calc(var(--H)*.02)}#res .two button{height:calc(var(--H)*.11)}
+#res .gs-rav{position:absolute;right:-2%;top:-14%;width:calc(var(--H)*.2);height:calc(var(--H)*.2);border-radius:16%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:calc(var(--H)*.09);color:#fff;background:linear-gradient(#6f8fb6,#3d5a80);border:3px solid #fff;box-shadow:0 4px 10px #0008;transform:rotate(8deg);z-index:2}
+#res .gs-cf{position:absolute;inset:-30% -6% auto;height:60%;pointer-events:none;background:radial-gradient(circle,#ffd84a 0 5px,#0000 6px) 0 0/48px 40px,radial-gradient(circle,#ff6fa3 0 3px,#0000 4px) 20px 14px/56px 44px,radial-gradient(circle,#7df 0 3px,#0000 4px) 36px 4px/62px 50px;animation:gs-cf 2.4s linear infinite;-webkit-mask:linear-gradient(#000 40%,#0000)}
+@keyframes gs-cf{to{background-position:0 40px,20px 58px,36px 54px}}
+#gs.gs-v #res .gs-rav{width:56px;height:56px;font-size:26px;top:-28px;right:4px}
