@@ -1,5 +1,5 @@
 /* 全ゲーム共通の見た目（闘地主 ddz.html から取り出したもの）。ゲームごとの配置は各ページで足す */
-:root{color-scheme:dark;--bg:#0b2238;--acc:#ff9a1f;--win:#ffe066;--win-s:#9a3c00;--lose:#ff9a5c;--lose-s:#7a1c08;--rb:#c8321e;--rb-l:#45586b;--rim:#b07a3a;--rim-h:#e2b46e;--plate:#fffaf0;--plate2:#f6e3bd;--plate-ink:#4a2f12;--plate-sub:#a0470e;--ink:#f4f7fb;--mut:#d5e3f1;--card:#ffffff;--cw:56px;--sw:44px}
+:root{color-scheme:dark;--bg:#0b2238;--felt:#2a74b4;--acc:#ff9a1f;--win:#ffe066;--win-s:#9a3c00;--lose:#ff9a5c;--lose-s:#7a1c08;--rb:#c8321e;--rb-l:#45586b;--rim:#b07a3a;--rim-h:#e2b46e;--plate:#fffaf0;--plate2:#f6e3bd;--plate-ink:#4a2f12;--plate-sub:#a0470e;--ink:#f4f7fb;--mut:#d5e3f1;--card:#ffffff;--cw:56px;--sw:44px}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;
@@ -89,7 +89,7 @@ dialog .btns[hidden]{display:none}
 .skr img{height:38px;border-radius:3px}
 .skr [data-sk=cute] i{background:radial-gradient(#ffb3cf,#d0628f)}
 .skr [data-sk=cool] i{background:radial-gradient(#2b2f44,#07080e)}
-.sk-cute{--bg:#a8406f;--acc:#ff6fa3;--mut:#fff3f8;--rb:#e0558e;--rim:#f8b6cf;--rim-h:#fff;--plate:#fffafc;--plate2:#ffd9e8;--plate-ink:#6b1f45;--plate-sub:#c2558a}
+.sk-cute{--bg:#a8406f;--felt:#e07aa5;--acc:#ff6fa3;--mut:#fff3f8;--rb:#e0558e;--rim:#f8b6cf;--rim-h:#fff;--plate:#fffafc;--plate2:#ffd9e8;--plate-ink:#6b1f45;--plate-sub:#c2558a}
 .sk-cute #ms p{text-shadow:0 1px 3px #8e2f60}
 .sk-cute #felt{background:radial-gradient(120% 85% at 50% 42%,#f59bbe 0,#e07aa5 38%,#c2558a 70%,#8e2f60 100%)}
 .sk-cute #felt::before{border:3px dotted #ffffff66}
@@ -97,7 +97,7 @@ dialog .btns[hidden]{display:none}
 .sk-cute .bk{border-radius:8px;background:radial-gradient(circle at 50% 50%,#fff 0 2px,transparent 2.5px) 0 0/9px 9px,#f17aa8;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px #f8b6cf,0 2px 4px #0005}
 .sk-cute .av .cnt{background:linear-gradient(#ff8fbb,#e0558e)}
 .sk-cute .chip,.sk-cute button.sm:not(.sel),.sk-cute .role:not(.ld){background:#6b1f45aa}
-.sk-cool{--bg:#07080e;--acc:#3fd2ff;--win:#f6dc8f;--win-s:#5a4210;--rb:#121722;--rim:#d9ad4f;--rim-h:#f6dc8f;--plate:#1c2033;--plate2:#10121e;--plate-ink:#f4f7fb;--plate-sub:#d9ad4f}
+.sk-cool{--bg:#07080e;--felt:#2e3450;--acc:#3fd2ff;--win:#f6dc8f;--win-s:#5a4210;--rb:#121722;--rim:#d9ad4f;--rim-h:#f6dc8f;--plate:#1c2033;--plate2:#10121e;--plate-ink:#f4f7fb;--plate-sub:#d9ad4f}
 .sk-cool #felt{background:radial-gradient(120% 85% at 50% 42%,#2e3450 0,#1c2033 40%,#10121e 72%,#05060b 100%)}
 .sk-cool #felt::before{border:1px solid #d9ad4f55;border-radius:40%}
 .sk-cool .cd{background:#f4f6f9;border-radius:calc(var(--w)*.03)}
@@ -164,6 +164,15 @@ body.hub-tr .hub-nt{flex-direction:column;align-items:center;background:none;box
 body.hub-tr .hub-nt .av{width:min(12vw,28vh);height:min(12vw,28vh);font-size:min(6vw,14vh);border-radius:16%;border-width:3px}
 body.hub-tr .hub-nt .nm{font-size:13px;text-shadow:0 1px 2px #000;max-width:min(14vw,34vh)}
 body.hub-tr .hub-nt.me .av{width:min(9vw,20vh);height:min(9vw,20vh);font-size:min(4.5vw,10vh)}
-body.hub-tr #felt::before{left:8%;right:5%;top:44%;bottom:-45%;border:max(2.5vh,8px) solid var(--rim);box-shadow:inset 0 3px 0 var(--rim-h),0 4px 10px #0006;background:#ffffff0d} /* 卓の楕円は画面の下半分（手本：上の縁 y44%、左右 x8〜95%、下は画面の外） */
+body.hub-tr #felt::before{left:8%;right:5%;top:44%;bottom:-45%;border:max(2.5vh,8px) solid var(--rim);box-shadow:inset 0 3px 0 var(--rim-h),0 4px 10px #0006;background:radial-gradient(60% 50% at 50% 30%,var(--felt),color-mix(in srgb,var(--felt) 55%,#000))} /* 卓の布の色 --felt（スキン） */ /* 卓の楕円は画面の下半分（手本：上の縁 y44%、左右 x8〜95%、下は画面の外） */
 body.hub-tr .hub-nt .cnt{position:absolute;right:-4px;bottom:22px;transform:none}
+}
+/* トランプの卓の型（横）の続き（本人 20時「手本と見た目が違う所は全部直す」）：①相手の顔を自前の人物の絵（faces/c0〜c5.svg、test/faces-gen.py） ②卓の後ろの部屋（窓の並び・上の灯り。色は --bg でスキンに従う） ③幅いっぱいの下の帯 .hub-band と右上の丸い印（HUB.icon） */
+@media (orientation:landscape){
+body.hub-tr .hub-nt .av.c0{background:url(faces/c0.svg) 50% 100%/100% no-repeat,linear-gradient(135deg,#ffb347,#d9661f)}body.hub-tr .hub-nt .av.c1{background:url(faces/c1.svg) 50% 100%/100% no-repeat,linear-gradient(135deg,#5aa9ff,#2554b8)}body.hub-tr .hub-nt .av.c2{background:url(faces/c2.svg) 50% 100%/100% no-repeat,linear-gradient(135deg,#ff7aa8,#b02a62)}body.hub-tr .hub-nt .av.c3{background:url(faces/c3.svg) 50% 100%/100% no-repeat,linear-gradient(135deg,#7be08a,#2a8a45)}body.hub-tr .hub-nt .av.c4{background:url(faces/c4.svg) 50% 100%/100% no-repeat,linear-gradient(135deg,#c79bff,#6a3fc0)}body.hub-tr .hub-nt .av.c5{background:url(faces/c5.svg) 50% 100%/100% no-repeat,linear-gradient(135deg,#ffe066,#c99a00)}
+body.hub-tr .hub-nt .av{color:transparent;overflow:visible}body.hub-tr .hub-nt .av .cnt{color:#fff}
+body.hub-tr #felt{background:radial-gradient(60% 30% at 50% 0,#fff3,#fff0),linear-gradient(90deg,#0000 0 6%,color-mix(in srgb,var(--bg) 70%,#fff) 6% 7%,#0000 7% 30%,color-mix(in srgb,var(--bg) 70%,#fff) 30% 31%,#0000 31% 69%,color-mix(in srgb,var(--bg) 70%,#fff) 69% 70%,#0000 70% 93%,color-mix(in srgb,var(--bg) 70%,#fff) 93% 94%,#0000 94%) 0 0/100% 46% no-repeat,linear-gradient(color-mix(in srgb,var(--bg) 55%,#9cd0ff) 0,color-mix(in srgb,var(--bg) 80%,#fff) 40%,var(--bg) 46%,color-mix(in srgb,var(--bg) 85%,#000) 100%)}
+body.hub-tr .hub-band{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;gap:14px;height:max(7vh,26px);padding:0 calc(12px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(12px + env(safe-area-inset-left));background:linear-gradient(#0000,#000b 35%);color:#fff;font-size:14px;font-weight:700;box-sizing:border-box}
+body.hub-tr .hub-ic{position:fixed;top:calc(2px + env(safe-area-inset-top));right:calc(6px + env(safe-area-inset-right) + (var(--i,0) + 1)*50px);z-index:30;width:44px;height:44px;min-width:0;padding:0;border:0;border-radius:50%;background:#0b1c3380;color:#fff;font-size:12px;line-height:1.1;display:grid;place-items:center;box-shadow:none}
+body.hub-tr #hm.ent-fx{width:44px;padding:0;border-radius:50%}
 }
