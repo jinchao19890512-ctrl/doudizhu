@@ -188,7 +188,7 @@ body:has(.mj-res:not([hidden])) #aux,body:has(.mj-res:not([hidden])) #auxb,body:
 /* ── 横の組み直し（雀魂の％に合わせる、12-17 夜。手本 layout\mahjong-手本.jpg） ── */
 #fcs{display:none}body.land #fcs{display:block}body.land .fc{position:fixed;width:auto;height:auto;transform:none;z-index:3;pointer-events:none}body.land .fc .hd{flex-direction:column;align-items:center}
 body.land #f0{left:26%;top:62%}body.land #f1{left:81%;top:27%}body.land #f2{left:67%;top:3%}body.land #f3{left:10%;top:27%}
-body.land #me{padding-right:10%}
+body.land #me{padding-right:5%;margin:0 -40px}
 body.land #sq .cor>.hd{visibility:hidden}
 /* 横：相手の裏の手牌を雀魂と同じく立てて、卓の縁に置く（対面は奥の端 y5〜9、上家・下家は左右の縁の奥の半分 y11〜56）。木の縁は奥の端まで延ばす */
 body.land #h2{top:calc(var(--t)*-6.2);transform:translateX(-50%) rotateX(-70deg);transform-origin:50% 100%}body.land #h2 .tl{--w:calc(var(--t)*.8)}
@@ -245,4 +245,13 @@ body.land{--sl:env(safe-area-inset-left,0px);--sw:calc(100vw - 2*env(safe-area-i
 body.land #stp{right:calc(env(safe-area-inset-right,0px) + var(--sw)*.06)}
 body.land.nch #info{left:calc(env(safe-area-inset-left,0px) + 6px)}body.land.nch #stp{right:calc(env(safe-area-inset-right,0px) + 8px)} /* 切り欠きの時は卓が縮むので、左上の箱は切り欠きのすぐ内側・スタンプは下家の名前の下へ */
 body.land.nch #info{transform:scale(.86);transform-origin:0 0}
-body:has(.mj-res:not([hidden])) #fcs,body:has(.mj-res:not([hidden])) #gcs{visibility:hidden} /* 結果の札は自分の丸いアイコンを持つので、卓の顔と声の層は隠す（題の字・理由に重なっていた） */
+body:has(.mj-res:not([hidden])) #fcs,body:has(.mj-res:not([hidden])) #gcs,body:has(.mj-res:not([hidden])) #tb,body:has(.mj-res:not([hidden])) #me,body:has(.mj-res:not([hidden])) #side,body:has(.mj-res:not([hidden])) #info,body:has(.mj-res:not([hidden])) #aux{visibility:hidden} /* 雀魂と同じく結果の間は卓・手牌・顔を隠す（札とボタンが手牌に乗り、河が透けていた）。「場を見る」で結果を閉じれば見える */
+.ent-why{top:47%!important;bottom:auto!important}@media (orientation:portrait){.ent-why{top:56%!important}} /* 説明の吹き出しは場面でぶれないよう固定：横はボタン（844 で 70%〜・切り欠きで 60%〜）より上、縦はボタン（68%〜）より上 */
+html body #auxb{width:auto;min-width:0;height:44px;padding:0 16px;border-radius:999px;font-size:15px;font-weight:800;color:#16222c;background:#fff} /* ヒントは字のボタン（闘地主と同じ。💡の丸はやめた） */
+body.land #info{margin-top:4vh;transform:scale(.85,.93);transform-origin:0 0}body.land:not(.nch) #info{margin-left:1vw}body.land #stp{margin-top:-3vh} /* 雀魂の箱（左上 8-20/5-28・スタンプ 89-93/34-44）へ */
+body.land #f1 .av,body.land #f2 .av,body.land #f3 .av{width:calc(var(--t)*1.2);height:calc(var(--t)*1.2)}body.land #f0{margin-top:2.5vh}body.land #f2{margin-left:3vw}body.land #f1{margin-left:3vw;margin-top:2vh} /* 顔は雀魂の箱へ（自分 26-31/65-80・対面 67-72/4-18・下家 84-88/29-40） */
+body.land #cn{scale:.75 1.35}body.land #r0{translate:0 calc(var(--t)*1.2)}body.land #r2{translate:0 calc(var(--t)*-1.6)} /* 雀魂の板 43-57/28-50 と河の始まりへ */
+body.land #fcs>.oh{position:fixed;display:flex;flex-direction:column;gap:1px;transform:none;right:auto;margin:0}body.land #fcs>#h3{left:calc(var(--sl) + var(--sw)*.21);top:8vh;width:calc(var(--sw)*.05)}body.land #fcs>#h1{left:calc(var(--sl) + var(--sw)*.775);top:20vh;width:calc(var(--sw)*.05)}body.land #fcs>.oh .tl{width:100%;--w:auto;border-radius:2px;border:0;border-bottom:2px solid #dfe6f0}body.land #fcs>#h3 .tl{height:calc(47vh/13 - 1px)}body.land #fcs>#h1 .tl{height:calc(55vh/13 - 1px)} /* 上家 19-25/8-55・下家 77-86/20-75（雀魂） */
+body.land #h2{top:calc(var(--t)*-7.6);left:calc(50% + var(--t)*1.1)}body.land #h2 .tl{--w:calc(var(--t)*.9)} /* 対面の裏の手牌 40-66/0-6（雀魂） */
+body.land.nch #f3{margin-top:4vh}body.land.nch #fcs>#h1{left:calc(var(--sl) + var(--sw)*.755)} /* 切り欠きの時は卓が縮むので、上家の顔は左上の箱の下へ、下家の列は顔から離す */
+body.land #bs{max-width:52vw} /* チーが3通り出てもボタンが自分の顔（26-31%）まで伸びないよう、超えたら上の段へ */

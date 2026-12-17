@@ -60,7 +60,7 @@ const css=`.mj-res{position:fixed;inset:0;z-index:60;display:flex;align-items:ce
 .mj-res .p1 .lb{position:absolute;right:5%;top:56%;font-size:clamp(18px,5vh,28px);font-weight:900;color:#c0392b}
 .mj-res .p1 .nt{position:absolute;left:46%;top:58%;width:22%;margin:0;color:#5a4a2a;font-size:12px;text-align:left;opacity:1}
 .mj-res .p1 .yk .nt{position:static;grid-column:1/-1;width:auto;margin:4px 0 0;font-weight:400} /* 注記は役の下に続ける（決め打ちの高さだと、役が4行で重なった） */
-.mj-res .p1 .pn{left:calc(2% + env(safe-area-inset-left,0px))}.mj-res .p1 .kd{right:calc(3% + env(safe-area-inset-right,0px))}.mj-res .p1 .lb,.mj-res .p1 .pt{right:calc(5% + env(safe-area-inset-right,0px))} /* iPhone 横の切り欠きの内側へ（跳満・名札が切り欠きに入っていた） */
+.mj-res .p1 .pn{left:calc(2% + env(safe-area-inset-left,0px))}.mj-res .p1 .kd{right:calc(3% + env(safe-area-inset-right,0px))}.mj-res .p1 .lb,.mj-res .p1 .pt,.mj-res .p1 .dr{right:calc(5% + env(safe-area-inset-right,0px))} /* iPhone 横の切り欠きの内側へ（跳満・名札が切り欠きに入っていた） */
 .mj-res .p2 .tl2{width:max-content;max-width:calc(100vw - 2*max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)) - 24px)} /* left:50% だと幅が半分に縮み、流局の説明が折り返して札の下に隠れた */
 .mj-res .ft2{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));display:flex;gap:8px;z-index:2}
 .mj-res .ft2 button{min-height:44px;padding:0 18px;border:0;border-radius:6px;font:inherit;font-size:15px;font-weight:700;background:#1d2a48e6;color:#fff;box-shadow:inset 0 0 0 1px #c9a24a}
@@ -80,7 +80,9 @@ const css=`.mj-res{position:fixed;inset:0;z-index:60;display:flex;align-items:ce
 .mj-res .p2 .wyb{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);max-width:30vw;text-align:center;font-size:13px;color:#fff;text-shadow:0 1px 3px #000}
 .mj-res .p2 .m{color:#c0392b}.mj-res .p2 .p{color:#1d7a3a}
 @media (orientation:portrait){.mj-res .p1 .band{top:4%;bottom:6%;transform:skewY(-3deg)}.mj-res .p1 .pf{width:60%;height:34%;left:auto;right:0;bottom:8%}.mj-res .p1 .pn{bottom:9%}.mj-res .p1 .kd{writing-mode:horizontal-tb;top:7%;right:6%}.mj-res .p1 .hd{left:4%;right:4%;top:14%;height:6%}.mj-res .p1 .dr{left:4%;right:4%;top:22%;flex-wrap:wrap}.mj-res .p1 .yk{left:6%;width:56%;top:28%}.mj-res .p1 .hn{left:auto;right:6%;top:30%}.mj-res .p1 .lb{top:48%;right:6%}.mj-res .p1 .pt{top:54%;right:6%}.mj-res .p1 .nt{left:6%;top:50%;width:50%}
-.mj-res .p2 .cd{width:min(80vw,280px)}.mj-res .p2 .ps0{top:80%}.mj-res .p2 .ps1{left:50%;top:60%}.mj-res .p2 .ps2{top:20%}.mj-res .p2 .ps3{left:50%;top:40%}.mj-res .p2 .wyb{top:10%;max-width:90vw}}`;
+.mj-res .p2 .cd{width:min(80vw,280px)}.mj-res .p2 .ps0{top:80%}.mj-res .p2 .ps1{left:50%;top:60%}.mj-res .p2 .ps2{top:20%}.mj-res .p2 .ps3{left:50%;top:40%}.mj-res .p2 .wyb{top:10%;max-width:90vw}}
+/* 斜めの帯は画面の中の四角を clip-path で切る（skew で画面の外へはみ出していた）。縁の金は外側、中のクリーム色は ::before */
+.mj-res .p1 .band{left:0;right:0;top:0;bottom:0;transform:none;border:0;box-shadow:none;background:#c9a24a;--a:6%;--b:86%;--s:5.25vw;clip-path:polygon(0 calc(var(--a) + var(--s)),100% calc(var(--a) - var(--s)),100% calc(var(--b) - var(--s)),0 calc(var(--b) + var(--s)))}.mj-res .p1 .band::before{content:'';position:absolute;inset:0;background:linear-gradient(170deg,#fbf3df,#efe0bd);clip-path:polygon(0 calc(var(--a) + var(--s) + 4px),100% calc(var(--a) - var(--s) + 4px),100% calc(var(--b) - var(--s) - 4px),0 calc(var(--b) + var(--s) - 4px))}@media (orientation:landscape){.mj-res .p1 .lb{top:47%}.mj-res .p1 .pt{top:57%}} /* 点の字が帯の下の縁をまたいでいた */@media (orientation:portrait){.mj-res .p1 .band{top:0;bottom:0;transform:none;--a:4%;--b:94%;--s:2.62vw}}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const sg=n=>n>0?'+'+n:''+n;
