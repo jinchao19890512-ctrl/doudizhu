@@ -525,7 +525,7 @@ const sgn=v=>(v>0?'＋':v<0?'−':'±')+Math.abs(v);
 const place=p=>S.phase=='over'?S.fin.indexOf(p):S.ochi==p?3:S.fin.indexOf(p);
 function role(p){
  const i=S.phase=='over'||S.fin.includes(p)||S.ochi==p?place(p):-1,bad=S.bad&&S.bad.includes(p);
- if(i>=0)return`<span class="role ld">${S.ochi==p?'都落ち・':bad?'反則上がり・':''}${TT[i]}</span>`;
+ if(i>=0)return`<span class="role ld" title="${S.ochi==p?'都落ち':bad?'反則上がり':''}">${TT[i]}</span>`; // 名札の角の札は身分だけ（「反則上がり・大貧民」は長くて CPU の印と名前にかぶった）。理由は案内の行と結果の板に出る
  if(bad)return'<span class="role ld">反則上がり</span>';
  return''; // 「前回 ○○」は手本に無いのでやめた（指示役の決め A）
 }
