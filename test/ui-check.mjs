@@ -119,6 +119,26 @@ for (const g of (GAMES.length ? GAMES : ALL).filter(g => g != 'blackjack')) {
     if (!await T.ev(`!document.getElementById('res').hidden`)) { rows.push([g, w + '×' + h, '結果に戻る', '結果の板が戻らない', '', '']); total++ }
   }
 }
+// BJ：めったに出ない場面は札を仕込んで出す（操作が5つ並ぶスプリットできる手で 💡 がヒットにかかったのを見逃した：指示役 12-17）
+// 自分 8・8 対ディーラー A → 保険 → スプリットできる手 → スプリット後。自分 A・K 対 A → BJ の保険（イーブンマネー）
+if ((GAMES.length ? GAMES : ALL).includes('blackjack')) for (const [w, h] of SIZES) for (const [me, cpu, up, hole, steps] of [[[8, 8], [10, 9], 11, 9, ['BJ 保険', 'BJ スプリットできる手', 'BJ スプリット後']], [[11, 10], [10, 9], 11, 9, ['BJ の BJ 保険']]]) {
+  await T.call('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true });
+  await T.call('Page.navigate', { url: `${BASE}/blackjack.html` }); await sl(1000);
+  await T.ev(`localStorage.clear();1`); // 前の場面のハンドの続きから始まらないよう
+  await T.call('Page.navigate', { url: `${BASE}/blackjack.html` }); await sl(1800);
+  for (let i = 0; i < 100 && !(await T.ev(`(c=>!!c&&!c.disabled)(document.querySelector('.ent-1>.ent-go'))`)); i++) await sl(200);
+  await T.ev(`document.querySelector('.ent-1>.ent-go').click();1`); await sl(1500);
+  const rig = await T.ev(`(()=>{const {S,ME,val}=window.__bj;const ps=S.act.map((a,i)=>a?i:-1).filter(i=>i>=0),mi=ps.indexOf(ME);const seq=[...ps.map((p,i)=>i==mi?${me[0]}:${cpu[0]}),${up},...ps.map((p,i)=>i==mi?${me[1]}:${cpu[1]}),${hole},3,10,2,10,10,10,10];const pick=x=>{const i=S.shoe.findIndex(c=>val(c)==x);return S.shoe.splice(i,1)[0]};const cs=seq.map(pick);S.shoe.push(...cs.reverse());document.querySelector('#bdeal').click();return 1})()`);
+  const vis = s => `(e=>!!e&&e.checkVisibility())(document.querySelector('${s}'))`;
+  const wait = async s => { for (let i = 0; i < 60; i++) { if (await T.ev(vis(s))) { await sl(800); return true } await sl(200) } return false };
+  const one = async st => { let r = await T.ev(MEASURE); if (!Array.isArray(r)) r = [['測れない', r && r.err || '結果なし', '']]; seen[st] = (seen[st] || 0) + 1; for (const x of r) rows.push(['blackjack', w + '×' + h, st, ...x]); total += r.length };
+  const need = [['#iy', null], ['[data-a=p]', '#in'], ['[data-a=s]', '[data-a=p]']];
+  for (let k = 0; k < steps.length; k++) {
+    if (need[k][1]) await T.ev(`document.querySelector('${need[k][1]}').click();1`);
+    if (rig && rig.err || !(await wait(need[k][0]))) { rows.push(['blackjack', w + '×' + h, steps[k], '開けない', rig && rig.err || need[k][0] + ' が出ない', '']); total++; break }
+    await one(steps[k]);
+  }
+}
 await T.close();
 const by = {}; for (const r of rows) { const k = r[0] + ' ' + r[3]; by[k] = (by[k] || 0) + 1 }
 for (const r of rows) console.log(r.join('\t'));
