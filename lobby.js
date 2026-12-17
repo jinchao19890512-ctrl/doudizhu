@@ -262,7 +262,7 @@ window.HUB=Object.assign(window.HUB||{},{ask(t,y='はい',n='戻る'){if(HUB._ye
 // ── 対局中の確かめ ──
 const QT='この局をやめてトップへ戻りますか？（1人対局は途中から続けられます／オンラインは席を離れます）';
 // やめる時にゲームの結果を見せる（指示役 12-17「HUB.result はやめる時・成績を開いた時だけ」、ポーカー担当）：HUB.onLeave(go=>HUB.result({…,next:go}))。go() で今までどおり確かめてトップへ
-const leave=()=>{const go=()=>HUB.ask(QT,'やめてトップへ','このまま続ける').then(ok=>{if(ok)location.href='./'});if(HUB._leave){document.querySelectorAll('dialog[open]').forEach(d=>d.close());HUB._leave(go)}else go()};HUB.onLeave=fn=>{HUB._leave=fn}; // 開いた板（showModal）は z-index より上に出るので、先に閉じて結果を見せる
+const leave=()=>{const go=()=>HUB.ask(QT,'やめてトップへ','このまま続ける').then(ok=>{if(ok)location.href='./'});if(HUB._leave){document.querySelectorAll('dialog[open]').forEach(d=>d.close());HUB._leave(go)}else go()};HUB.onLeave=fn=>{HUB._leave=fn};HUB.leave=leave; /* 麻雀の結果の板（mahjong-res.js）の「やめる」から呼ぶ */ // 開いた板（showModal）は z-index より上に出るので、先に閉じて結果を見せる
 home.addEventListener('click',e=>{if(!lbcr.hidden&&!HUB._yes){e.stopImmediatePropagation();e.preventDefault();leave()}},true);
 // 副「最初から1人で対局」：1人対局中はゲームの「最初から」（確かめの一言つきで配り直す）、オンライン中はゲームの 1人で対局（席を離れる）
 solo.addEventListener('click',e=>{const r=document.getElementById('rst');
