@@ -319,7 +319,12 @@ html body.hub-tr .hub-res.full .bd{bottom:calc(100% + .8vh);font-size:14vh}
 html body.hub-tr .hub-res.full .in{max-height:none}
 html body.hub-tr #mz{top:40vh}
 }
-@media (orientation:portrait){html body.hub-tr .hub-win{top:63vh}html body.hub-tr #bs #bh{width:auto;padding:0 .9em;border-radius:999px;font-size:var(--t-bf)}} /* 縦：真ん中の大字は相手の残り札と自分の±の間、ヒントは文字が収まる幅 */
+@media (orientation:portrait){html body.hub-tr .hub-win{top:58.5vh}html body.hub-tr .ent-say.res{height:6.5vh}html body.hub-tr .ent-say.res small{font-size:5vh}html body.hub-tr #bs #bh{width:auto;padding:0 .9em;border-radius:999px;font-size:var(--t-bf)}} /* 縦：真ん中の大字は相手の残り札と自分の±の間、ヒントは文字が収まる幅 */
+/* 指示役 dz23 項目3：手札の札の大きさ（絵は変えない）。横は y61 から下は画面の外・帯の裏、選んだ札は 3vh 浮く（ボタン y48〜58 に掛けない） */
+html body.hub-tr #hand .cd{--w:var(--hw)}
+@media (orientation:landscape){html body.hub-tr #hand{top:61vh;bottom:auto;padding-top:0}html body.hub-tr #hand .cd.up{transform:translateY(-2.5vh)}html body.hub-tr #bs{top:46.8vh;height:44px}html body.hub-tr #bs button{height:44px}html body.hub-tr .hub-band,html body.hub-tr #info{z-index:6}}
+@media (orientation:portrait){html body.hub-tr .row+.row{margin-top:calc(var(--hw)*-.55)}html body.hub-tr .row+.row .cd.up{transform:translateY(calc(var(--hw)*-.1))}}
+@media (orientation:landscape){html body.hub-tr #ra0{top:61.5vh}} /* 手札を大きくしたので、自分の±は手札のすぐ上（y52〜60、左の±の下）。手札に掛けない */
 </style>
 </head>
 <body class="hub-tr"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".4" style="stop-color:var(--win)"/><stop offset="1" style="stop-color:var(--rim)"/></linearGradient><radialGradient id="hgR" cx=".38" cy=".3" r=".8"><stop offset="0" style="stop-color:color-mix(in srgb,var(--rb) 55%,#fff)"/><stop offset=".5" style="stop-color:var(--rb)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--rb) 65%,#000)"/></radialGradient><linearGradient id="hgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c8"/><stop offset=".5" style="stop-color:color-mix(in srgb,var(--rim-h) 50%,#f0c860)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--rim) 80%,#6b4010)"/></linearGradient></defs></svg>
@@ -789,14 +794,20 @@ function drawHand(){
  document.documentElement.style.setProperty('--cw',cw+'px');
  document.documentElement.style.setProperty('--sw',Math.round(land?Math.min(60,Math.max(34,vh*.11)):Math.min(66,Math.max(36,vw*.15),vh*.09))+'px');
  const n=h.length;if(!n){el.innerHTML='';return}
- const maxPer=land?n:Math.max(1,Math.floor((W-cw-8)/30)+1),rows=Math.ceil(n/maxPer),per=Math.ceil(n/rows);
- const step=Math.min(cw*.62,per>1?(W-cw-8)/(per-1):cw);
+ // 手札だけ手本の大きさ（本人 12-18「絵を変えずに札の大きさだけそろえる」）：横は札の高さ 61vh＝左上の数字が画面の約9%、下は帯の裏・画面の外へ。1枚の見える幅は手本の 4.9vw、入らなければ深く重ねる。縦は幅の 25%
+ const hw=Math.round(land?vh*.43:Math.min(100,vw*.25));document.documentElement.style.setProperty('--hw',hw+'px');
+ const maxPer=land||n<=10?n:Math.ceil(n/2),rows=Math.ceil(n/maxPer),per=Math.ceil(n/rows);
+ const step=Math.min(land?vw*.049:hw*.62,per>1?(W-hw-8)/(per-1):hw);
  let html='';
- for(let i=0;i<rows;i++)html+=`<div class="row">${h.slice(i*per,(i+1)*per).map((id,j)=>card(id,S.sel.includes(id)?'up':S.phase=='dbl'&&S.land==ME&&S.bottom.includes(id)?'nb':'').replace('class="cd',`style="margin-left:${j?step-cw:0}px" class="cd`)).join('')}</div>`;
+ for(let i=0;i<rows;i++)html+=`<div class="row">${h.slice(i*per,(i+1)*per).map((id,j)=>card(id,S.sel.includes(id)?'up':S.phase=='dbl'&&S.land==ME&&S.bottom.includes(id)?'nb':'').replace('class="cd',`style="margin-left:${j?step-hw:0}px" class="cd`)).join('')}</div>`;
  el.innerHTML=html;ld(el);
 }
 // 絵が読めていない札は読めるまで裏を見せる（初めて開いた1局目、配った直後に白い札が0.7秒ほど出た）
 function ld(el){for(const i of el.querySelectorAll('.cd img'))if(!i.complete){i.parentNode.classList.add('ld');i.onload=i.onerror=()=>i.parentNode.classList.remove('ld')}}
+// 縦は相手の残り札の段数で空きが変わるので、真ん中の大字は相手の残り札の下端と自分の±の上端の間に置く（固定の位置だと2段の時に札へかかった）
+function fitWin(){const w=[...document.querySelectorAll('.hub-win')].pop();if(!w||innerWidth>innerHeight)return;
+ const bot=Math.max(0,...[...document.querySelectorAll('#z1 .cd,#z2 .cd')].map(e=>e.getBoundingClientRect().bottom)),me=$('#mine').getBoundingClientRect().top,say=[...document.querySelectorAll('.ent-say')].map(e=>e.getBoundingClientRect()).filter(r=>r.top>bot).map(r=>r.top);
+ const top=Math.min(me,...say,...[...document.querySelectorAll('#hand .cd')].map(e=>e.getBoundingClientRect().top));if(top>bot)w.style.top=Math.round((bot+top)/2)+'px'}
 function drawRes(){
  const el=$('#res'),R=S.res;if(el.parentNode!=document.body)document.body.appendChild(el); // 卓の transform の外に出して画面全体を暗くする
  if(R)window.RANK&&RANK.done('ddz',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.d[ME]>0,p:R.d[ME],id:R.k},S);else window.RANK&&RANK.live('ddz',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。同じ局は id で1回
@@ -808,7 +819,7 @@ function drawRes(){
   rows:[0,1,2].map(p=>[S.land==p?'地主':'農民',nm(p),sgn(R.d[p]),p==ME,S.hands[p].length?rc(p==ME?$('#hand'):$('#z'+((p-ME+3)%3))):null]),why,nextLabel:'次の局',next:()=>{RH=null;next()},look:true});RH.el.classList.add('full')}; // 手本の結果2段目：明るい卓の地に、題の大字は板の外の上（共通の .full の型。人物の絵は出さない）
  if(!fresh||!HUB.tableResult)return show();
  const seat=p=>{const i=(p-ME+3)%3;return document.body.classList.contains('hub-tr')&&innerWidth>innerHeight&&innerHeight<=560?$('#ra'+i):i?$('#o'+i+' .hub-nt'):$('#mine')}; // 横は手本の±の帯の位置の目印（大富豪 20290a7 と同じ作り）
- new Promise(ok=>setTimeout(ok,Math.max(0,LB+1300-Date.now()))).then(()=>Promise.all([HUB.win((R.lw?'地主':'農民')+'の勝ち',R.d[ME]>0,2500),HUB.tableResult([0,1,2].map(p=>({el:seat(p),win:R.d[p]>0,delta:sgn(R.d[p]),word:false})),2500)])).then(show); /* 手本：真ん中の大きな字と席の横の±の帯は同時（春天・爆弾の帯の後） */ // 帯（春天・爆弾の後に並ぶ）→卓の上の勝ち負け→精算の板
+ new Promise(ok=>setTimeout(ok,Math.max(0,LB+1300-Date.now()))).then(()=>{const pr=Promise.all([HUB.win((R.lw?'地主':'農民')+'の勝ち',R.d[ME]>0,2500),HUB.tableResult([0,1,2].map(p=>({el:seat(p),win:R.d[p]>0,delta:sgn(R.d[p]),word:false})),2500)]);[0,60,300].forEach(t=>setTimeout(fitWin,t));return pr}).then(show); /* 手本：真ん中の大きな字と席の横の±の帯は同時（春天・爆弾の帯の後） */ // 帯（春天・爆弾の後に並ぶ）→卓の上の勝ち負け→精算の板
 }
 const rc=el=>{const w=document.createElement('div');w.append(...[...el.querySelectorAll('.cd')].map(c=>c.cloneNode(true)));return w}; // 残り札は札だけを渡す（#hand・#z ごと写すと横の固定位置まで写った）
 let RH=null,RHK=0; // 出している HUB.result と、その局
