@@ -621,7 +621,7 @@ function render(){
   if(land&&i==3)by=y+6; // 横画面は上の人のチップをポットに重ねない
   let bs=`left:${bx}%;top:${by}%`;
   // 縦画面：左右の席の賭けは席の内側の端に揃えて真ん中へ伸ばす。上の段は顔の高さ（右は吹き出しの幅だけ内へ）、下の段は案内の下、上の人は持ちチップの右、自分は卓の下の空き。チップは1枚と額だけ（375 幅でポット・案内・持ちチップに重ならない）
-  if(!land)bs=!i?`left:calc(50% - 82px);top:calc(100% - 92px)`:i==3?`left:50%;top:calc(${y}% + 50px)`:(t=>x<50?`left:calc(${x}% + 52px);top:${t};transform:translate(0,-50%)`:`left:calc(${x}% - 38px);top:${t};transform:translate(-100%,-50%)`)(i==2||i==4?`calc(${y}% - 24px)`:`calc(${y}% + 2px)`); // 下の左右は +2px（自分の札を名札の上に上げたら +12px で札に 3px かかった）
+  if(!land)bs=!i?`left:calc(50% - 82px);top:calc(100% - 92px)`:i==3?`left:50%;top:calc(${y}% + 58px)`:(t=>x<50?`left:calc(${x}% + 52px);top:${t};transform:translate(0,-50%)`:`left:calc(${x}% - 38px);top:${t};transform:translate(-100%,-50%)`)(i==2||i==4?`calc(${y}% - 24px)`:`calc(${y}% + 2px)`); // 下の左右は +2px（自分の札を名札の上に上げたら +12px で札に 3px かかった）
   // 横画面：上の人は持ちチップの右、左右の席は席の内側で吹き出しより下
   if(land)bs=!i?`left:calc(50% - 165px);top:calc(100% - 36px)`:i==3?`left:calc(${x}% + 52px);top:${by}%;transform:translate(0,-50%)`:x<50?`left:calc(${x}% + 52px);top:calc(${y}% + ${i==2?0:10}px);transform:translate(0,-50%)`:`left:calc(${x}% - 62px);top:calc(${y}% + ${i==4?0:10}px);transform:translate(-100%,-50%)`;
   if(S.bet[p])h+=`<div class="bt" style="${bs}">${chips(S.bet[p],1)}</div>`;
@@ -633,7 +633,7 @@ function render(){
   // up：縦画面の上の左右2席は、見せた札を席の上に出す（下に出すと場の札に重なる）
   h+=`<div class="st${S.turn==p&&!over?' on':''}${S.fold[p]||muck?' fd':''}${won?' wn':''}${!land&&(i==2||i==4)?' up':''}${land?' tp':''}${land&&i==3?' t3':''}${land&&i&&i!=3?(x<50?' sl':' sr'):''}${!land&&i&&i!=3&&x<50?' pl':''}${!land&&(i==1||i==5)?' pb':''}${!land&&(i==1||i==5)?' dn':''}" style="left:${x}%;top:${y}%">
    <div class="hub-nt${land?'':' v'}${S.turn==p&&!over?' on':''}"><div class="av c${p}">${nm1(p)}${over&&R.net[p]&&(R.sd||won)?`<b class="dl ${R.net[p]>0?'plus':'minus'}">${sgn(R.net[p])}</b>`:''}${!S.fold[p]&&!show&&!muck?'<span class="hc"><i class="bk"></i><i class="bk"></i></span>':''}</div>
-   <div class="who who2">${p==S.dealer?'<b class="db">D</b>':''}<span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span>${(t=>t?`<span class="sc ac">${t}</span>`:`<span class="sc">${fmt(S.chips[p])}</span>`)(lab(p))}
+   <div class="who who2">${p==S.dealer?'<b class="db">D</b>':''}<span class="nm">${nm(p)}</span>${(t=>t?`<span class="sc ac">${t}</span>`:`<span class="sc">${fmt(S.chips[p])}</span>`)(lab(p))}
 </div></div>
    ${muck?'<span class="hn mk">伏せた</span>':''}${show?`<div class="sd">${S.hole[p].map(c=>card(c,b5&&!b5.includes(c)?'dim':'')).join('')}</div>${ro?(S.board.length?`<span class="hn">${hname(ev(S.hole[p].concat(S.board)))}</span>`:''):`<span class="hn">${hname(R.vals[p])}</span>`}`:''}
   </div>`;
@@ -670,7 +670,7 @@ function render(){
  }
  if(PRAC)sub=over?sub+`<br>練習：今日 ${pst().ok}／${pst().n} がおすすめどおり`:PM&&S.turn!=ME?PM:sub;
  if(land&&over)sub=''; else if(land&&PM&&S.turn!=ME){msg=PMS;sub=''} // 横の案内の欄は幅 84px（1行7字）。理由の1行・練習の長い文は右下の席や賭けにかかったので、結果は見出しだけ（役の名前は席の下）、練習は短く
- $('#ms').classList.toggle('ov',over);$('#ms').innerHTML=over?'':`<p>${msg}<small>${sub}</small></p>`;$('#res').hidden=!over;if(over)$('#res').innerHTML=`<p class="why">${msg}</p>${sub&&(land||innerHeight>700)?`<small>${land?sub:sub.replace('に、あなた','に、<br>あなた')}</small>`:''}<div class="btns">${ON?'<p class="wait">まもなく次のハンドです</p>':'<button class="go" id="rn">次のハンド</button>'}<button id="rv">場を見る</button></div>`; /* 卓では「次」を出さない：配る役でない人が押すと卓がずれる。場を見る・やめるは共通の lobby.js */ // 結果は共通の結果の板に（指示役 43回目）。札・ポット・±を隠さないよう、下の操作の欄の上に置き、後ろは暗くしない // 理由は「あなたの」の前で改行（語の途中で折れた）
+ $('#ms').classList.toggle('ov',over);$('#ms').innerHTML=`<p${over?' class="rs"':''}>${msg}<small>${sub}</small></p>`;$('#res').hidden=true; // 毎ハンドの結果は卓の真ん中の帯と各席の±だけ（作り直し：指示役 12-17。暗い全画面の結果はやめる時・成績の時だけ）
  $('#hbx').innerHTML=S.phase=='bet'&&S.turn==ME&&!S.fold[ME]?'<button id="bh" class="ent-hint" aria-label="ヒント">💡</button>':''; // BJ と同じ形：操作の列の右上に電球
  $('#mine').className=(S.turn==ME&&!over?'on':'')+(S.fold[ME]?' fd':'');
  const won=over&&R.win[ME]>0;
@@ -698,7 +698,7 @@ PMS='おすすめ：'+r.nm;PM=a==r.a?null:`練習：おすすめは${r.nm}（勝
 }
 function drawCtl(){
  const el=$('#ctl');
- if(S.phase=='over'){el.innerHTML='';return} // 次のハンドは結果の板の中（#rn） // 卓ではボタンを出さない：配る役でない人が押すと、別の配りが送られて食い違う。配る役が約3秒で次へ
+ if(S.phase=='over'){el.innerHTML=ON?'<p class="wait">まもなく次のハンドです</p>':`<div id="bs"><button class="go" id="bn">次のハンド</button></div>`;return} // 卓ではボタンを出さない：配る役でない人が押すと、別の配りが送られて食い違う。配る役が約3秒で次へ
  if(S.turn!=ME){el.innerHTML=`<p class="wait">${S.fold[ME]?'降りました。このハンドが終わるのを待っています':S.chips[ME]?'':'オールインしています'}</p>`;return}
  const L=legal(S,ME),pot=potTot(),key=S.hand+'-'+S.street+'-'+S.cur;
  if(key!=RK){RK=key;RZ=L.min}
