@@ -317,6 +317,8 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
 .hub-win.lose::before{display:none}.hub-win.lose i{background:linear-gradient(color-mix(in srgb,var(--rb-l,#45586b) 80%,#fff),var(--rb-l,#45586b))}.hub-win.lose b{color:var(--lose,#ff9a5c);-webkit-text-stroke-color:var(--lose-s,#7a1c08)}
 @keyframes hubwin{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}20%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
 @keyframes hubrays{to{rotate:40deg}}
+.hub-cheer{position:fixed;left:14vw;top:58vh;z-index:58;pointer-events:none;font-size:max(10vh,30px);font-weight:900;font-style:italic;letter-spacing:.04em;color:#fff;-webkit-text-stroke:3px color-mix(in srgb,var(--bg,#0b2238) 60%,#000);paint-order:stroke fill;text-shadow:0 4px 0 #0007;rotate:-8deg;animation:hubcheer 2.5s ease-out both}
+@keyframes hubcheer{0%{opacity:0;scale:1.6}12%{opacity:1;scale:1}85%{opacity:1}100%{opacity:0}}
 .hub-fly.bk{position:fixed;z-index:59;pointer-events:none;width:min(5.5vw,9vh,44px);height:auto;aspect-ratio:5/7;margin:0} /* 裏の絵はスキンの .bk（common.css） */
 @media (orientation:landscape){body.hub-tr .ent-fx,body.hub-tr #hm.ent-fx{top:calc(2px + env(safe-area-inset-top));background:#0b1c3380}}
 `}));
@@ -324,7 +326,9 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
 {let wq=Promise.resolve();window.HUB=Object.assign(window.HUB||{},{
  icon(el){if(!el)return;const n=document.querySelectorAll('.hub-ic').length,ph=document.createComment('hub-ic'),mq=matchMedia('(orientation:landscape)');el.classList.add('hub-ic');el.style.setProperty('--i',n);el.before(ph);
   const mv=()=>{if(mq.matches&&document.body.classList.contains('hub-tr'))document.body.appendChild(el);else ph.after(el)};mq.addEventListener('change',mv);mv();return el}, /* 横は body へ（#top に transform があると fixed が効かない）、縦は元の場所へ戻す */
- win(t,win=true,ms=1800){wq=wq.then(()=>new Promise(ok=>{const e=mk('div','hub-win'+(win?'':' lose'),'<i></i><b></b>');e.lastChild.textContent=t;document.body.appendChild(e);setTimeout(()=>{e.remove();ok()},ms)}));return wq},
+ win(t,win=true,ms=1800){wq=wq.then(()=>new Promise(ok=>{const e=mk('div','hub-win'+(win?'':' lose'),'<i></i><b></b>');e.lastChild.textContent=t;e.style.animationDuration=ms+'ms';document.body.appendChild(e);setTimeout(()=>{e.remove();ok()},ms)}));return wq}, /* 消えるのも ms に合わせる（±の帯 2.5秒の間ずっと出す：BJ） */
+ cheer(t,ms=2500){const e=mk('div','hub-cheer');e.textContent=t;e.style.animationDuration=ms+'ms';document.body.appendChild(e);setTimeout(()=>e.remove(),ms);return e}, // 結果1段目の飾り字（手本の「打完啦!」：左下に斜めの大字）。HUB.cheer('おしまい！')
+
  deal(seats,o={}){const n=o.n||13,step=o.step||40,L=seats.filter(Boolean);if(!L.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
   const f=o.from?.getBoundingClientRect?.(),fx=f?f.left+f.width/2:innerWidth/2,fy=f?f.top+f.height/2:innerHeight*.4,all=[];
   for(let k=0;k<n*L.length;k++){const r=L[k%L.length].getBoundingClientRect(),c=mk('div','hub-fly bk');document.body.appendChild(c);const w=c.offsetWidth,h=c.offsetHeight;c.style.left=fx-w/2+'px';c.style.top=fy-h/2+'px';
