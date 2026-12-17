@@ -810,7 +810,8 @@ function push(){
 // （闘地主は NET.join を使わないので lobby.js の外し方が当たらない。lobby.js が先に出した覆いもここで外す）
 function JOV(on){let e=document.querySelector('.hub-joining');clearTimeout(JOV.t);if(!on){if(e)e.remove();return}JOV.t=setTimeout(()=>JOV(0),8000);if(!e){e=document.createElement('div');e.className='hub-joining';e.setAttribute('role','status');e.innerHTML='<span>卓に着いています…</span>';document.body.appendChild(e)}}
 function recv(d,force){
- if(!d){if(drv()){deal();go();JOV(0)}return}
+ // 主催は、待ち合わせでそろった人の席が埋まるまで配らない（主催以外は lobby.js が1.5秒遅れて座るので、その席の CPU が人の前に入札していた）。最大3秒、来なければ空いた席は CPU で始める
+ if(!d){if(drv()){const t0=Date.now(),o=ON,s0=S,go1=()=>{if(ON!==o||S!==s0)return;if(!ON||ON.seats.filter(x=>x).length>=ON.need||Date.now()-t0>3000){deal();go();JOV(0)}else setTimeout(go1,200)};go1()}return}
  if(S&&S.v!=null&&d.v<=S.v&&!force)return;
  const prev=S;S=JSON.parse(d.j);S.v=d.v;
  S.sel=prev&&prev.sel?prev.sel.filter(x=>S.hands[ME].includes(x)):[];
@@ -969,7 +970,7 @@ async function join(t){
  if(me<0){JOV(0);HUB.why('満席です');return lobby()}
  $('#dlb').close();JOV(1);
  const sr=db.ref(`seat/${t}/${me}`),cr=db.ref('.info/connected');
- ON={t,db,sr,cr,uid,st:db.ref('st/'+t),seats:[null,null,null]};ME=me;S=null;clearTimeout(timer);zkey.fill('');
+ ON={t,db,sr,cr,uid,st:db.ref('st/'+t),seats:[null,null,null],need:Math.min(3,document.querySelectorAll('.ent-wait li').length||1)}; // need＝待ち合わせの板に並んでいた人数（lobby.js）ME=me;S=null;clearTimeout(timer);zkey.fill('');
  // アプリを閉じたら席は CPU に戻る。iPhone がスリープから戻ってつながり直したら、席を取り直す
  cr.on('value',ON.oc=async x=>{
   if(!x.val()||!ON||ON.sr!==sr)return;
