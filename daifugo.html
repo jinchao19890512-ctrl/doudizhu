@@ -45,7 +45,7 @@ body .bz .bub{background:none;color:#ffe27a;font-size:20px;font-weight:900;lette
 #xb[hidden]{display:none}#xb p{margin:0;font-size:14px;font-weight:700}#xb .n{margin-left:6px;font-size:18px;font-weight:900;color:#f3d48a;white-space:nowrap}
 #xb small{display:block;margin-top:6px;font-size:11px;line-height:1.4;color:#ddd}
 #flw{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:5px solid #ffffff00;pointer-events:none;opacity:0}
-#flw.on{animation:flw 1s ease-out}@keyframes flw{0%{opacity:.9;transform:rotate(0) scale(.6);border-color:#ffd34d #ffd34d00 #ffd34d #ffd34d00}100%{opacity:0;transform:rotate(300deg) scale(1.15);border-color:#ffd34d #ffd34d00 #ffd34d #ffd34d00}} /* 場が流れた印（手本の回る輪。指示役の決め D） */
+#flw{display:none!important} /* 場が流れた輪は読み込み中の印に見えた（hub-automate ③）。手本と同じく札が消える動きだけにする。指示役 12-17 */#flw.on{animation:flw 1s ease-out}@keyframes flw{0%{opacity:.9;transform:rotate(0) scale(.6);border-color:#ffd34d #ffd34d00 #ffd34d #ffd34d00}100%{opacity:0;transform:rotate(300deg) scale(1.15);border-color:#ffd34d #ffd34d00 #ffd34d #ffd34d00}} /* 場が流れた印（手本の回る輪。指示役の決め D） */
 /* 結果：板を出す前に1.2秒、各席の横に身分を大きく出す（手本の1段目。指示役の決め B） */
 .opp,#mine{position:relative}
 .rkn{position:absolute;left:50%;top:100%;transform:translateX(-50%);z-index:4;white-space:nowrap;font-size:22px;font-weight:900;color:#ffe27a;text-shadow:0 2px 0 #6b3d00,0 0 8px #000;letter-spacing:.06em;pointer-events:none}
