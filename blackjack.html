@@ -131,6 +131,7 @@ button.off{opacity:.35;box-shadow:none}
 #bs.row button{border-radius:999px;min-height:44px;font-weight:900;box-shadow:0 3px 0 #0005}#bs.row button.pas{background:linear-gradient(#6fb6ff,#2f7fe0);color:#fff}#bs.row button.go{background:linear-gradient(#ffc24a,#f08a1c);color:#fff}
 #mine{position:fixed;left:calc(6px + env(safe-area-inset-left,0px));bottom:calc(4px + env(safe-area-inset-bottom,0px));z-index:4}#mine .hub-nt{flex-direction:column;align-items:center;gap:1px;background:none;box-shadow:none;padding:0}#mine .who{align-items:center;text-align:center} #me{padding-left:calc(58px + env(safe-area-inset-left,0px))!important} /* 手本：自分は左下の角、名前と持ち点は顔の下。札とボタンはその右から */
 #betv{position:fixed;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:4;font-size:13px;font-weight:700;color:#ffe27a;background:#0008;border-radius:10px;padding:1px 9px;pointer-events:none}#betv b{font-size:16px} /* 手本の右下の「倍」の場所 */
+.sab{background:none!important;box-shadow:none!important;color:#ffd54a!important;font-size:20px!important;font-weight:900;text-shadow:0 2px 0 #7a3d00,0 0 8px #000c;top:50%!important}.st .dl{background:none!important;color:#ffd54a;font-size:19px!important;font-weight:900;text-shadow:0 2px 0 #7a3d00,0 0 8px #000c}.st .dl.minus{color:#cfe0f0;text-shadow:0 2px 0 #123,0 0 8px #000c} /* 手本：相手の動き・勝ち負けは席の前の金の飾り文字（「不出」と同じ見せ方） */
 </style>
 </head>
 <body>
@@ -527,7 +528,7 @@ function render(){if(ON&&S&&S.phase=='bet'&&!drv()&&human(ME)&&S.cb&&S.cb[ME]==S
   h+=`<div class="st${x>50?' r':''}${S.tp==p?' on':''}${S.hands[p].length>1?' sp'+Math.min(3,S.hands[p].length):''}" style="left:${x}%;top:${y}%">
    <div class="hub-nt${S.tp==p?' on':''}"><div class="av c${p}">${nm1(p)}</div><div class="who"><span class="nm">${nmOrAct(p)}</span><span class="sc">${fmt(S.chips[p])}</span></div></div><div class="sb">
    ${S.act[p]?(S.hands[p].length?`<div class="hrs">${hands(p)}${sab(p)}</div>`:S.bet[p]?'':'<span class="wait">賭け額を<br>考え中</span>')+(ph=='over'?'':chips(S.hands[p].reduce((a,x,k)=>a+(gone(p,k)?0:x.b),0)||(S.hands[p].length?0:S.bet[p]))):'<span class="wait">次のハンドから</span>'}
-   ${net?`<b class="dl ${net>0?'plus':'minus'}">${sgn(net)}</b>`:''}</div>
+   ${net?`<b class="dl ${net>0?'plus':'minus'}">${net>0?'勝ち':'負け'} ${sgn(net)}</b>`:''}</div>
   </div>`;
  }
  $('#seats').innerHTML=h;document.body.classList.toggle('bjbet',ph=='bet');
