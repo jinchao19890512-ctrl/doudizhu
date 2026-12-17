@@ -808,6 +808,13 @@ function says(over){for(const p of ALL){const t=over?'':S.shown[p]?S.shown[p].tx
  if(SAY[p]&&SAY[p].e)SAY[p].e.remove();const el=sayEl(p);
  SAY[p]={k,e:t&&el&&window.HUB&&HUB.say?HUB.say(el,t,t=='フォールド'||t=='オールイン'?0:1500):null}}
  if(!follow.on){follow.on=1;requestAnimationFrame(follow)}}
+// やめる時（入口の板の「ほかのゲーム」・結果の板の「やめる」）だけ、全画面の結果でこの対局の通しの成績を出す（指示役 12-17：毎ハンドは帯と±、全画面はやめる時だけ）。HUB.onLeave は hub-ui f683297 以降
+addEventListener('load',()=>{if(window.HUB&&HUB.onLeave)HUB.onLeave(go=>{
+ if(!S||!S.hand)return go();
+ const net=p=>S.chips[p]-BUY*(1+S.rb[p]),od=ALL.slice().sort((a,b)=>net(b)-net(a)),sg=v=>(v>0?'+':'')+fmt(v),m=net(ME);
+ HUB.result({win:m>0?true:m<0?false:null,title:m>0?'勝ち越し':m<0?'負け越し':'プラスマイナス0',sub:S.hand+'ハンド　'+sg(m),
+  rows:od.map((p,i)=>[(i+1)+'位',rn(p),sg(net(p)),p==ME?1:0]),next:go});
+})});
 addEventListener('resize',()=>{SAY.forEach(x=>x&&x.e&&x.e.remove());SAY=[];render()}); // 残した飾り文字は画面に固定なので、大きさが変わったら置き直す
 
 // 役の一覧（遊び方）
