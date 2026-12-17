@@ -75,6 +75,13 @@ for (const g of (GAMES.length ? GAMES : ALL)) for (const [w, h] of SIZES) {
   // 対局中に結果の板（.hub-bd・#res）が見えていたら1件。中身の無い空の板は上の数え方に掛からない（四川の横で空の黄色い帯が出ていた：指示役）
   { const r = await T.ev(`[...document.querySelectorAll('#res,.hub-bd')].filter(e=>{const s=getComputedStyle(e),b=e.getBoundingClientRect();return !e.hidden&&s.display!='none'&&s.visibility!='hidden'&&+s.opacity>0&&b.height>0&&b.width>0}).map(e=>(e.id?'#'+e.id:'.'+e.className)+' '+Math.round(e.getBoundingClientRect().width)+'×'+Math.round(e.getBoundingClientRect().height))`);
     if (Array.isArray(r)) for (const x of r) { rows.push([g, w + '×' + h, '対局中', '結果の板が出ている', x, '']); total++ } }
+  // 名札の角の印（.cp の CPU・.role の身分）と、その名札の外の文字・押す所との間が 4px 未満なら1件（日本麻雀の上の席で「CPU」と隣の「親」が1語に読めた：見直し役）
+  { const r = await T.ev(`(()=>{const out=[],vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!='hidden'&&+s.opacity>0?r:null},nm=e=>(e.id?'#'+e.id:'.'+((e.className&&typeof e.className=='string')?e.className.trim().split(/\s+/)[0]:e.tagName.toLowerCase()))+'「'+(e.textContent||'').trim().slice(0,8)+'」';
+    const marks=[...document.querySelectorAll('.hub-nt .cp,.hub-nt .role')].filter(vis);
+    const others=[...document.querySelectorAll('body *')].filter(e=>!e.closest('dialog,#rot,.bub')&&vis(e)&&(e.matches('button,.cp,.role')||[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())));
+    for(const m of marks){const a=vis(m),nt=m.closest('.hub-nt');for(const o of others){if(nt.contains(o)||o.contains(nt))continue;const b=vis(o),gap=Math.max(b.left-a.right,a.left-b.right,b.top-a.bottom,a.top-b.bottom);if(gap<4&&!(o.matches('.hub-nt .cp,.hub-nt .role')&&marks.indexOf(o)<marks.indexOf(m)))out.push(nm(m)+' と '+nm(o)+' '+Math.round(gap)+'px')}}
+    return [...new Set(out)]})()`);
+    if (Array.isArray(r)) for (const x of r) { rows.push([g, w + '×' + h, '対局中', '名札の印が隣の文字に近い', x, '']); total++ } }
   for (const [st, open] of [['≡の中', `${q('#hm')}.click()`], ['CPUの強さ', `firebase.database().ref('prof/${g}').set(null);${q('#lvb')}.click()`], ['CPUの強さ（人まね3人・長い名前）', `firebase.database().ref('prof/${g}').set({k1:{nm:'ともだちのたろう',n:999,m:[1,1,1,1],x:0},k2:{nm:'ミキ',n:999,m:[1,1,1,1],x:0},k3:{nm:'きん',n:999,m:[1,1,1,1],x:0}});${q('#lvb')}.click()`], ['ルール', `${q('#rules')}.click()`], ['成績', `(document.getElementById('rank')||{click(){}}).click()`]]) {
     if (open.includes('firebase')) for (let i = 0; i < 100 && !(await T.ev(`typeof (window.firebase||{}).database=='function'`)); i++) await sl(200); // 配信が遅いと firebase がまだ揃っていない
     let oe, any = false;
