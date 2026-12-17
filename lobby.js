@@ -56,6 +56,8 @@ button.ent-hint{width:48px;min-width:48px;height:48px;padding:0;border-radius:50
 @keyframes entbig{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
 .ent-say{position:fixed;z-index:55;pointer-events:none;color:#ffd34d;font-weight:900;font-size:24px;line-height:1.1;-webkit-text-stroke:1.5px #5a2a00;paint-order:stroke fill;text-shadow:0 2px 4px #000a;white-space:nowrap;animation:entbig 1.2s ease-out both;transform:none} /* 席の横の金の飾り文字（手本 欢乐斗地主の「不出」「叫地主」、12-17 作り直し） */
 .ent-say.keep{animation:entsay0 .2s ease-out both}@keyframes entsay0{from{opacity:0}}
+.ent-say small{display:block;text-align:center;font-size:20px;color:#fff;-webkit-text-stroke:1px #000}.ent-say.lose{color:#cfd8dc;-webkit-text-stroke-color:#263238}
+.hub-left{position:fixed;z-index:54;pointer-events:none;animation:entsay0 .2s ease-out both}
 @keyframes entsay{0%{opacity:0}15%{opacity:1}85%{opacity:1}100%{opacity:0}}.ent-say{animation-name:entsay}
 .ent-ask{max-width:min(340px,calc(100vw - 32px));border:0;border-radius:18px;padding:18px 16px 14px;color:#16222c;background:#fff}.ent-ask::backdrop{background:#0008}.ent-ask p{margin:0 0 14px;font-size:16px;line-height:1.5}.ent-ask .btns{display:flex;gap:8px}.ent-ask .btns button{flex:1;min-height:48px}.ent-ask .btns .ent-yes{background:#f08c00!important;color:#fff!important;border:0!important}.ent-ask .btns .ent-no{background:#fff!important;color:#1f5f9a!important;border:1px solid #b9c9d8!important;box-shadow:none!important}
 /* 結果の板の共通の型（12-16 夕 指示役）：左「やめる」（副）・右「次の局」（主）、その下の左に小さく「場を見る」。見ている間は左下に「結果に戻る」 */
@@ -222,7 +224,13 @@ console.assert(HUB.handRows(13,355,71).rows==2&&HUB.handRows(5,355,71).rows==1,'
   f('.bd',o.title);f('.sb',o.sub);f('.wy',o.why);const T=z.querySelector('table');for(const r of o.rows||[]){const tr=T.insertRow();if(r[3])tr.className='me';for(const c of r.slice(0,3))tr.insertCell().textContent=c}if(!T.rows.length)T.remove();
   const close=()=>e.remove(),g=z.querySelector('.go');g.textContent=o.nextLabel||'次へ';g.onclick=()=>{close();o.next&&o.next()};
   if(o.look){const l=mk('button','lk','場を見る');l.type='button';z.appendChild(l);const back=mk('button','hub-res-back','結果に戻る');back.type='button';l.onclick=()=>{e.hidden=true;document.body.appendChild(back)};back.onclick=()=>{back.remove();e.hidden=false;g.focus()}}
-  document.body.appendChild(e);g.focus();return{close,el:e}}})}
+  document.body.appendChild(e);g.focus();return{close,el:e}},
+ // 結果の1段目（手本は2段：卓は明るいまま各席の脇に金の字の勝ち負けと±点、残り札を表に数秒 → HUB.result）。指示役 12-17
+ // 使い方：await HUB.tableResult([{el:席の要素,win:true,delta:'+6',cards:残り札の要素（無ければ省く）},…],2500); HUB.result({…})
+ tableResult(L,ms=2500){const made=[];for(const o of L){if(!o.el)continue;const w=HUB.say(o.el,o.win?'勝ち':'負け',0);if(!w)continue;w.classList.add(o.win?'win':'lose');
+   if(o.delta!=null&&o.delta!==''){const d=mk('small');d.textContent=o.delta;w.appendChild(d);w.style.top=Math.max(4,o.el.getBoundingClientRect().top-w.offsetHeight-6)+'px'} // ±点を足して高くなった分、上へ置き直す（顔に重なった）
+   if(o.cards){const c=mk('div','hub-left');c.appendChild(o.cards);document.body.appendChild(c);const r=o.el.getBoundingClientRect();c.style.left=Math.max(4,Math.min(innerWidth-c.offsetWidth-4,r.left+r.width/2-c.offsetWidth/2))+'px';c.style.top=Math.min(innerHeight-c.offsetHeight-4,r.bottom+4)+'px';made.push(c)}}
+  return new Promise(ok=>setTimeout(()=>{for(const o of L)HUB.say(o.el,'');made.forEach(c=>c.remove());ok()},ms))}})}
 // 最初の3回だけボタンの意味を1行（HUB.why で）。使い方：HUB.tip('ddz-pass','パス：この回は出さずに次の人へ')
 window.HUB=Object.assign(window.HUB||{},{tip(k,t){try{const n=+localStorage['tip-'+k]||0;if(n>=3)return;localStorage['tip-'+k]=n+1}catch(e){}HUB.why(t,3500)}}); // 説明の1行は読み切れるよう3.5秒（日本麻雀の担当）
 // ヒント（トランプ4つ共通の形）：ボタンは class="ent-hint"（💡の丸）。押したら札を選び、理由を1行 HUB.hint('8のペア：場の7より強く、残りの札が少ない')
