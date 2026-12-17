@@ -71,7 +71,7 @@ function hand(ids,o={}){
  }
  $('#hand').innerHTML=h;
 }
-const nt=(p,o)=>{$(p?'#opnt':'#mynt').innerHTML=`<svg class="gs-busy" aria-hidden="true"></svg>${o.first?'<span class="fm">先</span>':''}<span class="av">${esc(String(o.nm||'').slice(0,1))}</span><span class="nm">${esc(o.nm)}</span><span class="sb">${esc(o.sub)}</span>${o.left!=null?`<span class="gs-bar" title="残り${o.left}枚">${'<i></i>'.repeat(o.left)}</span>`:''}`};
+const nt=(p,o)=>{$(p?'#opnt':'#mynt').innerHTML=`<svg class="gs-busy" aria-hidden="true"></svg>${o.first?'<span class="fm">先</span>':''}<span class="av${o.cpu?' cpu':''}">${esc(String(o.nm||'').slice(0,1))}</span><span class="nm">${esc(o.nm)}</span><span class="sb">${esc(o.sub)}</span>${o.left!=null?`<span class="gs-bar" title="残り${o.left}枚">${'<i></i>'.repeat(o.left)}</span>`:''}`};
 const mul=l=>{$('#mul').innerHTML=l.length?`<ul>${l.map(x=>`<li>${esc(x.t)} ×${x.x}</li>`).join('')}</ul><b>×${l.reduce((a,x)=>a*x.x,1)}</b>`:'<b class="x1">×1</b>'};
 const turn=w=>{$('#hand').classList.toggle('gs-on',w=='me');$('#opcap').classList.toggle('gs-on',w=='op')};
 // できごとの字：その月の束（無ければ山）の上に

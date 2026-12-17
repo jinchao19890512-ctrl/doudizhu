@@ -451,7 +451,7 @@ function render(){
  $('#top h1').textContent=ON?'卓'+ON.t:'マッコ';$('#rst').hidden=!!ON;
  const o=1-ME,live=S.phase!='over'&&S.turn>=0&&!fcWait(),my=live&&S.turn==ME;
  AK=akSet();
- GS.nt(1,{nm:unesc(nm(o)),sub:S.score[o]+'点',left:S.hands[o].length,first:S.first==o}); // 相手の残り手札は赤い棒の数
+ GS.nt(1,{cpu:!ON||!seats[o],nm:unesc(nm(o)),sub:S.score[o]+'点',left:S.hands[o].length,first:S.first==o}); // 相手の残り手札は赤い棒の数
  GS.nt(0,{nm:unesc(nm(ME)),sub:S.score[ME]+'点',first:S.first==ME});
  const srt=a=>a.slice().sort((x,y)=>piv(y)-piv(x)||x-y);
  for(const[p,q]of[[o,1],[ME,0]]){GS.cap(q,srt(S.caps[p]),{groups:grp(p),cnt:[S.go[p],S.shake[p],S.pk?S.pk[p]:0],nw:new Set(p==S.lastP?S.took:[])});GS.pt(q,best(S.caps[p],gk(S,p)).sum)}
