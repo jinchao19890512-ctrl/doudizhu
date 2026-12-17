@@ -76,7 +76,7 @@ body:has(#res:not([hidden]):not(.late))::after{content:'';position:fixed;inset:0
 #fx b{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:30px;font-weight:900;letter-spacing:.08em;color:#ffe27a;text-shadow:0 2px 0 #7a4300,0 0 2px #7a4300,0 0 14px #ffcf4dcc;animation:fxi .25s ease-out,fxf .3s ease-in .9s forwards} @keyframes fxi{from{transform:translate(-50%,-50%) scale(1.6);opacity:0}}@keyframes fxf{to{opacity:0}} /* 手本今：出した札の近くに金の大きな字と光。席は隠さない（hub-review ⑦⑬） */
 @keyframes bin{from{transform:scaleY(0)}}
 @keyframes fxo{to{opacity:0;transform:scaleY(0)}}
-#fx[hidden]{display:none}#fx b.big{font-size:clamp(40px,12vw,64px);text-align:center;line-height:1.1}#fx b.big small{display:block;font-size:.4em;letter-spacing:0}
+#fx[hidden]{display:none}#fx b.big{font-size:clamp(40px,12vw,64px);text-align:center;line-height:1.1}#fx b.big:has(small){transform:translate(-50%,-75%)} /* 名前の行の分だけ上げ、題の字を真ん中 y48〜60% に（見直し役 D） */#fx b.big small{display:block;font-size:.4em;letter-spacing:0}
 #hand{touch-action:none;padding-top:14px;position:relative}
 .row{display:flex;justify-content:center}
 .row+.row{margin-top:calc(var(--cw)*-.55)}
@@ -166,7 +166,7 @@ body.ent-peek #kpb{display:none} /* 場を見る中は要らない（「相手�
  #me #bs{left:18vw;width:51vw;transform:none;justify-content:space-between}#me #bs button:not(.xs){flex:1 1 0;min-width:0;max-width:none}#me #bs button.ent-hint.hl{max-width:none} /* 手本：ボタン列 x25〜76%（hub-review 5） */
  #hand{margin-bottom:0} /* 手本：手札 y60〜92%、下の帯に隠さない（hub-review 4） */
  .ra{position:fixed;width:22vw;height:1px;visibility:hidden;pointer-events:none} /* 結果の±を出す目印：手本の各席の脇の帯 */
- #ra3{left:14vw;top:61vh}#ra1{right:24vw;top:61vh}#ra2{left:56vw;top:19vh}#ra0{left:14vw;top:92vh}
+ #ra3{left:22vw;top:50vh}#ra1{right:28vw;top:50vh} /* 手本：±の帯は顔の横の高さ y40〜48%（見直し役 E） */#ra2{left:56vw;top:19vh}#ra0{left:14vw;top:92vh}
 }
 .ra{position:fixed;width:0;height:0}
 body.nolob #top h1,body.nolob #rst,body.nolob #lvb{display:none}
