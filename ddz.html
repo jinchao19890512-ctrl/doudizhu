@@ -666,7 +666,7 @@ function drawAct(){
  if(B){a.innerHTML=`<button class="go" data-bid="1">${B[0]}</button><button class="no" data-bid="0">${B[1]}</button>`;return} // 手本の今の版：する方（橙）が左
  const can=!S.last||gen(S.hands[ME],S.last.k).length;
  if(!can){a.innerHTML='<button id="bp" class="no">出せない</button>';return} // 手本（今のスマホ版 _vJnoB_TT-U）：出せる札が無い時は「要不起」1つ
- a.innerHTML=`${S.sel.length?`<button id="bc" class="bc-s" aria-label="キャンセル（選んだ札を外す）">✕</button>`:''}<button id="bp" ${S.last?'':'disabled'} class="no">パス</button><button id="bh" class="ent-hint" aria-label="ヒント" ${can?'':'disabled'}>💡</button><button class="go${hintI<0?'':' hl'}" id="bo" ${can?'':'disabled'}>出す</button>`;
+ a.innerHTML=`${S.sel.length?`<button id="bc" class="bc-s" aria-label="キャンセル（選んだ札を外す）">✕</button>`:''}<button id="bp" ${S.last?'':'disabled'} class="no">パス</button><button id="bh" class="ent-hint keep" aria-label="ヒント" ${can?'':'disabled'}>💡</button><button class="go${hintI<0?'':' hl'}" id="bo" ${can?'':'disabled'}>出す</button>`;
 }
 function drawHand(){
  const el=$('#hand'),h=S.hands[ME],W=HW||el.clientWidth||320,vw=VW||innerWidth,vh=VH||innerHeight,land=vw>vh;
@@ -834,7 +834,8 @@ function tryPlay(){
  if(S.last&&!beats(k,S.last.k)){S.msg=`${want()}を出してください`;return render()}
  const cs=S.sel;S.sel=[];playStep(ME,cs);
 }
-// 本人の決め A：💡は共通の ≡「ヒント：オン/オフ」（hub-hint）。オフは lobby.js が .ent-hint を隠すので、理由の1行も出さない
+// 本人の決め A（指示役・hub-ui 40eab32）：「提示」は手本の一部なので常に出す（keep）。オフで消すのは手本に無い理由の1行だけ（動きなので HUB.hintExtra で ≡ に切り替えを出す）
+window.HUB&&(HUB.hintExtra=true);
 const HON=()=>window.HUB&&HUB.hintOn?HUB.hintOn():localStorage.getItem('hub-hint')!=='0';
 function hint(){
  const tg=S.last?S.last.k:null,opts=gen(S.hands[ME],tg);
