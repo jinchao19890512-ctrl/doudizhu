@@ -708,6 +708,7 @@ function drawRes(){ // 手本今の2段：卓は明るいまま各席の脇に�
  if(S.fv||!window.HUB||!HUB.tableResult)return show();
  [0,1,2,3].forEach(q=>HUB.say&&HUB.say(seat(q),'')); // 前の番の「パス」の字を消す
  const lw=innerWidth>innerHeight&&innerHeight<=560;if(lw)for(let q=0;q<4;q++)if(q!=ME&&S.hands[q].length){const z=$('#sl'+(q-ME+4)%4);z.className='sl';z.innerHTML=S.hands[q].map(x=>card(x)).join('')} // 横：負けた相手の残り札は、その人の出した札の場所に表で（手本 x27〜79% y23〜37%）
+ window.HUB&&HUB.cheer&&HUB.cheer('おしまい！'); // 手本の「打完啦!」に当たる飾り字（hub-ui a0eb14e、見直し役 11）
  HUB.win?HUB.win(TT[i],win,2500):fx(TT[i],null,1,2500); // 共通の勝ち負けの大きな絵（hub-ui 2f00026、指示役 12-17）。手本：±の間ずっと出す（hub-review 9）。：結果の1段目は真ん中に大字（x35〜65% y48〜60%）
  HUB.tableResult([0,1,2,3].map(q=>({el:seat(q),win:place(q)<=1,delta:sgn(R.d[q]),cards:lw?null:rl(q)})),2500) /* 手本：負けた人の残り札を表で見せる（hub-review 高③） */.then(show);
 }
