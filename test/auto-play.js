@@ -3,7 +3,7 @@
   if (window.__auto) return 'already';
   window.__log = [];
   const vis = e => e && e.getClientRects().length && !e.disabled && getComputedStyle(e).visibility != 'hidden';
-  const pref = ['ヒント', '交換', '出す', 'ロン', 'ツモ', 'あがる', '上がる', 'ストップ', '스톱', '勝負', 'こいこいしない', 'スタンド', 'チェック', 'コール', 'オールイン', 'この3枚を渡す', '枚を返す', 'おまかせ', 'かす2枚', '萬', 'パス', 'しない', 'ならない', '奪わない', 'スキップ', 'ない', '次へ', 'OK', '配る'];
+  const pref = ['ヒント', '交換', '出す', 'ロン', 'ツモ', 'あがる', '上がる', 'ストップ', '스톱', '勝負', 'こいこいしない', 'スタンド', 'チェック', 'コール', 'オールイン', 'この3枚を渡す', '枚を返す', 'おまかせ', 'かす2枚', '萬', 'パス', '見送', 'しない', 'ならない', '奪わない', 'スキップ', 'ない', '次へ', 'OK', '配る'];
   let hintDone = false, playN = -1, playTry = 0; // 「出す」の後に手札が減らなければ：もう一度「出す」（反則上がりの確かめ）、それでもだめなら「パス」（大富豪の担当）
   const handN = () => { const h = document.getElementById('hand') || document.getElementById('my'); return h ? h.querySelectorAll('.cd,.tl').length || h.children.length : -1 };
   window.__auto = setInterval(() => {
