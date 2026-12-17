@@ -132,6 +132,14 @@ button.off{opacity:.35;box-shadow:none}
 #mine{position:fixed;left:calc(6px + env(safe-area-inset-left,0px));bottom:calc(4px + env(safe-area-inset-bottom,0px));z-index:4}#mine .hub-nt{flex-direction:column;align-items:center;gap:1px;background:none;box-shadow:none;padding:0}#mine .who{align-items:center;text-align:center} #me{padding-left:calc(58px + env(safe-area-inset-left,0px))!important} /* 手本：自分は左下の角、名前と持ち点は顔の下。札とボタンはその右から */
 #betv{position:fixed;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:4;font-size:13px;font-weight:700;color:#ffe27a;background:#0008;border-radius:10px;padding:1px 9px;pointer-events:none}#betv b{font-size:16px} /* 手本の右下の「倍」の場所 */#betv:empty{display:none}@media (orientation:portrait){#betv{right:auto;left:calc(4px + env(safe-area-inset-left,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px))}} /* 縦は下の列がボタンで埋まるので、自分の名札の上に */
 .sab{background:none!important;box-shadow:none!important;color:#ffd54a!important;font-size:20px!important;font-weight:900;text-shadow:0 2px 0 #7a3d00,0 0 8px #000c;top:50%!important}.st .dl{background:none!important;color:#ffd54a;font-size:19px!important;font-weight:900;text-shadow:0 2px 0 #7a3d00,0 0 8px #000c}.st .dl.minus{color:#cfe0f0;text-shadow:0 2px 0 #123,0 0 8px #000c} /* 手本：相手の動き・勝ち負けは席の前の金の飾り文字（「不出」と同じ見せ方） */
+
+/* 手本（欢乐斗地主）の置き方に組み直す（12-17 19時 本人「根本的にレイアウトが違う」）：ボタンは手札の上の真ん中、相手の顔は大きく卓の中ほど、自分の札は下に大きく */
+#me{flex-direction:column!important;align-items:center!important;gap:4px!important}
+#ctl{order:-1;flex:none!important;width:min(560px,100%);max-width:none!important;min-height:0}
+#mrow{order:0}
+.st .hub-nt .av{width:60px;height:60px;font-size:26px}
+@media (orientation:portrait){.st .hub-nt .av{width:52px;height:52px;font-size:22px}}
+#ms{top:calc(var(--dw,50px)*1.42 + 34px)!important;bottom:auto!important} /* 案内は卓の真ん中（ディーラーの下）。下だと自分の札に重なった */
 </style>
 </head>
 <body>
@@ -477,7 +485,7 @@ const RW={bj:'ブラックジャック！',win:'勝ち',lose:'負け',push:'引�
 const ICO={s:'✋',p:'<svg viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="5" width="11" height="15" rx="2" fill="#fff" stroke="#0006"/><rect x="10" y="3" width="11" height="15" rx="2" fill="#fff" stroke="#0006"/></svg>',d:'<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="10" fill="#fff"/><circle cx="12" cy="12" r="7" fill="none" stroke="#2f6fd8" stroke-width="2" stroke-dasharray="3 2"/><text x="12" y="17.2" font-size="14.5" font-weight="900" text-anchor="middle" fill="#2f6fd8">2</text></svg>',r:'⚑',h:'▼'}; // ボタンの絵（手本：手・札・チップ・矢印）
 const ACT={h:'ヒット',s:'スタンド',d:'ダブル',p:'スプリット',r:'サレンダー'},MEAN={h:'もう1枚引く',s:'ここで止める',d:'2倍賭けて1枚だけ引く',p:'2つの手に分ける',r:'半額を戻して降りる'};
 // ほかの席の位置（卓の中の %）。自分（下）から時計回り
-const POS={p:[null,[16,30],[16,58],[84,58],[84,30]],l:[null,[9,34],[9,72],[91,72],[91,34]],n:[null,[9,34],[9,72],[91,72],[91,34]]}; // 手本（欢乐斗地主）：相手は左右の上寄り、片側2席
+const POS={p:[null,[16,38],[16,60],[84,60],[84,38]],l:[null,[9,46],[9,74],[91,74],[91,46]],n:[null,[9,46],[9,74],[91,74],[91,46]]}; // 手本（欢乐斗地主）：相手は左右の上寄り、片側2席
 function hands(p,big){
  const H=S.hands[p],R=S.res;
  return H.map((h,k)=>{
@@ -495,7 +503,7 @@ const word=R=>{const r=R.r[ME],H=S.hands[ME];if(H.length==1){const x=r[0];return
 const tip1=(k,t)=>{if(!S||S.hand>3||TP[S.hand+k]||!window.HUB||!HUB.tip||HUB.hintOn&&!HUB.hintOn()||document.querySelector('dialog[open]'))return;const at=Math.max(dealT,BGT);if(Date.now()<at){const ph=S.phase,h=S.hand;setTimeout(()=>{if(S&&S.phase==ph&&S.hand==h)tip1(k,t)},at-Date.now()+50);return} /* 配っている間は出さない（飛ぶ札が帯にかかる） */ /* 入口などの板の裏では出さない（閉じてから数える） */TP[S.hand+k]=1;HUB.tip('bj-'+k,t)}; // 説明は最初の3ハンドだけ、場面ごとに1回（真ん中は1行）
 let WK=null,TRK=null;
 // 結果の金の字を置く先：席の名札。上に字の入る余白が無い時（横の上の席）は名札の下に（共通の HUB.say は要素の上に置くので、下にずらした枠を渡す）
-const trEl=q=>{if(q==ME)return $('#mine');const n=$(`.st[data-p="${q}"] .hub-nt`);if(!n)return null;const r=n.getBoundingClientRect(),sh=$('#shoe')?.getBoundingClientRect();if(r.top>=60&&!(sh&&sh.width&&sh.left<r.right+8&&sh.right>r.left-8&&sh.bottom>r.top-56))return n;const t=r.bottom+60;return{getBoundingClientRect:()=>({left:r.left,right:r.right,width:r.width,top:t,bottom:t,height:0})}};
+const trEl=q=>{if(q==ME)return $('#mine');const n=$(`.st[data-p="${q}"] .hub-nt`);if(!n)return null;const R=[n,n.querySelector('.av')].filter(Boolean).map(e=>e.getBoundingClientRect()),l=Math.min(...R.map(r=>r.left)),rt=Math.max(...R.map(r=>r.right)),tp=Math.min(...R.map(r=>r.top)),bt=Math.max(...R.map(r=>r.bottom)),sh=$('#shoe')?.getBoundingClientRect(),up=tp>=60&&!(sh&&sh.width&&sh.left<rt+8&&sh.right>l-8&&sh.bottom>tp-56),t=up?tp-10:bt+60;return{getBoundingClientRect:()=>({left:l,right:rt,width:rt-l,top:t,bottom:t,height:0})}}; // 名札と顔（大きくした顔は名札の枠からはみ出す）の上。上に余白が無い・山札に重なる時は下
 function gone(p,k){const h=S.hands[p][k];if(!h||!h.bust)return false;const key=`${S.hand}-${p}-${k}`;if(!BT[key]){BT[key]=Date.now();setTimeout(()=>S&&render(),2550)}return Date.now()-BT[key]>=2500}
 // 席の名前の所：番の途中は直前の操作（手本の HIT・STAND）。手が全部片付いたら名前に戻す
 const nmOrAct=p=>nm(p);const sab=p=>{const a=S.sa&&S.sa[p],h=S.hands[p][S.hands[p].length-1];return a&&p!=ME&&(S.phase=='play'||S.phase=='dealer')&&h&&!h.bust?`<b class="sab">${ACT[a]}</b>`:''}; // 手本：直前の操作は席の札の上に小さな札で
@@ -515,7 +523,7 @@ function render(){if(ON&&S&&S.phase=='bet'&&!drv()&&human(ME)&&S.cb&&S.cb[ME]==S
  const land=innerWidth>innerHeight&&innerHeight<=560,P=POS[land?innerWidth<720?'n':'l':'p'],R=S.res,ph=S.phase;
  document.documentElement.style.setProperty('--dw',Math.round(land?Math.min(62,innerHeight*(innerWidth<720?.13:.155)):Math.min(56,innerWidth*.14,innerHeight*.08))+'px');
  const MH=S.hands[ME]||[],cw=MH.reduce((a,h)=>a+1+.5*(h.c.length-1),0); // 札の幅の合計（重ねて半分ずつ見せる）。分けた手が全部1行に収まる大きさにする
- document.documentElement.style.setProperty('--mw',Math.round(Math.min(land?Math.min(76,innerHeight*.19):Math.min(84,innerWidth*.22,innerHeight*.11),cw?(innerWidth*(land?.5:1)-120-12*MH.length)/cw:99))+'px');
+ document.documentElement.style.setProperty('--mw',Math.round(Math.min(land?Math.min(88,innerHeight*.22):Math.min(90,innerWidth*.24,innerHeight*.12),cw?(innerWidth*(land?.5:1)-120-12*MH.length)/cw:99))+'px');
  // ディーラー
  DO=null;if(PPH=='bet'&&ph!='bet'&&S.dl.length){document.querySelector('.ent-why.on')?.classList.remove('on'); /* 賭けの説明は配り始めたら閉じる（縦で配った自分の札にかからないよう） */DO={};const ps=ALL.filter(p=>S.act[p]);let n=0;for(let i=0;i<2;i++){for(const p of ps)DO[`${S.hand}-${p}-0-${i}`]=(n++*.15).toFixed(2);DO[`${S.hand}-d-${i}`]=(n++*.15).toFixed(2)}dealT=Date.now()+n*150+350}PPH=ph;
  const dc=S.dl.length?S.dl.map((c,i)=>i==1&&!S.rev?`<i class="bk${DO?' nw':''}"${dly(`${S.hand}-d-1`)}></i>`:cardK(c,`${S.hand}-d-${i}`,i==1?' fl':'')).join(''):'';
