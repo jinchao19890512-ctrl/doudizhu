@@ -6,11 +6,11 @@ const mk = async () => { const t = await (await fetch('http://127.0.0.1:9351/jso
 const sl = ms => new Promise(r => setTimeout(r, ms));
 const st = x => x.ev(`(()=>{const q=s=>document.querySelector(s);return {fake:!!window.FAKEFB,wait:!q('.ent-wait').hidden&&q('.ent-wait').innerText.replace(/\s+/g,' / '),lob:q('#lob').textContent,dlb:q('#dlb').open,tb:[...document.querySelectorAll('#tbs [data-t]')].map(b=>b.textContent).join(' | ')}})()`);
 const A = await mk(); await A.call('Page.navigate', { url: U }); await sl(1500);
-await A.ev(`localStorage.removeItem('FAKEFB');localStorage.removeItem('FAKEFB-od');1`);
+await A.ev(`localStorage.removeItem('FAKEFB');localStorage.removeItem('FAKEFB-od');window.FAKEFB&&FAKEFB.clear();1`);
 await A.call('Page.navigate', { url: U }); await sl(3000);
 const B = await mk(); await B.call('Page.navigate', { url: U }); await sl(3000);
 const out = {};
-// 1) A 待つ → CPU を入れて始める
+// 1) A 待つ → 今すぐ CPU と始める
 await A.ev(`document.querySelector('#nmi').value='試しA';document.querySelector('#tbs [data-t="1"]').click();1`); await sl(1500);
 out.A1 = await st(A);
 await A.ev(`document.querySelector('.ent-wb .go').click();1`); await sl(3000);

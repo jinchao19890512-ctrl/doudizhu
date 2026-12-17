@@ -25,6 +25,8 @@ header p{margin:6px 0 0;color:var(--mut);font-size:13px}
 .g:disabled{opacity:.45;cursor:default}.g:disabled:active{transform:none}
 .th{aspect-ratio:4/3;position:relative;background:radial-gradient(120% 85% at 50% 42%,#2a74b4 0,#123e6a 72%,#0a2140 100%)}
 .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.th{background-image:linear-gradient(#ffffff2e,#ffffff2e),linear-gradient(#ffffff1f,#ffffff1f),radial-gradient(120% 85% at 50% 42%,#2a74b4 0,#123e6a 72%,#0a2140 100%);background-size:26% 50%,26% 50%,100% 100%;background-position:40% 55%,62% 45%,0 0;background-repeat:no-repeat} /* 絵の読み込み中は札2枚の形（青い空の四角にしない：見直し役の第一印象） */
+.live.ld{visibility:hidden} /* 人数が分かるまで「● …」を出さない */
 .th .live{position:absolute;right:6px;top:6px;background:#000b;border-radius:14px;padding:3px 11px;font-size:13px;font-weight:800;white-space:nowrap}
 .live i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#8a96a3;margin-right:6px;vertical-align:1px}
 .live.on i{background:#4dff88;box-shadow:0 0 8px #4dff88}
@@ -35,12 +37,13 @@ header p{margin:6px 0 0;color:var(--mut);font-size:13px}
 @media(min-width:760px) and (orientation:landscape){#gs{grid-template-columns:repeat(4,1fr)}}
 /* 横のスマホ（高さが低い）は見出しを詰める */
 @media(orientation:landscape) and (max-height:500px){header{padding-top:8px}header h1{font-size:20px}.g span.d{display:none}}
+@media(orientation:landscape) and (max-height:500px) and (min-width:760px){.th{aspect-ratio:5/2}#gs{gap:8px}} /* 横（4列）は8つが1画面に収まるよう絵を低く */
 footer{text-align:center;font-size:11px;color:var(--mut);opacity:.7;padding:0 16px 18px}
 /* 縦のスマホは1行1ゲーム（8つが1画面に収まる）。人数の札は行の右上 */
 @media(max-width:759px){#gs{grid-template-columns:1fr;gap:8px}.g{flex-direction:row;align-items:center;position:relative;border-radius:16px}
  .th{position:static;flex:none;width:72px;margin:5px;border-radius:10px;overflow:hidden}.th img{position:static;display:block}
  .th .live{top:6px;right:8px;font-size:11px;padding:2px 8px}.g div.tx{padding:8px 8px 8px 4px}
- .g div.tx{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:8px}.g span.p{order:1}.g span.d{order:2;flex-basis:100%;display:block} /* 説明は切らずに全部出す（375幅で「…」になっていた。見直し役 C3） */
+ .g div.tx{flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:8px}.g span.p{order:1}.g span.d{order:2;flex-basis:100%;display:block} /* 説明は短い1行（長くて2行）にして切らない。375×667 で8つが1画面（見直し役 C3・指示役 12-16 夜） */
  /* 2行（名前と人数／説明）に詰め、「今 遊んでいる人」の札は行の右下。最近遊んだの帯があっても 375×667 で8つが1画面 */
  .th{width:58px;margin:4px}.g div.tx{padding:6px 8px 6px 2px;row-gap:2px}.g b{font-size:17px}.g span.d{font-size:12px;padding-right:118px}
  .th .live{top:auto;bottom:6px;right:8px;font-size:11px;padding:2px 8px}#gs{gap:6px}.g div.tx{padding-bottom:22px}}
@@ -48,6 +51,8 @@ header{display:flex;align-items:center;gap:8px;text-align:left}header h1{flex:1;
 #cfg{min-width:44px;width:44px;padding:0;border-radius:50%;background:#0008;color:var(--ink);box-shadow:none;font-size:20px}
 #last{display:flex;align-items:center;gap:10px;margin:6px 12px 0;padding:8px 10px;border:2px solid #ffd34d;border-radius:16px;background:#ffffff14}
 #last[hidden]{display:none}#last div{flex:1;font-size:13px;color:var(--mut)}#last b{display:block;font-size:16px;color:var(--ink)}#last button{min-width:0}
+/* 低い横（高さ500以下）は幅に関わらず 4×2 で8つを1画面に（統合役：844 で14px はみ出し、667 は縦1列） */
+@media(orientation:landscape) and (max-height:500px){#gs{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}.g{flex-direction:column!important;align-items:stretch!important}.th{position:relative!important;width:auto!important;margin:0!important;border-radius:0!important;aspect-ratio:3/1!important}.th img{position:absolute!important}.g div.tx{padding:4px 8px 6px!important}.g b{font-size:15px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.g span.d{display:none!important}.th .live{top:4px!important;bottom:auto!important}}
 </style>
 </head>
 <body>
@@ -60,7 +65,11 @@ header{display:flex;align-items:center;gap:8px;text-align:left}header h1{flex:1;
  <h3>テーマ（卓と札）</h3>
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <p>この端末の表示だけが変わります。同じ卓の相手には反映されません。</p>
+ <h3>ヒント（💡）</h3>
+ <div class="btns"><button id="cfh" type="button"></button></div>
+ <p>オフにすると、どのゲームも💡を出さず、手本と同じ画面になります。</p>
  <div class="btns"><button id="cfc">閉じる</button></div></dialog>
+<script>{const b=document.getElementById('cfh'),K='hub-hint',off=()=>{try{return localStorage.getItem(K)=='0'}catch(e){return false}},lb=()=>b.textContent='ヒント：'+(off()?'オフ':'オン');lb();b.onclick=()=>{try{localStorage.setItem(K,off()?'1':'0')}catch(e){}lb()}} // 8ゲーム共通の鍵（lobby.js の≡と同じ。本人 12-17）</script>
  <footer>札の絵：トランプ Adrian Kennard（CC0）／花札 Louie Mantia・すけじょ（CC BY-SA 4.0、Wikimedia Commons）／麻雀牌 みんなの卓（自作）</footer>
 </div>
 <script src="net.js"></script>
@@ -70,22 +79,22 @@ header{display:flex;align-items:center;gap:8px;text-align:left}header h1{flex:1;
 {
 // ゲームの一覧。ready:1 は公開済み（無いものはトップで「準備中」と出し押せない）。id は net.js の GAMES と、各ページの on/<id> と同じ
 const G=[
- {id:'ddz',ready:1,url:'ddz.html',nm:'闘地主',d:'地主1人と農民2人に分かれて、先に手札を出し切った側が勝ち',p:'3人'},
- {id:'daifugo',ready:1,url:'daifugo.html',nm:'大富豪',d:'強い札を出し合い、早く上がった人から大富豪に。革命で強さが逆転',p:'4人'},
- {id:'poker',ready:1,url:'poker.html',nm:'テキサスポーカー',d:'手札2枚と場の5枚で役を作り、チップを賭けて読み合う',p:'2〜6人'},
- {id:'hanafuda',ready:1,url:'hanafuda.html',nm:'花札（こいこい）',d:'同じ月の札を取って役を作る。「こいこい」で続けるか勝負するか',p:'2人'},
- {id:'matgo',ready:1,url:'matgo.html',nm:'韓国花札（マッコ）',d:'韓国の2人用ゴーストップ。点を取ったら「ゴー」で続けるか「ストップ」で上がるか',p:'2人'},
- {id:'riichi',ready:1,url:'riichi.html',nm:'日本麻雀',d:'リーチ・ドラあり。4人打ちと3人打ち（三麻）。役を作ってアガリを目指す',p:'3〜4人'},
- {id:'sichuan',ready:1,url:'sichuan.html',nm:'四川麻雀',d:'萬・筒・索の3種だけ。1種を捨てて、誰かがアガっても最後まで続く血戦',p:'4人'},
+ {id:'ddz',ready:1,url:'ddz.html',nm:'闘地主',d:'地主1人と農民2人。先に出し切った側の勝ち',p:'3人'},
+ {id:'daifugo',ready:1,url:'daifugo.html',nm:'大富豪',d:'早く上がった人から大富豪。革命で強さが逆転',p:'4人'},
+ {id:'poker',ready:1,url:'poker.html',nm:'テキサスポーカー',d:'手札2枚と場の5枚で役を作り、チップを賭ける',p:'2〜6人'},
+ {id:'hanafuda',ready:1,url:'hanafuda.html',nm:'花札（こいこい）',d:'同じ月の札を取って役を作る。続けるか勝負か',p:'2人'},
+ {id:'matgo',ready:1,url:'matgo.html',nm:'韓国花札（マッコ）',d:'韓国の花札。点を取ったら「ゴー」か「ストップ」',p:'2人'},
+ {id:'riichi',ready:1,url:'riichi.html',nm:'日本麻雀',d:'リーチ・ドラあり。4人打ちと3人打ち（三麻）',p:'3〜4人'},
+ {id:'sichuan',ready:1,url:'sichuan.html',nm:'四川麻雀',d:'萬・筒・索の3種だけ。誰かがアガっても続く血戦',p:'4人'},
  {id:'blackjack',ready:1,url:'blackjack.html',nm:'ブラックジャック',d:'21に近い方が勝ち。ディーラーと勝負',p:'1〜5人'}];
 try{const k=localStorage.getItem('ddz-skin');if(k=='cute'||k=='cool')document.body.classList.add('sk-'+k)}catch(e){}
 document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--bg').trim();
-document.getElementById('gs').innerHTML=G.map(g=>`<button class="g" ${g.ready?`data-u="${g.url}"`:'disabled'}><div class="th"><img src="thumbs/${g.id}.svg" alt="" onerror="this.remove()"><span class="live" id="n-${g.id}"><i></i>${g.ready?'…':'準備中'}</span></div>
+document.getElementById('gs').innerHTML=G.map(g=>`<button class="g" ${g.ready?`data-u="${g.url}"`:'disabled'}><div class="th"><img src="thumbs/${g.id}.svg" alt="" onerror="this.remove()"><span class="live${g.ready?' ld':''}" id="n-${g.id}"><i></i>${g.ready?'':'準備中'}</span></div>
  <div class="tx"><b>${g.nm}</b><span class="d">${g.d}</span><span class="p">${g.p}で遊ぶ</span></div></button>`).join('');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)location.href=b.dataset.u});
 // 今オンラインの卓に座っている人数（1人用の対局・開いただけの人は数えない）
 NET.counts(c=>{for(const g of G){const el=document.getElementById('n-'+g.id),n=c?c[g.id]:null;
- el.className='live'+(n?' on':'');el.lastChild.textContent=!g.ready?'準備中':n==null?'人数を出せません':`今 遊んでいる人 ${n||0}`}});
+ el.className='live'+(n?' on':'')+(g.ready&&!n?' ld':''); /* 0人・分からない時は出さない（指示役） */el.lastChild.textContent=!g.ready?'準備中':n==null?'人数を出せません':`${n||0}人`}});
 // 最近遊んだゲーム（lobby.js が hub-last に残す）と、名前・テーマ（全ゲーム共通の ddz-nm・ddz-skin）
 const ls=(k,v)=>{try{return v==null?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){}};
 {const g=G.find(x=>x.url==ls('hub-last')),el=document.getElementById('last');if(g){el.hidden=false;el.querySelector('b').textContent=g.nm;el.querySelector('button').dataset.u=g.url}}
