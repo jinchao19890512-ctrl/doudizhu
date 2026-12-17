@@ -227,3 +227,7 @@ body.land #g0{left:40%;top:62%}body.land #g1{left:74%;top:40%}body.land #g2{left
 .cor .hub-nt .av{color:transparent;border-radius:6px;box-shadow:0 0 0 2px #d9c48a,0 2px 6px #0008}.cor .hub-nt .av .cnt{color:#fff}
 /* 横：上家・下家の裏の手牌は卓の縁でなく内側に立てる（雀魂は細い列。縁に沿うと斜めに広がり太かった）。対面の顔にかからない所から。遊ぶ面の台形の下の辺は y73 */
 body.land #h3{left:calc(var(--t)*1.3);top:calc(var(--t)*-1.8);transform:rotateY(70deg)}body.land #h1{right:calc(var(--t)*1.3);top:calc(var(--t)*-1.8);transform:rotateY(-70deg)}body.land #sq::before{inset:calc(var(--t)*-3.4) calc(var(--t)*1.8) calc(var(--t)*2.4)}body.land #f2{left:64%}
+/* 雀魂の立直：人物の絵が「立直」の字と一緒に横から出て、約1.5秒で消える（横） */
+body.land .gx.rc{left:50%!important;top:50%!important;width:100vw;height:34vh;display:flex!important;align-items:center;justify-content:center;background:linear-gradient(90deg,#0000,#0b1428cc 20%,#0b1428cc 80%,#0000);animation:rc 1.5s ease-out forwards}
+body.land .gx.rc::before{content:'';width:30vh;height:34vh;margin-right:2vw;background:var(--fc) 50% 100%/contain no-repeat}
+@keyframes rc{0%{opacity:0;transform:translate(-30%,-50%)}15%{opacity:1;transform:translate(-50%,-50%)}80%{opacity:1}100%{opacity:0;transform:translate(-55%,-50%)}}
