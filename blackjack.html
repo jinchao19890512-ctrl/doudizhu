@@ -130,7 +130,7 @@ button.off{opacity:.35;box-shadow:none}
 .st{flex-direction:row;align-items:flex-start;width:auto;gap:6px}.st.r{flex-direction:row-reverse}.st .hub-nt{flex-direction:column;align-items:center;gap:1px;background:none;box-shadow:none;padding:0}.st .hub-nt .who{align-items:center;text-align:center}.st .sb{display:flex;flex-direction:column;align-items:center;gap:2px} /* 手本（欢乐斗地主）：相手の名前と点は顔の下、札は卓の内側 */
 #bs.row button{border-radius:999px;min-height:44px;font-weight:900;box-shadow:0 3px 0 #0005}#bs.row button.pas{background:linear-gradient(#6fb6ff,#2f7fe0);color:#fff}#bs.row button.go{background:linear-gradient(#ffc24a,#f08a1c);color:#fff}
 #mine{position:fixed;left:calc(6px + env(safe-area-inset-left,0px));bottom:calc(4px + env(safe-area-inset-bottom,0px));z-index:4}#mine .hub-nt{flex-direction:column;align-items:center;gap:1px;background:none;box-shadow:none;padding:0}#mine .who{align-items:center;text-align:center} #me{padding-left:calc(58px + env(safe-area-inset-left,0px))!important} /* 手本：自分は左下の角、名前と持ち点は顔の下。札とボタンはその右から */
-#betv{position:fixed;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:4;font-size:13px;font-weight:700;color:#ffe27a;background:#0008;border-radius:10px;padding:1px 9px;pointer-events:none}#betv b{font-size:16px} /* 手本の右下の「倍」の場所 */
+#betv{position:fixed;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:4;font-size:13px;font-weight:700;color:#ffe27a;background:#0008;border-radius:10px;padding:1px 9px;pointer-events:none}#betv b{font-size:16px} /* 手本の右下の「倍」の場所 */@media (orientation:portrait){#betv{right:auto;left:calc(4px + env(safe-area-inset-left,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px))}} /* 縦は下の列がボタンで埋まるので、自分の名札の上に */
 .sab{background:none!important;box-shadow:none!important;color:#ffd54a!important;font-size:20px!important;font-weight:900;text-shadow:0 2px 0 #7a3d00,0 0 8px #000c;top:50%!important}.st .dl{background:none!important;color:#ffd54a;font-size:19px!important;font-weight:900;text-shadow:0 2px 0 #7a3d00,0 0 8px #000c}.st .dl.minus{color:#cfe0f0;text-shadow:0 2px 0 #123,0 0 8px #000c} /* 手本：相手の動き・勝ち負けは席の前の金の飾り文字（「不出」と同じ見せ方） */
 </style>
 </head>
@@ -561,7 +561,7 @@ function render(){if(ON&&S&&S.phase=='bet'&&!drv()&&human(ME)&&S.cb&&S.cb[ME]==S
  const myt=Date.now()>=dealT&&(ph=='ins'&&me&&S.ins[ME]==null||ph=='play'&&S.tp==ME);
  if(PM&&(ph=='play'||ph=='dealer')&&!(S.tp==ME&&HINT&&HINT.k==hkey()))pt='練習：'+PM;
  // 真ん中は1か所1行（見直し役）：賭けの時は待ちの1行を優先、ほかは見出しの1行。説明は HUB.tip、練習の指摘は押すまで残る帯
- $('#ms').innerHTML=`<p>${ph=='bet'&&sub&&!/<br>/.test(sub)?sub:msg}</p>`;{const b=$('#pb');if(pt&&pt!=PBX){b.firstElementChild.innerHTML=pt.replace(/（[^）]*）/,'<span style="white-space:nowrap">$&</span>');b.hidden=false}else b.hidden=true}$('#ms').classList.toggle('ov',ph=='over');$('#hbx').innerHTML=myt?'<button id="bh" class="ent-hint" aria-label="ヒント">💡</button>':''; // 手本と同じく、ボタンの列の右上に電球
+ $('#ms').innerHTML=`<p>${ph=='bet'&&sub&&!/<br>/.test(sub)?sub:msg}</p>`;{const b=$('#pb');if(pt&&pt!=PBX){b.firstElementChild.innerHTML=pt.replace(/（[^）]*）/,'<span style="white-space:nowrap">$&</span>');b.hidden=false}else b.hidden=true}$('#ms').classList.toggle('ov',ph=='over');$('#hbx').innerHTML=myt?'<button id="bh" class="ent-hint keep" aria-label="ヒント">💡</button>':''; // 手本と同じく、ボタンの列の右上に電球
  // 自分
  const net=R&&me?R.net[ME]:0;
  $('#mine').className=MH.length>2?'nar':''; // 手が3つ以上なら名前をアイコンの下に置き、名前が札に隠れないようにする
@@ -594,7 +594,7 @@ function drawCtl(){
  if(ph=='play'&&S.tp==ME){
   const L=legal(S,ME);
   const bs=[['s','スタンド',''],L.split&&['p','スプリット',''],L.dbl&&['d','ダブル',''],L.sur&&['r','サレンダー',''],['h','ヒット','go']].filter(Boolean); // できる操作だけ。並びと色は手本（Tripledot）：スタンド赤・スプリット橙・ダブル青・ヒット緑
-  el.innerHTML=`<div id="bs" class="row${bs.length>4?' n5':''}">${bs.map(([a,t,c])=>`<button class="${a=='s'?'pas':'go'}${hb(a)}" data-a="${a}">${t}</button>`).join('')}</div>`; // 手本（欢乐斗地主）：絵なしの丸い文字のボタン、見送る（不出）は青・ほかは橙
+  el.innerHTML=`<div id="bs" class="hub-acts row${bs.length>4?' n5':''}">${bs.map(([a,t,c])=>`<button class="${a=='s'?'pas':'go'}${hb(a)}" data-a="${a}">${t}</button>`).join('')}</div>`; // 手本（欢乐斗地主）：絵なしの丸い文字のボタン、見送る（不出）は青・ほかは橙
   return;
  }
  el.innerHTML=`<p class="wait">${!me?'このハンドは見ています':ph=='bet'?(ON?'配るのを待っています':''):ph=='ins'?'ほかの人がインシュランスを決めています':ph=='play'?(S.tp<ME?'自分の番を待っています':'ほかの人の番です'):'ディーラーが引いています'}</p>`;
