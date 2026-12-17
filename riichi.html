@@ -809,7 +809,7 @@ function layout(){
  let ht=Math.floor(Math.min(land?Math.min(52,H*.125):56,(W-10-gp)/(n+.5+mt))),rows=1;
  // 縦画面で1列だと押しにくい（40px 未満）ときは2段にする。1段目に手牌の半分、2段目に残り・ツモ牌・鳴き
  layout.a=0;if(!land&&ht<40){const m=n%3==2?n-1:n,a=Math.max(1,Math.min(m-1,Math.ceil((m+1.35+mt)/2))),w=Math.max(a,m-a+1.35+mt)+.1;ht=Math.floor(Math.min(56,(W-10-gp)/w));rows=2;layout.a=a;R0.setProperty('--hw',Math.ceil(w*ht+gp)+'px')}else R0.setProperty('--hw','100%'); // m＝ツモ牌を除いた枚数。2段目はツモ牌（前に .35ht）と鳴き
- const hh=rows*ht*1.333+(rows-1)*ht*.3+20,top=land?0:40;
+ const hh=rows*ht*1.333+(rows-1)*ht*.3+20,top=land?0:56; // 縦の top：上の段（≡・王牌の箱・補助、下端 約56px）の分。40 だと 375×667 で奥の河の1段目が王牌の箱に 4px かかった
  const t=land?Math.min((H-hh-8)/(12.8*.9),(W-2*130)/16.8):Math.min((W-8)/14.6,(H-top-hh-110)/14.6);
  const R=document.documentElement.style;R.setProperty('--ht',ht+'px');if(land)R.setProperty('--sw',Math.floor((W-16.8*Math.max(12,Math.floor(t*10)/10))/2)-6+'px');R.setProperty('--t',Math.max(12,Math.floor(t*10)/10)+'px');
 }
