@@ -54,7 +54,8 @@ body #top button,body #top button.sm{min-height:44px}
 .kn1 span{font-size:18px;font-weight:800;color:#ffd34d}
 .kb{background:#0d2346ee;border:1px solid #ffffff33;border-radius:14px;padding:10px 16px;max-width:560px;text-align:center;animation:kin .3s 1.2s both} /* 役名を約1.2秒見せてから板 */
 .kb p{margin:0 0 6px}.kb .ks{font-size:12px;color:var(--mut);line-height:1.5}
-.kbt{display:flex;justify-content:center;gap:16px;margin-top:6px}.kbt button{min-width:120px;min-height:44px}
+.kbt{display:flex;justify-content:center;gap:16px;margin-top:6px}.kbt button{min-width:120px;min-height:44px;line-height:1.2}.kbt small{display:block;font-size:12px;font-weight:700;opacity:.85} /* 「勝負」は手本の言葉のまま、意味を2行目に */
+@media (orientation:portrait){#kob{padding-top:calc(var(--oih,64px) + 14px)}} /* 縦：役の名の大きな字を相手の名札の下へ（名前と点に重ねない） */
 @keyframes kpop{from{transform:scale(.6);opacity:0}}
 @keyframes kin{from{opacity:0}} /* 動きが止まっていても板は見える */
 #fd .slot{width:var(--fw);height:calc(var(--fw)*1.64);border:2px dashed #fff;border-radius:5px;box-sizing:border-box;opacity:.85;cursor:pointer;position:relative;flex:none}#fd .slot::before{content:"";position:absolute;inset:-6px} /* 手本：合う札が無いときは場の空き場所に空の枠。押すと出す */
@@ -647,7 +648,7 @@ function koiBoard(){
  if(!on||w)return el.dataset.k='';kbSeen=S.mon;
  const y=yaku(S.caps[ME]),t=total(S.caps[ME]),o=1-ME,m7=t>=7,kk=S.koi[o]>0,g=t*(m7?2:1)*(kk?2:1),k=y.map(x=>x[0]).join()+S.koi[ME];
  if(el.dataset.k==k)return;el.dataset.k=k; // 描き直しで出方の動きを繰り返さない
- el.innerHTML=`<div class="kn1">${y.map(x=>`<b>${x[0]}</b>`).join('')}</div><div class="kb"><p>続けて「こいこい」しますか？</p><p class="ks"><b>勝負</b>：ここで上がり <b>${g}点</b>${m7||kk?`（${t}点${m7?'×2（7点以上）':''}${kk?`×2（${nm(o)}がこいこい中）`:''}）`:''}<br><b>こいこい</b>：続けて役を増やせます。ただし${nm(o)}が先に上がると、${nm(o)}の点が2倍</p><div class="kbt"><button id="kn">勝負</button><button class="go" id="ky">こいこい</button></div></div>`;
+ el.innerHTML=`<div class="kn1">${y.map(x=>`<b>${x[0]}</b>`).join('')}</div><div class="kb"><p>続けて「こいこい」しますか？</p><p class="ks"><b>勝負</b>：ここで上がり <b>${g}点</b>${m7||kk?`（${t}点${m7?'×2（7点以上）':''}${kk?`×2（${nm(o)}がこいこい中）`:''}）`:''}<br><b>こいこい</b>：続けて役を増やせます。ただし${nm(o)}が先に上がると、${nm(o)}の点が2倍</p><div class="kbt"><button id="kn">勝負<small>ここで上がる</small></button><button class="go" id="ky">こいこい<small>続けて役を狙う</small></button></div></div>`;
 }
 function drawAct(){
  const a=$('#bs');koiBoard();
