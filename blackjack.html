@@ -493,7 +493,7 @@ const BT={},BG={},TP={};let RB=null;
 // 結果の1語（手本：札の上に大きな1語）。分けた手は「2勝1敗」
 const word=R=>{const r=R.r[ME],H=S.hands[ME];if(H.length==1){const x=r[0];return x=='bj'?'ブラックジャック':x=='sur'?'サレンダー':H[0].bust?'バースト':{win:'勝ち',lose:'負け',push:'引き分け'}[x]}const w=r.filter(x=>x=='win'||x=='bj').length,l=r.filter(x=>x=='lose'||x=='sur').length,d=r.length-w-l;return (w?w+'勝':'')+(l?l+'敗':'')+(d?d+'分':'')};
 const tip1=(k,t)=>{if(!S||S.hand>3||TP[S.hand+k]||!window.HUB||!HUB.tip||document.querySelector('dialog[open]'))return;const at=Math.max(dealT,BGT);if(Date.now()<at){const ph=S.phase,h=S.hand;setTimeout(()=>{if(S&&S.phase==ph&&S.hand==h)tip1(k,t)},at-Date.now()+50);return} /* 配っている間は出さない（飛ぶ札が帯にかかる） */ /* 入口などの板の裏では出さない（閉じてから数える） */TP[S.hand+k]=1;HUB.tip('bj-'+k,t)}; // 説明は最初の3ハンドだけ、場面ごとに1回（真ん中は1行）
-let WK=null;
+let WK=null,TRK=null;
 function gone(p,k){const h=S.hands[p][k];if(!h||!h.bust)return false;const key=`${S.hand}-${p}-${k}`;if(!BT[key]){BT[key]=Date.now();setTimeout(()=>S&&render(),2550)}return Date.now()-BT[key]>=2500}
 // 席の名前の所：番の途中は直前の操作（手本の HIT・STAND）。手が全部片付いたら名前に戻す
 const nmOrAct=p=>nm(p);const sab=p=>{const a=S.sa&&S.sa[p],h=S.hands[p][S.hands[p].length-1];return a&&p!=ME&&(S.phase=='play'||S.phase=='dealer')&&h&&!h.bust?`<b class="sab">${ACT[a]}</b>`:''}; // 手本：直前の操作は席の札の上に小さな札で
@@ -525,10 +525,10 @@ function render(){if(ON&&S&&S.phase=='bet'&&!drv()&&human(ME)&&S.cb&&S.cb[ME]==S
   const p=(ME+i)%N,[x,y]=P[i];
   if(!S.act[p]&&!human(p))continue;
   const net=R&&S.act[p]?R.net[p]:0;
-  h+=`<div class="st${x>50?' r':''}${S.tp==p?' on':''}${S.hands[p].length>1?' sp'+Math.min(3,S.hands[p].length):''}" style="left:${x}%;top:${y}%">
+  h+=`<div data-p="${p}" class="st${x>50?' r':''}${S.tp==p?' on':''}${S.hands[p].length>1?' sp'+Math.min(3,S.hands[p].length):''}" style="left:${x}%;top:${y}%">
    <div class="hub-nt${S.tp==p?' on':''}"><div class="av c${p}">${nm1(p)}</div><div class="who"><span class="nm">${nmOrAct(p)}</span><span class="sc">${fmt(S.chips[p])}</span></div></div><div class="sb">
    ${S.act[p]?(S.hands[p].length?`<div class="hrs">${hands(p)}${sab(p)}</div>`:S.bet[p]?'':'<span class="wait">賭け額を<br>考え中</span>')+(ph=='over'?'':chips(S.hands[p].reduce((a,x,k)=>a+(gone(p,k)?0:x.b),0)||(S.hands[p].length?0:S.bet[p]))):'<span class="wait">次のハンドから</span>'}
-   ${net?`<b class="dl ${net>0?'plus':'minus'}">${net>0?'勝ち':'負け'} ${sgn(net)}</b>`:''}</div>
+</div>
   </div>`;
  }
  $('#seats').innerHTML=h;document.body.classList.toggle('bjbet',ph=='bet');
@@ -565,11 +565,11 @@ function render(){if(ON&&S&&S.phase=='bet'&&!drv()&&human(ME)&&S.cb&&S.cb[ME]==S
  // 自分
  const net=R&&me?R.net[ME]:0;
  $('#mine').className=MH.length>2?'nar':''; // 手が3つ以上なら名前をアイコンの下に置き、名前が札に隠れないようにする
- $('#mine').innerHTML=`<div class="hub-nt${S.tp==ME?' on':''}"><div class="av c${ME}">${nm1(ME)}</div><div class="who"><span class="nm">${nmOrAct(ME)}</span><span class="sc">${fmt(S.chips[ME])}</span>${net?`<b class="dl ${net>0?'plus':'minus'}">${sgn(net)}</b>`:''}</div></div>`;
+ $('#mine').innerHTML=`<div class="hub-nt${S.tp==ME?' on':''}"><div class="av c${ME}">${nm1(ME)}</div><div class="who"><span class="nm">${nmOrAct(ME)}</span><span class="sc">${fmt(S.chips[ME])}</span></div></div>`;
  // 勝った人へディーラーからチップが飛ぶ（ポーカーと同じ演出。結果が出た1回だけ）
  if(ph=='over'&&R&&R.k!=WK&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=$('#dealer').getBoundingClientRect();ALL.filter(q=>R.win[q]>0).forEach(q=>{const t=$('.av.c'+q);if(!t)return;const tr=t.getBoundingClientRect(),c=document.createElement('div');c.innerHTML=bigChip(R.win[q]);c.style.cssText=`position:fixed;left:${r.left+r.width/2-25}px;top:${r.bottom+6}px;z-index:6;pointer-events:none;transition:transform .6s ease-in .05s,opacity .3s ease-in .55s`;document.body.appendChild(c);requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform=`translate(${tr.left+tr.width/2-r.left-r.width/2}px,${tr.top+tr.height/2-r.bottom-31}px)`;c.style.opacity=0}));setTimeout(()=>c.remove(),1500)})}
  WK=ph=='over'&&R?R.k:null;
- const rs=$('#res');if(ph=='over'&&RB&&RB.me){if(rs.dataset.k!=RB.k+''){rs.dataset.k=RB.k;rs.innerHTML=`<h2 class="${RB.n>0?'win':RB.n<0?'lose':''}${RB.w.length>5?' lg':''}">${RB.w}</h2><p class="sub">${RB.why}</p><p class="bjn ${RB.n>0?'win':RB.n<0?'lose':''}">${RB.n>0?'＋'+fmt(RB.n):RB.n<0?'−'+fmt(-RB.n):'±0'}</p><div class="btns">${ON?'<p class="sub">まもなく次のハンド</p>':'<button class="go" id="bn">次のハンド</button>'}</div>`;rs.hidden=false}}else if(!rs.hidden){rs.hidden=true;rs.dataset.k=''}
+ if(ph=='over'&&R&&R.k!=TRK&&window.HUB&&HUB.tableResult){TRK=R.k;HUB.tableResult(ALL.filter(q=>S.act[q]&&R.net[q]).map(q=>({el:q==ME?$('#mine'):$(`.st[data-p="${q}"]`),win:R.net[q]>0,delta:sgn(R.net[q])})),2500)} // 毎ハンドの板は出さない（指示役の決め）。全画面の結果はやめる時だけ
  // 自分の手のブラックジャック・バーストは、8ゲーム共通の大きな文字（HUB.big、マッコの形）で1回だけ。配る・引く札の動きの後に
  if(me&&S.hands[ME])S.hands[ME].forEach((h,k)=>{const e=h.bust?'b':isBJ(h.c)&&S.hands[ME].length==1?'j':'';if(!e)return;const key=`${S.hand}-${k}-${e}`;if(BG[key])return;BG[key]=1;const w=Math.max(400,dealT-Date.now()+200);BGT=Math.max(BGT,Date.now()+w)+1300;HUB.big(e=='b'?'バースト':'ブラックジャック！',e=='b'?tot(h.c).t+'':'3：2',w)});
  $('#my').innerHTML=me&&S.hands[ME].length?hands(ME,1):'';{const v=me?(S.hands[ME].length?S.hands[ME].reduce((a,h)=>a+h.b,0):S.bet[ME]||(ph=='bet'?Math.min(BET,MAXB,S.chips[ME]):0)):0;$('#betv').innerHTML=v?`賭け <b>${fmt(v)}</b>`:''} // 手本：右下の角に「倍 180」→ BJ は今の賭け額
@@ -580,7 +580,7 @@ function drawCtl(){
  const el=$('#ctl'),me=S.act[ME],ph=S.phase;
  clearTimeout(dct);if(ph!='bet'&&Date.now()<dealT){el.innerHTML='<p class="wait">配っています…</p>';dct=setTimeout(()=>S&&render(),dealT-Date.now());return} // 配り終えてから操作を出す
  const hb=a=>HINT&&HINT.k==hkey()&&HINT.a==a?' hint':'';
- if(ph=='over'){el.innerHTML='';return} // 「次のハンド」は結果の板の中 // 1人の時は結果を「次のハンド」を押すまで残す（ポーカー e692646 と同じ、見直し役 N6）。卓では自動で次へ
+ if(ph=='over'){el.innerHTML=ON?'':'<div id="bs" class="row"><button class="go" id="bn">次のハンド</button></div>';return} // 手本：結果の後のボタンは1つ // 「次のハンド」は結果の板の中 // 1人の時は結果を「次のハンド」を押すまで残す（ポーカー e692646 と同じ、見直し役 N6）。卓では自動で次へ
  if(ph=='bet'&&me&&!S.bet[ME]){
   const b=Math.min(BET,MAXB,S.chips[ME]);
   el.innerHTML=`<div id="cbs">${[[10,'w'],[50,'r'],[100,'b'],[500,'v']].map(([v,c])=>`<button class="ch ${c}" data-b="${v}" aria-label="${v} 足す">${v}</button>`).join('')}</div>
