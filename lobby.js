@@ -9,6 +9,17 @@ document.addEventListener('click',e=>{const g=e.target;if(!(g instanceof HTMLDia
  if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;
  if(g.dispatchEvent(new Event('cancel',{cancelable:true})))g.close()});
 const d=document.getElementById('dlb');if(!d)return;
+// ── オンラインの卓に座ってから最初の卓の状態が届くまで（0〜3秒）、前の1人対局の画面や CPU 名が見えていた（四川：指示役）。
+//    人がそろった時と NET.join の呼び出しから「卓に着いています…」で覆い、中身のある状態が届く・座れない・席を失う・抜ける・8秒のどれかで外す ──
+let jov=null,jtm=0,HOLD=null;const jOff=()=>{clearTimeout(jtm);if(jov){jov.remove();jov=null}},jOn=()=>{clearTimeout(jtm);jtm=setTimeout(jOff,8000);if(jov)return;jov=document.createElement('div');jov.className='hub-joining';jov.setAttribute('role','status');jov.innerHTML='<span>卓に着いています…</span>';document.body.appendChild(jov)};
+// 名前の無い人は、タブごとに決まった「ゲストN」で卓と待ち合わせに出す（net.js の匿名の入りがタブごとなので、番号もタブごと）（各ゲームが自分の席の番号で付けると、タブごとに同じ人が違う番号に見えた：指示役）
+const gstNm=()=>{let k='';try{k=sessionStorage.getItem('ddz-gn')||'';if(!/^[0-9]{3}$/.test(k))sessionStorage.setItem('ddz-gn',k=String(100+Math.floor(Math.random()*900)))}catch(e){k=k||'100'}return 'ゲスト'+k},nmFix=x=>(x=(x||'').trim())&&x!='あなた'&&x!='ゲスト'?x:gstNm();
+if(window.NET&&NET.join&&!NET.stub&&!NET.join.__hub){const J=NET.join;NET.join=function(g,t,n,nm,h){h=h||{};jOn();
+ // 待ち合わせでそろった卓は、待っていた人数が席に着くまで（最大5秒）空の卓の知らせ（null）をゲームに渡さない。先に座った人だけで配ると、まだ来ていない人の席の CPU が入札・打牌していた（闘地主担当）
+ const H=HOLD&&HOLD.t==t&&Date.now()<HOLD.until?HOLD:null;HOLD=null;let pend=null,cnt=0,ht=0;const rel=()=>{clearTimeout(ht);if(pend){const p=pend;pend=null;h.state&&h.state(...p)}};
+ const h2=Object.assign({},h,{seats:a=>{cnt=a.filter(Boolean).length;const r=h.seats&&h.seats(a);if(pend&&H&&cnt>=H.n)rel();return r},
+  state:(x,f)=>{if(x)jOff();if(!x&&H&&cnt<H.n&&Date.now()<H.until){pend=[x,f];clearTimeout(ht);ht=setTimeout(rel,H.until-Date.now());return}pend=null;clearTimeout(ht);return h.state&&h.state(x,f)},lost:(...a)=>{jOff();return h.lost&&h.lost(...a)}});
+ return J.call(this,g,t,n,nmFix(nm),h2).then(T=>{if(!T||T.me==null)jOff();if(T&&T.leave){const L=T.leave;T.leave=(...a)=>{jOff();return L.apply(T,a)}}return T},e=>{jOff();throw e})};NET.join.__hub=1}
 // ── 上の列（手本：欢乐斗地主＝左上に退出1つ・右上の端に「更多」、雀魂＝右上に「設定」1つ）。左上「‹」で入口の板、右上「≡」1つ。
 //    最初から・CPU の強さ・ルール・成績・音はメニューの中。ゲームのボタンはそのまま移すので、ゲーム側の処理は変わらない ──
 const top=document.getElementById('top');
@@ -52,7 +63,7 @@ button.ent-go{width:100%;min-height:56px;font-size:19px;border-radius:16px;margi
 .ent-me summary{font-weight:800;color:#1f5f9a;min-height:44px;display:flex;align-items:center;cursor:pointer}
 #res button.ent-top{min-height:44px}
 button.ent-hint{width:48px;min-width:48px;height:48px;padding:0;border-radius:50%;font-size:22px;line-height:1;background:#fff;color:#16222c;border:0;box-shadow:0 2px 6px #0005}
-.ent-big{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:60;pointer-events:none;text-align:center;animation:entbig 1.2s ease-out both}.ent-big b{display:block;font-size:56px;line-height:1.1;color:#ffd34d;-webkit-text-stroke:2px #5a2a00;text-shadow:0 4px 10px #000a;white-space:nowrap}.ent-big small{display:block;font-size:16px;color:#fff;text-shadow:0 1px 4px #000}.ent-big small:empty{display:none}
+.ent-big{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:60;pointer-events:none;text-align:center;animation:entbig 1.2s ease-out both}.ent-big b{display:block;font-size:min(56px,12.5vw);line-height:1.1;color:#ffd34d;-webkit-text-stroke:2px #5a2a00;text-shadow:0 4px 10px #000a;white-space:nowrap}.ent-big small{display:block;font-size:16px;color:#fff;text-shadow:0 1px 4px #000}.ent-big small:empty{display:none}
 @keyframes entbig{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
 .ent-say{position:fixed;z-index:55;pointer-events:none;background:#fff;color:#16222c;font-weight:800;font-size:15px;padding:4px 12px;border-radius:14px;box-shadow:0 2px 6px #0006;white-space:nowrap;animation:entbig 1.2s ease-out both;transform:none}
 @keyframes entsay{0%{opacity:0}15%{opacity:1}85%{opacity:1}100%{opacity:0}}.ent-say{animation-name:entsay}
@@ -61,6 +72,7 @@ button.ent-hint{width:48px;min-width:48px;height:48px;padding:0;border-radius:50
 body.ent-peek #res{display:none!important}#res{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;box-sizing:border-box;overscroll-behavior:contain}#res summary{min-height:44px;padding:11px 0;box-sizing:border-box} /* 結果の板も高さを画面に収めて中を巻く（横でボタンが下にはみ出していた） */#res>.btns{flex-shrink:0;position:sticky;bottom:0;z-index:1;background:linear-gradient(#ffe9c200,#ffe9c2 12px);padding-top:6px}${/ddz\.html$/.test(location.pathname)?'#res:not(.hub-bd)>.btns{background:none}':''} /* inherit だと帯の中でグラデーションがやり直して継ぎ目が出た（マッコ担当）。闘地主の暗い板には帯を塗らない */ /* 巻かなくてもボタンが見える */#res button{min-height:44px!important}#res .btns{flex-wrap:wrap;row-gap:2px}#res .btns>.ent-top{order:1;flex:1 1 0}#res .btns>#rn{order:2;flex:2 1 0}
 .bub:not(.ps){border-radius:16px 16px 16px 4px;box-shadow:inset 0 0 0 1.5px #0000001f;font-weight:700} /* 相手の言葉は吹き出しの形（左下の角だけ尖る・影なし）にして、白い丸のボタンと見分ける（指示役「ボタンに見えて押せない物を作らない」） */
 #res.hub-bd{position:fixed;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:6px;background:linear-gradient(#fffaf0,#ffe9c2);color:#3a2408;text-align:center;border-radius:18px;padding:14px 16px;box-shadow:0 0 0 3px #ffd34d,0 14px 40px #000a,0 0 0 100vmax #0008} /* 共通の結果の板：クリーム地・金の縁・不透明、後ろは暗く。各ゲームは <div id="res" class="hub-bd"> にするだけ（指示役 12-17） */
+.hub-joining{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#000a}.hub-joining span{background:#fff;color:#1d2b3a;font-weight:700;font-size:16px;padding:12px 20px;border-radius:999px}
 #res.hub-bd[hidden]{display:none}#res.hub-bd .btns{background:none}#res.hub-bd .tot b,#res.hub-bd b.sc{color:#d9661f}#res.hub-bd .pt{background:#3a24081a;color:#3a2408}#res.hub-bd .sub,#res.hub-bd small{color:#6b5233;opacity:1}
 #res .btns::after{content:'';order:3;flex-basis:100%;height:0}#res p:empty{display:none} /* 場を見る を .btns に移した後の空の行（マッコの p.rvl） */
 #res .btns>#rv{position:static!important;order:4;flex:0 0 auto;margin-right:auto;min-height:44px;padding:0 16px;background:#fff;box-shadow:inset 0 0 0 2px #cfdbe8;border:0;border-radius:22px;color:#1f5f9a;font-size:14px;text-decoration:none} /* 場を見る：白い丸みのボタン（見直し役） */
@@ -151,7 +163,7 @@ const p=mk('p','ent-rot','横向きにすると牌が大きくなります');one
 // 置き場：w/<ゲーム>/<卓>/m/<uid>={nm,at}、w/<ゲーム>/<卓>/go=始めた時刻。ルールが無くて書けないときは、今までどおりすぐ座る
 const G=(location.pathname.split('/').pop()||'').replace('.html','');
 let W=null,pass=0,rj=null; // W＝待っている卓 {t,n,ref,mr,me,at,host}
-const nmOf=()=>{const v=(document.getElementById('nmi')||{}).value;return (v&&v.trim()||localStorage.getItem('ddz-nm')||'ゲスト').slice(0,8)};
+const nmOf=()=>{const v=(document.getElementById('nmi')||{}).value;return nmFix(v&&v.trim()||localStorage.getItem('ddz-nm')).slice(0,8)};
 const ld=()=>window.NET&&!NET.stub?Promise.resolve(NET):new Promise((ok,ng)=>{const s=document.createElement('script');s.src='net.js';s.onload=()=>ok(window.NET);s.onerror=ng;document.head.appendChild(s)});
 const wv=mk('div','ent-wait');wv.hidden=true;on.insertBefore(wv,tbs);
 const lob=document.getElementById('lob'),lobT=lob&&lob.textContent,lobS=t=>{if(lob){lob.textContent=t?'‹ '+t:lobT;lob.classList.toggle('ent-wt',!!t)}}; // 待つ間 1人で遊んでいるときは、上の「ロビー」に待ちの人数を出す（画面を覆わない）
@@ -159,7 +171,7 @@ const realJoin=t=>{const b=tbs.querySelector(`[data-t="${t}"]`);if(!b)return;pas
 function quit(){if(!W)return;const w=W;W=null;w.ref.off();w.mr.onDisconnect().cancel();w.mr.remove().catch(()=>{});wv.hidden=true;tbs.hidden=false;lobS()}
 function draw(m,g=0){
  const ps=Object.entries(m||{}).filter(([,x])=>x&&x.at&&x.at>g) /* 前の回で消し損ねた人を数えない（人数の数え方と同じ：点検役） */.sort((a,b)=>a[1].at-b[1].at),host=ps.length&&ps[0][0]==W.me,rest=Math.max(0,W.n-ps.length);
- W.host=host;
+ W.host=host;W.k=ps.length;
  wv.innerHTML=`<b>人がそろうのを待っています</b><ul>${ps.map(([u,x],i)=>`<li>${x.nm.replace(/[<>&"]/g,'')}${i==0?'（主催）':''}${u==W.me?'（あなた）':''}</li>`).join('')}</ul>`+
   `<p>${rest?`あと${rest}人まで待てます。${host?'そろわなくても、今すぐ CPU を入れて始められます。':'主催の方は、そろう前に CPU を入れて始めることもできます。'}`:'そろいました。始めます…'}</p>`; // 8ゲームとも空いた席は CPU が埋める。「そろうと始まる」は、そろわないと始まらないと読めた（BJ 担当）
  const row=mk('div','ent-wb');
@@ -179,7 +191,7 @@ async function wait(t,n){
  W={t,n,ref,mr,me,at};wv.hidden=false;tbs.hidden=true;
  ref.on('value',s=>{
   if(!W||W.ref!==ref)return;const v=s.val()||{};
-  if(v.go&&v.go>=at){const host=W.host;quit();if(d.open)d.close();else N0(`人がそろいました。始まります`);setTimeout(()=>realJoin(t),host?0:1500);return} // 主催が先に座って配る
+  if(v.go&&v.go>=at){const host=W.host;HOLD={t,n:W.k||1,until:Date.now()+5000};quit();if(d.open)d.close();else N0(`人がそろいました。始まります`);jOn();setTimeout(()=>realJoin(t),host?0:300);return} // 主催が先に座る（前の席に着く）。配るのは HOLD でみんなが座ってから
   draw(v.m,v.go||0);
  });
 }

@@ -500,7 +500,8 @@ let SK=null;function sfx(){const o=SK,k=SK={v:ALL.map(p=>S.hands[p].map(h=>bjs(h
  for(let q=0;q<k.v.length;q++){const a=k.v[q].split(','),b=(o.v[q]||'').split(','),w=a.find((x,i)=>x&&x!=b[i]);if(w){SND.say(w,'en',q);break}} // 新しく Blackjack・Bust になった手（最後の要素はディーラー）
  if(k.c<o.c||k.rv!=o.rv)SND.play(o.ph=='bet'?'deal':'draw');else if(k.pt>o.pt)SND.play('chip');
  if(k.t==ME&&o.t!=ME&&k.ph=='play')setTimeout(()=>SND.play('turn'),250)}
-function render(){
+function render(){if(ON&&S&&S.phase=='bet'&&!drv()&&human(ME)&&S.cb&&S.cb[ME]==S.hand&&S.bet[ME])return; // 座った本人のタブは、CPU が自分の席に賭けた分を配る役が戻すまで描かない（CPU の持ち点 950 が一瞬出ていた。配る役は賭けの段の seats で戻す）
+
  if(!S)return;
  sfx();
  $('#lvb').textContent='CPU：'+(S.lvs.every(x=>x===S.lvs[0])&&typeof S.lvs[0]=='number'?LV[S.lvs[0]]:'席ごと');
@@ -533,7 +534,7 @@ function render(){
  if(me&&ph!='bet'&&ph!='over')window.RANK&&RANK.live('blackjack',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S,S.act[ME]?(S.hands[ME].reduce((a,h)=>a+h.b,0)||S.bet[ME]||0)+(S.ins&&S.ins[ME]?S.bet[ME]/2:0):0); // 人の成績（rank.js）：配ったら始まった局
  if(ph=='bet'){
   msg=S.rebuy.includes(ME)?'チップを 1,000 に買い直しました':S.shuf&&S.hand>1?'札を混ぜ直しました':'賭けてください';
-  sub=!me?'次のハンドから加わります':S.bet[ME]?'ほかの人を待っています':'';
+  sub=!me?'次のハンドから加わります':S.bet[ME]&&ON?'ほかの人を待っています':'';
   if(me&&!S.bet[ME])tip1('bet',S.hand==1?`札の合計を 21 に近づけ、ディーラーより大きければ勝ち（超えたら負け）。チップで賭けて「配る」。賭けは ${MINB}〜${MAXB}`:S.hand==2?'前回と同じ額が入っています。チップ・クリア・2倍で変えられます':'絵札は 10、A は 1 か 11 で数えます');
  }else if(ph=='ins'){msg=!(me&&S.ins[ME]==null)?'ディーラーの表が A です':isBJ(S.hands[ME][0].c)?'ディーラーが A。1：1 で確定しますか？':'ディーラーが A。保険に入りますか？'; /* 1行しか出さないので、選ぶ人には問いの形で */sub=!(me&&S.ins[ME]==null)?'ほかの人を待っています':isBJ(S.hands[ME][0].c)?'イーブンマネー：今 1：1 で勝ちを確定できます':`インシュランス：${fmt(S.bet[ME]/2)} で、ディーラーが BJ なら 2：1`;if(me&&S.ins[ME]==null)tip1('ins',isBJ(S.hands[ME][0].c)?'しなければ 3：2。ディーラーも BJ なら引き分け':'賭けの半分で入る。ディーラーが BJ なら 2 倍払い')}
  else if(ph=='play'){
@@ -592,7 +593,7 @@ function drawCtl(){
   el.innerHTML=`<div id="bs" class="row${bs.length>4?' n5':''}">${bs.map(([a,t,c])=>`<button class="${c}${hb(a)}" data-a="${a}"><i class="ic">${ICO[a]}</i>${t}</button>`).join('')}</div>`;
   return;
  }
- el.innerHTML=`<p class="wait">${!me?'このハンドは見ています':ph=='bet'?'配るのを待っています':ph=='ins'?'ほかの人がインシュランスを決めています':ph=='play'?(S.tp<ME?'自分の番を待っています':'ほかの人の番です'):'ディーラーが引いています'}</p>`;
+ el.innerHTML=`<p class="wait">${!me?'このハンドは見ています':ph=='bet'?(ON?'配るのを待っています':''):ph=='ins'?'ほかの人がインシュランスを決めています':ph=='play'?(S.tp<ME?'自分の番を待っています':'ほかの人の番です'):'ディーラーが引いています'}</p>`;
 }
 // ヒットでバーストする確率（まだ見えていない札＝山＋ディーラーの伏せ札から。ソフトの手は1枚でバーストしない）。ポーカーの「勝率 ○%」に当たる目安
 function bustP(cs){const{t,soft}=tot(cs);if(soft||t<12)return 0;const u=S.shoe.concat(S.rev?[]:S.dl.slice(1));if(!u.length)return 0;return Math.round(u.filter(c=>t+(val(c)==11?1:val(c))>21).length/u.length*100)}
@@ -613,7 +614,7 @@ function sched(){
  clearTimeout(timer);
  if(!S||!drv())return;
  const cpu=p=>S.act[p]&&!human(p),ph=S.phase;
- if(ph=='bet'){if(ALL.some(p=>cpu(p)&&!S.bet[p]))timer=setTimeout(()=>{if(!S)return;for(const p of ALL)if(S.phase=='bet'&&cpu(p)&&!S.bet[p]){placeBet(S,p,betU(p));(S.cb=S.cb||[])[p]=S.hand}go()},400);return}
+ if(ph=='bet'){if(ALL.some(p=>cpu(p)&&!S.bet[p]))timer=setTimeout(()=>{if(!S)return;for(const p of ALL)if(S.phase=='bet'&&cpu(p)&&!S.bet[p]){placeBet(S,p,betU(p));(S.cb=S.cb||[])[p]=S.hand}go()},ON||!S.bet[ME]?400:0);return} // 1人の時は自分が賭けたら CPU もすぐ賭けて配る（0.4秒「配るのを待っています」が出ていた）
  if(ph=='ins'){if(ALL.some(p=>cpu(p)&&S.ins[p]==null))timer=setTimeout(()=>{if(!S)return;for(const p of ALL)if(S.phase=='ins'&&cpu(p)&&S.ins[p]==null)insure(S,p,cpuIns(S,p,lvU(p)));go()},Math.max(700,dealT-Date.now()+300));return}
  if(ph=='play'&&cpu(S.tp))timer=setTimeout(()=>{if(!S)return;const p=S.tp;if(S.phase=='play'&&cpu(p)){act(S,p,cpuAct(S,p,lvU(p)));go()}},Math.max(1500,dealT-Date.now()+600)); // 手本（Blackjackist）：番から約1.5秒で操作
  if(ph=='dealer')timer=setTimeout(()=>{if(!S)return;dealerStep(S);go()},900);
