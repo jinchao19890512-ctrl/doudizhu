@@ -151,6 +151,25 @@ body.ent-peek #kpb{display:none} /* 場を見る中は要らない（「相手�
  #ms p{font-size:13px}
  #felt::before{top:4%;bottom:24%}
 }
+/* 横は手本（今のスマホ版の闘地主）の画面に対する比率で置く（hub-review 12-17 trump-手本.jpg、本人 19時「根本的にレイアウトが違う」）：
+   左右の相手の顔 x10〜22% y15〜55%、上の相手は上の真ん中、相手の出した札は席から真ん中寄りに離す（左 x27〜46% y23〜40%）、自分の出した札は手札の上の真ん中、自分の顔は左下 x0〜14% y55〜92%、手札 x14〜98% */
+@media (orientation:landscape) and (max-height:560px){
+ #o1,#o3{position:fixed;top:19vh;width:13vw;max-width:none;padding:0;z-index:3}
+ #o3{left:9vw}#o1{right:7vw}
+ #o2{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transform:translateX(-50%);padding:0;z-index:3}
+ #o1 .hub-nt,#o3 .hub-nt,#mine .hub-nt{flex-direction:column;gap:3px;padding:0;background:none;box-shadow:none}
+ #o1 .av,#o3 .av,#mine .av{width:min(19vh,76px);height:min(19vh,76px);font-size:min(9vh,32px)}
+ #fz{position:fixed;inset:0;min-width:0;z-index:2;pointer-events:none}#fz>:not(.sl){pointer-events:auto}
+ #sl3{left:27vw;top:23vh;transform:none}
+ #sl1{left:auto;right:27vw;top:23vh;transform:none}
+ #sl2{top:20vh}
+ #sl0{bottom:auto;top:44vh}
+ #mine{position:fixed;left:1vw;top:57vh;width:13vw;justify-content:center}
+ #hand{padding-left:14vw}
+ .ra{position:fixed;width:22vw;height:1px;visibility:hidden;pointer-events:none} /* 結果の±を出す目印：手本の各席の脇の帯 */
+ #ra3{left:14vw;top:61vh}#ra1{right:14vw;top:61vh}#ra2{left:56vw;top:19vh}#ra0{left:14vw;top:92vh}
+}
+.ra{position:fixed;width:0;height:0}
 body.nolob #top h1,body.nolob #rst,body.nolob #lvb{display:none}
 @media (orientation:portrait){body.nolob #top{padding-left:60px}body.nolob #info{position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);left:8px;margin:0;z-index:4}} /* lobby.js が無い時：題と「最初から」は ≡ の代わりの #dr にある */
 body.nolob #top #lob{position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px);z-index:6;font-size:26px;line-height:1;padding:0 14px} /* 共通の形と同じく左上の角 */
@@ -174,7 +193,7 @@ body.nolob #top #lob{position:fixed;left:calc(env(safe-area-inset-left,0px) + 8p
  </section>
  <div id="res" class="hub-bd" hidden></div>
 <div id="strip"><span id="stp"></span><span id="sts"></span></div>
- <div id="fx" hidden></div>
+ <div id="fx" hidden></div><i class="ra" id="ra0"></i><i class="ra" id="ra1"></i><i class="ra" id="ra2"></i><i class="ra" id="ra3"></i>
 </div>
 
 <dialog id="dr">
@@ -656,7 +675,7 @@ function drawHand(){
  rs.setProperty('--cw',cw+'px');
  if(!land)rs.setProperty('--fw',Math.round(Math.min(120,Math.max(40,innerWidth*.3),innerHeight*.17))+'px'); /* 場の札は幅の約30%（手本どおり大きく） */ // 縦は高さで決める（文の行数で場の枠の高さが変わるので、枠に合わせると札が描き直されてちらつく） // 場の札は手札に近い大きさ（定番は場の札が手札と同じか大きい）
  // 横画面：場の札は場の枠の高さに収める（667×375 で札が向かいの席と説明の文に重なっていた）
- const fit=()=>{if(!land)return;const f=Math.round(Math.min(100,Math.max(36,($('#fz').clientHeight-8)/1.95))); /* 1.52：前に出た札の分（左上に札の0.2）を見込む。1.42 だと上の相手の名札に7px かかった */ /* 横は場の枠の高さいっぱいまで（手札を少し小さくして場に回した） */if(f+'px'!=rs.getPropertyValue('--fw')){rs.setProperty('--fw',f+'px');fkey=null;drawField()}};
+ const fit=()=>{if(!land)return;const f=Math.round(Math.max(36,innerHeight*.16)); /* 手本：相手の出した札の高さは画面の17%（大きい方 0.8×1.42 倍） */ /* 1.52：前に出た札の分（左上に札の0.2）を見込む。1.42 だと上の相手の名札に7px かかった */ /* 横は場の枠の高さいっぱいまで（手札を少し小さくして場に回した） */if(f+'px'!=rs.getPropertyValue('--fw')){rs.setProperty('--fw',f+'px');fkey=null;drawField()}};
  const n=h.length;if(!n){el.innerHTML='';return fit()}
  const sv=x=>isJ(x)?99:(S.rev&&S.phase=='play'?12-rk(x):rk(x))*4+su(x),hs=h.slice().sort((a,b)=>sv(b)-sv(a)); // 手本：左が強い札。革命中は強さの順に並べ直す（作り直し 12-17 指示役①）
  const got=S.out.length?[]:S.gv.filter(g=>g.t==ME).flatMap(g=>g.cs);
@@ -682,12 +701,14 @@ function drawRes(){ // 手本今の2段：卓は明るいまま各席の脇に�
  if(R)window.RANK&&RANK.done('daifugo',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:place(ME)<=1,place:place(ME)+1,p:R.d[ME],id:R.k},S);else window.RANK&&RANK.live('daifugo',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。勝ち＝大富豪・富豪
  if(!R){if(resUI){resUI.close();resUI=null}resK=null;return}
  const k=R.k+(S.fv?'f':'');if(resK===k)return;resK=k;
- const seat=q=>q==ME?$('#mine'):$('#o'+(q-ME+4)%4),i=place(ME),win=i<=1;
+ const seat=q=>innerWidth>innerHeight&&innerHeight<=560?$('#ra'+(q-ME+4)%4):q==ME?$('#mine'):$('#o'+(q-ME+4)%4),rl=q=>q!=ME&&S.hands[q].length?Object.assign(document.createElement('div'),{className:'rl',innerHTML:S.hands[q].map(x=>card(x)).join('')}):null,i=place(ME),win=i<=1;
  const show=()=>{if(resK!==k||!S.res)return;if(resUI)resUI.close();
   if(R.set&&S.fv){const j=R.set.indexOf(ME);resUI=HUB.result({win:j<=1,title:'最終結果',sub:`あなたは ${j+1}位（4ゲームの合計）`,rows:R.set.map((q,n)=>[`${n+1}位`,nm(q),S.score[q]+'点',q==ME?1:0]),next,nextLabel:'次のセット',look:true});return}
-  resUI=HUB.result({win,title:TT[i],sub:`${sgn(R.d[ME])}点　合計 ${S.score[ME]}点`,rows:S.fin.map((q,n)=>[TT[n],nm(q),sgn(R.d[q])+'点',q==ME?1:0]),why:S.ochi>=0?(S.ochi==ME?'あなたは都落ち':`${nm(S.ochi)}は都落ち`):'',next:R.set?()=>{S.fv=1;render()}:next,nextLabel:R.set?'最終結果へ':'次へ',look:true})};
+  resUI=HUB.result({win,title:TT[i],sub:`${sgn(R.d[ME])}点　合計 ${S.score[ME]}点`,rows:S.fin.map((q,n)=>[TT[n],nm(q),sgn(R.d[q])+'点',q==ME?1:0,rl(q)]),why:S.ochi>=0?(S.ochi==ME?'あなたは都落ち':`${nm(S.ochi)}は都落ち`):'',next:R.set?()=>{S.fv=1;render()}:next,nextLabel:R.set?'最終結果へ':'次へ',look:true})};
  if(S.fv||!window.HUB||!HUB.tableResult)return show();
- HUB.tableResult([0,1,2,3].map(q=>({el:seat(q),win:place(q)<=1,delta:sgn(R.d[q]),cards:q!=ME&&S.hands[q].length?Object.assign(document.createElement('div'),{className:'rl',innerHTML:S.hands[q].map(x=>card(x)).join('')}):null})),2500) /* 手本：負けた人の残り札を表で見せる（hub-review 高③） */.then(show);
+ const lw=innerWidth>innerHeight&&innerHeight<=560;if(lw)for(let q=0;q<4;q++)if(q!=ME&&S.hands[q].length){const z=$('#sl'+(q-ME+4)%4);z.className='sl';z.innerHTML=S.hands[q].map(x=>card(x)).join('')} // 横：負けた相手の残り札は、その人の出した札の場所に表で（手本 x27〜79% y23〜37%）
+ fx(TT[i],null,1); // 手本：結果の1段目は真ん中に大字（x35〜65% y48〜60%）
+ HUB.tableResult([0,1,2,3].map(q=>({el:seat(q),win:place(q)<=1,delta:sgn(R.d[q]),cards:lw?null:rl(q)})),2500) /* 手本：負けた人の残り札を表で見せる（hub-review 高③） */.then(show);
 }
 
 // rnd：セットの中で何ゲーム目か。4ゲームで1セット（公式ルールブック77条9）。新しいセットは点を0にし、交換・都落ちなしで、ブラインドを選び直す（13・80条）
