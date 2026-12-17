@@ -9,6 +9,7 @@
 //                                        seats(配列) は席が変わるたび、state(d) は卓の状態が届くたび（d は null か {v,j}）
 //                                        lost() は席をほかの人に取られたとき
 //  T.push(S)                           … 卓の状態を送る（版 S.v が届いている版と同じときだけ。負けたら state(届いた状態,true)）
+//  T.stamp(k)                          … 席の下 sp に {k,at:サーバー時刻} を書く（スタンプ・掛け声。卓の状態 push とは別の口なので打牌とぶつからない）。ほかの人には seats(配列) の各席の .sp で届く
 //  T.leave()                           … 席を立つ
 (()=>{
 const FB={apiKey:'AIzaSyA1c152NDK340kwjV13qjIMP6agDo48y5c',authDomain:'doudizhu-90e0d.firebaseapp.com',databaseURL:'https://doudizhu-90e0d-default-rtdb.asia-southeast1.firebasedatabase.app',projectId:'doudizhu-90e0d',appId:'1:1017983262799:web:041c121bda7c2d9a2f8a3a'};
@@ -57,6 +58,7 @@ async function join(game,t,nSeats,name,h){
  let alive=1,first=1;
  // 席は uid が自分のときだけ消す（つながり直す間に座った人の席を消さない）。c が空なら null を書き、サーバーと違えば取り直して比べ直す
  const T={me,t,leave(){if(!alive)return;alive=0;cr.off('value',onc);tr.off();st.off();sr.onDisconnect().cancel();sr.transaction(c=>!c||c.uid==me0?null:undefined)},
+  stamp(k){if(alive)sr.child('sp').set({k:String(k).slice(0,20),at:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{})},
   push(S){
    const v0=S.v||0;S.v=v0+1;
    const j=JSON.stringify(S,(k,x)=>k=='sel'||k=='hideRes'?undefined:x);

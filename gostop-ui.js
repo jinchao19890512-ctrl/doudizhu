@@ -55,7 +55,7 @@ const pt=(p,n)=>{$(p?'#optl':'#mytl').innerHTML=(n?`<b>${n}</b>`:'')+'点'};
 function geo(){const m=$('#mid'),W=m.clientWidth,H=G.clientHeight,fw=FW,fh=fw/.653;
  return V?{X:W/2,Y:m.clientHeight/2,fw,fh}:{X:W*.507,Y:H*.323,fw,fh}}
 function field(ids,o={}){
- const m=$('#mid'),{X,Y,fw,fh}=geo(),g=V?fw:fw*1.6,T=V?SLOTV:SLOT,by={};for(const id of ids)(by[O.month(id)]??=[]).push(id);
+ const m=$('#mid'),{X,Y,fw,fh}=geo(),g=V?fw:fw*1.6*Math.max(1,(m.clientWidth/G.clientHeight)/(16/9*.777)),T=V?SLOTV:SLOT,by={};for(const id of ids)(by[O.month(id)]??=[]).push(id);
  for(const k in SL)if(!by[k])delete SL[k];const used=new Set(Object.values(SL));
  for(const k of Object.keys(by).sort((a,b)=>a-b))if(SL[k]==null){const i=T.findIndex((_,j)=>!used.has(j));SL[k]=i;used.add(i)}
  m.innerHTML=`<div class="gs-dk" id="dk" style="left:${X}px;top:${Y}px"><div class="bk"></div>${o.wait!=null?O.card(o.wait,''):''}</div>`
@@ -71,14 +71,14 @@ function hand(ids,o={}){
  }
  $('#hand').innerHTML=h;
 }
-const nt=(p,o)=>{$(p?'#opnt':'#mynt').innerHTML=`<svg class="gs-busy" aria-hidden="true"></svg>${o.first?`<span class="fm">${esc(o.fm||'先')}</span>`:''}<span class="av${o.cpu?' cpu':''}">${esc(String(o.nm||'').slice(0,1))}</span><span class="nm">${esc(o.nm)}</span><span class="sb">${esc(o.sub)}</span>${o.left!=null?`<span class="gs-bar" title="残り${o.left}枚">${'<i></i>'.repeat(o.left)}</span>`:''}`};
+const nt=(p,o)=>{$(p?'#opnt':'#mynt').innerHTML=`<svg class="gs-busy" aria-hidden="true"></svg>${o.first?`<span class="fm">${esc(o.fm||'先')}</span>`:''}<span class="av${o.cpu?' cpu':''} c${p?1:0}">${esc(String(o.nm||'').slice(0,1))}</span><span class="nm">${esc(o.nm)}</span><span class="sb">${esc(o.sub)}</span>${o.left!=null?`<span class="gs-bar" title="残り${o.left}枚">${'<i></i>'.repeat(o.left)}</span>`:''}`};
 const mul=(l,hd)=>{$('#mul').innerHTML=(l.length||hd?`<ul>${hd?`<li class="hd">${esc(hd)}</li>`:''}${l.map(x=>`<li>${esc(x.t)} ×${x.x}</li>`).join('')}</ul>`:'')+(l.length?`<b>×${l.reduce((a,x)=>a*x.x,1)}</b>`:'<b class="x1">×1</b>')}; // hd：見出しの1行（花札の月）
 const turn=w=>{$('#hand').classList.toggle('gs-on',w=='me');$('#opcap').classList.toggle('gs-on',w=='op')};
 // できごとの字：その月の束（無ければ山）の上に
 function say(t,m){
- const a=G.querySelector(`#mid .gs-mg[data-m="${m}"]`)||G.querySelector('#mid .gs-dk');if(!a)return;
- const r=a.getBoundingClientRect(),q=G.getBoundingClientRect(),e=document.createElement('div');e.className='gs-say';e.textContent=t;
- e.style.left=r.left-q.left+r.width/2+'px';e.style.top=r.top-q.top+'px';G.appendChild(e);setTimeout(()=>e.remove(),1300);
+ const g=m!=null&&G.querySelector(`#mid .gs-mg[data-m="${m}"]`),a=g||G.querySelector('#mid .gs-dk');if(!a)return; // 신맞고どおり、札のできごと（뻑・쪽など）はその束の上に小さく、続行・上がり・役は場の真ん中に大きく
+ const r=a.getBoundingClientRect(),q=G.getBoundingClientRect(),e=document.createElement('div');e.className='gs-say'+(g?' sm':'');e.textContent=t;
+ e.style.left=r.left-q.left+r.width/2+'px';e.style.top=r.top-q.top+(g?0:r.height/2)+'px';G.appendChild(e);setTimeout(()=>e.remove(),1300);
 }
 // 真ん中の板。同じ中身なら描き直さない（押している最中に消えない）
 function board(id,html,see){
@@ -87,9 +87,10 @@ function board(id,html,see){
  e.hidden=false;return e;
 }
 // 短い知らせ（押しても進まない理由・ヒントの理由・役の意味）：場の上に1行、ms で消える
-function note(t,ms=1800){if(!t||!G)return;let e=G.querySelector('.gs-note');if(!e){e=document.createElement('div');e.className='gs-note';e.setAttribute('role','status');G.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(note.t);note.t=setTimeout(()=>e.hidden=true,ms)}
-function close(id){const e=G&&G.querySelector('#'+id);if(e){e.hidden=true;e.dataset.k=''}if(!G.querySelector('.gs-bd:not([hidden])')){peek=false;G.classList.remove('gs-peek')}}
-const ask=o=>board(o.cs?'gsa':'gsq',`<h3>${o.q}</h3>${o.sub?`<p>${esc(o.sub)}</p>`:''}${o.cs?`<div class="cs">${o.cs.map(x=>O.card(x,'')).join('')}</div>`:''}${o.l?`<div class="two"><button class="l" id="${o.l[0]}">${o.l[1]}</button><button class="r" id="${o.r[0]}">${o.r[1]}</button></div>`:''}`,!!o.l); // l・r が無ければ相手が決めている間の板（手本の「고스톱결정중」。時計は出さない）。cs（札）があれば三枚見せ・爆弾の問いの板（手本 shake-ask：問い・札・いいえ／はい）
+function note(t,ms=1800,top){if(!t||!G)return;let e=G.querySelector('.gs-note');if(!e){e=document.createElement('div');e.className='gs-note';}e.classList.toggle('top',!!top);if(!e.parentNode){e.setAttribute('role','status');G.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(note.t);note.t=setTimeout(()=>e.hidden=true,ms)}
+function close(id){if(id=='gsq')think();const e=G&&G.querySelector('#'+id);if(e){e.hidden=true;e.dataset.k=''}if(!G.querySelector('.gs-bd:not([hidden])')){peek=false;G.classList.remove('gs-peek')}}
+const think=t=>{const n=$('#opnt');if(n){n.classList.toggle('gs-think',!!t);n.dataset.w=t||''}}; // 신맞고は場の上に待ちの帯を出さない：相手の名札が光り、名札の中に小さな字
+const ask=o=>!o.l?(close('gsq'),think(o.q.replace(/<[^>]*>/g,''))):(think(),board(o.cs?'gsa':'gsq',`<h3>${o.q}</h3>${o.sub?`<p>${esc(o.sub)}</p>`:''}${o.cs?`<div class="cs">${o.cs.map(x=>O.card(x,'')).join('')}</div>`:''}${o.l?`<div class="two"><button class="l" id="${o.l[0]}">${o.l[1]}</button><button class="r" id="${o.r[0]}">${o.r[1]}</button></div>`:''}`,!!o.l)); // l・r が無ければ相手が決めている間の板（手本の「고스톱결정중」。時計は出さない）。※今は帯を出さず think() で名札を光らせる。cs（札）があれば三枚見せ・爆弾の問いの板（手本 shake-ask：問い・札・いいえ／はい）
 const pick2=(ids,q)=>board('gsp',`<h3>${esc(q)}</h3><div class="cs">${ids.map((x,i)=>`<button type="button" class="pick" data-pk="${x}">${O.card(x,'')}</button>`).join('')}</div>`,true);
 function shake(ids,t,ms=1000){const e=board('gsk',`<h3>${esc(t)}</h3><div class="cs">${ids.map(x=>O.card(x,'')).join('')}</div>`);clearTimeout(shake.t);shake.t=setTimeout(()=>close('gsk'),ms);return e}
 // 勝ちは上のリボン（手本 result-win）、負けは雲（手本 result-6m32）
@@ -98,8 +99,13 @@ const RIB='<svg viewBox="0 0 240 72" aria-hidden="true"><path d="M2 24h44v40H2l1
 // 結果の板：上に勝ち負け、大きな点、点線の下に「くわしく」と「N点 × 倍」、下に「やめる」「続ける」
 function result(o){
  const e=$('#res');e.className='gs-res'+(o.win?' w':'');e.hidden=false;const k=JSON.stringify(o);if(e.dataset.k===k)return e;e.dataset.k=k;
- e.innerHTML=`<span class="wl">${o.win?RIB:o.wl=='負け'?CLOUD:''}<b>${esc(o.wl)}</b></span><p class="am">${esc(o.amt)}</p><div class="ln"><button type="button" class="gs-dtb">くわしく ${o.open?'▴':'▾'}</button><span>${esc(o.calc)}</span></div>${o.open?`<div class="dt">${o.detail}</div>`:''}<div class="two"><button class="l ent-top" id="${o.l[0]}">${esc(o.l[1])}</button><button class="r" id="${o.r[0]}">${esc(o.r[1])}</button></div>${o.see?`<button type="button" class="gs-rv" id="${o.see[0]}">${esc(o.see[1])}</button>`:''}`; // 「場を見る」は8ゲーム共通の結果の板の決まり（手本には無い）
+ const av=o.wl=='流れ'?null:G.querySelector(o.win?'#mynt .av':'#opnt .av'); // 신맞고どおり板の右上に勝った側の人物（自前の頭文字の札）
+ e.innerHTML=(av?`<i class="gs-rav ${(av.className.match(/c\d/)||[''])[0]}">${esc(av.textContent)}</i>`:'')+(o.win?'<i class="gs-cf"></i>':'')+`<span class="wl">${o.win?RIB:o.wl=='負け'?CLOUD:''}<b>${esc(o.wl)}</b></span><p class="am">${esc(o.amt)}</p><div class="ln"><button type="button" class="gs-dtb">くわしく ${o.open?'▴':'▾'}</button><span>${esc(o.calc)}</span></div>${o.open?`<div class="dt">${o.detail}</div>`:''}<div class="two"><button class="l ent-top" id="${o.l[0]}">${esc(o.l[1])}</button><button class="r" id="${o.r[0]}">${esc(o.r[1])}</button></div>${o.see?`<button type="button" class="gs-rv" id="${o.see[0]}">${esc(o.see[1])}</button>`:''}`; // 「場を見る」は8ゲーム共通の結果の板の決まり（手本には無い）
  return e;
 }
-window.GS={init,lay,cap,pt,field,hand,nt,mul,turn,say,ask,pick2,shake,result,close,note,btns:h=>{const b=G.querySelector('.gs-bt');if(b.dataset.k!==h){b.dataset.k=h;b.innerHTML=h}},b2:h=>{$('#gsb2').innerHTML=h},MK};
+function deal(){ // 신맞고どおり、配る時に札が山から場・手札へ1枚ずつ飛ぶ。かかる ms を返す（CPU はそれを待つ）
+ requestAnimationFrame(()=>{const d=G.querySelector('#mid .gs-dk');if(!d)return;const r=d.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  [...G.querySelectorAll('#mid .gs-mg .cd,.gs-sl .cd')].forEach((e,i)=>{const b=e.getBoundingClientRect();e.animate([{transform:`translate(${cx-b.left-b.width/2}px,${cy-b.top-b.height/2}px) scale(.6)`,opacity:0},{opacity:1,offset:.15},{transform:'none',opacity:1}],{duration:380,delay:i*55,easing:'ease-out',fill:'backwards'})})});
+ return 1500}
+window.GS={init,deal,lay,cap,pt,field,hand,nt,mul,turn,say,ask,pick2,shake,result,close,note,btns:h=>{const b=G.querySelector('.gs-bt');if(b.dataset.k!==h){b.dataset.k=h;b.innerHTML=h}},b2:h=>{$('#gsb2').innerHTML=h},MK};
 })();
