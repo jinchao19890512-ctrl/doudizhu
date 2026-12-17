@@ -1,5 +1,5 @@
 // 画面の使い方の自動点検（8ゲーム×4つの大きさ）。はみ出し・重なり・44px 未満の押す所を数える。0件でないと公開しない（12-16 指示役）
-// 使い方：Chrome を --headless=new --remote-debugging-port=9351 で開き（別のポートなら CDP=そのポート）、python test/serve.py 8798 . でリポジトリの直下を配信して
+// 使い方：Chrome を --headless=new --mute-audio --remote-debugging-port=9351 で開き（別のポートなら CDP=そのポート）、python test/serve.py 8798 . でリポジトリの直下を配信して
 //   node test/ui-check.mjs [配信の URL（既定 http://127.0.0.1:8798）] [ゲーム名…]
 //   Safari の描画で測るときは --webkit（Playwright の WebKit。Chrome は要らない。playwright は %LOCALAPPDATA%\minna-pw に npm i -D playwright、別の場所なら PW=そのフォルダ）
 // 本番の Firebase には書かない（test/fake-firebase.js を先に入れる）。確かめの窓は自動で「はい」
