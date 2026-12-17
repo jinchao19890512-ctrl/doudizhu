@@ -122,7 +122,6 @@ body.ent-peek #kpb{display:none} /* 場を見る中は要らない（「相手�
 .exr b{font-size:15px}.exr span{display:block;font-size:13px;color:#4a5a64}
 .ex{display:flex;flex-wrap:wrap;justify-content:flex-end;padding-top:4px}
 .hub-left .rl{display:flex;padding-left:14px}.hub-left .rl .cd{--w:34px;margin-left:-14px;box-shadow:-1px 0 2px #0003}
-.hub-res{background:#0000002e}.hub-res .in{background:#123a6ef2;border-radius:14px;padding:14px 16px;box-shadow:0 6px 24px #0009} /* 手本の結果は明るい：画面全体を暗くせず、板だけ置く（hub-review 高③） */
 .ex .cd{--w:38px;margin-left:-14px;box-shadow:-1px 0 2px #0003;border:1px solid #0000001a}
 .ex .cd:first-child{margin-left:0}
 #exs{justify-content:flex-start}#exs .cd{margin-left:-6px}#exs .cd:first-child{margin-left:0}
@@ -157,20 +156,14 @@ body.ent-peek #kpb{display:none} /* 場を見る中は要らない（「相手�
  #o1,#o3{position:fixed;top:19vh;width:13vw;max-width:none;padding:0;z-index:3}
  #o3{left:9vw}#o1{right:7vw}
  #o2{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transform:translateX(-50%);padding:0;z-index:3}
- #o1 .hub-nt,#o3 .hub-nt,#mine .hub-nt{flex-direction:column;gap:3px;padding:0;background:none;box-shadow:none}
- #o1 .av,#o3 .av{width:min(19vh,76px);height:min(19vh,76px);font-size:min(9vh,32px)}#mine .av{width:min(13vh,52px);height:min(13vh,52px);font-size:22px} /* 手本：自分の顔は左下に小さく、手札を左へ広げる（指示役①） */
  #fz{position:fixed;inset:0;min-width:0;z-index:2;pointer-events:none}#fz>:not(.sl){pointer-events:auto}
  #sl3{left:27vw;top:23vh;transform:none}
  #sl1{left:auto;right:27vw;top:23vh;transform:none}
- #sl2{top:20vh}
+ #sl2{top:27vh}body.hub-tr #o2 .hub-nt .av{width:min(9vw,20vh);height:min(9vw,20vh);font-size:min(4.5vw,10vh)} /* 上の相手は顔を小さめにし、出した札を顔の下へ（大きな顔に札が隠れた） */
  #sl0{bottom:auto;top:44vh}
  #mine{position:fixed;left:1vw;top:60vh;width:10vw;justify-content:center}
  #hand{padding-left:11vw}#hand .row{justify-content:flex-start}
  #bs button:not(.xs){min-width:12vw}
- #felt::before{top:44%;bottom:-40%;left:8%;right:5%} /* 手本：卓は画面の下半分（楕円の上の縁 y44%、左右 x8〜95%、下は画面の外）。相手の顔は卓の外（hub-review ①） */
- .ent-say.keep.win,.ent-say.keep.lose{display:flex;align-items:center;justify-content:center;gap:10px;min-width:22vw;height:max(8vh,30px);padding:0 12px;border-radius:6px;font-size:18px;background:linear-gradient(90deg,#d84315f0,#ff8f00c0)} /* 手本：結果の±は各席の脇の色の帯に大きな太字（hub-review ②） */
- .ent-say.keep.lose{background:linear-gradient(90deg,#37474ff0,#607d8bc0)}
- .ent-say.keep small{display:inline;font-size:26px;color:#fff} /* 手本：ボタン1つの幅は画面の12%、手札の高さは画面の約30%（--cw＝高さの22%） */
  .ra{position:fixed;width:22vw;height:1px;visibility:hidden;pointer-events:none} /* 結果の±を出す目印：手本の各席の脇の帯 */
  #ra3{left:14vw;top:61vh}#ra1{right:24vw;top:61vh}#ra2{left:56vw;top:19vh}#ra0{left:14vw;top:92vh}
 }
@@ -180,7 +173,7 @@ body.nolob #top h1,body.nolob #rst,body.nolob #lvb{display:none}
 body.nolob #top #lob{position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px);z-index:6;font-size:26px;line-height:1;padding:0 14px} /* 共通の形と同じく左上の角 */
 </style>
 </head>
-<body>
+<body class="hub-tr">
 <div id="felt">
  <div id="top"><h1>大富豪</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst" data-ask="今の対局をやめて、点数も0に戻して第1ゲームから配り直しますか？">最初から</button><button class="sm" id="lvb">CPU：中級</button><button class="sm" id="kpb" title="ほかの人の手にある札の枚数">相手の札</button><button class="sm" id="rules">ルール</button></div>
  <main id="table">
@@ -617,7 +610,7 @@ function render(){
  {if(revSeen&&revSeen.r==S.rnd&&revSeen.v!=S.rev&&S.out.length)fx(S.rev?'革命':'革命返し',null,1);revSeen={r:S.rnd,v:S.rev}} // 卓の相手の手でも出るように、描くときに変わったかで見る
  if(msgSeen!==undefined&&S.msg!==msgSeen&&!/革命/.test(S.msg||'')){const m=(S.msg||'').match(/8切り|スペ3返し|都落ち|反則上がり/);if(m)m[0]=='都落ち'?fx(m[0],S.ochi):fx(m[0],null,1)} msgSeen=S.msg;
  {const k=S.rnd+'|'+S.fin.length;if(finSeen&&finSeen.r==S.rnd&&S.fin.length>finSeen.n&&S.phase!='over'){const q=S.fin[S.fin.length-1];if(!(S.bad&&S.bad.includes(q)))fx(`<small>${nm(q)}</small>${TT[S.fin.length-1]}`,null,1)}else if(!finSeen||finSeen.r!=S.rnd)if(S.out.length==0&&S.phase!='over')fx(`第${S.rnd}ゲーム 開始`);finSeen={r:S.rnd,n:S.fin.length}} // 手本：上がった瞬間の大きな字（春天と同じ出方）と、局の始まりの「第N局 对局开始」 // しばりは大きな字を出さない（場の札にかぶった。見直し役）。右上の「♣縛り」の札で見せる。 手本（大富豪マスター）はローカルルールが起きると大きな文字を出す
- $('#mine').innerHTML=`<div class="hub-nt${S.turn==ME&&S.phase!='over'?' on':''}"><div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span><span class="l2">${role(ME)}${dl(ME)}</span></div></div>${S.shown[ME]?bub(ME):''}${S.phase=='over'&&S.res?`<b class="rkn">${TT[place(ME)]}</b>`:''}`;
+ $('#mine').innerHTML=`<div class="hub-nt me${S.turn==ME&&S.phase!='over'?' on':''}"><div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span><span class="l2">${role(ME)}${dl(ME)}</span></div></div>${S.shown[ME]?bub(ME):''}${S.phase=='over'&&S.res?`<b class="rkn">${TT[place(ME)]}</b>`:''}`;
  $('#info').innerHTML=`第${S.rnd}ゲーム／4`;
  $('#stp').textContent=`合計 ${S.score[ME]}点`;$('#sts').textContent=S.phase=='over'?'':[S.rev?'革命中':'',S.last&&S.last.k.b?S.last.k.b.split(',').map(i=>SU[i]).join('')+'しばり':''].filter(Boolean).join('・'); // 手本今：下の端の左に持ち豆、右に倍。大富豪は合計の点と、続く状態（革命・しばり）
  {const c=Array(14).fill(0);for(const x of S.out.concat(S.hands[ME]))c[isJ(x)?13:rk(x)]++;$('#kp').innerHTML=[13,12,11,10,9,8,7,6,5,4,3,2,1,0].map(r=>{const v=(r==13?2:4)-c[r];return`<div class="${v?(r>=11||v==4?'hi':''):'z'}"><i>${r==13?'JK':RN[r]}</i><b>${v}</b></div>`}).join('')} // 残り札：ジョーカー・2・A から // しばりは手本どおり場の右下（#lk）だけに出す
