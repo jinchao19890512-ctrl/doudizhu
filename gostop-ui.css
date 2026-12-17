@@ -177,3 +177,6 @@
 #gs:not(.gs-v) .gs-note.top{top:calc(var(--H)*.02)} /* 親決めの理由：まだ空の上の段に（場の札に重ねない。見直し 12-18 の15） */
 #gs .gs-bd .two button{white-space:nowrap;min-width:max-content;padding:0 14px} /* 「1回続行」を2行に折らない（見直しの14） */
 #gs:has(.gs-bd:not([hidden]):not(#res)) .gs-say{top:calc(var(--H)*.1)!important;font-size:max(28px,calc(var(--H)*.1))} /* 問いの板が出ている間の役の字は板の上に小さく（板の見出しを隠さない。見直しの11） */
+#gs .gs-say.sm{font-size:max(22px,calc(var(--H)*.085));-webkit-text-stroke-width:2px} /* 札のできごと（뻑など）は束の上に小さく（見直しの9） */
+/* 続行・上がりなど大きい字は枠付き（手本の「2고」）：字の後ろに暗い札形の地 */
+#gs .gs-say:not(.sm){padding:.12em .4em;border-radius:.25em;background:radial-gradient(closest-side,#0007,#0000)}

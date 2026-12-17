@@ -76,9 +76,9 @@ const mul=(l,hd)=>{$('#mul').innerHTML=(l.length||hd?`<ul>${hd?`<li class="hd">$
 const turn=w=>{$('#hand').classList.toggle('gs-on',w=='me');$('#opcap').classList.toggle('gs-on',w=='op')};
 // できごとの字：その月の束（無ければ山）の上に
 function say(t,m){
- const a=G.querySelector('#mid .gs-dk');if(!a)return; // 신맞고どおり、場の真ん中（山の上）に大きく
- const r=a.getBoundingClientRect(),q=G.getBoundingClientRect(),e=document.createElement('div');e.className='gs-say';e.textContent=t;
- e.style.left=r.left-q.left+r.width/2+'px';e.style.top=r.top-q.top+r.height/2+'px';G.appendChild(e);setTimeout(()=>e.remove(),1300);
+ const g=m!=null&&G.querySelector(`#mid .gs-mg[data-m="${m}"]`),a=g||G.querySelector('#mid .gs-dk');if(!a)return; // 신맞고どおり、札のできごと（뻑・쪽など）はその束の上に小さく、続行・上がり・役は場の真ん中に大きく
+ const r=a.getBoundingClientRect(),q=G.getBoundingClientRect(),e=document.createElement('div');e.className='gs-say'+(g?' sm':'');e.textContent=t;
+ e.style.left=r.left-q.left+r.width/2+'px';e.style.top=r.top-q.top+(g?0:r.height/2)+'px';G.appendChild(e);setTimeout(()=>e.remove(),1300);
 }
 // 真ん中の板。同じ中身なら描き直さない（押している最中に消えない）
 function board(id,html,see){
