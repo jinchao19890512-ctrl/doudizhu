@@ -1062,9 +1062,9 @@ async function join(t){
 }
 // スタンプ（雀魂の右の縁の丸）：押すと6つの絵を出し、選ぶと自分の顔の上に2.5秒出す
 const SPS=[...document.querySelectorAll('#stpk button')].map(b=>b.textContent);
-function showStamp(p,k){const r=(p-ME+S.n)%S.n,land=document.body.classList.contains('land'),f=$((land?'#f':'#c')+r)?.querySelector('.hub-nt');if(!f)return;const d=document.createElement('div');d.className='stb';d.textContent=SPS[k]||'';const b=f.getBoundingClientRect();d.style.left=Math.max(30,Math.min(innerWidth-30,b.left+b.width/2))+'px';d.style.top=b.top+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
+function showStamp(p,k){if(!S)return;const r=(p-ME+S.n)%S.n,land=document.body.classList.contains('land'),f=$((land?'#f':'#c')+r)?.querySelector('.hub-nt');if(!f)return;const d=document.createElement('div');d.className='stb';d.textContent=SPS[k]||'';const b=f.getBoundingClientRect();d.style.left=Math.max(30,Math.min(innerWidth-30,b.left+b.width/2))+'px';d.style.top=b.top+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
 $('#stp').onclick=()=>{$('#stpk').hidden=!$('#stpk').hidden};
-$('#stpk').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;$('#stpk').hidden=true;showStamp(ME,+b.dataset.sp);if(ON&&ON.T&&ON.T.stamp)ON.T.stamp(b.dataset.sp)};
+$('#stpk').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;$('#stpk').hidden=true;if(ON&&ON.T&&ON.T.stamp)ON.T.stamp(b.dataset.sp);showStamp(ME,+b.dataset.sp)};
 NET.here('riichi');
 // 遊び方：役の一覧（牌の絵つき）
 const YK=[
