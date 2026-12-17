@@ -704,12 +704,12 @@ function drawRes(){ // 手本今の2段：卓は明るいまま各席の脇に�
  const seat=q=>innerWidth>innerHeight&&innerHeight<=560?$('#ra'+(q-ME+4)%4):q==ME?$('#mine'):$('#o'+(q-ME+4)%4),rl=q=>q!=ME&&S.hands[q].length?Object.assign(document.createElement('div'),{className:'rl',innerHTML:S.hands[q].map(x=>card(x)).join('')}):null,i=place(ME),win=i<=1;
  const show=()=>{if(resK!==k||!S.res)return;if(resUI)resUI.close();
   if(R.set&&S.fv){const j=R.set.indexOf(ME);resUI=HUB.result({win:j<=1,title:'最終結果',sub:`あなたは ${j+1}位（4ゲームの合計）`,rows:R.set.map((q,n)=>[`${n+1}位`,nm(q),S.score[q]+'点',q==ME?1:0]),next,nextLabel:'次のセット',look:true});return}
-  resUI=HUB.result({win,title:TT[i],sub:`${sgn(R.d[ME])}点　合計 ${S.score[ME]}点`,rows:S.fin.map((q,n)=>[TT[n],nm(q),sgn(R.d[q])+'点',q==ME?1:0,rl(q)]),why:S.ochi>=0?(S.ochi==ME?'あなたは都落ち':`${nm(S.ochi)}は都落ち`):'',next:R.set?()=>{S.fv=1;render()}:next,nextLabel:R.set?'最終結果へ':'次へ',look:true})};
+  resUI=HUB.result({win,title:TT[i],sub:`${sgn(R.d[ME])}点　合計 ${S.score[ME]}点`,rows:S.fin.map((q,n)=>[TT[n],nm(q),sgn(R.d[q])+'点',q==ME?1:0,rl(q),'c'+q] /* 6つ目＝顔。2段目で全画面・左に自分の人物（hub-ui 1e2e24b） */),why:S.ochi>=0?(S.ochi==ME?'あなたは都落ち':`${nm(S.ochi)}は都落ち`):'',next:R.set?()=>{S.fv=1;render()}:next,nextLabel:R.set?'最終結果へ':'次へ',look:true})};
  if(S.fv||!window.HUB||!HUB.tableResult)return show();
  [0,1,2,3].forEach(q=>HUB.say&&HUB.say(seat(q),'')); // 前の番の「パス」の字を消す
  const lw=innerWidth>innerHeight&&innerHeight<=560;if(lw)for(let q=0;q<4;q++)if(q!=ME&&S.hands[q].length){const z=$('#sl'+(q-ME+4)%4);z.className='sl';z.innerHTML=S.hands[q].map(x=>card(x)).join('')} // 横：負けた相手の残り札は、その人の出した札の場所に表で（手本 x27〜79% y23〜37%）
  window.HUB&&HUB.cheer&&HUB.cheer('おしまい！'); // 手本の「打完啦!」に当たる飾り字（hub-ui a0eb14e、見直し役 11）
- HUB.win?HUB.win(TT[i],win,2500):fx(TT[i],null,1,2500); // 共通の勝ち負けの大きな絵（hub-ui 2f00026、指示役 12-17）。手本：±の間ずっと出す（hub-review 9）。：結果の1段目は真ん中に大字（x35〜65% y48〜60%）
+ HUB.win?HUB.win(TT[i],win,2500,['c'+S.fin[0]]) /* 帯の上に1位の人物（hub-ui b4b3f33） */:fx(TT[i],null,1,2500); // 共通の勝ち負けの大きな絵（hub-ui 2f00026、指示役 12-17）。手本：±の間ずっと出す（hub-review 9）。：結果の1段目は真ん中に大字（x35〜65% y48〜60%）
  HUB.tableResult([0,1,2,3].map(q=>({el:seat(q),win:place(q)<=1,delta:sgn(R.d[q]),cards:lw?null:rl(q)})),2500) /* 手本：負けた人の残り札を表で見せる（hub-review 高③） */.then(show);
 }
 
