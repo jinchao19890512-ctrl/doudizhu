@@ -871,7 +871,7 @@ $('#hand').addEventListener('click',e=>{
   return render();
  }
  if(S.phase=='play'&&S.st=='act'&&S.turn==ME){if(sel[0]===id)return discard(id);sel=[id];render();return}
- tip(whyNot()); // 押しても何も起きないときは、その理由を出す
+ const w=whyNot();if(w)tip(w); // 押しても何も起きないときは、その理由を出す
 });
 // 手牌を押せないときの理由（hub-ui の共通部品が来るまで四川の中で）
 function whyNot(){
@@ -880,7 +880,7 @@ function whyNot(){
  if(S.phase=='swap')return'ほかの人が渡す3枚を選ぶのを待っています';
  if(S.phase=='que')return S.que[ME]<0?'先に下のボタンで欠く色を選んでください':'ほかの人が欠く色を選ぶのを待っています';
  if(S.st=='claim')return S.cl.op[ME]&&S.cl.an[ME]==null?'ボタンで、鳴くかスキップかを選んでください':'ほかの人が鳴くか考えています';
- return`${nm(S.turn)}の番です（考え中）`;
+ return''; // ほかの人の番は字を出さない（雀魂は板の光だけ、見直し役 20時の8）
 }
 let tipT=0;
 function tip(t){const e=$('#tip');if(resOn())return e.hidden=true; /* 結果の板の間は出さない（板の「次の局」に重なり、裏で局が進んで見えた：見直し役） */e.textContent=t;e.hidden=false;clearTimeout(tipT);tipT=setTimeout(()=>e.hidden=true,1600)}
