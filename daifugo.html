@@ -35,7 +35,7 @@ body .bz .bub{background:none;color:#ffe27a;font-size:20px;font-weight:900;lette
 #fz .sl .cd{--w:calc(var(--fw,56px)*.55);margin-left:calc(var(--w)*-.62)}
 #fz .sl.big{z-index:2}#fz .sl.big .cd{--w:calc(var(--fw,56px)*.8);margin-left:var(--ov,calc(var(--w)*-.5))}
 #fz .sl .cd:first-child{margin-left:0}
-#sl0{bottom:0;left:50%;transform:translateX(-50%)}#sl2{top:0;left:50%;transform:translateX(-50%)}
+#sl0{bottom:0;left:50%;transform:translateX(-50%)}#fz.myt #sl0:not(.big){visibility:hidden}#sl2{top:0;left:50%;transform:translateX(-50%)}
 #sl1{right:0;top:50%;transform:translateY(-50%)}#sl3{left:0;top:50%;transform:translateY(-50%)} /* 場の内側の丸い線は仮置きの飾りに見えたのでやめた（第一印象の見直し）。線は卓の楕円1本 */
 #rvk{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);font-size:13px;font-weight:800;letter-spacing:.2em;color:#ffe2a0;background:#000a;border-radius:8px;padding:1px 10px;white-space:nowrap;z-index:2}#rvk:empty{display:none} /* 手本：革命は場の真下の中央 */
 #lk{position:absolute;right:4px;top:2px;z-index:2;font-size:12px;font-weight:800;color:#fff;background:#0007;border-radius:8px;padding:2px 8px}#lk:empty{display:none}
@@ -636,7 +636,7 @@ function drawField(){
 }
 
 function drawAct(){
- const a=$('#bs');
+ const a=$('#bs');$('#fz').classList.toggle('myt',S.phase=='play'&&S.turn==ME); // 手本：自分の番が来たら、自分が前に出した札は消える（横で 💡 の上に重なっていた：測った 12-17）
  if(S.phase=='over'){a.innerHTML=S.hideRes?'<button class="go" id="br">結果に戻る</button>':'';return} // 場を見ている間は「結果に戻る」（8ゲーム共通）
  // 相手の番もボタンは同じ場所に薄く残し、押したら理由を出す（消すと、押しても何も起きないように見える）
  // ボタンは手本どおり：札を選んでいなければ「パス」（＋ヒント）、選んだら「キャンセル」「出す」
