@@ -78,7 +78,7 @@ body:has(#res:not([hidden]):not(.late))::after{content:'';position:fixed;inset:0
 .row{display:flex;justify-content:center}
 .row+.row{margin-top:calc(var(--cw)*-.55)}
 .cd.nw{box-shadow:0 0 0 3px #5be37a,0 4px 10px #0006}
-.cd.up.nw{box-shadow:0 0 0 3px var(--acc),0 8px 14px #0006}
+#hand .cd.up,#hand .cd.up.nw{box-shadow:0 2px 4px #0005} /* 手本：選んだ札は上がるだけ（縁の色は付けない） */
 #lbcr[hidden]{display:none}
 body #top button.sm,body #res button.ent-top{min-height:44px}
 /* 結果は手本（大富豪マスター）と同じく画面いっぱいの一覧：階級・名前・合計点と増えた点、自分の行に印、下にボタン */
@@ -605,7 +605,7 @@ function drawField(){
  if(F&&nw){const i=(F.p-ME+4)%4,src=$(i?'#o'+i:'#hand').getBoundingClientRect(),r=fc.getBoundingClientRect(),h=r.width*.45/2+26,dx=Math.min(Math.max(src.left+src.width/2,h),innerWidth-h)-(r.left+r.width/2),dy=src.top+src.height/2-(r.top+r.height/2);
   fc.animate([{transform:`translate(${dx}px,${dy}px) scale(.45)`,opacity:.5},{transform:'none',opacity:1}],{duration:450,easing:'cubic-bezier(.2,.7,.3,1)'}); // 手本：出した人の席から場へ約0.5秒で飛ぶ
   fc.classList.add('nw')} // 直前に出された札は、次の札が出るか流れるまで金色の光（点検役 12-16）
- const fw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fw'))||56,n=F?F.cs.length:0,W=el.clientWidth-8;
+ const fw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fw'))||56,n=F?F.cs.length:0,W=(innerHeight>innerWidth?Math.min(el.clientWidth,innerWidth-156):el.clientWidth)-8; // 縦は左右の相手の席の間に収める（3枚で席にかぶった）
  fc.style.setProperty('--ov',n>1?Math.min(-fw*.3,(W-fw)/(n-1)-fw)+'px':'0px');
 }
 const hintOn=()=>localStorage.getItem('dfg-hint')!='0'; // 本人 12-17 A：💡は設定でオン/オフ、オフで手本と同じ
