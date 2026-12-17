@@ -51,6 +51,12 @@ body.land #b0{top:calc(var(--t)*7.9)}body.land #b2{top:calc(var(--t)*4.9)}body.l
 #cn{background:none;box-shadow:none}#cn::before{content:'';position:absolute;inset:0;background:#0b1424d9;clip-path:polygon(calc(var(--t)*.7) 0,calc(100% - var(--t)*.7) 0,100% calc(var(--t)*.7),100% calc(100% - var(--t)*.7),calc(100% - var(--t)*.7) 100%,calc(var(--t)*.7) 100%,0 calc(100% - var(--t)*.7),0 calc(var(--t)*.7));pointer-events:none}
 .sl b{position:absolute;left:calc(var(--t)*-.05);bottom:calc(var(--t)*-.05);width:calc(var(--t)*.75);height:calc(var(--t)*.75);font-size:calc(var(--t)*.5)}
 .cor .hub-nt .av{border-radius:calc(var(--t)*.22)}
+/* 横の卓を雀魂の形に（hub-ui、本人 12-17「手本と根本から違う所」）：真ん中の板は平たい横長（8.6×4.6t）をやめて 4.6t の四角（中心は河と同じ 8.4t,6.4t。4辺とも同じ .sl）、卓に台形の線（外枠と板の角から卓の角へ）と、奥と左右の木の縁 */
+body.land #cn{left:calc(var(--t)*6.1);top:calc(var(--t)*4.1);width:calc(var(--t)*4.6);height:calc(var(--t)*4.6)}
+body.land .sl,body.land #l1,body.land #l3{left:0;width:calc(var(--t)*4.6);top:calc(var(--t)*3.5);transform-origin:calc(var(--t)*2.3) calc(var(--t)*-1.2)}
+body.land #mid{left:calc(var(--t)*.6);top:calc(var(--t)*.6);width:calc(var(--t)*3.4);height:calc(var(--t)*2.3);display:flex;flex-direction:column}
+body.land #sq::before{content:'';position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg stroke='%23ffffff2e' stroke-width='.35' fill='none' vector-effect='non-scaling-stroke'%3E%3Crect x='3' y='3' width='94' height='94'/%3E%3Cpath d='M3 3L36.3 27.3M97 3L63.7 27.3M3 97L36.3 58M97 97L63.7 58'/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat}
+body.land #sq::after{content:'';position:absolute;inset:calc(var(--t)*-.55) calc(var(--t)*-.55) 0;pointer-events:none;border:calc(var(--t)*.55) solid #6b4420;border-bottom:0;border-radius:calc(var(--t)*.3) calc(var(--t)*.3) 0 0;box-shadow:inset 0 0 0 1px #00000055,0 0 0 1px #2a170888;background:none;z-index:-1}
 /* 四隅：相手（と自分）の名前・鳴き */
 .cor{position:absolute;width:calc(var(--t)*4.1);height:calc(var(--t)*4.1);display:flex;flex-direction:column;gap:3px;padding:2px;font-size:12px}
 #c3{left:0;top:0}#c2{right:0;top:0;align-items:flex-end}#c1{right:0;bottom:0;align-items:flex-end;justify-content:flex-end}#c0{left:0;bottom:0;justify-content:flex-end}
