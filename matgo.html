@@ -91,7 +91,7 @@
  /* 結果の板が画面の下にはみ出して「次の局」「やめてトップへ」が押せなかった：高さを画面に収め、ボタンの段を板の下に貼りつける */
  #res h2{font-size:22px}#res td{padding:2px}
  /* 板は共通の .hub-bd。横は内訳を2〜3列にして（「あなたの点」は全幅）、倍の行と「あなたの点」まで巻かずに見せる（390 の高さ） */
- body #res.hub-bd{display:block;width:min(800px,calc(100vw - 120px));padding-top:6px;padding-bottom:8px} /* 左右の120px は共通の「‹」「≡」にかけない分 */#res h2,#res h2+.sub,#res .amt{display:inline-block;vertical-align:baseline;margin:0 6px}#res .amt{font-size:28px;line-height:1.2}#res summary{display:none}/* 見出し・点は1行（「場を見る」は共通の決まりどおり下の段） */
+ body #res.hub-bd:not([hidden]){display:block;width:min(800px,calc(100vw - 120px));padding-top:6px;padding-bottom:8px} /* 左右の120px は共通の「‹」「≡」にかけない分 */#res h2,#res h2+.sub,#res .amt{display:inline-block;vertical-align:baseline;margin:0 6px}#res .amt{font-size:28px;line-height:1.2}#res summary{display:none}/* 見出し・点は1行（「場を見る」は共通の決まりどおり下の段） */
  #res table,#res tbody{display:block}#res tbody{display:flex;flex-wrap:wrap;column-gap:16px}#res tr{flex:1 1 150px;display:flex;justify-content:space-between;align-items:baseline;gap:6px;line-height:1.25;border-bottom:1px dashed #3a240822}#res tr td{border:0}#res tr.tot{flex-basis:100%}#res tr.tot~tr{flex-basis:150px} /* 最後の段の行は横に伸ばして、空きの枠を残さない */ /* 最初のポクと通算は横に並べる */#res .rx{display:none} /* 横：倍の行の（説明）は省いて1行に（縦では出す） */#res .btns{margin-top:4px}
  body #res button.ent-top{min-height:44px}
  /* 2枚から選ぶ間だけ、候補の札を大きく（横では場の札が 24×39px と小さい） */
