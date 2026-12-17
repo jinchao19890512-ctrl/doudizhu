@@ -10,7 +10,7 @@ const WK = process.argv.includes('--webkit');
 const GAMES = process.argv.slice(2).filter(a => !a.startsWith('http') && !a.startsWith('--'));
 const ALL = ['ddz', 'daifugo', 'poker', 'hanafuda', 'matgo', 'riichi', 'sichuan', 'blackjack'];
 const SIZES = [[375, 667], [390, 844], [667, 375], [844, 390], [932, 430]];
-const PRE = fs.readFileSync(new URL('./fake-firebase.js', import.meta.url), 'utf8') + ';window.confirm=()=>true;window.alert=()=>{};';
+const PRE = fs.readFileSync(new URL('./fake-firebase.js', import.meta.url), 'utf8') + ';window.confirm=()=>true;window.alert=()=>{};' + `window.__con=[];for(const k of ['error','warn']){const o=console[k];console[k]=(...a)=>{__con.push(k+':'+a.map(String).join(' ').slice(0,200));return o.apply(console,a)}};addEventListener('error',e=>__con.push('error:'+(e.message||((e.target&&(e.target.src||e.target.href))+' の読み込み失敗'))),true);addEventListener('unhandledrejection',e=>__con.push('reject:'+String(e.reason).slice(0,200)));`; // ページが開けない回の手がかり（指示役）
 
 // ページの中で数える。scope＝開いている dialog（無ければ画面全体）。
 const MEASURE = `(()=>{
@@ -66,6 +66,10 @@ for (const g of (GAMES.length ? GAMES : ALL)) for (const [w, h] of SIZES) {
   await T.ev(`localStorage.clear();window.FAKEFB&&FAKEFB.clear();1`); // 前の回の対局の保存も消す（終わった局を「続ける」と、対局中に結果の板が出ていて数えを誤る）
   await T.call('Page.navigate', { url: `${BASE}/${g}.html` }); await sl(1800);
   for (let i = 0; i < 100 && !(await T.ev(`!!document.querySelector('.ent-head')`)); i++) await sl(200); // lobby.js が板を作り終えるまで待つ
+  // ページが開けない回（WebKit で10回に1回、#hm も #rules も無く、点検の式が「firebase 未定義」など誤った5件に化けた：ポーカー担当）：1回開き直し、それでも無ければ1件にまとめ、その回の console・読み込みの記録を残す（指示役）
+  if (!(await T.ev(`!!document.querySelector('#hm')`))) { await T.call('Page.navigate', { url: `${BASE}/${g}.html` }); await sl(1800); for (let i = 0; i < 100 && !(await T.ev(`!!document.querySelector('#hm')`)); i++) await sl(200);
+    if (!(await T.ev(`!!document.querySelector('#hm')`))) { const why = await T.ev(`JSON.stringify({url:location.href,rs:document.readyState,fb:typeof window.firebase,con:(window.__con||[]).slice(-10),res:performance.getEntriesByType('resource').map(e=>e.name.split('/').pop()+':'+Math.round(e.duration)+'ms'+(e.responseStatus?'/'+e.responseStatus:'')).slice(-15)})`);
+      rows.push([g, w + '×' + h, '読み込み', 'ページが開けない', (typeof why == 'string' ? why : JSON.stringify(why)).slice(0, 900), '']); total++; continue } }
   const shot = async st => { let r = await T.ev(MEASURE); if (!Array.isArray(r)) r = [['測れない', r && r.err || '結果なし', '']]; seen[g + ' ' + st] = (seen[g + ' ' + st] || 0) + 1; for (const x of r) rows.push([g, w + '×' + h, st, ...x]); total += r.length };
   const q = s => `document.querySelector(${JSON.stringify(s)})`;
   await shot('入口の板');

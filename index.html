@@ -65,7 +65,11 @@ header{display:flex;align-items:center;gap:8px;text-align:left}header h1{flex:1;
  <h3>テーマ（卓と札）</h3>
  <div class="skr"><button data-sk=""><i><img src="cards/AS.svg" alt=""></i>クラシック</button><button data-sk="cute"><i><img src="cards-cute/AH.svg" alt=""></i>ローズ</button><button data-sk="cool"><i><img src="cards-cool/AS.svg" alt=""></i>ノワール</button></div>
  <p>この端末の表示だけが変わります。同じ卓の相手には反映されません。</p>
+ <h3>ヒント（💡）</h3>
+ <div class="btns"><button id="cfh" type="button"></button></div>
+ <p>オフにすると、どのゲームも💡を出さず、手本と同じ画面になります。</p>
  <div class="btns"><button id="cfc">閉じる</button></div></dialog>
+<script>{const b=document.getElementById('cfh'),K='hub-hint',off=()=>{try{return localStorage.getItem(K)=='0'}catch(e){return false}},lb=()=>b.textContent='ヒント：'+(off()?'オフ':'オン');lb();b.onclick=()=>{try{localStorage.setItem(K,off()?'1':'0')}catch(e){}lb()}} // 8ゲーム共通の鍵（lobby.js の≡と同じ。本人 12-17）</script>
  <footer>札の絵：トランプ Adrian Kennard（CC0）／花札 Louie Mantia・すけじょ（CC BY-SA 4.0、Wikimedia Commons）／麻雀牌 みんなの卓（自作）</footer>
 </div>
 <script src="net.js"></script>
