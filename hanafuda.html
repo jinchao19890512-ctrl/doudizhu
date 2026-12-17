@@ -535,7 +535,7 @@ function render(){
  GS.hand(S.hands[ME].slice().sort((a,b)=>a-b),{mark:mk,sel:S.sel>=0&&my?S.sel:null,cls:id=>(AK.has(id)?'ak ':'')+(hintM&&hintM.c===id?'gs-hint':'')});
  GS.mul(mulList(),`${S.mon}/${S.months}月`);GS.turn(live?(S.turn==ME?'me':'op'):null);
  hints(o);flyFlip();boards();drawAct();drawRes(); // 動きと役名（bEnd）を先に決めてから、こいこいの板がそれを待つ
- if(S.mon==1&&S.od&&live&&S.hands[0].length==8&&S.hands[1].length==8&&!$('#dlb').open&&oyaSeen!==S.od.join()){oyaSeen=S.od.join();banner(`${S.oya==ME?'あなた':nm0(S.oya)}が親`);GS.note(`${nm0(0)} ${mon(S.od[0])+1}月・${nm0(1)} ${mon(S.od[1])+1}月（月の早い方が親）`,3000)} // 親決め：最初の月の始めに1度
+ if(S.mon==1&&S.od&&live&&S.hands[0].length==8&&S.hands[1].length==8&&!$('#dlb').open&&oyaSeen!==S.od.join()){oyaSeen=S.od.join();banner(`${S.oya==ME?'あなた':nm0(S.oya)}が親`);GS.note(`${nm0(0)} ${mon(S.od[0])+1}月・${nm0(1)} ${mon(S.od[1])+1}月（月の早い方が親）`,3000,1)} // 親決め：最初の月の始めに1度
 }
 // 結果の板（マッコと同じ形）：上がりの役名を場の上に1つずつ見せてから
 let resOpen=false,ykSeen=null;

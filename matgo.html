@@ -504,7 +504,7 @@ function flyFlip(){ // 名前は前のまま（render から呼ぶ）
  }
  if(any)animUntil=Date.now()+AT.T;
  // 起きたこと（쪽・뻑・役ができた）を、その月の場の札の上に（手本 03_image_07）
- const em=S.flip!=null?mo(S.flip):S.played&&S.played.length?mo(S.played[0]):null,bs=[];for(const x of (S.ev||[]).concat((S.played||[]).some(isB)?['보너스']:[]))if(EVJ[x])banner(x=='폭탄'&&S.played&&S.played.length==2?'小爆弾':EVJ[x],any&&Date.now()+AT.c[0]-50,em);
+ const em=S.flip!=null?mo(S.flip):S.played&&S.played.length?mo(S.played[0]):null,bs=[];for(const x of (S.ev||[]).concat((S.played||[]).some(isB)?['보너스']:[]))if(EVJ[x]&&x!='흔들기')banner(x=='폭탄'&&S.played&&S.played.length==2?'小爆弾':EVJ[x],any&&Date.now()+AT.c[0]-50,em);
  if((S.ev||[]).includes('흔들기')&&S.played){const m=mo(S.played[0]);GS.shake(S.rev[S.lastP].filter(c=>mo(c)==m),S.lastP==ME?'三枚見せ！':'相手の三枚見せ')} // 振りは3枚を板で約1.5秒（手本 03_image_05） // 쪽・뻑などは、めくった札が場に着いた所で出す（取り札へ飛ぶ前。신맞고と同じ順）
  for(let q=0;q<2;q++){const a=yk(P.caps[q]),b=yk(S.caps[q]);for(const n of b)if(!a.includes(n))bs.push(YN[n]+(q==ME?'':'（相手）'))}
  for(const x of bs)banner(x);
@@ -578,6 +578,7 @@ function tap(id){
  if(S.hands[ME].includes(id)){
   if(sel==id&&!needPick(id))return doAct({c:id});
   // 1回のタップで出す（ハンゲーム・피망と同じ）。止まるのは取る札を選ぶとき・爆弾/흔들기を選べるときだけ
+  if(myActs().some(x=>x.bomb&&mo(x.c)==mo(id)))return doAct({c:id,bomb:1}); // 爆弾は問わずに出す（신맞고：手札の爆弾の印だけ。見直し 12-18 の13）
   if(!needPick(id)&&!myActs().some(x=>x.bomb&&mo(x.c)==mo(id)||x.shake&&x.c==id))return doAct({c:id});
   sel=id;return render();
  }

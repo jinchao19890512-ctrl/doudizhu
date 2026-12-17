@@ -174,3 +174,6 @@
 #gs .gs-bd button.l,#res button.l{background:linear-gradient(var(--rim-h),var(--rim))}
 /* 山：신맞고どおり厚い束（手本 幅9%・高さ18%） */
 #gs:not(.gs-v) .gs-dk .gs-bk,#gs:not(.gs-v) .gs-dk .bk{width:calc(var(--fw)*1.45)!important;height:calc(var(--fh)*1.2)!important}
+#gs:not(.gs-v) .gs-note.top{top:calc(var(--H)*.02)} /* 親決めの理由：まだ空の上の段に（場の札に重ねない。見直し 12-18 の15） */
+#gs .gs-bd .two button{white-space:nowrap;min-width:max-content;padding:0 14px} /* 「1回続行」を2行に折らない（見直しの14） */
+#gs:has(.gs-bd:not([hidden]):not(#res)) .gs-say{top:calc(var(--H)*.1)!important;font-size:max(28px,calc(var(--H)*.1))} /* 問いの板が出ている間の役の字は板の上に小さく（板の見出しを隠さない。見直しの11） */
