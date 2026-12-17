@@ -94,7 +94,7 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 #mine{display:flex;align-items:center;gap:4px;position:relative;flex:none}
 #mine .av{width:40px;height:40px;font-size:17px}
 #mine .av .crown{top:-12px;width:22px;height:22px;margin-left:-11px}
-#bs{grid-column:2;display:flex;justify-content:center;gap:10px}#mz{grid-column:2/4}#mine{justify-self:start}
+#bs{grid-column:2;display:flex;justify-content:center;align-items:center;gap:10px}#bs .bc-s{font-size:12px;padding:4px 8px;min-height:0;min-width:0} /* パスは常に出し、選んだ札の取り消しは札の押し直しが主・キャンセルは脇に小さく（指示役） */#bs .hl-t{width:auto;border-radius:24px;padding:0 12px;font-size:15px;font-weight:700;display:inline-flex;align-items:center;gap:2px} /* 💡に「ヒント」の文字（指示役） */#bs button{white-space:nowrap;flex-shrink:0}#bs .bc-s .x{display:none}@media(max-width:500px){#bs{gap:8px}#bs .bc-s{width:30px;height:30px;padding:0;border-radius:50%;font-size:16px}#bs .bc-s .t{display:none}#bs .bc-s .x{display:inline}#bs .hl-t{width:52px;height:52px;padding:0;border-radius:50%;flex-direction:column;justify-content:center;gap:0;font-size:20px}#bs .hl-t span{font-size:12px;line-height:1.1}} /* 縦の狭い画面は幅が足りずボタンが潰れた：キャンセルは×の丸、ヒントは丸の中で💡の下に文字 */#mz{grid-column:2/4}#mine{justify-self:start}
 #hand{touch-action:none;padding-top:14px;position:relative}
 .row{display:flex;justify-content:center}
 .row+.row{margin-top:calc(var(--cw)*-.55)}.row+.row .cd.up{transform:translateY(calc(var(--cw)*-.1))} /* 上の段の字にかぶった */
@@ -659,11 +659,11 @@ function drawAct(){
  const a=$('#bs');
  if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="bn">次の局</button>`:'';return}
  // 札を選んでいれば「キャンセル」（大富豪と同じ。相手の番でも選んだ札を全部外せる）
- if(S.turn!=ME){a.innerHTML=S.phase=='play'&&S.sel.length?'<button id="bc">キャンセル</button>':'';return}
+ if(S.turn!=ME){a.innerHTML=S.phase=='play'&&S.sel.length?'<button id="bc" class="bc-s" aria-label="キャンセル"><span class="x">×</span><span class="t">キャンセル</span></button>':'';return}
  const B={call:['地主になる','ならない'],rob:['奪う','奪わない'],dbl:['倍にする','しない']}[S.phase];
  if(B){a.innerHTML=`<button data-bid="0">${B[1]}</button><button class="go" data-bid="1">${B[0]}</button>`;return}
  const can=!S.last||gen(S.hands[ME],S.last.k).length;
- a.innerHTML=`${S.sel.length?`<button id="bc">キャンセル</button>`:`<button id="bp" ${S.last?'':'disabled'} class="${can?'':'go'}">パス</button>`}<button id="bh" class="ent-hint" aria-label="ヒント" ${can?'':'disabled'}><span class="vh">ヒント</span>💡</button><button class="go${hintI<0?'':' hl'}" id="bo" ${can?'':'disabled'}>出す</button>`;
+ a.innerHTML=`${S.sel.length?`<button id="bc" class="bc-s" aria-label="キャンセル"><span class="x">×</span><span class="t">キャンセル</span></button>`:''}<button id="bp" ${S.last?'':'disabled'} class="${can?'':'go'}">パス</button><button id="bh" class="ent-hint hl-t" ${can?'':'disabled'}>💡<span>ヒント</span></button><button class="go${hintI<0?'':' hl'}" id="bo" ${can?'':'disabled'}>出す</button>`;
 }
 function drawHand(){
  const el=$('#hand'),h=S.hands[ME],W=HW||el.clientWidth||320,vw=VW||innerWidth,vh=VH||innerHeight,land=vw>vh;
@@ -690,7 +690,7 @@ function drawRes(){
  el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利！':'敗北'}</h2>
  <div class="pt">${sgn(R.d[ME])}</div>
  <div class="tot">総点<b>${S.score[ME]}</b></div>
- <p class="sub">${R.lw?'地主':'農民'}の${R.wn}が先に上がった（${[...R.rows.slice(1).map(([a,b])=>'<span class=nw>'+(({完封:'完封（農民が1枚も出せず）',逆完封:'逆完封（地主が1回しか出せず）'}[a]||a.replace(/（[^）]*）/g,'').replace('爆弾・ロケット','爆弾'))+b.replace(/（.*/,''))+'</span>'),'<span class=nw>倍率'+multOf(ME)+'</span>'].join('・')}）</p>
+ <p class="sub">${R.lw?'地主':'農民'}の${R.wn}が先に上がった（${[...R.rows.slice(1).map(([a,b])=>'<span class=nw>'+(({完封:'完封（農民が1枚も出せず）',逆完封:'逆完封（地主が1回しか出せず）'}[a]||a.replace(/（[^）]*）/g,'').replace('爆弾・ロケット','爆弾'))+b.replace(/（.*/,''))+'</span>'),'<span class=nw>倍率'+multOf(ME)+'</span>'].join('・')}）<span class=nw> → 基本点${BASE}×倍率${multOf(ME)}${ME==S.land?'（農民2人分）':''}＝${Math.abs(R.d[ME])}点</span></p>
  <div class="btns"><button class="go" id="rn">次の局</button><button id="rv">場を見る</button></div>`;
 }
 
