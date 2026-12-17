@@ -487,7 +487,7 @@ function hands(p,big){
 const BT={},BG={},TP={};let RB=null;
 // 結果の1語（手本：札の上に大きな1語）。分けた手は「2勝1敗」
 const word=R=>{const r=R.r[ME],H=S.hands[ME];if(H.length==1){const x=r[0];return x=='bj'?'ブラックジャック':x=='sur'?'サレンダー':H[0].bust?'バースト':{win:'勝ち',lose:'負け',push:'引き分け'}[x]}const w=r.filter(x=>x=='win'||x=='bj').length,l=r.filter(x=>x=='lose'||x=='sur').length,d=r.length-w-l;return (w?w+'勝':'')+(l?l+'敗':'')+(d?d+'分':'')};
-const tip1=(k,t)=>{if(!S||S.hand>3||TP[S.hand+k]||!window.HUB||!HUB.tip||document.querySelector('dialog[open]'))return; /* 入口などの板の裏では出さない（閉じてから数える） */TP[S.hand+k]=1;HUB.tip('bj-'+k,t)}; // 説明は最初の3ハンドだけ、場面ごとに1回（真ん中は1行）
+const tip1=(k,t)=>{if(!S||S.hand>3||TP[S.hand+k]||!window.HUB||!HUB.tip||document.querySelector('dialog[open]'))return;if(Date.now()<dealT){const ph=S.phase,h=S.hand;setTimeout(()=>{if(S&&S.phase==ph&&S.hand==h)tip1(k,t)},dealT-Date.now()+50);return} /* 配っている間は出さない（飛ぶ札が帯にかかる） */ /* 入口などの板の裏では出さない（閉じてから数える） */TP[S.hand+k]=1;HUB.tip('bj-'+k,t)}; // 説明は最初の3ハンドだけ、場面ごとに1回（真ん中は1行）
 let WK=null;
 function gone(p,k){const h=S.hands[p][k];if(!h||!h.bust)return false;const key=`${S.hand}-${p}-${k}`;if(!BT[key]){BT[key]=Date.now();setTimeout(()=>S&&render(),2550)}return Date.now()-BT[key]>=2500}
 // 席の名前の所：番の途中は直前の操作（手本の HIT・STAND）。手が全部片付いたら名前に戻す
@@ -535,7 +535,7 @@ function render(){
   msg=S.rebuy.includes(ME)?'チップを 1,000 に買い直しました':S.shuf&&S.hand>1?'札を混ぜ直しました':'賭けてください';
   sub=!me?'次のハンドから加わります':S.bet[ME]?'ほかの人を待っています':'';
   if(me&&!S.bet[ME])tip1('bet',S.hand==1?`札の合計を 21 に近づけ、ディーラーより大きければ勝ち（超えたら負け）。チップで賭けて「配る」。賭けは ${MINB}〜${MAXB}`:S.hand==2?'前回と同じ額が入っています。チップ・クリア・2倍で変えられます':'絵札は 10、A は 1 か 11 で数えます');
- }else if(ph=='ins'){msg='ディーラーの表が A です';sub=!(me&&S.ins[ME]==null)?'ほかの人を待っています':isBJ(S.hands[ME][0].c)?'イーブンマネー：今 1：1 で勝ちを確定できます':`インシュランス：${fmt(S.bet[ME]/2)} で、ディーラーが BJ なら 2：1`;if(me&&S.ins[ME]==null)tip1('ins',isBJ(S.hands[ME][0].c)?'しなければ 3：2。ディーラーも BJ なら引き分け':'賭けの半分を出す別の賭け。ディーラーが BJ でなければ戻りません')}
+ }else if(ph=='ins'){msg='ディーラーの表が A です';sub=!(me&&S.ins[ME]==null)?'ほかの人を待っています':isBJ(S.hands[ME][0].c)?'イーブンマネー：今 1：1 で勝ちを確定できます':`インシュランス：${fmt(S.bet[ME]/2)} で、ディーラーが BJ なら 2：1`;if(me&&S.ins[ME]==null)tip1('ins',isBJ(S.hands[ME][0].c)?'しなければ 3：2。ディーラーも BJ なら引き分け':'賭けの半分で入る。ディーラーが BJ なら 2 倍払い')}
  else if(ph=='play'){
   msg=S.tp==ME?(S.hands[ME].length>1?`手${S.th+1}／${S.hands[ME].length}`:''):`${nm(S.tp)}が考えています…`; // 自分の番はボタンで分かるので書かない（手本）。分けた手だけ、どの手か // スプリットした時は、いまどの手かを書く（初めての人が迷う）
   if(S.ins[ME]&&!S.la)msg='保険は外れました';else if(0)sub='インシュランスは外れました（ディーラーはブラックジャックではありません）';
