@@ -128,7 +128,7 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
 button.off{opacity:.35;box-shadow:none}
 @media (orientation:landscape) and (max-height:560px) and (max-width:719px){.st .cd{--w:36px}#ms{width:min(460px,68%)}.st.sp2 .cd{--w:20px}.st.sp3 .cd{--w:15px}.st .hd.many .cd+.cd{margin-left:calc(var(--w)*-.82)}} /* 幅の狭い横（667×375）：CPU の札を小さく、席は POS.n */
 .st{flex-direction:row;align-items:flex-start;width:auto;gap:6px}.st.r{flex-direction:row-reverse;transform:translate(-100%,-50%)}.st:not(.r){transform:translate(0,-50%)} /* 外側の端で留める：札が増えても内へ伸び、375 で左の顔が切れない */.st .hub-nt{flex-direction:column;align-items:center;gap:1px;background:none;box-shadow:none;padding:0}.st .hub-nt .who{align-items:center;text-align:center}.st .sb{display:flex;flex-direction:column;align-items:center;gap:2px} /* 手本（欢乐斗地主）：相手の名前と点は顔の下、札は卓の内側 */
-#bs.row button{border-radius:999px;min-height:44px;font-weight:900;box-shadow:0 3px 0 #0005}#bs.row button.pas{background:linear-gradient(#6fb6ff,#2f7fe0);color:#fff}#bs.row button.go{background:linear-gradient(#ffc24a,#f08a1c);color:#fff}
+#bs.row button{border-radius:999px;min-height:44px;font-weight:900;box-shadow:0 3px 0 #0005}#bs.row button.pas{background:linear-gradient(#6fb6ff,#2f7fe0);color:#fff}
 #mine{position:fixed;left:calc(6px + env(safe-area-inset-left,0px));bottom:calc(4px + env(safe-area-inset-bottom,0px));z-index:4}#mine .hub-nt{flex-direction:column;align-items:center;gap:1px;background:none;box-shadow:none;padding:0}#mine .who{align-items:center;text-align:center} #me{padding-left:calc(58px + env(safe-area-inset-left,0px))!important} /* 手本：自分は左下の角、名前と持ち点は顔の下。札とボタンはその右から */
 #betv{position:fixed;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:4;font-size:13px;font-weight:700;color:#ffe27a;background:#0008;border-radius:10px;padding:1px 9px;pointer-events:none}#betv b{font-size:16px} /* 手本の右下の「倍」の場所 */#betv:empty{display:none}@media (orientation:portrait){#betv{right:auto;left:calc(4px + env(safe-area-inset-left,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px))}} /* 縦は下の列がボタンで埋まるので、自分の名札の上に */
 .sab{background:none!important;box-shadow:none!important;color:#ffd54a!important;font-size:20px!important;font-weight:900;text-shadow:0 2px 0 #7a3d00,0 0 8px #000c;top:50%!important}.st .dl{background:none!important;color:#ffd54a;font-size:19px!important;font-weight:900;text-shadow:0 2px 0 #7a3d00,0 0 8px #000c}.st .dl.minus{color:#cfe0f0;text-shadow:0 2px 0 #123,0 0 8px #000c} /* 手本：相手の動き・勝ち負けは席の前の金の飾り文字（「不出」と同じ見せ方） */
@@ -166,8 +166,8 @@ button.off{opacity:.35;box-shadow:none}
 }
 #table{cursor:pointer}
 
-.bjbig{position:fixed;left:50%;top:54vh;transform:translate(-50%,-50%);z-index:55;pointer-events:none;font-size:min(12vh,12vw);font-weight:900;letter-spacing:.06em;color:#ffd54a;-webkit-text-stroke:2px #7a4a00;text-shadow:0 4px 0 #7a4a00,0 0 14px #000a;white-space:nowrap}
-.bjbig.lose{color:#f2a65a;-webkit-text-stroke-color:#6a2a00;text-shadow:0 4px 0 #6a2a00,0 0 14px #000a}
+.bjbig{position:fixed;left:50%;top:54vh;transform:translate(-50%,-50%);z-index:55;pointer-events:none;font-size:min(12vh,12vw);font-weight:900;letter-spacing:.06em;color:var(--win,#ffe066);-webkit-text-stroke:2px #7a4a00;text-shadow:0 4px 0 #7a4a00,0 0 14px #000a;white-space:nowrap}
+.bjbig.lose{color:var(--lose,#ff9a5c);-webkit-text-stroke-color:#6a2a00;text-shadow:0 4px 0 #6a2a00,0 0 14px #000a}
 @media (orientation:landscape) and (max-height:560px){.ent-why{left:5vw!important;right:auto!important;top:5vh!important;bottom:auto!important;transform:none!important;max-width:40vw}} /* 案内は手本の「该不该炸」の位置（左上）。真ん中下だと自分の札にかかった */
 @media (orientation:portrait){#betv{bottom:calc(15vw + 46px + env(safe-area-inset-bottom,0px))!important}} /* 自分の顔の札を大きくした分、上へ */
 </style>
