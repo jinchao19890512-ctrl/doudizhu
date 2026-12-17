@@ -10,7 +10,7 @@ const eq=(name,got,want)=>{const g=JSON.stringify(got),w=JSON.stringify(want);if
 const so=a=>a.slice().sort((x,y)=>x-y);
 // 局面を手で作る（山は最後がめくられる札）
 const mk=o=>({hands:[o.h0||[],o.h1||[]],floor:o.fl||[],deck:o.dk||[],caps:[o.c0||[],o.c1||[]],go:o.go||[0,0],gs:o.gs||[6,6],shake:o.sh||[0,0],bomb:[0,0],dummy:[0,0],rev:[[],[]],
- ppk:o.ppk||{},pk:o.pk||[0,0],tn:o.tn||[0,0],turn:o.t||0,first:0,phase:'play',nag:o.nag||1,ev:[],pend:null,flip:null,played:null,took:[],res:null,score:[0,0]});
+ ppk:o.ppk||{},pb:o.pb||{},pk:o.pk||[0,0],tn:o.tn||[0,0],turn:o.t||0,first:0,phase:'play',nag:o.nag||1,ev:[],pend:null,flip:null,played:null,took:[],res:null,score:[0,0]});
 // 札番号：月(0〜11)×4＋並び。1月:0光 1短冊 2,3かす／2月:4たね 5短冊／3月:8光 9短冊／4月:12たね 13短冊／5月:16たね 17短冊／6月:20たね 21短冊
 // 7月:24たね 25短冊／8月:28光 29たね／9月:32たね 33短冊／10月:36たね 37短冊／11月:40光 41たね 42短冊 43雷(쌍피)／12月:44光 45,46かす 47かす(쌍피)
 
@@ -41,7 +41,7 @@ eq('8 청단・초단 各3点',[pts([21,33,37]).sum,pts([13,17,25]).sum],[3,3]);
  eq('12d 3연뻑：最初の3番続けてポクなら7＋21点',[S.phase,S.res.pay,S.score],['over',28,[28,-28]]);}
 {const S=mk({h0:[19],fl:[16,17,18,0],dk:[46,44],ppk:{4:0},c1:[2,3,6]});step(S,{c:19});
  eq('12 자뻑：自分のポクを取るとかす2枚',[so(S.caps[0]),S.caps[1],S.ev],[[2,3,16,17,18,19],[6],['자뻑']]);}
-{const S=mk({h0:[21],fl:[20,22,0],dk:[46,23],c1:[2]});step(S,{c:21,pick:20});
+{const S=mk({h0:[21],fl:[20,22,0],dk:[46,23],c1:[2],tn:[1,1]});step(S,{c:21,pick:20});
  eq('13 따닥：場の2枚と出した札・めくった札の4枚とかす1枚',[so(S.caps[0]),S.floor,S.ev],[[2,20,21,22,23],[0],['따닥']]);}
 {const S=mk({h0:[10],fl:[8,0],dk:[44,1],c1:[6]});step(S,{c:10});
  eq('14 쓸：番の終わりに場が空でかす1枚',[so(S.caps[0]),S.floor,S.ev],[[0,1,6,8,10],[],['쓸']]);}
@@ -95,11 +95,66 @@ eq('8 청단・초단 各3点',[pts([21,33,37]).sum,pts([13,17,25]).sum],[3,3]);
  eq('33 取らなかった月は相手の手に来にくい（重み0.4で2割以上減る）',b<a*.8,true);}
 
 // ── 配り：枚数が合う。場に同じ月4枚なら先手の5点で終わる（한게임）──
-{let fc=null;for(let i=0;i<20000;i++){const S=deal(i%2,1);if(S.hands[0].length+S.hands[1].length+S.floor.length+S.deck.length!=48)throw new Error('枚数');
- if(cntM(S.floor).includes(4)!=(S.phase=='over'))throw new Error('場の4枚と終わりが合わない');if(S.phase=='over'&&!fc)fc=S}
- eq('32 配り2万回：48枚・場に同じ月4枚なら先手の5点で終わる',fc&&[fc.res.w==fc.first,fc.res.pay],[true,5]);}
-{const S=mk({h0:[0,1,2,3,8],h1:[4,5,6,7,9]});S.phase='chong';S.turn=0;E.chong(S,false);const a=[S.phase,S.turn];E.chong(S,false);
- eq('34 両方総統：先手が続けたら後手にも選ばせ、そのあと先手から',[a,[S.phase,S.turn]],[['chong',1],['play',0]]);}
+{let fc=null;for(let i=0;i<20000;i++){const S=deal(i%2,1);if(S.hands[0].length+S.hands[1].length+S.floor.length+S.deck.length+S.caps[0].length+S.caps[1].length!=50)throw new Error('枚数');
+ const f4=cntM(S.floor).includes(4),h4=S.hands.some(h=>cntM(h).includes(4));if((f4||h4)!=(S.phase=='over'))throw new Error('場・手の4枚と終わりが合わない');if(f4&&!fc)fc=S}
+ eq('32 配り2万回：50枚（보너스패2枚入り）・場に同じ月4枚なら先手の5点で終わる',fc&&[fc.res.w==fc.first,fc.res.pay],[true,5]);}
+// 総統（한게임 [H4]）：配りで手に同じ月4枚なら10点でその場で終わり（選べない）。両方なら선（先手）の勝ち。続けられるのは보너스패で4枚になった時だけ
+// 配りを決める乱数：deal の shuf（後ろから入れ替え）が、並び d をそのまま作る値を順に返す
+const order=d=>{const a=[...Array(50).keys()],r=[];for(let i=49;i>0;i--){const j=a.indexOf(d[i]);r.push((j+.5)/(i+1));[a[i],a[j]]=[a[j],a[i]]}let k=0;return()=>r[k++]};
+const lay=(h0,h1,fl)=>{const u=new Set([...h0,...h1,...fl]);return order([...h0,...h1,...fl,...[...Array(50).keys()].filter(x=>!u.has(x))])};
+{const H0=[0,1,2,3,8,12,16,20,24,28],H1=[9,13,17,21,25,29,33,37,41,45],F=[10,14,18,22,26,30,34,38];
+ const a=deal(1,1,lay(H0,H1,F)),b=deal(0,2,lay(H0,H1,F));
+ eq('34 配りで手に同じ月4枚：10点でその場で終わり（後手でも）',[a.hands[0].slice(0,4),a.phase,a.res.w,a.res.pay,b.res.pay],[[0,1,2,3],'over',0,10,20]);
+ const H1b=[4,5,6,7,9,13,17,21,25,29],c=deal(1,1,lay(H0,H1b,F)),d=deal(0,1,lay(H0,H1b,F));
+ eq('34b 両方が総統なら선（先手）の勝ち',[c.res.w,d.res.w,c.res.pay],[1,0,10]);}
+{const S=mk({h0:[0,1,2,48,8],fl:[30],dk:[40,3]});step(S,{c:48});
+ eq('34c 보너스패で引いて4枚になった時だけ選べる（총통・들고치기）',[S.phase,S.turn,so(S.hands[0])],['chong',0,[0,1,2,3,8]]);
+ E.chong(S,false);eq('34d 続ける（들고치기）なら同じ人がもう一度出す',[S.phase,S.turn],['play',0]);
+ S.hands[0].push(48);step(S,{c:48});eq('34e 一度続けた4枚では、もう聞かない',S.phase,'play');}
+{const S=mk({h0:[0,1,2,48,8],fl:[30],dk:[40,3]});step(S,{c:48});E.chong(S,true);
+ eq('34f 보너스패の後の총통で上がる：10点',[S.phase,S.res.w,S.res.pay],['over',0,10]);}
+
+// ── 보너스패（한게임 신맞고）：48＝2피、49＝3피 ──
+const isB=c=>c>=48;
+{const S=mk({h0:[48,0],fl:[4],dk:[44,10],c1:[2,3]});step(S,{c:48});
+ eq('B1 手札の2피を出す：取り札へ・相手のかす1枚・山の上を1枚手に・番はそのまま',[so(S.caps[0]),S.caps[1],so(S.hands[0]),S.deck,S.turn,S.phase,S.floor,S.tn],[[2,48],[3],[0,10],[44],0,'play',[4],[0,0]]);}
+{const S=mk({h0:[48,0],dk:[44,10],c1:[49,43]});step(S,{c:48});
+ eq('B2 かすは小さい方からもらう（쌍피が先、3피は最後）',[so(S.caps[0]),S.caps[1]],[[43,48],[49]]);}
+{const S=mk({h0:[0],fl:[1,8],dk:[44,9,49]});step(S,{c:0});
+ eq('B3 山から3피をめくる：取り札へ入り、もう1枚めくる',[so(S.caps[0]),S.floor,S.deck],[[0,1,8,9,49],[],[44]]);}
+{const S=mk({h0:[17,1],fl:[16],dk:[46,18,48]});step(S,{c:17});
+ eq('B4 ポクの時のめくった보너스は場に残る（pb）',[so(S.floor),S.caps[0],S.pb],[[16,17,18],[],{4:[48]}]);
+ S.turn=1;S.hands[1]=[19];S.deck=[46,44];step(S,{c:19});
+ eq('B5 そのポクを取った人が보너스も一緒に取る',[so(S.caps[1]),S.pb],[[16,17,18,19,48],{}]);}
+{const S=mk({h0:[0],fl:[16,17,18,8],dk:[19],ppk:{4:1},pb:{4:[49]}});step(S,{c:0});
+ eq('B6 めくってポクを取った時も보너스を一緒に取る',[so(S.caps[0]),S.pb],[[16,17,18,19,49],{}]);}
+{let hit=0;for(let i=0;i<3000;i++){const S=deal(i%2,1);if(S.floor.some(isB)||S.floor.length!=8)throw new Error('場に보너스／8枚でない');
+  if(S.caps[1-S.first].length)throw new Error('後手が取った');if(S.caps[S.first].some(isB))hit++}
+ eq('B7 最初の場の보너스は先手が取り、場は山の上から足して8枚',hit>0,true);}
+eq('B8 点：2피・3피はかす2枚・3枚分（5枚＋2＋3＝10枚分で1点）',[pts([48,49,2,3,6,7,10]).np,pts([48,49,2,3,6,7,10]).sum],[10,1]);
+{const K=[2,3,6,7,10,11,14,15,18,19];
+ eq('B9 피박：相手のかすが보너스込みで7枚分なら×2、8枚分なら付かない',[settle(mk({c0:K,c1:[48,49,22,23]}),0).pay,settle(mk({c0:K,c1:[48,49,22,23,26]}),0).pay],[2,1]);}
+{const S=mk({h0:[0,1,48],fl:[2,8],dk:[44,45,46,47]});
+ eq('B10 CPU は보너스を持っていたら先に出す（4段とも）',[0,1,2,3].map(lv=>aiAct(S,lv,Math.random)),[0,1,2,3].map(()=>({c:48})));}
+// ── 2장 폭탄（한게임の수류탄）：場に同じ月2枚・手に残り2枚 → 2枚まとめて出して4枚、かす1枚、倍なし、めくるだけ1回 ──
+{const S=mk({h0:[20,21,4],fl:[22,23,8],dk:[30],c1:[2,3]});const A=acts(S);
+ eq('C1 2장 폭탄：場に同じ月2枚・手に残り2枚なら爆弾を選べる',A.filter(a=>a.bomb).map(a=>mo(a.c)),[5]);
+ step(S,A.find(a=>a.bomb));
+ eq('C2 2장 폭탄：2枚出して4枚取り・かす1枚・倍なし・めくるだけ1回',[so(S.caps[0]),S.caps[1],S.bomb[0],S.dummy[0],S.ev,S.hands[0]],[[2,20,21,22,23],[3],0,1,['폭탄'],[4]]);}
+{const S=mk({h0:[20,21,24,25,26],fl:[22,23,27],dk:[30,31,34]});const A=acts(S);
+ eq('C3 3장 폭탄は今のまま（×2・めくるだけ2回）、2장と並んで選べる',A.filter(a=>a.bomb).map(a=>mo(a.c)).sort(),[5,6]);
+ step(S,A.find(a=>a.bomb&&mo(a.c)==6));eq('C3b 3장 폭탄：倍1回・めくるだけ2回',[S.bomb[0],S.dummy[0]],[1,2]);}
+{const S=mk({h0:[20,21],fl:[22,23,8],dk:[30,31,34]});
+ eq('C4 CPU も2장 폭탄を選ぶ（中級〜達人）',[1,2,3].map(lv=>!!aiAct(S,lv,Math.random).bomb),[true,true,true]);}
+// ── 첫따닥（한게임 [H2]「첫 따닥의 경우는 7점에 해당하는 금액을 상대방에게서 우선 받습니다」）。「最初」は첫뻑と同じく自分の最初の番と読む（未確認）──
+{const S=mk({h0:[20,0],fl:[21,22,8],dk:[30,23],c1:[2,3]});S.bon=[0,0];step(S,{c:20,pick:21});
+ eq('E1 첫따닥：自分の最初の番の따닥で相手から7点（따닥の4枚・かす1枚は別に）',[so(S.caps[0]),S.ev,S.score,S.bon],[[2,20,21,22,23],['따닥','첫따닥'],[7,-7],[7,0]]);}
+{const S=mk({h0:[20,0],fl:[21,22,8],dk:[30,23],c1:[2,3],tn:[1,1]});S.bon=[0,0];step(S,{c:20,pick:21});
+ eq('E2 2番目の番からの따닥は7点なし',[S.ev,S.score],[['따닥'],[0,0]]);}
+{const S=mk({h0:[17,1],fl:[16],dk:[46,18],pk:[1,0],tn:[1,1]});S.bon=[0,0];step(S,{c:17});
+ eq('E3 2연뻑：最初の2番続けてのポクで14点',[S.ev,S.score],[['뻑','연뻑'],[14,-14]]);}
+{const S=mk({h0:[17,1],fl:[16],dk:[46,18],pk:[1,0],tn:[2,2]});S.bon=[0,0];step(S,{c:17});
+ eq('E4 飛び飛びの2回目のポクは点なし',[S.ev,S.score],[['뻑'],[0,0]]);}
 console.log(`\n手で作った例 ${n} 件すべて一致`);
 
 // ── 最後まで打って壊れないか・段の強さ ──
@@ -114,8 +169,8 @@ function play(lv,first,rnd,seed){
   if(S.phase=='go')goStop(S,aiGo(S,lv[p],r));
   else if(S.phase=='pick2')pick2(S,aiPick(S,lv[p],r));
   else{const A=acts(S),a=aiAct(S,lv[p],r);if(!A.some(x=>JSON.stringify(x)==JSON.stringify(a)))throw new Error('できない手');step(S,a,null)}
-  const all=[...S.hands[0],...S.hands[1],...S.floor,...S.deck,...S.caps[0],...S.caps[1],...(S.pend?[...S.pend.take,S.pend.f]:[])];
-  if(all.length!=48||new Set(all).size!=48)throw new Error('札の数が合わない '+all.length);
+  const all=[...S.hands[0],...S.hands[1],...S.floor,...S.deck,...S.caps[0],...S.caps[1],...Object.values(S.pb||{}).flat(),...(S.pend?[...S.pend.take,S.pend.f]:[])];
+  if(all.length!=50||new Set(all).size!=50)throw new Error('札の数が合わない '+all.length);if(S.floor.some(isB))throw new Error('場に보너스패');
  }
  return S.score;
 }
