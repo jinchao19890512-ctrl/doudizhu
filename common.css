@@ -24,7 +24,7 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 .av.c3{background:linear-gradient(135deg,#7be08a,#2a8a45)}.av.c4{background:linear-gradient(135deg,#c79bff,#6a3fc0)}.av.c5{background:linear-gradient(135deg,#ffe066,#c99a00)}
 .av .cnt{position:absolute;bottom:-6px;right:-14px;min-width:26px;height:32px;border-radius:5px;background:linear-gradient(#3d6fb8,#244a86);box-shadow:inset 0 0 0 2px #fff,0 2px 4px #0006;
  display:grid;place-items:center;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;padding:0 3px}
-.cnt.warn{background:linear-gradient(#ff6b4a,#c8321a)}
+.cnt.warn,.av .cnt.warn,.sk-cute .av .cnt.warn,.sk-cool .av .cnt.warn{background:linear-gradient(#ff6b4a,#c8321a)} /* 残りが少ない（手本：残り1枚で赤橙）。テーマの色より強く（ローズ・クールでは赤にならなかった） */
 .on .av{box-shadow:0 0 0 3px #ffd34d,0 0 18px #ffd34dcc;animation:pulse 1.1s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 3px #ffd34d,0 0 2px #ffd34d00}}
 .who{display:flex;flex-direction:column;gap:2px;font-size:12px}
@@ -112,7 +112,7 @@ dialog .btns[hidden]{display:none}
 .hub-nt .who{gap:0;line-height:1.2;text-align:left;min-width:0}
 .hub-nt .nm{font-size:13px;color:#fff;overflow:hidden;text-overflow:ellipsis;max-width:7em;white-space:nowrap}
 .hub-nt .cp{display:none} /* 「（CPU）」の文字はやめ、顔の左下の角のロボットの印に（本人 12-17「CPU は人じゃないと分かるように、元のレイアウトは崩さない」） */
-.hub-nt:has(.cp) .av::before{content:'';position:absolute;left:-5px;bottom:-5px;width:20px;height:20px;z-index:2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9.5' fill='%2337474f' stroke='%23fff' stroke-width='1'/%3E%3Cpath d='M10 3.2v2' stroke='%23cfd8dc' stroke-width='1.2'/%3E%3Ccircle cx='10' cy='3' r='1.1' fill='%23ffca28'/%3E%3Crect x='4.6' y='5.6' width='10.8' height='8.6' rx='2.4' fill='%23cfd8dc'/%3E%3Crect x='3.3' y='8.4' width='1.3' height='3' rx='.6' fill='%23cfd8dc'/%3E%3Crect x='15.4' y='8.4' width='1.3' height='3' rx='.6' fill='%23cfd8dc'/%3E%3Ccircle cx='7.8' cy='9.4' r='1.3' fill='%2300bcd4'/%3E%3Ccircle cx='12.2' cy='9.4' r='1.3' fill='%2300bcd4'/%3E%3Crect x='7.4' y='11.9' width='5.2' height='1' rx='.5' fill='%2337474f'/%3E%3C/svg%3E") center/100% no-repeat;pointer-events:none} /* 顔の中だけに置くので名札の大きさは変わらない。右下は札の数（.cnt）、左上は親などの印（.role）なので左下 */
+.hub-nt:has(.cp) .av::before{content:'';position:absolute;left:-12%;bottom:-12%;width:min(20px,46%);height:min(20px,46%);z-index:2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9.5' fill='%2337474f' stroke='%23fff' stroke-width='1'/%3E%3Cpath d='M10 3.2v2' stroke='%23cfd8dc' stroke-width='1.2'/%3E%3Ccircle cx='10' cy='3' r='1.1' fill='%23ffca28'/%3E%3Crect x='4.6' y='5.6' width='10.8' height='8.6' rx='2.4' fill='%23cfd8dc'/%3E%3Crect x='3.3' y='8.4' width='1.3' height='3' rx='.6' fill='%23cfd8dc'/%3E%3Crect x='15.4' y='8.4' width='1.3' height='3' rx='.6' fill='%23cfd8dc'/%3E%3Ccircle cx='7.8' cy='9.4' r='1.3' fill='%2300bcd4'/%3E%3Ccircle cx='12.2' cy='9.4' r='1.3' fill='%2300bcd4'/%3E%3Crect x='7.4' y='11.9' width='5.2' height='1' rx='.5' fill='%2337474f'/%3E%3C/svg%3E") center/100% no-repeat;pointer-events:none} /* 顔の丸の大きさに合わせて縮む（麻雀の小さな丸 約26px で、20px の印が字にかかった：日本麻雀担当）。顔の中だけに置くので名札の大きさは変わらない。右下は札の数（.cnt）、左上は親などの印（.role）なので左下 */
 /* 縦の形（楕円に並ぶ席：ポーカー）：丸の下に名前と点 */
 .hub-nt.v{flex-direction:column;gap:2px;padding:2px 6px 4px;border-radius:14px}
 .hub-nt.v .who{align-items:center;text-align:center}
@@ -123,7 +123,7 @@ dialog .btns[hidden]{display:none}
 .hub-nt.on .av{box-shadow:0 0 0 3px #ffd34d,0 0 18px #ffd34dcc;animation:pulse 1.1s ease-in-out infinite}
 /* 開いた直後に、lobby.js が入口の板を作り直す前の古い画面（上の段・空の四角・💡・前の板・「接続できませんでした」）が一瞬見えていた（見直し役）。
    ゲームのページ（#dlb がある）は lobby.js が hub-ready を付けるまで隠す。lobby.js が読めなくても 3 秒で出す（1.5 秒では混んだ PC で lobby.js より先に出て古い上の段が見えた：闘地主担当） */
-body:has(#dlb):not(.hub-ready){visibility:hidden;animation:hubShow 0s 3s forwards!important} /* !important：「動きを減らす」の animation:none!important に消されると、ずっと隠れたままになる（点検役） */
+body:has(#dlb,#lob,#rot):not(.hub-ready){visibility:hidden;animation:hubShow 0s 3s forwards!important} /* !important：「動きを減らす」の animation:none!important に消されると、ずっと隠れたままになる（点検役） */
 @keyframes hubShow{to{visibility:visible}}
 
 /* 結果の全画面（HUB.result、トランプ4つ共通 12-17）：暗くして、王冠・赤い帯の題・点と合計・順位の行・「次へ」1つ。縦横とも1画面に収める */
@@ -142,3 +142,12 @@ body:has(#dlb):not(.hub-ready){visibility:hidden;animation:hubShow 0s 3s forward
 @media (max-height:500px){.hub-res .in{gap:4px}.hub-res .cr{width:40px;height:32px}.hub-res .bd{font-size:22px;padding:4px 12px}.hub-res .sb{font-size:17px}.hub-res td{padding:1px 12px;font-size:15px}.hub-res .go{min-height:44px}}
 /* 自分の番のボタンの列（トランプ4つ共通、指示役 12-17：自分の番だけ出す・真ん中から少し左）：<div class="hub-acts" hidden>…</div>。番が来たら hidden を外す */
 .hub-acts{display:flex;gap:10px;justify-content:center;align-items:center;margin-right:10%}.hub-acts[hidden]{display:none!important}.hub-acts>button{min-height:44px}
+/* 開いた dialog（showModal）は UA の dialog:modal{visibility:visible} で body の hidden を受け継がず、古い入口の板が見えていた（Chrome で実測）。隠す間は dialog も隠す */
+body:has(#dlb,#lob,#rot):not(.hub-ready) dialog{visibility:hidden;animation:hubShow 0s 3s forwards!important}
+/* 隠す間は真っ暗にせず、入口の板と同じ白い板に「読み込み中…」（JS 無しで出る。子は visibility:visible で親の hidden を上書きできる：見直し役） */
+body:has(#dlb,#lob,#rot):not(.hub-ready)::before{content:'読み込み中…';visibility:visible;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483000;width:min(360px,88vw);box-sizing:border-box;padding:28px 16px;border-radius:18px;background:#fff;color:#1d2b3a;font:700 16px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 10px 30px #0006}
+/* 下の帯「倍 N」（トランプ共通 2段目、手本 欢乐斗地主の右下の「倍 180」）：HUB.rate(N)。数が変わると少し跳ねる。HUB.rate(null) で消す */
+.hub-rate{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(4px,env(safe-area-inset-bottom));z-index:30;pointer-events:none;display:flex;align-items:baseline;gap:6px;padding:2px 12px;border-radius:14px;background:#000a;color:#fff;font-size:13px;font-weight:800}
+.hub-rate.in{position:static;display:inline-flex;margin-left:auto}.hub-rate b{font-size:18px;color:#ffd34d;font-variant-numeric:tabular-nums}.hub-rate.pop b{animation:entbig .5s ease-out}
+/* ボタンの列の形（手本：横長の丸角、しない方は青・する方は橙）。<button class="no">パス</button><button class="go">出す</button> */
+.hub-acts>button{border-radius:24px;min-width:88px;padding:0 18px;font-weight:800;font-size:17px;border:0;box-shadow:0 3px 6px #0006}.hub-acts>button.no{background:linear-gradient(#5aa9ff,#2a6fd6);color:#fff}
