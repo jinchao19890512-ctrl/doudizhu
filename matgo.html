@@ -51,7 +51,7 @@
 #act{display:flex;align-items:center;gap:8px;min-height:48px;flex-wrap:wrap} /* ボタンが入りきらなければ次の行へ（細く縦長にしない） */
 #mine{display:flex;align-items:center;flex:0 1 auto;min-width:0} /* 名札は共通の .hub-nt（顔・名前の大きさは common.css に任せる） */
 #bs{flex:1 1 auto;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-#bs button{min-width:0;padding:0 12px;white-space:nowrap}#bs .nw{white-space:nowrap}
+#bs button{min-width:0;padding:0 12px;white-space:nowrap}#bs button small{display:block;font-size:12px;font-weight:600;line-height:1.2}#bs .nw{white-space:nowrap}
 #hand{padding-top:12px}
 .row{display:flex;justify-content:center}
 .row+.row{margin-top:4px} /* 2列でも重ねない */
@@ -514,7 +514,7 @@ function render(){
  $('#dk').innerHTML=`<div class="bk"></div><small>${S.deck.length}</small>${waitF!=null?card(waitF):''}`; // 山の枚数は山の上に小さく
  // 案内：自分の番だけ、1行に収まる短い文（신맞고には案内の文が無い。手ごとの説明は出さない）
  const pk=S.phase=='pick2'||sel!=null&&needPick(sel);
- $('#ms').innerHTML=`<p>${fcWait()||S.phase=='over'||S.turn!=ME?'':S.phase=='go'?'ゴーかストップを選んでください':S.phase=='gk'?'9月の盃の数え方を選んでください':S.phase=='chong'?'上がるか続けるかを選んでください':pk?'あなたの番です。取る札を選んでください':'あなたの番です。札を1枚出してください'+(GOLD<=3&&S.hands[ME].some(c=>S.floor.some(f=>mo(f)==mo(c)))?'<br><small>金の枠の札は、出すと場の札を取れます</small>':'')}</p>`;
+ $('#ms').innerHTML=`<p>${fcWait()||S.phase=='over'||S.turn!=ME?'':S.phase=='go'?'ゴーかストップを選んでください':S.phase=='gk'?'9月の盃の数え方を選んでください':S.phase=='chong'?'上がるか続けるかを選んでください':pk?'あなたの番です。取る札を選んでください':sel!=null?'出し方を選んでください':'あなたの番です。札を1枚出してください'+(GOLD<=3&&S.hands[ME].some(c=>S.floor.some(f=>mo(f)==mo(c)))?'<br><small>金の枠の札は、出すと場の札を取れます</small>':'')}</p>`;
  {const m=2**(S.shake[0]+S.shake[1]+S.bomb[0]+S.bomb[1])*S.nag;$('#mul').innerHTML=m>1?`<small>この局の点</small>×${m}`:''} // 흔들기・폭탄と流れの持ち越しは、どちらが上がっても掛かる
  drawAct();drawHand();caps($('#oc'),o);caps($('#mc'),ME);fitFloor();flyFlip();{const g=S.go,s=gseen;if(s&&S.deck.length<=s.dl)for(let q=0;q<2;q++)if(g[q]>s.go[q])banner([`${g[q]}고`,`ゴー${g[q]}回`+(q==ME?'':'（'+nm(q)+'）')]);gseen={go:g.slice(),dl:S.deck.length}}drawRes();
 }
@@ -601,8 +601,8 @@ function drawAct(){
  const A=myActs(),h=[];
  if(A.some(x=>x.flip))h.push(`<button id="bf">めくるだけ<wbr>（残り${S.dummy[ME]}）</button>`);
  if(sel!=null){
-  if(A.some(x=>x.bomb&&mo(x.c)==mo(sel)))h.push(`<button class="go" id="bb">爆弾（폭탄）</button>`);
-  if(A.some(x=>x.shake&&x.c==sel))h.push(`<button class="bl" id="bk">振って出す<wbr>（흔들기）</button>`);
+  if(A.some(x=>x.bomb&&mo(x.c)==mo(sel)))h.push(`<button class="go" id="bb">爆弾<small><span class="nw">3枚まとめて出す・</span><span class="nw">点が2倍</span></small></button>`);
+  if(A.some(x=>x.shake&&x.c==sel))h.push(`<button class="bl" id="bk">振って出す<small><span class="nw">3枚を見せる・</span><span class="nw">点が2倍</span></small></button>`);
   if(!needPick(sel))h.push(`<button class="go" id="bo">出す</button>`);
  }
  a.innerHTML=h.join('');
