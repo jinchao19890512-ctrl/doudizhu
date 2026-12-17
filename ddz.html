@@ -800,7 +800,8 @@ function sched(){
  if(S.phase=='over')return;
  if(S.turn<0){if(drv())timer=setTimeout(()=>{const rk=S.rk;deal(S.score);if(rk)S.rk=rk;go()},1400);return} // 全員辞退の配り直しは同じ局として数える（S.rk を引き継がないと rank.js が前の配りを抜けた局＝負け1にしていた）
  if(!human(S.turn)){if(drv())timer=setTimeout(cpu,S.phase=='play'?900:700);return}
-  // （手本の今の版：出せる札が無い時も「要不起」を押すまで待つ。前は0.3秒で自動のパス：hub-review dz18 ⑤）
+  // 出せる札が無い時は「前の人より強い札がありません」と「パス」を見せてから0.9秒で自動のパス（本人の決定 12-17「自動でぱすにして」、大富豪と同じ間）
+ if(S.turn==ME&&S.phase=='play'&&S.last&&!gen(S.hands[ME],S.last.k).length)timer=setTimeout(()=>{if(S.turn==ME&&S.phase=='play'){S.sel=[];playStep(ME,null)}},900);
 }
 function cpu(){const p=S.turn;if(p<0||human(p)||S.phase=='over')return;if(S.phase=='play'){if(CW)CW.postMessage({S0:{...S,sel:[]},p,lv:lvOf(p),id:++cwJob,k:cwKey(p)});else playStep(p,aiPlay(S,p,lvOf(p)))}else bidStep(p,aiBid(S,p,lvOf(p)))}
 // 卓の状態を送る。版 v が手元と同じときだけ書く（同時に動いたら先の人が勝ち、負けた側は届いた状態に合わせる）
