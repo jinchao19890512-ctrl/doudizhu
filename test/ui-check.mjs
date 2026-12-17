@@ -155,7 +155,7 @@ for (const g of (GAMES.length ? GAMES : ALL).filter(g => g != 'blackjack')) {
 if ((GAMES.length ? GAMES : ALL).includes('blackjack')) for (const [w, h] of SIZES) for (const [me, cpu, up, hole, steps] of [[[8, 8], [10, 9], 11, 9, ['BJ 保険', 'BJ スプリットできる手', 'BJ スプリット後']], [[11, 10], [10, 9], 11, 9, ['BJ の BJ 保険']]]) {
   await T.call('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true });
   await T.call('Page.navigate', { url: `${BASE}/blackjack.html` }); await sl(1000);
-  await T.ev(`localStorage.clear();1`); // 前の場面のハンドの続きから始まらないよう
+  await T.ev(`localStorage.clear();window.FAKEFB&&FAKEFB.clear();1`); // 前の場面のハンドの続きから始まらないよう（偽 DB は IndexedDB にも木があるので FAKEFB.clear も）
   await T.call('Page.navigate', { url: `${BASE}/blackjack.html` }); await sl(1800);
   for (let i = 0; i < 100 && !(await T.ev(`(c=>!!c&&!c.disabled)(document.querySelector('.ent-1>.ent-go'))`)); i++) await sl(200);
   await T.ev(`document.querySelector('.ent-1>.ent-go').click();1`); await sl(1500);
