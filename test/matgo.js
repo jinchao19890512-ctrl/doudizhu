@@ -96,10 +96,23 @@ eq('8 청단・초단 各3点',[pts([21,33,37]).sum,pts([13,17,25]).sum],[3,3]);
 
 // ── 配り：枚数が合う。場に同じ月4枚なら先手の5点で終わる（한게임）──
 {let fc=null;for(let i=0;i<20000;i++){const S=deal(i%2,1);if(S.hands[0].length+S.hands[1].length+S.floor.length+S.deck.length+S.caps[0].length+S.caps[1].length!=50)throw new Error('枚数');
- if(cntM(S.floor).includes(4)!=(S.phase=='over'))throw new Error('場の4枚と終わりが合わない');if(S.phase=='over'&&!fc)fc=S}
+ const f4=cntM(S.floor).includes(4),h4=S.hands.some(h=>cntM(h).includes(4));if((f4||h4)!=(S.phase=='over'))throw new Error('場・手の4枚と終わりが合わない');if(f4&&!fc)fc=S}
  eq('32 配り2万回：50枚（보너스패2枚入り）・場に同じ月4枚なら先手の5点で終わる',fc&&[fc.res.w==fc.first,fc.res.pay],[true,5]);}
-{const S=mk({h0:[0,1,2,3,8],h1:[4,5,6,7,9]});S.phase='chong';S.turn=0;E.chong(S,false);const a=[S.phase,S.turn];E.chong(S,false);
- eq('34 両方総統：先手が続けたら後手にも選ばせ、そのあと先手から',[a,[S.phase,S.turn]],[['chong',1],['play',0]]);}
+// 総統（한게임 [H4]）：配りで手に同じ月4枚なら10点でその場で終わり（選べない）。両方なら선（先手）の勝ち。続けられるのは보너스패で4枚になった時だけ
+// 配りを決める乱数：deal の shuf（後ろから入れ替え）が、並び d をそのまま作る値を順に返す
+const order=d=>{const a=[...Array(50).keys()],r=[];for(let i=49;i>0;i--){const j=a.indexOf(d[i]);r.push((j+.5)/(i+1));[a[i],a[j]]=[a[j],a[i]]}let k=0;return()=>r[k++]};
+const lay=(h0,h1,fl)=>{const u=new Set([...h0,...h1,...fl]);return order([...h0,...h1,...fl,...[...Array(50).keys()].filter(x=>!u.has(x))])};
+{const H0=[0,1,2,3,8,12,16,20,24,28],H1=[9,13,17,21,25,29,33,37,41,45],F=[10,14,18,22,26,30,34,38];
+ const a=deal(1,1,lay(H0,H1,F)),b=deal(0,2,lay(H0,H1,F));
+ eq('34 配りで手に同じ月4枚：10点でその場で終わり（後手でも）',[a.hands[0].slice(0,4),a.phase,a.res.w,a.res.pay,b.res.pay],[[0,1,2,3],'over',0,10,20]);
+ const H1b=[4,5,6,7,9,13,17,21,25,29],c=deal(1,1,lay(H0,H1b,F)),d=deal(0,1,lay(H0,H1b,F));
+ eq('34b 両方が総統なら선（先手）の勝ち',[c.res.w,d.res.w,c.res.pay],[1,0,10]);}
+{const S=mk({h0:[0,1,2,48,8],fl:[30],dk:[40,3]});step(S,{c:48});
+ eq('34c 보너스패で引いて4枚になった時だけ選べる（총통・들고치기）',[S.phase,S.turn,so(S.hands[0])],['chong',0,[0,1,2,3,8]]);
+ E.chong(S,false);eq('34d 続ける（들고치기）なら同じ人がもう一度出す',[S.phase,S.turn],['play',0]);
+ S.hands[0].push(48);step(S,{c:48});eq('34e 一度続けた4枚では、もう聞かない',S.phase,'play');}
+{const S=mk({h0:[0,1,2,48,8],fl:[30],dk:[40,3]});step(S,{c:48});E.chong(S,true);
+ eq('34f 보너스패の後の총통で上がる：10点',[S.phase,S.res.w,S.res.pay],['over',0,10]);}
 
 // ── 보너스패（한게임 신맞고）：48＝2피、49＝3피 ──
 const isB=c=>c>=48;

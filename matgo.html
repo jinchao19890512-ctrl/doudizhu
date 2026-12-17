@@ -208,7 +208,7 @@ function deal(first,nag,rnd=Math.random){
  while(S.floor.some(isB)){const b=S.floor.find(isB);rm(S.floor,b);S.caps[first].push(b);S.floor.push(S.deck.pop())} // 場に来た보너스は先手が取り、山の上から足す（足すかは未確認の決め）
  const fm=cntM(S.floor).indexOf(4);
  if(fm>=0){S.res={k:Date.now()+Math.random(),fc:fm,w:first,pay:5*S.nag,rows:[[`場に${fm+1}月の4枚（총통）：先手の上がり`,5]].concat(S.nag>1?[['나가리の持ち越し','×'+S.nag]]:[])};S.phase='over';S.turn=-1;return S} // 신맞고ガイド「바닥패가 총통인 경우에도 게임이 종료」。namu.wiki 고스톱「선이 이긴 걸로 간주…선은 기본 점수만…넷마블(10점)과 한게임(5점)」。基準の한게임に合わせて5点（피망は나가리）
- for(const p of[first,1-first])if(cntM(S.hands[p]).includes(4)){S.phase='chong';S.turn=p;break} // 総統：上がるか続けるかを選ぶ（chong）
+ for(const p of[first,1-first])if(cntM(S.hands[p]).includes(4)){chongWin(S,p);break} // 配りの総統は10点でその場で終わり。両方なら선（先手）の勝ち（한게임 [H4]「총통인 경우, 선인 유저가 승리」）
  return S;
 }
 // 今の手番の人ができること
@@ -227,7 +227,7 @@ const diff=g=>ty(g[0])!=ty(g[1])||piv(g[0])!=piv(g[1])||g.includes(GUK);
 // 一手：手札を出し（または爆弾・めくるだけ）、山を1枚めくる。ch(S,2枚)＝めくった札で2枚から選ぶ方法。無ければ 'pick2' で止まって選ばせる
 function step(S,a,ch){
  const p=S.turn,h=S.hands[p],take=[];let steal=0,st=null;
- if(isB(a.c)){rm(h,a.c);S.caps[p].push(a.c);S.ev=['보너스'];S.played=[a.c];S.flip=null;S.took=[a.c];S.stole=stl(S,p,1);h.push(S.deck.pop());return} // 보너스패：取り札へ・かす1枚・山の上を1枚手に。番はそのまま（数えない）
+ if(isB(a.c)){rm(h,a.c);S.caps[p].push(a.c);S.ev=['보너스'];S.played=[a.c];S.flip=null;S.took=[a.c];S.stole=stl(S,p,1);const d=S.deck.pop();h.push(d);if(d!=null&&!isB(d)&&cntM(h)[mo(d)]==4)S.phase='chong';return} // 보너스패：取り札へ・かす1枚・山の上を1枚手に。番はそのまま（数えない）。引いた札で同じ月4枚なら총통か들고치기を選ぶ（한게임 [H4]）
  S.ev=[];S.played=null;S.took=[];if(S.tn)S.tn[p]++;
  if(S.nc&&a.c!=null&&!a.bomb)for(const x of S.floor)if(mo(x)!=mo(a.c))S.nc[p]|=1<<mo(x); // 場にあって取らなかった月（達人が相手の手を読むのに使う）
  const fl=m=>S.floor.filter(x=>mo(x)==m);
@@ -293,12 +293,11 @@ function next(S){
  if(!left(S,o)&&!left(S,p)){S.phase='over';S.turn=-1;S.res={k:Date.now()+Math.random(),nag:1,w:-1,pay:0,rows:[]};return}
  if(left(S,o))S.turn=o;
 }
-function chong(S,take){ // 総統で上がる（10点）か、そのまま先手から続けるか
- const p=S.turn;
- if(take){S.res={k:Date.now()+Math.random(),w:p,pay:10*S.nag,rows:[['총통（同じ月の4枚が手に）',10]].concat(S.nag>1?[['나가리の持ち越し','×'+S.nag]]:[])};S.phase='over';S.turn=-1;if(S.score){S.score[p]+=S.res.pay;S.score[1-p]-=S.res.pay}return}
- if(p==S.first&&cntM(S.hands[1-p]).includes(4)){S.turn=1-p;return} // 後手も総統なら、後手にも選ばせる
- S.phase='play';S.turn=S.first;
+function chong(S,take){ // 보너스패で引いて手が同じ月4枚：총통で上がる（10点）か、続けて同じ人がもう一度出すか（들고치기）
+ if(take)return chongWin(S,S.turn);
+ S.phase='play';
 }
+function chongWin(S,p){S.res={k:Date.now()+Math.random(),w:p,pay:10*S.nag,rows:[['총통（同じ月の4枚が手に）',10]].concat(S.nag>1?[['나가리の持ち越し','×'+S.nag]]:[])};S.phase='over';S.turn=-1;if(S.score){S.score[p]+=S.res.pay;S.score[1-p]-=S.res.pay}}
 function goStop(S,go){
  const p=S.turn;
  if(!go){end(S,p);S.res.stop=1;return}
@@ -753,7 +752,7 @@ const SP=[
  ['振る（흔들기）','同じ月の3枚を手に持ち、場にその月が無いとき、見せてから出せる。点が2倍',[36,37,38]],
  ['爆弾（폭탄）','同じ月の3枚を手に持ち、場にその月が1枚あるとき、3枚まとめて出して4枚取る。かすを1枚もらい、点が2倍。あとの2回は「めくるだけ」で番を進められる',[24,25,26,27]],
  ['2枚の爆弾（수류탄）','場に同じ月が2枚あり、残りの2枚を手に持つとき、2枚まとめて出して4枚取る。かすを1枚もらう（点は2倍にならない）。あとの1回は「めくるだけ」',[20,21,22,23]],
- ['総統（총통）','配られた手札に同じ月が4枚あれば、10点で上がるか、そのまま続けるかを選べる（両方にあれば先手から）。配った場に同じ月が4枚あれば、その局は先手の5点の上がり',[]],
+ ['総統（총통）','配られた手札に同じ月が4枚あれば、10点でその場で上がり（両方にあれば先手の上がり）。ボーナス札で引いて4枚になった時だけ、上がるか続けるかを選べる。配った場に同じ月が4枚あれば、その局は先手の5点の上がり',[]],
  ['첫뻑・연뻑・쓰리뻑','最初の番でポクすると相手から7点（첫뻑）、最初の2番続けてポクすると14点（연뻑）。1局でポク3回はその場で7点の上がり（쓰리뻑）。最初の3番続けてなら、さらに21点（7＋14＋21＋7＝49点）',[]]];
 const EX=[
  ['5光','15点',[0,8,28,40,44]],['4光','4点',[0,8,28,44]],['3光','3点（柳の光が入ると2点）',[0,8,28]],
