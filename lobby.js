@@ -40,10 +40,11 @@ if(top){
  const mim=()=>{const dl=document.getElementById('dl');if(!dl)return;for(const x of dl.querySelectorAll('button,option'))if(/^[^（]+（CPU）$/.test(x.textContent.trim()))x.textContent=x.textContent.trim().replace(/（CPU）$/,'のまね')};
  {const dl=document.getElementById('dl');if(dl)new MutationObserver(mim).observe(dl,{childList:true,subtree:true,attributes:true,attributeFilter:['open']})} // 人の打ち方をまねる CPU（mimic.js）。「きん（CPU）」では意味が分からない（本人 13:19）
  HUB.menu('成績',()=>{const r=document.getElementById('rank');if(r)r.click()});
- // ヒント（💡）のオン/オフ。8ゲーム共通、既定はオン。オフで💡を隠し、手本と同じ画面にする（本人 12-17「設定でオンとオフができるように、オフにすると参考画面と同じはず」）。麻雀の補助の切り替え（#auxb）は手本にある物なので隠さない
+ // ヒント（💡）のオン/オフ。8ゲーム共通、既定はオン。オフで💡を隠し、手本と同じ画面にする（本人 12-17「設定でオンとオフができるように、オフにすると参考画面と同じはず」）。麻雀の #auxb は💡そのものになったので一緒に隠す（日本麻雀・四川 12-17）
+ // トランプ4つ（指示役 12-17）：手本に「提示」があるので、ヒントのボタンは class="ent-hint keep" で常に出す。オフで消すのは手本に無い手助け（おすすめを浮かせる・光らせる等）だけ：要素なら class="hub-extra"、動きなら HUB.hintOn() を見る。動きだけなら HUB.hintExtra=true で≡に「ヒント」を出す
  {const K='hub-hint',off=()=>{try{return localStorage.getItem(K)=='0'}catch(e){return false}},ap=()=>document.documentElement.classList.toggle('hub-nohint',off()),lb=()=>'ヒント：'+(off()?'オフ':'オン');
-  document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.hub-nohint .ent-hint:not(#auxb){display:none!important}'}));ap();
-  const hb=HUB.menu(lb(),()=>{try{localStorage.setItem(K,off()?'1':'0')}catch(e){}ap();return lb()}),upd=()=>{hb.textContent=lb();hb.hidden=!off()&&!document.querySelector('.ent-hint:not(#auxb)')};upd();hm.addEventListener('click',upd)} // 💡の無いゲーム（マッコなど）では出さない。💡は局の途中で出ることもあるので、≡を開くたびに見る。オフの時は💡を作らないゲームもあるので、いつも出してオンに戻せるように（点検役・指示役）
+  document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.hub-nohint .ent-hint:not(.keep),.hub-nohint .hub-extra{display:none!important}'}));ap();
+  const hb=HUB.menu(lb(),()=>{try{localStorage.setItem(K,off()?'1':'0')}catch(e){}ap();return lb()}),upd=()=>{hb.textContent=lb();hb.hidden=!off()&&!HUB.hintExtra&&!document.querySelector('.ent-hint:not(.keep),.hub-extra')};upd();hm.addEventListener('click',upd)} // 💡の無いゲーム（マッコなど）では出さない。💡は局の途中で出ることもあるので、≡を開くたびに見る。オフの時は💡を作らないゲームもあるので、いつも出してオンに戻せるように（点検役・指示役）
 }
 try{localStorage.setItem('hub-last',location.pathname.split('/').pop()||'')}catch(e){}
 const q=s=>d.querySelector(s),mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
@@ -238,6 +239,8 @@ console.assert(HUB.handRows(13,355,71).rows==2&&HUB.handRows(5,355,71).rows==1,'
   const close=()=>{e.remove();document.querySelectorAll('.hub-res-back').forEach(x=>x.remove())},g=z.querySelector('.go');g.textContent=o.nextLabel||'次へ';g.onclick=()=>{close();o.next&&o.next()};
   if(o.look){const l=mk('button','lk','場を見る');l.type='button';z.appendChild(l);const back=mk('button','hub-res-back','結果に戻る');back.type='button';l.onclick=()=>{e.hidden=true;document.body.appendChild(back)};back.onclick=()=>{back.remove();e.hidden=false;g.focus()}}
   document.body.appendChild(e);g.focus();return{close,el:e}},
+ // 下の帯「倍 N」：HUB.rate(12)（右下の角）／HUB.rate(12, 下の帯の要素)（帯の中。縦は右下の角が手札にかかるので帯の中に置く）。変わった時だけ跳ねる。HUB.rate(null) で消す
+ rate(n,box){let e=document.querySelector('.hub-rate');if(n==null){if(e)e.remove();return}if(!e)e=mk('div','hub-rate','倍<b></b>');if(box){if(e.parentNode!=box)box.appendChild(e);e.classList.add('in')}else if(!e.parentNode)document.body.appendChild(e);const b=e.querySelector('b');if(b.textContent!=String(n)){b.textContent=n;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}},
  // 結果の1段目（手本は2段：卓は明るいまま各席の脇に金の字の勝ち負けと±点、残り札を表に数秒 → HUB.result）。指示役 12-17
  // 使い方：await HUB.tableResult([{el:席の要素,win:true,delta:'+6',cards:残り札の要素（写して出すので卓の上の物を渡してよい。無ければ省く）},…],2500); HUB.result({…})
  tableResult(L,ms=2500){const made=[];for(const o of L){if(!o.el)continue;const w=HUB.say(o.el,o.win?'勝ち':'負け',0);if(!w)continue;w.classList.add(o.win?'win':'lose');
@@ -258,7 +261,9 @@ window.HUB=Object.assign(window.HUB||{},{ask(t,y='はい',n='戻る'){if(HUB._ye
  d.addEventListener('cancel',e=>{e.preventDefault();done(false)});document.body.appendChild(d);d.showModal()})}});
 // ── 対局中の確かめ ──
 const QT='この局をやめてトップへ戻りますか？（1人対局は途中から続けられます／オンラインは席を離れます）';
-home.addEventListener('click',e=>{if(!lbcr.hidden&&!HUB._yes){e.stopImmediatePropagation();e.preventDefault();HUB.ask(QT,'やめてトップへ','このまま続ける').then(ok=>{if(ok)location.href='./'})}},true);
+// やめる時にゲームの結果を見せる（指示役 12-17「HUB.result はやめる時・成績を開いた時だけ」、ポーカー担当）：HUB.onLeave(go=>HUB.result({…,next:go}))。go() で今までどおり確かめてトップへ
+const leave=()=>{const go=()=>HUB.ask(QT,'やめてトップへ','このまま続ける').then(ok=>{if(ok)location.href='./'});if(HUB._leave){document.querySelectorAll('dialog[open]').forEach(d=>d.close());HUB._leave(go)}else go()};HUB.onLeave=fn=>{HUB._leave=fn};HUB.leave=leave; /* 麻雀の結果の板（mahjong-res.js）の「やめる」から呼ぶ */ // 開いた板（showModal）は z-index より上に出るので、先に閉じて結果を見せる
+home.addEventListener('click',e=>{if(!lbcr.hidden&&!HUB._yes){e.stopImmediatePropagation();e.preventDefault();leave()}},true);
 // 副「最初から1人で対局」：1人対局中はゲームの「最初から」（確かめの一言つきで配り直す）、オンライン中はゲームの 1人で対局（席を離れる）
 solo.addEventListener('click',e=>{const r=document.getElementById('rst');
   if(lbcr.hidden||!r||r.hidden){if(nextLv){setLv(nextLv);nextLv=''}return} // 局が終わってから始める時も、選んであった強さで
@@ -287,7 +292,7 @@ const res=document.getElementById('res');
 // 手本（欢乐斗地主の結果）：下の列の左が副、右が主。ゲームの .btns の左端に副「やめる」を入れる
 const addTop=()=>{const bs=res.querySelector('.btns'),rv=res.querySelector('#rv');if(bs&&!res.hidden){const pb=getComputedStyle(res).paddingBottom;bs.style.bottom='-'+pb;bs.style.marginBottom='-'+pb;bs.style.paddingBottom=pb} // 下に貼りつけたボタンの下から、板の下の余白のぶん中身が透けないように（日本麻雀の担当）
 if(bs&&rv&&rv.parentElement!==bs)bs.appendChild(rv); // 場を見る が .btns の外（マッコは上の行）でも、下の左に小さく並べる
-if(!res.hidden&&bs&&!res.querySelector('.ent-top')){const b=mk('button','ent-top','やめる');b.type='button';b.title='やめてトップへ';b.onclick=()=>HUB.ask(QT,'やめてトップへ','このまま続ける').then(ok=>{if(ok)location.href='./'});bs.insertBefore(b,bs.firstChild)}};
+if(!res.hidden&&bs&&!res.querySelector('.ent-top')){const b=mk('button','ent-top','やめる');b.type='button';b.title='やめてトップへ';b.onclick=leave;bs.insertBefore(b,bs.firstChild)}};
 // 「場を見る」は lobby.js が受け持つ（ゲームの状態は { } の中で触れないので、板を class で隠すだけ。ゲームは結果の画面のまま）
 if(res){const back=mk('button','ent-back','結果に戻る');back.type='button';back.hidden=true;document.body.appendChild(back);
  const place=()=>{const W=innerWidth,H=innerHeight,w=back.offsetWidth,h=back.offsetHeight,m=8; // 場を見る中に押す物・札に重ならない所へ置く（ゲームごとに空いている所が違う）
