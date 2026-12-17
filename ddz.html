@@ -210,9 +210,64 @@ dialog .btns button.sub{background:#e8eff6;color:#1f5f9a}
 /* 縦の狭い画面：上のボタン列が1行に収まるよう詰める（375幅で実測） */
 @media (max-width:420px){#top{gap:3px;padding:6px 5px 0}#top h1{font-size:15px;margin:0}button.sm{padding:0 7px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ── 本人 12-17 23時（指示役 dz21）：人物の絵をやめて丸いアイコンに・地主の帽子と札・位置と字の大きさは手本の％（layout\trump-手本.jpg）・ボタンと札の立体感・iPhone のカメラ（safe-area）。common.css の写しより後ろに置いて上書きする */
+html body.hub-tr{--t-role:max(4.6vh,15px);--t-nm:max(3.8vh,13px);--t-sc:max(3.6vh,12px);--t-cw:max(3vw,22px);--t-ch:max(8vh,30px);--t-cf:max(4.4vh,15px);--t-bei:max(5.6vh,20px);--t-rate:max(4.6vh,16px);--t-bh:max(11vh,44px);--t-bf:max(5.4vh,17px);--t-bub:max(8vh,26px)}html body.hub-tr .hub-nt .av{--avd:20vh}
+@media (orientation:portrait){html body.hub-tr{--t-role:14px;--t-nm:13px;--t-sc:12px;--t-cw:20px;--t-ch:28px;--t-cf:14px;--t-bei:22px;--t-rate:18px;--t-bh:46px;--t-bf:18px;--t-bub:24px}html body.hub-tr .hub-nt .av{--avd:46px}html body.hub-tr #mine .hub-nt .av{--avd:40px;width:var(--avd);height:var(--avd);font-size:calc(var(--avd)*.44)}html body.hub-tr .opp .hub-nt .av{margin-right:22px}html body.hub-tr .opp .hub-nt .av .cnt{right:-20px;bottom:-4px}} /* 縦は vh だと大きすぎる */
+html body.hub-tr .hub-nt .av{width:var(--avd);height:var(--avd);border-radius:50%;color:#fff;font-size:calc(var(--avd)*.44);font-weight:900;text-shadow:0 2px 3px #0007;overflow:visible;animation:none;filter:none;margin:0;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--rim),0 5px 10px #0008}
+html body.hub-tr .hub-nt .av.c0{background:radial-gradient(circle at 34% 24%,#fffc 0,#fff0 40%),linear-gradient(140deg,#ffc070,#e46d1c 55%,#a8440c)!important}
+html body.hub-tr .hub-nt .av.c1{background:radial-gradient(circle at 34% 24%,#fffc 0,#fff0 40%),linear-gradient(140deg,#7cc0ff,#2f6fd0 55%,#1b3f8a)!important}
+html body.hub-tr .hub-nt .av.c2{background:radial-gradient(circle at 34% 24%,#fffc 0,#fff0 40%),linear-gradient(140deg,#ff9cc0,#cf3a74 55%,#8a1f4a)!important}
+html body.hub-tr .hub-nt.on .av,html body.hub-tr #mine.on .hub-nt .av{box-shadow:0 0 0 2px #fff,0 0 0 5px #ffd34d,0 0 22px 6px #ffd34dcc;animation:pulse 1.1s ease-in-out infinite}
+body.hub-tr .av .crown{display:none}
+body.hub-tr .av .hat{position:absolute;left:50%;top:0;width:78%;transform:translate(-50%,-64%);z-index:2;filter:drop-shadow(0 2px 2px #0008);pointer-events:none}body.hub-tr .av .hat.fm{width:66%;transform:translate(-50%,-58%)}
+body.hub-tr .hub-nt:has(.cp) .av::before{left:-4%;top:auto;bottom:-4%;width:30%;height:30%}
+/* 身分は縁取りの大字（手本「地主」）、加倍・超倍は橙の札 */
+html body.hub-tr .hub-nt .role{position:static;background:none;box-shadow:none;padding:0;border-radius:0;font-size:var(--t-role);line-height:1.1;font-weight:900;letter-spacing:.04em;color:#fff;-webkit-text-stroke:3px color-mix(in srgb,var(--felt) 45%,#000);paint-order:stroke fill;text-shadow:0 2px 0 #0007;display:inline-flex;align-items:center;white-space:nowrap}
+html body.hub-tr .hub-nt .role.ld{color:#fff6d6;-webkit-text-stroke-color:var(--rb)}
+html body.hub-tr .hub-nt .role .db{margin-left:4px;padding:1px .45em;font-size:.62em;letter-spacing:.08em;border-radius:5px;color:#fff;-webkit-text-stroke:0;text-shadow:0 1px 0 #7a3000;background:linear-gradient(#ffc070,var(--acc) 55%,color-mix(in srgb,var(--acc) 70%,#6a2a00));box-shadow:inset 0 1px 0 #fffa,0 0 0 1.5px #7a3a00,0 2px 3px #0006}
+html body.hub-tr .hub-nt .nm{font-size:var(--t-nm);font-weight:800;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000}
+html body.hub-tr .hub-nt .sc{font-size:var(--t-sc);color:var(--win);text-shadow:0 1px 2px #000}
+/* 残り枚数は札の裏の形（光沢つき） */
+html body.hub-tr .hub-nt .av .cnt{width:var(--t-cw);min-width:0;height:var(--t-ch);border-radius:4px;display:grid;place-items:center;font-size:var(--t-cf);font-weight:900;font-style:normal;color:#fff;-webkit-text-stroke:2px #0b2a55;paint-order:stroke fill;text-shadow:none;box-shadow:inset 0 0 0 2px #fff,0 3px 5px #0007;overflow:hidden}
+html body.hub-tr .av .cnt::after,.bk::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(150deg,#fff8 0,#fff0 42%,#0000 70%,#0003);pointer-events:none}.bk{position:relative}
+/* 下の帯の「倍 N」：金の丸に倍 */
+#info .bei{display:inline-grid;place-items:center;width:var(--t-bei);height:var(--t-bei);border-radius:50%;font-style:normal;font-size:calc(var(--t-bei)*.6);font-weight:900;color:#7a3a00;background:radial-gradient(circle at 35% 30%,#fffbe0,var(--win) 45%,var(--rim));box-shadow:inset 0 0 0 1.5px #fff8,0 0 0 1.5px #7a3a00,0 2px 3px #0006;margin-right:6px}#info b{color:#fff;font-size:var(--t-rate);font-weight:900;text-shadow:0 1px 2px #000}
+/* ボタン：手本の丸い札（光沢・縁・下の影）。する方は橙、しない方は灰青 */
+html body.hub-tr #bs button{height:var(--t-bh);min-height:44px;padding:0 1.3em;border-radius:999px;font-size:var(--t-bf);font-weight:900;letter-spacing:.08em;border:2px solid #7a3a00;color:#fffbe8;-webkit-text-stroke:1.5px #8a3a00;paint-order:stroke fill;text-shadow:0 2px 0 #0004;background:linear-gradient(#ffe7a6 0,#ffb84a 36%,var(--acc) 62%,color-mix(in srgb,var(--acc) 68%,#7a2a00) 100%);box-shadow:inset 0 2px 0 #fffc,inset 0 -3px 4px #0003,0 3px 0 #7a3a00,0 5px 8px #0007}
+html body.hub-tr #bs button.no{border-color:color-mix(in srgb,var(--rb-l) 60%,#000);-webkit-text-stroke-color:color-mix(in srgb,var(--rb-l) 60%,#000);background:linear-gradient(color-mix(in srgb,var(--rb-l) 20%,#fff),color-mix(in srgb,var(--rb-l) 55%,#fff) 38%,var(--rb-l) 66%,color-mix(in srgb,var(--rb-l) 70%,#000));box-shadow:inset 0 2px 0 #fffc,inset 0 -3px 4px #0003,0 3px 0 color-mix(in srgb,var(--rb-l) 60%,#000),0 5px 8px #0007}
+html body.hub-tr #bs #bh{width:var(--t-bh);padding:0;border-radius:50%;font-size:calc(var(--t-bh)*.45);-webkit-text-stroke:0;background:radial-gradient(circle at 36% 28%,#fffbe0,var(--win) 42%,var(--rim) 90%);border-color:#7a3a00}
+html body.hub-tr #bs button:active{transform:translateY(2px);box-shadow:inset 0 2px 0 #fff8,0 1px 0 #7a3a00}
+@media (orientation:landscape){
+/* 相手：丸い顔を手本の顔の箱の真ん中（左 x10〜22・右 x78〜92、y15〜55）、帽子は顔の上、名前と身分はその下。席の外（画面の端）に字を出さない＝iPhone のカメラにかからない */
+html body.hub-tr #o2{left:10vw;width:12vw;top:15vh}html body.hub-tr #o1{right:8vw;left:auto;width:14vw;top:15vh}
+html body.hub-tr .opp .hub-nt{flex-direction:column;align-items:center;gap:.8vh;width:100%}
+html body.hub-tr .opp .hub-nt .av{margin-top:6.5vh}
+html body.hub-tr .opp .hub-nt>.who{position:static;transform:none;display:flex;flex-direction:column;align-items:center;gap:.4vh;width:auto;max-width:none;padding:0;background:none}
+html body.hub-tr .opp .hub-nt>.who .nm{order:0}html body.hub-tr .opp .hub-nt>.who .sc{order:1}html body.hub-tr .opp .hub-nt>.who .role{order:2}
+/* 札数：手本 左 x27〜30・右 x70〜73、y40〜（顔の中心 16vw・85vw、半径 10vh から測る） */
+html body.hub-tr #o2 .hub-nt .av .cnt{left:calc(100% + 11vw - 10vh);right:auto;top:18.5vh;bottom:auto}
+html body.hub-tr #o1 .hub-nt .av .cnt{right:calc(100% + 12vw - 10vh);left:auto;top:18.5vh;bottom:auto}
+/* 自分：手本 x0〜14 y55〜92。カメラの切り欠きの内側から */
+html body.hub-tr #mine{left:env(safe-area-inset-left,0px);right:auto;width:14vw;top:55vh;bottom:auto;display:flex;flex-direction:column;align-items:center}
+html body.hub-tr #mine .hub-nt.me{flex-direction:column;align-items:center;gap:.8vh}
+html body.hub-tr #mine .hub-nt.me .av{--avd:17vh;width:var(--avd);height:var(--avd);font-size:calc(var(--avd)*.44);margin-top:5.5vh}
+html body.hub-tr #mine .hub-nt>.who{position:static;transform:none;padding:2px 10px!important}
+html body.hub-tr #mine .who .role{font-size:max(4vh,14px)}
+/* 手札：手本 x14〜98 y60〜92（カメラがあれば左右をその分だけ内へ） */
+html body.hub-tr #hand{left:calc(14vw + env(safe-area-inset-left,0px));right:max(2vw,env(safe-area-inset-right,0px));bottom:8vh}
+}
+/* パス・倍にしない などの言葉は手本の「不出」と同じ金の大字に太い縁 */
+html body.hub-tr #table .bub,html body.hub-tr #table .bub.ps.me{font-size:var(--t-bub);color:#ffe27a;-webkit-text-stroke:4px #6b3500;paint-order:stroke fill;letter-spacing:.06em;text-shadow:0 3px 0 #3a1a00,0 0 12px #000b}
+html body.hub-tr #info{gap:4px}
+@media (orientation:landscape){html body.hub-tr #mz{top:41vh;height:20vh}html body.hub-tr #mz .cd{--w:calc(var(--cw)*.62)}} /* 自分の出した札：手本 x25〜75 y45〜62、手札より小さく */
+html .hub-res td.cd .cd{height:31px!important;flex:none} /* 精算の板の残り札：計る時に共通の td.cd>div>*{height:auto!important} が札に当たり高さ0で欄が空になった */
+@media (orientation:landscape){html body.hub-tr #info{bottom:0;padding-bottom:0}} /* 下の帯は手本どおり y93〜100 に固定（iPhone の下の余白 21px で帯が上がり手札にかかった） */
+@media (orientation:landscape){html body.hub-tr .opp .hub-nt>.who{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:.4em;width:max-content;max-width:18vw}html body.hub-tr .opp .hub-nt>.who .role{flex-basis:100%;justify-content:center}} /* 名前と点は1行（自分の帽子と重ならないよう相手の席を y55 までに） */
+@media (orientation:landscape){html #ra2{left:22vw}html #ra1{left:56vw;width:22vw}} /* ±の帯は顔の卓側（名前・点に重ねない。手本 左 x14〜36 は人物の絵の上） */
+html body.hub-tr.ov .hub-nt .av .cnt{visibility:hidden} /* 局の終わりは残り札を表で出すので札数を隠す（±の帯の下から透けた） */
 </style>
 </head>
-<body class="hub-tr">
+<body class="hub-tr"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".4" style="stop-color:var(--win)"/><stop offset="1" style="stop-color:var(--rim)"/></linearGradient><radialGradient id="hgR" cx=".38" cy=".3" r=".8"><stop offset="0" style="stop-color:color-mix(in srgb,var(--rb) 55%,#fff)"/><stop offset=".5" style="stop-color:var(--rb)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--rb) 65%,#000)"/></radialGradient><linearGradient id="hgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c8"/><stop offset=".5" style="stop-color:color-mix(in srgb,var(--rim-h) 50%,#f0c860)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--rim) 80%,#6b4010)"/></linearGradient></defs></svg>
 <div id="felt">
  <div id="top"><h1>闘地主</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst" data-ask="この対局をやめて、点数も0に戻して最初から配り直しますか？">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">ルール</button></div>
  <main id="table">
@@ -592,7 +647,7 @@ function card(id,x=''){
  const r=rk(id),f=r==13?'2J':r==14?'1J':CR[r]+CS[id&3];
  return`<div class="cd ${x}" data-id="${id}"><img src="${CD}/${f}.svg" alt="${r>=13?(r==14?'大':'小')+'ジョーカー':SU[id&3]+RN[r]}" draggable="false"></div>`;
 }
-const CROWN=`<svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 L5 7 L10 12 L12 5 L14 12 L19 7 L21 18Z" fill="#ffd34d" stroke="#7a5a00" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+const HAT=`<svg class="hat ld" viewBox="0 0 64 48" aria-hidden="true"><ellipse cx="32" cy="40" rx="29" ry="7" fill="url(#hgB)" stroke="#6b3500" stroke-width="1.5"/><path d="M9 39C9 17 19 5 32 5S55 17 55 39Z" fill="url(#hgR)" stroke="#6b3500" stroke-width="1.5"/><path d="M32 6C27 15 25 28 26 38M32 6C37 15 39 28 38 38M32 6C21 11 16 24 16 37M32 6C43 11 48 24 48 37" fill="none" stroke="url(#hgB)" stroke-width="2.6"/><path d="M9 36Q32 30 55 36L55 41Q32 35 9 41Z" fill="url(#hgB)" stroke="#6b3500" stroke-width="1"/><circle cx="32" cy="5.5" r="4" fill="url(#hgB)" stroke="#6b3500"/><ellipse cx="32" cy="36.5" rx="5" ry="3.6" fill="#e0203a" stroke="#fff1b0" stroke-width="1.5"/><ellipse cx="21" cy="15" rx="6" ry="3" fill="#fff" opacity=".5" transform="rotate(-40 21 15)"/></svg>`,FHAT=`<svg class="hat fm" viewBox="0 0 64 48" aria-hidden="true"><ellipse cx="32" cy="38" rx="30" ry="8" fill="url(#hgS)" stroke="#7a4f14" stroke-width="1.5"/><path d="M17 37C17 19 24 12 32 12S47 19 47 37Z" fill="url(#hgS)" stroke="#7a4f14" stroke-width="1.5"/><path d="M17.4 30Q32 25 46.6 30L47 36Q32 31 17 36Z" style="fill:color-mix(in srgb,var(--felt) 65%,#000)" stroke="#3a2a10" stroke-width="1"/><path d="M6 37Q32 44 58 37M12 33Q32 39 52 33M24 16Q32 14 40 16M20 23Q32 20 44 23" fill="none" stroke="#b8862e" stroke-width="1" opacity=".7"/><ellipse cx="25" cy="18" rx="5" ry="2.5" fill="#fff" opacity=".45" transform="rotate(-35 25 18)"/></svg>`,hat=p=>S.land<0?'':S.land==p?HAT:FHAT;const CROWN=`<svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 L5 7 L10 12 L12 5 L14 12 L19 7 L21 18Z" fill="#ffd34d" stroke="#7a5a00" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
 function role(p){return S.land<0?'':`<span class="role ${S.land==p?'ld':''}">${S.land==p?'地主':'農民'}${S.dbl[p]?`<b class="db">${S.dbl[p]==2?'超倍':'加倍'}</b>`:''}</span>`} // 加倍の印は身分の札の右に（手本は身分の下に「加倍」。hub-review dz18 ⑬）
 const sgn=v=>(v>0?'＋':v<0?'−':'±')+Math.abs(v);
 const dl=p=>''; // 局の±は HUB.tableResult が席の脇に出す（名札の横にも出すと2つになった）
@@ -640,13 +695,13 @@ function render(){
  for(const i of[1,2]){
   const p=(ME+i)%3,n=S.hands[p].length,el=$('#o'+i);
   el.className='opp';
-  el.innerHTML=`<div class="hub-nt${S.turn==p&&S.phase!='over'?' on':''}"><div class="av c${p}">${nm(p)[0]}${S.land==p?CROWN:''}<span class="cnt ${n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span>${role(p)}<span class="sc">${S.score[p]}</span>${dl(p)}</div></div>`;
+  el.innerHTML=`<div class="hub-nt${S.turn==p&&S.phase!='over'?' on':''}"><div class="av c${p}">${nm(p)[0]}${hat(p)}<span class="cnt ${n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span>${role(p)}<span class="sc">${S.score[p]}</span>${dl(p)}</div></div>`;
   setZone($('#z'+i),p,i);
  }
  document.body.classList.toggle('ov',S.phase=='over');$('#mine').className=S.turn==ME&&S.phase!='over'?'on':'';
- $('#mine').innerHTML=`<div class="hub-nt me"><div class="av c${ME}">${nm(ME)[0]}${S.land==ME?CROWN:''}</div><div class="who"><span class="nm">${nm(ME)} <span class="sc">${S.score[ME]}</span></span><span class="l2">${role(ME)}${dl(ME)}</span></div></div>`;
+ $('#mine').innerHTML=`<div class="hub-nt me"><div class="av c${ME}">${nm(ME)[0]}${hat(ME)}</div><div class="who"><span class="nm">${nm(ME)} <span class="sc">${S.score[ME]}</span></span><span class="l2">${role(ME)}${dl(ME)}</span></div></div>`;
  $('#bot').classList.toggle('big',S.phase=='dbl'&&Date.now()-LD<1500);$('#bot').innerHTML=S.bottom.map(i=>S.land<0?'<div class="bk"></div>':card(i)).join('');
- $('#info').innerHTML=`倍 <b>${multOf(ME)}</b>`; // 手本の今の版：右下に「倍 N」（基本点は結果の理由に出す）
+ $('#info').innerHTML=`<i class="bei">倍</i><b>${multOf(ME)}</b>`; // 手本の今の版：右下に「倍 N」（基本点は結果の理由に出す）
  // 記牌器：4枚（ジョーカーは1枚）から、出た札とあなたの手札を引いた数
  const c=cnt(S.out.concat(S.hands[ME]));
  $('#kp').innerHTML=[14,13,12,11,10,9,8,7,6,5,4,3,2,1,0].map(r=>{const v=(r>=13?1:4)-c[r];return`<div class="${v?(r>=12||v==4?'hi':''):'z'}"><i>${RN[r]}</i><b>${v}</b></div>`}).join('');
@@ -674,7 +729,7 @@ let LD=0,LB=0; // LB：最後に春天・爆弾の帯を出した時（勝ち負
 function drawHand(){
  const el=$('#hand'),h=S.hands[ME],W=HW||el.clientWidth||320,vw=VW||innerWidth,vh=VH||innerHeight,land=vw>vh;
  // 横画面は手札を大きく1列、縦画面は幅に合わせて2段まで
- const cw=Math.round(land?Math.min(110,Math.max(48,vh*.197)):Math.min(86,Math.max(44,vw*.19),vh*.115));
+ const cw=Math.round(land?Math.min(110,Math.max(48,vh*.225)):Math.min(86,Math.max(44,vw*.19),vh*.115));
  document.documentElement.style.setProperty('--cw',cw+'px');
  document.documentElement.style.setProperty('--sw',Math.round(land?Math.min(60,Math.max(34,vh*.11)):Math.min(66,Math.max(36,vw*.15),vh*.09))+'px');
  const n=h.length;if(!n){el.innerHTML='';return}
@@ -694,10 +749,10 @@ function drawRes(){
  if(RHK==R.k)return;RHK=R.k;const k=R.k,win=R.d[ME]>0,fresh=Date.now()-R.k<15000;
  const why=`${R.lw?'地主':'農民'}の${R.wn}が先に上がった（${[...R.rows.slice(1).map(([a,b])=>(({完封:'完封（農民が1枚も出せず）',逆完封:'逆完封（地主が1回しか出せず）'}[a]||a.replace(/（[^）]*）/g,''))+b.replace(/（.*/,''))),'倍率'+multOf(ME)].join('・')}） → 基本点${BASE}×倍率${multOf(ME)}${ME==S.land?'（農民2人分）':''}＝${Math.abs(R.d[ME])}点`;
  const show=()=>{if(!S.res||S.res.k!=k)return;if(RH)RH.close();RH=HUB.result({win,title:win?'勝利':'敗北',sub:`${sgn(R.d[ME])}点　総点 ${S.score[ME]}`,
-  rows:[0,1,2].map(p=>[S.land==p?'地主':'農民',nm(p),sgn(R.d[p]),p==ME,S.hands[p].length?rc(p==ME?$('#hand'):$('#z'+((p-ME+3)%3))):null,'c'+p]),why,nextLabel:'次の局',next:()=>{RH=null;next()},look:true})};
+  rows:[0,1,2].map(p=>[S.land==p?'地主':'農民',nm(p),sgn(R.d[p]),p==ME,S.hands[p].length?rc(p==ME?$('#hand'):$('#z'+((p-ME+3)%3))):null]),why,nextLabel:'次の局',next:()=>{RH=null;next()},look:true})};
  if(!fresh||!HUB.tableResult)return show();
  const seat=p=>{const i=(p-ME+3)%3;return document.body.classList.contains('hub-tr')&&innerWidth>innerHeight&&innerHeight<=560?$('#ra'+i):i?$('#o'+i+' .hub-nt'):$('#mine')}; // 横は手本の±の帯の位置の目印（大富豪 20290a7 と同じ作り）
- new Promise(ok=>setTimeout(ok,Math.max(0,LB+1300-Date.now()))).then(()=>Promise.all([HUB.win((R.lw?'地主':'農民')+'の勝ち',R.d[ME]>0,2500,['c'+(R.lw?S.land:[0,1,2].find(p=>p!=S.land&&R.d[p]>0))]),HUB.tableResult([0,1,2].map(p=>({el:seat(p),win:R.d[p]>0,delta:sgn(R.d[p])})),2500)])).then(show); /* 手本：真ん中の大きな字と席の横の±の帯は同時（春天・爆弾の帯の後） */ // 帯（春天・爆弾の後に並ぶ）→卓の上の勝ち負け→精算の板
+ new Promise(ok=>setTimeout(ok,Math.max(0,LB+1300-Date.now()))).then(()=>Promise.all([HUB.win((R.lw?'地主':'農民')+'の勝ち',R.d[ME]>0,2500),HUB.tableResult([0,1,2].map(p=>({el:seat(p),win:R.d[p]>0,delta:sgn(R.d[p])})),2500)])).then(show); /* 手本：真ん中の大きな字と席の横の±の帯は同時（春天・爆弾の帯の後） */ // 帯（春天・爆弾の後に並ぶ）→卓の上の勝ち負け→精算の板
 }
 const rc=el=>{const w=document.createElement('div');w.append(...[...el.querySelectorAll('.cd')].map(c=>c.cloneNode(true)));return w}; // 残り札は札だけを渡す（#hand・#z ごと写すと横の固定位置まで写った）
 let RH=null,RHK=0; // 出している HUB.result と、その局
