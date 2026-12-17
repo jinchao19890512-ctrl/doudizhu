@@ -49,7 +49,7 @@ body.land #top h1{display:none}
    <div class="oh" id="h1"></div><div class="oh" id="h2"></div><div class="oh" id="h3"></div>
    <div class="bb" id="rkx" hidden>荒牌流局</div><div class="bb bub y" id="b0" hidden></div><div class="bb bub y" id="b1" hidden></div><div class="bb bub y" id="b2" hidden></div><div class="bb bub y" id="b3" hidden></div>
   </div>
-  <div id="fcs"><div class="cor fc" id="f0"></div><div class="cor fc" id="f1"></div><div class="cor fc" id="f2"></div><div class="cor fc" id="f3"></div></div><div id="side"><div id="ms"></div><div id="bs"></div><button id="auxb" class="ent-hint" aria-label="ヒント（勧める牌を光らせる）">💡</button><div id="aux"><button id="auxc" aria-label="補助を畳む">◀</button><button data-x="sr"><b>理</b><span>自動整理</span></button><button data-x="ag"><b>和</b><span>自動和了</span></button><button data-x="nc"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg"><b>切</b><span>ツモ切り</span></button></div></div>
+  <button id="stp" aria-label="スタンプ">☺</button><div id="stpk" hidden><button data-sp="0" aria-label="スタンプ1">👍</button><button data-sp="1" aria-label="スタンプ2">😄</button><button data-sp="2" aria-label="スタンプ3">😮</button><button data-sp="3" aria-label="スタンプ4">😢</button><button data-sp="4" aria-label="スタンプ5">💦</button><button data-sp="5" aria-label="スタンプ6">🙏</button></div><div id="gcs"><div class="gx" id="g0" hidden></div><div class="gx" id="g1" hidden></div><div class="gx" id="g2" hidden></div><div class="gx" id="g3" hidden></div></div><div id="fcs"><div class="cor fc" id="f0"></div><div class="cor fc" id="f1"></div><div class="cor fc" id="f2"></div><div class="cor fc" id="f3"></div></div><div id="side"><div id="ms"></div><div id="bs"></div><button id="auxb" class="ent-hint" aria-label="ヒント（勧める牌を光らせる）">💡</button><div id="aux" class="fold"><button id="auxc" aria-label="補助を開く">▶</button><button data-x="sr"><b>理</b><span>自動整理</span></button><button data-x="ag"><b>和</b><span>自動和了</span></button><button data-x="nc"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg"><b>切</b><span>ツモ切り</span></button></div></div>
  </main>
  <section id="me"><div id="hand"></div></section>
  <div id="res" class="hub-bd" hidden></div>
@@ -777,9 +777,9 @@ function render(){
    H(el,sh+wt+hd);
   }else H(el,sh+(r==1?ml+hd:hd+ml));
  }
- {const L=document.body.classList.contains('land');for(let r=0;r<4;r++){const f=$('#f'+r),c=$('#c'+r);if(!f)continue;f.className='cor fc'+(c.classList.contains('on')?' on':'');const h=L&&c.querySelector(':scope>.hd'),x=h?h.outerHTML:'';if(f.innerHTML!=x)f.innerHTML=x}} // 横：顔と名前は画面の％の固定の層へ（雀魂は顔を卓でなく画面の縁に置く）
+ {const L=document.body.classList.contains('land');for(let r=0;r<4;r++){const f=$('#f'+r),c=$('#c'+r);if(!f)continue;f.className='cor fc'+(c.classList.contains('on')?' on':'');const h=L&&c.querySelector(':scope>.hd'),x=h?h.outerHTML:'';if(f.innerHTML!=x)f.innerHTML=x}} {const L=document.body.classList.contains('land');for(let r=0;r<4;r++){const b=$('#b'+r),g=$('#g'+r);if(!b||!g)continue;const on=L&&!b.hidden&&!b.classList.contains('ten');g.hidden=!on;if(on&&g.textContent!=b.textContent){g.textContent=b.textContent;const q=[...Array(S.n).keys()].find(q=>pos(q)==r);g.classList.toggle('rc',b.textContent=='立直');g.style.setProperty('--fc',`url(faces/c${q}.svg)`)}}} // 横：鳴き・ロンの声は傾いた卓の外の層に、その人の顔のそばに大きく（雀魂） // 横：顔と名前は画面の％の固定の層へ（雀魂は顔を卓でなく画面の縁に置く）
  const di=doraInd(S);
- {const t=`<div class="rd">${RND(S)}</div><small>${S.honba}本場　供託${S.kyotaku}</small><small>残り ${S.live.length}枚</small><div class="dr">${[0,1,2,3,4].map(i=>tile(i<di.length?di[i]:-1)).join('')}</div><small>ドラ表示</small>`;H($('#info'),`<div class="dr">${[0,1,2,3,4].map(i=>tile(i<di.length?di[i]:-1)).join('')}</div><div class="stk"><span><i class="b1"></i>×${S.kyotaku}</span><span><i class="b2"></i>×${S.honba}</span></div>`);H($('#mid'),`<div class="rd">${RND(S)}</div><small>残り ${S.live.length}</small>`)} // 雀魂：左上は王牌と供託・本場の棒×数、真ん中の板は局と残り
+ {const t=`<div class="rd">${RND(S)}</div><small>${S.honba}本場　供託${S.kyotaku}</small><small>残り ${S.live.length}枚</small><div class="dr">${[0,1,2,3,4].map(i=>tile(i<di.length?di[i]:-1)).join('')}</div><small>ドラ表示</small>`;H($('#info'),`<div class="dr">${[0,1,2,3,4].map(i=>tile(i<di.length?di[i]:-1)).join('')}</div><div class="stk"><span><i class="b1"></i>×${S.kyotaku}</span><span><i class="b2"></i>×${S.honba}</span></div><div class="rl">${ON?'友人戦':'CPU戦'}・${S.n==3?'三人':'四人'}${S.len==1?'東':'南'}</div>`);H($('#mid'),`<div class="rd">${RND(S)}</div><small>残り ${S.live.length}</small>`)} // 雀魂：左上は王牌と供託・本場の棒×数、真ん中の板は局と残り
  {const t3=S.river.some(v=>v.length>12)?[...document.querySelectorAll('.rv .tl')].map(e=>e.getBoundingClientRect()):[];for(const e of document.querySelectorAll('.cor .hub-nt')){const b=e.getBoundingClientRect();e.classList.toggle('thru',t3.some(x=>x.right>b.left+1&&x.left<b.right-1&&x.bottom>b.top+1&&x.top<b.bottom-1))}} // 川が3段目に届き名札にかかる時だけ、名札を薄くして下の牌を見せる（指示役 案B。牌は小さくしない） // 「横向きにすると…」は自分の最初の番で消す（卓と河にかぶるため）
  drawHand();drawMsg();drawRes();drawAux();fit();placeAux();
 }
@@ -823,6 +823,7 @@ function drawHand(){
  const tp=TIP()&&my&&!rmode&&!S.riichi[ME]?new Set(h.map(kd).filter(k=>{const c=cnt34(h);c[k]--;return waits(c,S.melds[ME]).length})):new Set(); // 打牌のヒント：切るとテンパイになる牌を、ふだんも明るく（点検役の9）
  const cls=id=>(sel===id?'up ':'')+(tipId===id?'tip ':'')+(my&&!ok(id)&&!S.riichi[ME]?'dim':tp.has(kd(id))?'tp':'');
  H(el,base.map((id,i)=>(i&&i==layout.a?'<i class="hb"></i>':'')+tile(id,cls(id))).join('')+(dr!=null?tile(dr,cls(dr)+' nw'):'')+(S.melds[ME].length||kitaHTML(ME)?`<span class="myml">${meldsHTML(ME)}${kitaHTML(ME)}</span>`:''));
+ {const k=S.kyoku+'-'+S.honba+'-'+S.oya;if(S.river.every(r=>!r.length)&&!S.melds.some(m=>m.length)&&drawHand.dk!==k){drawHand.dk=k;el.classList.remove('deal');void el.offsetWidth;[...el.querySelectorAll(':scope>.tl')].forEach((t,n)=>t.style.animationDelay=(Math.floor(n/4)*.3)+'s');el.classList.add('deal');setTimeout(()=>el.classList.remove('deal'),1500)}} // 雀魂の配る動き：左から4枚ずつ（約0.3秒ごと）
 }
 // 雀魂：立直で切る牌を選ぶと、待ち牌と残り枚数（自分から見えない数）の板を出す（実況 25:05）
 const waitBoard=h=>{const v=vis(S,ME);return `<span class="wtb">${waits(cnt34(h),S.melds[ME]).map(k=>`<i class="wi">${tile(k*4+1)}<em>${Math.max(0,4-v[k])}枚</em></i>`).join('')}</span>`};
@@ -844,7 +845,7 @@ function drawMsg(){
    if(a.t=='ron')B.push(`<button class="go" data-a="${i}">ロン</button>`);
    if(a.t=='pon')B.push(`<button data-a="${i}" class="go cp">ポン ${tile(t)}</button>`); // 四川と同じく牌の絵つき
    if(a.t=='kan')B.push(`<button data-a="${i}" class="go cp">カン ${tile(t)}</button>`);
-   if(a.t=='chi')B.push(`<button data-a="${i}" class="go cp">チー ${a.u.map(x=>tile(x)).join('')}</button>`);
+   if(a.t=='chi')B.push(`<button data-a="${i}" class="go cp${ask.filter(x=>x.t=='chi').length>1?' mc':''}">チー ${a.u.map(x=>tile(x)).join('')}</button>`);
   }
   B.push(`<button data-a="-1">スキップ</button>`);b=B.join('');
  }else if(my){
@@ -885,18 +886,18 @@ function drawRes(){
  el.hidden=true; // 結果は共通の MJ.result（mahjong-res.js、雀魂の2画面）。#res は使わない
  if(!R||hideRes||ryHold()){if(drawRes.cl)drawRes.cl();drawRes.cl=null;drawRes.k=null;return}
  if(drawRes.k==R.k)return;drawRes.k=R.k;
- const nmx=q=>nm(q)+(q==ME&&nm(q)!='あなた'?'（あなた）':''),seats=(d,f)=>[...Array(S.n).keys()].sort((a,b)=>S.score[b]-S.score[a]).map(q=>({name:nmx(q)+(f?f(q):''),score:S.score[q],d:d[q],me:q==ME}));
+ const nmx=q=>nm(q)+(q==ME&&nm(q)!='あなた'?'（あなた）':''),seats=(d,f)=>[...Array(S.n).keys()].sort((a,b)=>S.score[b]-S.score[a]).map(q=>({name:nmx(q)+(f?f(q):''),score:S.score[q],d:d[q],me:q==ME,pos:pos(q),img:`faces/c${q}.svg`}));
  let o;
  if(S.phase=='end'){
   const r=R.rank.indexOf(ME)+1,b=S.n==3?35000:25000;
-  o={title:'終局',win:r==1,why:`${S.len==1?'東風戦':'半荘戦'}が終わりました（${r}位）`,wins:[],seats:R.rank.map(q=>({name:nmx(q),score:R.score[q],d:R.score[q]-b,me:q==ME})),nextLabel:'もう一度'};
+  o={title:'終局',win:r==1,why:`${S.len==1?'東風戦':'半荘戦'}が終わりました（${r}位）`,wins:[],seats:R.rank.map(q=>({name:nmx(q),score:R.score[q],d:R.score[q]-b,me:q==ME,pos:pos(q),img:`faces/c${q}.svg`})),nextLabel:'もう一度'};
  }else if(R.t=='ryuu'){
   const why=R.abort?`途中流局：${R.abort}。点は動きません`:(R.ng&&R.ng.length?`流し満貫：${R.ng.map(nm).join('・')}（満貫ツモと同じ点）。`:'')+`聴牌は${[...Array(S.n).keys()].filter(q=>R.ten[q]).map(nm).join('と')||'誰もいません'}`;
   o={title:R.abort?'途中流局':'流局',win:R.d[ME]>=0,why:why+'。'+nextTxt(),wins:[],seats:seats(R.d,R.abort?null:q=>R.ten[q]?'　テンパイ':'　ノーテン')};
  }else{
   const all=[R,...(R.more||[])],me=all.some(x=>x.w==ME),tot=Z(S);for(const x of all)x.d.forEach((v,q)=>tot[q]+=v);
   o={title:all.length>1?'ダブロン':R.tsumo?'ツモ':'ロン',win:me,why:(R.tsumo?'':`${nm(R.from)}から。`)+nextTxt(),seats:seats(tot),
-   wins:all.map(x=>({who:`${nmx(x.w)}の${x.tsumo?'ツモ':'ロン'}`,hand:x.hand.map(y=>tile(y)).join('')+'<span style="width:8px;flex:none"></span>'+tile(x.win)+(x.melds.length?'<span style="width:8px;flex:none"></span>'+x.melds.map(m=>meldHTML(m,x.w)).join('<span style="width:4px;flex:none"></span>'):''),dora:x.dora.map(y=>tile(y)).join(''),ura:x.ura.map(y=>tile(y)).join(''),yaku:x.yaku.map(([a,b])=>[a,b=='役満'?b:b+'翻']),total:x.ym?'':`${x.fu}符 ${x.han}翻`,label:x.label,pts:x.pts+'点',
+   wins:all.map(x=>({who:nmx(x.w),face:`faces/c${x.w}.svg`,hand:x.hand.map(y=>tile(y)).join('')+'<span style="width:8px;flex:none"></span>'+tile(x.win)+(x.melds.length?'<span style="width:8px;flex:none"></span>'+x.melds.map(m=>meldHTML(m,x.w)).join('<span style="width:4px;flex:none"></span>'):''),dora:x.dora.map(y=>tile(y)).join(''),ura:x.ura.map(y=>tile(y)).join(''),yaku:x.yaku.map(([a,b])=>[a,b=='役満'?b:b+'翻']),total:x.ym?'':`${x.fu}符 ${x.han}翻`,label:x.label,pts:x.pts+'点',
     notes:[x.honba?`${x.honba}本場（${x.tsumo?'1人100':S.n==3?'200':'300'}点ずつ）を含む`:'',x.kt?`供託（リーチ棒）＋${x.kt*1000}`:'',x.pao>=0?`包：${nm(x.pao)}が役満を確定させたので払う`:''].filter(Boolean)}))};
  }
  drawRes.cl=MJ.result(Object.assign(o,{next:()=>{drawRes.cl=null;nextHand()},nextLabel:o.nextLabel||'次の局',look:true}));
@@ -977,7 +978,7 @@ document.addEventListener('click',e=>{
  if(!S&&!e.target.closest('dialog,#lob,#rules,#kpb'))return; // 卓に座って最初の状態が届くまで、盤のボタン・札は押せない
  const t=e.target.closest('#hand>.tl');if(t)return tapTile(+t.dataset.id);
  if(e.target.closest('#auxb')){if(S.turn!=ME||S.phase!='turn')return;try{const a=aiTurn(S,ME);tipId=a&&a.t=='discard'?a.id:null}catch(_){tipId=null}return drawHand()} // 💡：CPU と同じ考えで勧める牌を光らせる
- if(e.target.closest('#auxc')){const f=$('#aux').classList.toggle('fold');$('#auxc').textContent=f?'▶':'◀';placeAux();return}
+ if(e.target.closest('#auxc')||document.body.classList.contains('land')&&e.target.closest('#aux.fold')){const f=$('#aux').classList.toggle('fold');$('#auxc').textContent=f?'▶':'◀';placeAux();return}
  if(!e.target.closest('#aux'))$('#aux').classList.remove('op');
  {const x=e.target.closest('#aux button');if(x){AUX[x.dataset.x]=!AUX[x.dataset.x];ls('riichi-aux',JSON.stringify(AUX));drawAux();return sched()}}
  const b=e.target.closest('button');if(!b)return;
@@ -1052,13 +1053,18 @@ async function join(t){
  let T=null;
  // 名前が空のまま卓に着くと、相手の画面で「あなたの番です」と紛れるので「ゲスト」にする
  try{T=await NET.join('riichi',t,t<=2?4:3,myName()=='あなた'?'ゲスト':myName(),{
-  seats:s=>{if(ON!==me)return;me.seats=s;if(S){render();sched()}},
+  seats:s=>{if(ON!==me)return;me.seats=s;s.forEach((x,q)=>{const at=x&&x.sp&&x.sp.at;if(!at)return;const k=(me.spAt||(me.spAt={}))[q];me.spAt[q]=at;if(k!==undefined&&k!==at&&q!==ME&&S)showStamp(q,+x.sp.k)});if(S){render();sched()}},
   state:(d,f)=>{if(ON===me)recv(d,f)},
  // 席を取られたら1人用の局に戻す（オンラインの局を1人用として続けると、1人用の保存が上書きされる）
   lost:()=>{if(ON!==me)return;leave();let d=null;try{d=JSON.parse(ls('riichi-st'))}catch(e){}try{S=d&&d.hands&&d.n&&d.phase!='end'?d:fresh(loadN());render()}catch(e){S=fresh(loadN());render()}sched();alert('席がほかの人に座られました');lobby()}})}catch(e){}
  if(!T||T.me==null){ON=null;window.HUB&&HUB.why(T?'満席です':'接続できませんでした');return lobby()}
  me.T=T;ME=T.me;$('#dlb').close();
 }
+// スタンプ（雀魂の右の縁の丸）：押すと6つの絵を出し、選ぶと自分の顔の上に2.5秒出す
+const SPS=[...document.querySelectorAll('#stpk button')].map(b=>b.textContent);
+function showStamp(p,k){if(!S)return;const r=(p-ME+S.n)%S.n,land=document.body.classList.contains('land'),f=$((land?'#f':'#c')+r)?.querySelector('.hub-nt');if(!f)return;const d=document.createElement('div');d.className='stb';d.textContent=SPS[k]||'';const b=f.getBoundingClientRect();d.style.left=Math.max(30,Math.min(innerWidth-30,b.left+b.width/2))+'px';d.style.top=b.top+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
+$('#stp').onclick=()=>{$('#stpk').hidden=!$('#stpk').hidden};
+$('#stpk').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;$('#stpk').hidden=true;if(ON&&ON.T&&ON.T.stamp)ON.T.stamp(b.dataset.sp);showStamp(ME,+b.dataset.sp)};
 NET.here('riichi');
 // 遊び方：役の一覧（牌の絵つき）
 const YK=[
