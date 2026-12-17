@@ -70,7 +70,7 @@ const css=`.mj-res{position:fixed;inset:0;z-index:60;display:flex;align-items:ce
 .mj-res .p2 .cd .nm{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mj-res .p2 .cd .sc{grid-column:2;font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
 .mj-res .p2 .cd .fc{grid-row:1/3;grid-column:3;width:44px;height:44px;border:2px solid #c9a24a;border-radius:4px;background:#2a3550 50% 15%/cover no-repeat}
-.mj-res .p2 .cd .d{position:absolute;right:58px;top:4px;font-size:13px;font-weight:800}
+.mj-res .p2 .cd .d{position:absolute;right:58px;bottom:6px;font-size:14px;font-weight:800}
 .mj-res .p2 .cd.me{border-color:#e6a52a;box-shadow:0 0 0 2px #ffd56a,0 6px 18px #0008}
 .mj-res .p2 .ps0{left:50%;top:72%}.mj-res .p2 .ps1{left:77%;top:47%}.mj-res .p2 .ps2{left:50%;top:27%}.mj-res .p2 .ps3{left:23%;top:47%}.mj-res .p2 .cd .sc,.mj-res .p2 .cd .nm{color:#2b2b2b}.mj-res .p2 .cd{padding:3px 10px;width:clamp(190px,25vw,250px)}.mj-res .p2 .cd .n{font-size:28px}.mj-res .p2 .cd .sc{font-size:20px}.mj-res .p2 .cd .fc{width:40px;height:40px}
 .mj-res .p2 .wyb{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);max-width:30vw;text-align:center;font-size:13px;color:#fff;text-shadow:0 1px 3px #000}
