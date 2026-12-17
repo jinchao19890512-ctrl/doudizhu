@@ -39,7 +39,7 @@ body:not(.land) #c0 .wt{width:max-content;max-width:min(330px,calc(100vw - 40px)
 @media (orientation:portrait){#rot{top:calc(env(safe-area-inset-top,0px) + 60px)}} /* 縦：共通の左上の箱（#info 4〜53px）の下へ（重なった 95×7） */
 body.mact #ms>p{display:block} /* 換三張・定缺の案内は欢乐麻将どおり出す（共通は #ms>p を消す） */
 body.mact #ms,body.mact #bs{position:fixed;left:50%;right:auto;top:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);z-index:6;text-shadow:0 1px 3px #000,0 0 6px #000}body.mact #ms{bottom:calc(var(--hb,72px) + 64px)}body.mact #bs{bottom:calc(var(--hb,72px) + 8px)}body.mact #bs{display:flex;flex-direction:row;gap:8px;justify-content:center}body.mact #bs .qs button{width:56px;height:56px;border-radius:50%;font-size:22px}
-#xb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;background:#000c;color:#fff;border-radius:12px;padding:8px 18px;text-align:center;font-size:18px;font-weight:800;pointer-events:none;white-space:nowrap}#xb[hidden]{display:none}#xb i{display:block;font-style:normal;font-size:34px;color:#ffd34d;line-height:1}#xb small{display:block;font-size:13px;font-weight:600}
+#xb{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;background:#000c;color:#fff;border-radius:12px;padding:8px 18px;text-align:center;font-size:18px;font-weight:800;pointer-events:none;white-space:nowrap}#xb[hidden]{display:none}#xb i{display:block;font-style:normal;font-size:34px;color:#ffd34d;line-height:1}#xb small{display:block;font-size:13px;font-weight:600}#xb.sw{box-sizing:border-box;padding:0;border-radius:28px;background:#0a1424ee;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:visible}#xb.sw .xa{font-size:min(84px,15vh);line-height:1;color:#ffd34d;animation:xr 1.4s ease-in-out}#xb .xa.r2{animation:none}@keyframes xr{to{transform:rotate(-360deg)}}#xb .xa.r3{animation-direction:reverse}#xb .xg{position:absolute;left:50%;top:50%;display:flex;gap:1px;pointer-events:none;animation:xs 1.1s .15s ease-in-out both}#xb .xg .tl{--w:calc(var(--t)*.62)}@keyframes xs{from{transform:translate(calc(-50% + var(--x0)),calc(-50% + var(--y0)))}to{transform:translate(calc(-50% + var(--x1)),calc(-50% + var(--y1)))}}
 .hd.dn,#h1.dn,#h2.dn,#h3.dn{filter:brightness(.55);transform:scale(.92)}#hand.dk{filter:grayscale(1) brightness(.7)} /* 和了った席は伏せて暗く、自分の和了の後は手牌を灰色（欢乐麻将 VA 202〜204秒） */
 .cor .wd{font-size:12px} /* 「親」11px → 12px（hub-rank） */
 body.land #res td:last-child{white-space:nowrap}body.land #res tr:has(+tr.hh){grid-column:1/-1}body.land #res td{font-size:13px} /* 667×375：点が「4/点」と折れ、アガリの行が半分の幅で2行になっていた */ /* 入口の黄色い帯（横向きの勧め）は出さない（指示役 12-17） */#hand .hb{flex-basis:100%;height:0}
@@ -80,7 +80,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
  <main id="tb">
   <div id="sq">
    <div class="rv" id="r0"></div><div class="rv" id="r1"></div><div class="rv" id="r2"></div><div class="rv" id="r3"></div>
-   <div id="cn"><div class="sl" id="l0"></div><div class="sl" id="l1"></div><div class="sl" id="l2"></div><div class="sl" id="l3"></div><div id="mid"></div><div id="xb" hidden></div></div>
+   <div id="cn"><div class="sl" id="l0"></div><div class="sl" id="l1"></div><div class="sl" id="l2"></div><div class="sl" id="l3"></div><div id="mid"></div></div>
    <div class="cor" id="c0"></div><div class="cor" id="c1"></div><div class="cor" id="c2"></div><div class="cor" id="c3"></div>
    <div class="oh" id="h1"></div><div class="oh" id="h2"></div><div class="oh" id="h3"></div>
    <div class="bb" id="b0" hidden></div><div class="bb" id="b1" hidden></div><div class="bb" id="b2" hidden></div><div class="bb" id="b3" hidden></div>
@@ -658,9 +658,12 @@ let SK=null;function sfx(){const o=SK,my=S.turn==ME&&S.st=='act'||S.st=='claim'&
  if(sy);else if(k.rv>o.rv)SND.play('play');else if(k.w<o.w&&S.turn==ME)SND.play('draw');
  if(k.my&&!o.my)setTimeout(()=>SND.play('turn'),250)}
 // 鳴き・アガリの声：その人の河の上に大きな字で約1.5秒（日本麻雀の .bb と同じ所。字は日本で通じる ポン・カン・ロン・ツモ：指示役 12-17、前の「胡」は取り消し）
+// 真ん中の帯：傾いた卓の外（body）に置き、卓の真ん中の板の中心へ（横で卓と一緒に歪まないように）
+function xbOn(b,sw){const c=$('#cn').getBoundingClientRect();b.style.left=c.left+c.width/2+'px';b.style.top=c.top+c.height/2+'px';b.classList.toggle('sw',!!sw);if(!sw)b.style.width=b.style.height='';b.hidden=false}
 function callOut(e){const w={pon:'ポン',kan:'カン',ankan:'カン',kakan:'カン',ron:'ロン',ts:'ツモ'}[e.k];for(const p of[].concat(e.p)){const b=$('#b'+pos(p));b.textContent=w;b.hidden=false;clearTimeout(b.tm);b.tm=setTimeout(()=>b.hidden=true,1500)}}
-function render(){if(render.ph!==S.phase){if(render.ph=='swap'&&S.phase=='que'){const b=$('#xb');b.innerHTML=`<i>${['','↺','⇅','↻'][S.dir]}</i>交換中<small>今回は${DIR[S.dir]}へ渡す</small>`;b.hidden=false;clearTimeout(render.xt);render.xt=setTimeout(()=>{b.hidden=true},1600);render.gt=Date.now();setTimeout(()=>render(),1250)}if(render.ph=='play'&&S.phase=='over')render.ovp=1; // 精算の板の前に帯を約2秒（欢乐麻将 VA 205〜207秒・VB 244〜256秒）
-render.ph=S.phase}{const n=S.hus.length;if(render.hn!=null&&render.hid==S.id&&n>render.hn){const ws=S.hus.slice(render.hn),me=ws.some(w=>w.p==ME||w.from==ME),b=$('#xb'),d=me?3000:2000;b.innerHTML=`<i>${ws[0].how=='ts'?'ツモ':'ロン'}</i>${ws.map(w=>nm(w.p)).join('・')}${ws.map(w=>`<small>${w.f.ys.map(y=>y[0]).join('・')}　${w.f.f}番 ${w.f.pts}点</small>`).join('')}`;b.hidden=false;clearTimeout(render.xt);render.xt=setTimeout(()=>{b.hidden=true},d);render.hut=Date.now()+d}render.hn=n;render.hid=S.id}if(render.ovp){render.ovp=0;const w=Math.max(0,(render.hut||0)-Date.now());render.ovt=Date.now()+w;setTimeout(()=>{const b=$('#xb');b.innerHTML='局の終わり';b.hidden=false;clearTimeout(render.xt);render.xt=setTimeout(()=>{b.hidden=true},1800)},w);setTimeout(()=>render(),w+1900)} // 最後の和了の字を見せてから「局の終わり」を約2秒、そのあと精算の板
+function render(){if(render.ph!==S.phase){if(render.ph=='swap'&&S.phase=='que'){const b=$('#xb');const V=[[0,1],[1,0],[0,-1],[-1,0]],Z=Math.min(220,innerHeight*.56),R=Z*.42;b.innerHTML=`<i class="xa r${S.dir}">${['','↺','⇅','↻'][S.dir]}</i>交換中<small>今回は${DIR[S.dir]}へ渡す</small>`+V.map((v,k)=>{const w=V[(k+S.dir)%4];return`<span class="xg" style="--x0:${v[0]*R}px;--y0:${v[1]*R}px;--x1:${w[0]*R}px;--y1:${w[1]*R}px">${back().repeat(3)}</span>`}).join('');b.style.width=b.style.height=Z+'px';xbOn(b,1);clearTimeout(render.xt);render.xt=setTimeout(()=>{b.hidden=true;b.classList.remove('sw')},1600); // 欢乐麻将：大きな回る矢印と、各席の3枚が渡す先へ滑る（hub-review ⑨）
+render.gt=Date.now();setTimeout(()=>render(),1250)}if(render.ph=='play'&&S.phase=='over')render.ovp=1; // 精算の板の前に帯を約2秒（欢乐麻将 VA 205〜207秒・VB 244〜256秒）
+render.ph=S.phase}{const n=S.hus.length;if(render.hn!=null&&render.hid==S.id&&n>render.hn){const ws=S.hus.slice(render.hn),me=ws.some(w=>w.p==ME||w.from==ME),b=$('#xb'),d=me?3000:2000;b.innerHTML=`<i>${ws[0].how=='ts'?'ツモ':'ロン'}</i>${ws.map(w=>nm(w.p)).join('・')}${ws.map(w=>`<small>${w.f.ys.map(y=>y[0]).join('・')}　${w.f.f}番 ${w.f.pts}点</small>`).join('')}`;xbOn(b);clearTimeout(render.xt);render.xt=setTimeout(()=>{b.hidden=true},d);render.hut=Date.now()+d}render.hn=n;render.hid=S.id}if(render.ovp){render.ovp=0;const w=Math.max(0,(render.hut||0)-Date.now());render.ovt=Date.now()+w;setTimeout(()=>{const b=$('#xb');b.innerHTML='局の終わり';xbOn(b);clearTimeout(render.xt);render.xt=setTimeout(()=>{b.hidden=true},1800)},w);setTimeout(()=>render(),w+1900)} // 最後の和了の字を見せてから「局の終わり」を約2秒、そのあと精算の板
  // 和了を真ん中に大きく（欢乐麻将 VA 183秒）
  // 換三張の向きを1.6秒、受け取った3枚を1.2秒浮かせる（欢乐麻将 VB 15〜20秒）
 if(S&&S.river&&S.river.some(x=>x.length))$('#rot').hidden=true; // 捨て牌が出たら横向きの一言は消す（捨て牌に重なる）
@@ -962,5 +965,6 @@ try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)
 }
 </script>
 <script src="lobby.js"></script>
+<div id="xb" hidden></div>
 </body>
 </html>
