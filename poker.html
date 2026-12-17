@@ -17,7 +17,7 @@
 #top .chip{margin-left:auto}#rz>button.qk{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}#rz>button.qk small{font-size:12px;font-weight:600;opacity:.85} /* 押した時の額を下に（3BB などの意味を知らなくても額で選べる） */#top button.sm{min-height:44px;min-width:44px} /* lobby.js が ‹ ≡ に作り替える前でも押す所は44px（38回目の門：390×844 で 32px だった） */
 #table{flex:1;position:relative;min-height:0;margin:0 4px}
 /* 幅の狭い iPhone：上の列がボタンで埋まるので、ブラインドは列の下（卓の右上の空き）に重ねる */
-@media(max-width:420px) and (orientation:portrait){#top .chip{position:absolute;right:10px;top:100%;margin-top:4px}#table{margin-top:32px}}
+@media(max-width:420px) and (orientation:portrait){#ms p.rs{white-space:normal;max-width:56vw;margin:0 auto}#top .chip{position:absolute;right:10px;top:100%;margin-top:4px}#table{margin-top:32px}}
 /* 席：卓の楕円のまわりに置く（位置は JS が % で入れる） */
 .st{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;width:96px;z-index:2;text-align:center}
 .st.dn{transform:translate(-50%,-40px)}.st.dn:not(.pl) .sd,.st.dn:not(.pl) .hn{transform:translateX(8px)}.st.dn.pl .sd,.st.dn.pl .hn{transform:translateX(-8px)} /* 下の左右の見せ札は外へ 8px（自分の札が名札の分だけ右に寄り、右下の見せ札が 6px かかった） */ /* 縦の下の左右：見せた札で席が伸びても顔を動かさない（上へずれて場の札に重なった） */
