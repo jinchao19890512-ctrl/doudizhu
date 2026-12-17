@@ -162,4 +162,3 @@ body.land #res.hub-bd:not([hidden]){display:block} /* 共通の板は縦一列�
 body.land #res.hub-bd{padding-top:6px;padding-bottom:6px}
 #res.hub-bd{gap:0;padding:10px 14px} /* 共通の板の子の間 6px と余白で、縦 375 の役が多い板が 607→663 に伸び最後の点が隠れた。間は各行の margin に任せる */
 @media (orientation:portrait){#res table tbody{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}#res tr{display:flex;justify-content:space-between;gap:6px}#res td{padding-top:2px;padding-bottom:2px}#res tr.tot{grid-column:1/-1}} /* 縦も役と点の表を2列に（合計の行は横いっぱい）（共通の板で縦375の跳満が643に収まらず、点の最後の行が隠れた） */
-.cor .hub-nt.thru{opacity:.45;pointer-events:none} /* 川の3段目にかかる名札は薄く（riichi.html の render が .thru を付ける） */
