@@ -325,7 +325,7 @@ function rollout(T,p,H){
  const r=T.res;return!r||r.w<0?0:r.w==p?r.pay:-r.pay;
 }
 // 上級と達人の差は、候補の数・試す配りの数・物差し（達人は相手の役を止める分を足す）
-const HP={K:2,W:24,lam:3,obj:0,gw:48,pw:24,mem:1},HP3={K:4,W:64,lam:2,obj:0,gw:160,pw:64,mem:2,inf:.4,cap:60000};
+const HP={K:2,W:24,lam:3,obj:0,gw:48,pw:24,mem:1},HP3={K:4,W:64,lam:2,obj:5,gw:160,pw:64,mem:2,inf:.4,cap:60000}; // obj：1回の読みの点を±5で丸める（ゴーの倍・박の重い尾で、良い手が回ごとに入れ替わるのを抑える）
 function hardAct(S,rnd=Math.random,H=HP){
  const p=S.turn,ev=acts(S).map(a=>[evalAct(S,a,H.mem),a]).sort((x,y)=>y[0]-x[0]).slice(0,H.K);if(ev.length==1)return ev[0][1];
  const sc=ev.map(()=>0),n0=NODES;let n=0;
@@ -340,7 +340,8 @@ function hardGo(S,rnd=Math.random,H=HP){ // ゴーの期待値（打ち切りの
 }
 function hardPick(S,g,rnd=Math.random,H=HP){ // めくった札で選ぶ：両方を打ち切って比べる
  const p=S.turn,sc=g.map(()=>0);
- const n0=NODES;for(let n=0;n<H.pw&&!(H.cap&&NODES-n0>H.cap);n++){const W=world(S,p,rnd,H.inf);g.forEach((x,i)=>{const T=cl(W);pick2(T,x);sc[i]+=rollout(T,p,H)})}
+ const n0=NODES;let n=0;for(;n<H.pw&&!(H.cap&&NODES-n0>H.cap);n++){const W=world(S,p,rnd,H.inf);g.forEach((x,i)=>{const T=cl(W);pick2(T,x);sc[i]+=rollout(T,p,H)})}
+ sc[g.indexOf(chooser(S,g))]+=H.lam*n; // 先の見込み（中級の選び）を、読めた配りの数に合わせて足す
  return sc[1]>sc[0]?g[1]:g[0];
 }
 function aiAct(S,lv,rnd){const b=S.hands[S.turn].find(isB);if(b!=null)return{c:b};return lv==0?easyAct(S,rnd):lv==1?normalAct(S):hardAct(S,rnd,lv==3?HP3:HP)}
