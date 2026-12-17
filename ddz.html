@@ -94,7 +94,7 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 #mine{display:flex;align-items:center;gap:4px;position:relative;flex:none}
 #mine .av{width:40px;height:40px;font-size:17px}
 #mine .av .crown{top:-12px;width:22px;height:22px;margin-left:-11px}
-#bs{grid-column:2;display:flex;justify-content:center;align-items:center;gap:10px}#bs .bc-s{width:44px;height:44px;min-width:0;padding:0;border-radius:50%;font-size:18px} /* パスは常に出し、選んだ札の取り消しは札の押し直しが主・✕は脇に小さく（指示役。大富豪 4b3079b とそろえる） *//* 💡の「ヒント」の文字は lobby.js の .ent-hint::after が共通に足す（hub-ui。ゲームでは書かない） */#bs button{white-space:nowrap;flex-shrink:0}@media(max-width:420px){#bs{gap:6px}#bs button:not(.bc-s):not(.ent-hint){min-width:60px;padding:0 10px}} /* 縦 375 で札を選ぶと ✕ が増えて「出す」が右に半分はみ出した（hub-automate の報告） */#bs .no{background:linear-gradient(#5b9cf0,#2f6fd6);color:#fff;border-color:#2a5cb8} /* 不出・しない は青（手本の今の版） */@media(orientation:landscape){#info{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));z-index:6;font-size:14px;color:#fff}} /* 倍率は横では右下（手本の今の版）。縦は手札の右下に重なるので底牌の横のまま */#mz{grid-column:1/4;grid-row:1}#mz .cd{--w:var(--cw)}body:has(#bs:empty+#mz .cd) #ms{visibility:hidden} /* 出した札が真ん中の案内の行にかぶるので、その間は案内を消す（手本に案内の行は無い。自分の番は #mz が隠れるのでヒント等は出る） */ /* 自分の出した札は手札のすぐ上の真ん中に手札と同じ大きさ（手本の今の版、hub-review dz18 高②。前は 2/4 で右寄り・卓の札の大きさ） */#mine{justify-self:start}
+#bs{grid-column:2;display:flex;justify-content:center;align-items:center;gap:10px}#bs .bc-s{width:44px;height:44px;min-width:0;padding:0;border-radius:50%;font-size:18px} /* パスは常に出し、選んだ札の取り消しは札の押し直しが主・✕は脇に小さく（指示役。大富豪 4b3079b とそろえる） *//* 💡の「ヒント」の文字は lobby.js の .ent-hint::after が共通に足す（hub-ui。ゲームでは書かない） */#bs button{white-space:nowrap;flex-shrink:0}@media(max-width:420px){#bs{gap:6px}#bs button:not(.bc-s):not(.ent-hint){min-width:60px;padding:0 10px}} /* 縦 375 で札を選ぶと ✕ が増えて「出す」が右に半分はみ出した（hub-automate の報告） */#bs .no{background:linear-gradient(#5b9cf0,#2f6fd6);color:#fff;border-color:#2a5cb8}#bs .go.sup{background:linear-gradient(#ff8a65,#e0303e);color:#fff;border-color:#a81c2a} /* 超倍（手本の超级加倍は赤系） */ /* 不出・しない は青（手本の今の版） */@media(orientation:landscape){#info{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));z-index:6;font-size:14px;color:#fff}} /* 倍率は横では右下（手本の今の版）。縦は手札の右下に重なるので底牌の横のまま */#mz{grid-column:1/4;grid-row:1}#mz .cd{--w:var(--cw)}body:has(#bs:empty+#mz .cd) #ms{visibility:hidden} /* 出した札が真ん中の案内の行にかぶるので、その間は案内を消す（手本に案内の行は無い。自分の番は #mz が隠れるのでヒント等は出る） */ /* 自分の出した札は手札のすぐ上の真ん中に手札と同じ大きさ（手本の今の版、hub-review dz18 高②。前は 2/4 で右寄り・卓の札の大きさ） */#mine{justify-self:start}
 #hand{touch-action:none;padding-top:14px;position:relative}
 .row{display:flex;justify-content:center}
 .row+.row{margin-top:calc(var(--cw)*-.55)}.row+.row .cd.up{transform:translateY(calc(var(--cw)*-.1))} /* 上の段の字にかぶった */
@@ -595,9 +595,10 @@ function role(p){return S.land<0?'':`<span class="role ${S.land==p?'ld':''}">${S
 const sgn=v=>(v>0?'＋':v<0?'−':'±')+Math.abs(v);
 const dl=p=>S.res?`<b class="dl ${S.res.d[p]>0?'plus':'minus'}">${sgn(S.res.d[p])}</b>`:'';
 // その人から見た倍率（地主は農民二人分の合計）
+const DF=v=>v==2?4:v?2:1; // 加倍：0＝しない・1＝倍（×2）・2＝超倍（×4、手本の今の版の超级加倍。hub-review dz18 ⑨）
 function multOf(p){
  if(S.land<0)return S.mult;
- const lD=S.dbl[S.land]?2:1,f=q=>S.mult*lD*(S.dbl[q]?2:1);
+ const lD=DF(S.dbl[S.land]),f=q=>S.mult*lD*DF(S.dbl[q]);
  return p==S.land?[0,1,2].filter(q=>q!=S.land).reduce((a,q)=>a+f(q),0):f(p);
 }
 function setZone(el,p,i){
@@ -611,7 +612,7 @@ function setZone(el,p,i){
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
 // 掛け声（言語の設定に従う、12-17 本人の決め D。中国語なら 抢地主 など）：入札の吹き出し・パス・爆弾などの形・春天。席ごとに声を替える
 // 本人の決め D：掛け声の言語は sound.js が hub-lang（既定 日本語）で決める。ここは言葉の鍵だけ渡す
-const BIDV={'地主になる！':'jiao','ならない':'bujiao','奪う！':'qiang','奪わない':'buqiang','倍にする！':'jiabei','倍にしない':'bujiabei','パス':'buyao'},PLAYV={bomb:'zhadan',rocket:'wangzha',plane:'feiji',plane1:'feiji',plane2:'feiji',straight:'shunzi',pairs:'liandui'};
+const BIDV={'地主になる！':'jiao','ならない':'bujiao','奪う！':'qiang','奪わない':'buqiang','倍にする！':'jiabei','超倍にする！':'jiabei','倍にしない':'bujiabei','パス':'buyao'},PLAYV={bomb:'zhadan',rocket:'wangzha',plane:'feiji',plane1:'feiji',plane2:'feiji',straight:'shunzi',pairs:'liandui'};
 // 爆弾・ロケット：手本（欢乐斗地主、YouTube jRPFIdINhGU 299〜302秒）＝卓の真ん中に大きな飾り文字を約1.5秒、続けて「×2」を約1秒
 let BK=null;function bomb(){const n=S.bombs||0,t=S.last&&S.last.k&&S.last.k.t;
  if(BK!=null&&n>BK&&(t=='bomb'||t=='rocket'))HUB.big(t=='rocket'?'ロケット':'爆弾','×'+multOf(ME));
@@ -649,7 +650,7 @@ function render(){
  const c=cnt(S.out.concat(S.hands[ME]));
  $('#kp').innerHTML=[14,13,12,11,10,9,8,7,6,5,4,3,2,1,0].map(r=>{const v=(r>=13?1:4)-c[r];return`<div class="${v?(r>=12||v==4?'hi':''):'z'}"><i>${RN[r]}</i><b>${v}</b></div>`}).join('');
  setZone($('#mz'),ME,0);
- const Q={call:'地主になりますか？（3枚をもらい1人で2人と戦う）',rob:'地主を奪いますか？（倍率×2）',dbl:'倍にしますか？（この局の点が×2）'}; // 初めての人に言葉の意味を1行で
+ const Q={call:'地主になりますか？（3枚をもらい1人で2人と戦う）',rob:'地主を奪いますか？（倍率×2）',dbl:'倍にしますか？（この局の点が×2、超倍は×4）'}; // 初めての人に言葉の意味を1行で
  const turnTxt=S.phase=='over'?'':S.turn==ME?(Q[S.phase]||(S.last?(gen(S.hands[ME],S.last.k).length?`${want()}を出すか、パス`:'前の人より強い札がありません'):'あなたの番です（自由に出せます）')):S.turn>=0?`${nm(S.turn)}が考え中…`:'';
  const msg=S.phase=='over'&&S.res?(S.res.d[ME]>0?'あなたの勝利！':'あなたの敗北'):S.phase=='dbl'&&S.land==ME&&S.msg==nm(ME)+'が地主になりました'?'あなたが地主です（もらった3枚を浮かせています）':S.msg||'';
  const urgent=/^(ヒント|出す札を|選んだ札は)|組みになりません|を出してください$/.test(msg),line=urgent?msg:S.turn==ME&&turnTxt?turnTxt:msg||turnTxt; // 案内は卓の真ん中に1行（8ゲーム共通の決め）。自分の番は問いかけ、ヒントと出せない知らせはそれより先
@@ -662,8 +663,8 @@ function drawAct(){
  if(S.phase=='over'){a.innerHTML=S.hideRes?`<button class="go" id="bn">次の局</button>`:'';return}
  // 札を選んでいれば「キャンセル」（大富豪と同じ。相手の番でも選んだ札を全部外せる）
  if(S.turn!=ME){a.innerHTML=S.phase=='play'&&S.sel.length?'<button id="bc" class="bc-s" aria-label="キャンセル（選んだ札を外す）">✕</button>':'';return}
- const B={call:['地主になる','ならない'],rob:['奪う','奪わない'],dbl:['倍にする×2','しない']}[S.phase];
- if(B){a.innerHTML=`<button class="go" data-bid="1">${B[0]}</button><button class="no" data-bid="0">${B[1]}</button>`;return} // 手本の今の版：する方（橙）が左
+ const B={call:['地主になる','ならない'],rob:['奪う','奪わない'],dbl:['倍にする×2','しない','超倍×4']}[S.phase];
+ if(B){a.innerHTML=`<button class="go" data-bid="1">${B[0]}</button>${B[2]?`<button class="go sup" data-bid="2">${B[2]}</button>`:""}<button class="no" data-bid="0">${B[1]}</button>`;return} // 手本の今の版：する方（橙）が左
  const can=!S.last||gen(S.hands[ME],S.last.k).length;
  if(!can){a.innerHTML='<button id="bp" class="no">出せない</button>';return} // 手本（今のスマホ版 _vJnoB_TT-U）：出せる札が無い時は「要不起」1つ
  a.innerHTML=`${S.sel.length?`<button id="bc" class="bc-s" aria-label="キャンセル（選んだ札を外す）">✕</button>`:''}<button id="bp" ${S.last?'':'disabled'} class="no">パス</button><button id="bh" class="ent-hint keep" aria-label="ヒント" ${can?'':'disabled'}>💡</button><button class="go${hintI<0?'':' hl'}" id="bo" ${can?'':'disabled'}>出す</button>`;
@@ -721,7 +722,7 @@ function bidStep(p,v){
   S.shown[p]={txt:v?'奪う！':'奪わない',y:v};
   if(v){S.cand=p;S.rob++;S.mult*=2}
  }else{ // dbl
-  S.shown[p]={txt:v?'倍にする！':'倍にしない',y:v};S.dbl[p]=v;
+  S.shown[p]={txt:v==2?'超倍にする！':v?'倍にする！':'倍にしない',y:v};S.dbl[p]=v;
   if(S.q.length){S.turn=S.q.shift();return go()}
   S.phase='play';S.turn=S.land;S.shown=[null,null,null];S.msg=`${nm(S.land)}が地主。${nm(S.land)}から出します`;
   return go();
@@ -775,8 +776,8 @@ function end(w){
  let spring='';
  if(lw&&far.every(q=>!S.plays[q])){S.mult*=2;spring='春'}
  if(!lw&&S.plays[S.land]==1){S.mult*=2;spring='反春'}
- const lD=S.dbl[S.land]?2:1,d=[0,0,0];
- for(const q of far){const u=BASE*S.mult*lD*(S.dbl[q]?2:1);d[q]=lw?-u:u;d[S.land]-=d[q]}
+ const lD=DF(S.dbl[S.land]),d=[0,0,0];
+ for(const q of far){const u=BASE*S.mult*lD*DF(S.dbl[q]);d[q]=lw?-u:u;d[S.land]-=d[q]}
  d.forEach((v,q)=>S.score[q]+=v);
  S.phase='over';S.turn=-1;S.hideRes=0;
  const rows=[['基本点',BASE]];
@@ -785,8 +786,8 @@ function end(w){
  if(bm)rows.push([`爆弾（${bm}回）`,'×'+2**bm]);
  if(rkn)rows.push([`ロケット（${rkn}回）`,'×'+2**rkn]);
  if(spring)rows.push([spring=='春'?'完封':'逆完封','×2']);
- if(S.dbl[S.land])rows.push([`地主（${nm(S.land)}）が倍にした`,'×2']);
- for(const q of far)if(S.dbl[q])rows.push([`${nm(q)}が倍にした`,'×2（'+nm(q)+'と地主の間）']);
+ if(S.dbl[S.land])rows.push([`地主（${nm(S.land)}）が${S.dbl[S.land]==2?'超倍':'倍'}にした`,'×'+DF(S.dbl[S.land])]);
+ for(const q of far)if(S.dbl[q])rows.push([`${nm(q)}が${S.dbl[q]==2?'超倍':'倍'}にした`,'×'+DF(S.dbl[q])+'（'+nm(q)+'と地主の間）']);
  S.res={k:Date.now(),w,wn:nm(w),lw,d,rows};
  S.msg='';
  go();
@@ -798,8 +799,7 @@ function sched(){
  if(S.phase=='over')return;
  if(S.turn<0){if(drv())timer=setTimeout(()=>{const rk=S.rk;deal(S.score);if(rk)S.rk=rk;go()},1400);return} // 全員辞退の配り直しは同じ局として数える（S.rk を引き継がないと rank.js が前の配りを抜けた局＝負け1にしていた）
  if(!human(S.turn)){if(drv())timer=setTimeout(cpu,S.phase=='play'?900:700);return}
- // 出せる札がなければ、すぐ自動でパス（席に「パス」の吹き出しが出る）
- if(S.turn==ME&&S.phase=='play'&&S.last&&!gen(S.hands[ME],S.last.k).length)timer=setTimeout(()=>{if(S.turn==ME&&S.phase=='play'){S.sel=[];playStep(ME,null)}},300);
+  // （手本の今の版：出せる札が無い時も「要不起」を押すまで待つ。前は0.3秒で自動のパス：hub-review dz18 ⑤）
 }
 function cpu(){const p=S.turn;if(p<0||human(p)||S.phase=='over')return;if(S.phase=='play'){if(CW)CW.postMessage({S0:{...S,sel:[]},p,lv:lvOf(p),id:++cwJob,k:cwKey(p)});else playStep(p,aiPlay(S,p,lvOf(p)))}else bidStep(p,aiBid(S,p,lvOf(p)))}
 // 卓の状態を送る。版 v が手元と同じときだけ書く（同時に動いたら先の人が勝ち、負けた側は届いた状態に合わせる）
