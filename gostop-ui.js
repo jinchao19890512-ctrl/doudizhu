@@ -96,7 +96,7 @@ const RIB='<svg viewBox="0 0 240 72" aria-hidden="true"><path d="M2 24h44v40H2l1
 // 結果の板：上に勝ち負け、大きな点、点線の下に「くわしく」と「N点 × 倍」、下に「やめる」「続ける」
 function result(o){
  const e=$('#res');e.className='gs-res'+(o.win?' w':'');e.hidden=false;const k=JSON.stringify(o);if(e.dataset.k===k)return e;e.dataset.k=k;
- e.innerHTML=`<span class="wl">${o.win?RIB:o.wl=='負け'?CLOUD:''}<b>${esc(o.wl)}</b></span><p class="am">${esc(o.amt)}</p><div class="ln"><button type="button" class="gs-dtb">くわしく ${o.open?'▴':'▾'}</button><span>${esc(o.calc)}</span></div>${o.open?`<div class="dt">${o.detail}</div>`:''}<div class="two"><button class="l ent-top" id="${o.l[0]}">${esc(o.l[1])}<small>[1]</small></button><button class="r" id="${o.r[0]}">${esc(o.r[1])}<small>[2]</small></button></div>${o.see?`<button type="button" class="gs-rv" id="${o.see[0]}">${esc(o.see[1])}</button>`:''}`; // 「場を見る」は8ゲーム共通の結果の板の決まり（手本には無い）
+ e.innerHTML=`<span class="wl">${o.win?RIB:o.wl=='負け'?CLOUD:''}<b>${esc(o.wl)}</b></span><p class="am">${esc(o.amt)}</p><div class="ln"><button type="button" class="gs-dtb">くわしく ${o.open?'▴':'▾'}</button><span>${esc(o.calc)}</span></div>${o.open?`<div class="dt">${o.detail}</div>`:''}<div class="two"><button class="l ent-top" id="${o.l[0]}">${esc(o.l[1])}</button><button class="r" id="${o.r[0]}">${esc(o.r[1])}</button></div>${o.see?`<button type="button" class="gs-rv" id="${o.see[0]}">${esc(o.see[1])}</button>`:''}`; // 「場を見る」は8ゲーム共通の結果の板の決まり（手本には無い）
  return e;
 }
 window.GS={init,lay,cap,pt,field,hand,nt,mul,turn,say,ask,pick2,shake,result,close,btns:h=>{const b=G.querySelector('.gs-bt');if(b.dataset.k!==h){b.dataset.k=h;b.innerHTML=h}},b2:h=>{$('#gsb2').innerHTML=h},MK};
