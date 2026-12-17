@@ -452,9 +452,18 @@ function look(S,p,cands,ex){
  const run=(cs,hands,dl)=>{ // dl：この時刻を過ぎたら打ち切りをやめて -1（その局面は数えない）
   const T={...S,hands,out:S.out.slice(),fin:S.fin.slice(),pd:(S.pd||[]).slice(),bad:(S.bad||[]).slice(),fld:null,pz:[],lvs:null,lv:1,sim:1,xr:ex?p+1:0};
   step(T,p,cs);
+  {const A=actv(T);if(A.length==2&&!gone(T,p)&&T.phase!='over'&&T.hands[A[0]].length+T.hands[A[1]].length<=10){const v=end2(T);if(v!=null)return v?PTS[T.fin.length]:PTS[3-(T.bad||[]).length]}} // 2人だけの終盤は続きを全部読む（自分の続きを中級の手で打つと、JK を最後から2手目まで残すような細い勝ち筋を見落とした：場面の問題 読み-05）
   for(let n=0;n<400&&T.phase!='over'&&!gone(T,p);n++){if(dl&&Date.now()>dl)return-1;const q=T.turn;step(T,q,aiPlay(T,q))}
   return T.bad.includes(p)?PTS[3-T.bad.indexOf(p)]:T.ochi==p?PTS[3-T.bad.length]:T.fin.includes(p)?PTS[T.fin.indexOf(p)]:PTS[actv(T).length>1?2:3];
  };
+ // 2人だけの終盤の全部読み：p が先に（反則でなく）上がれるか。局面が多すぎれば null（いつもの読みに戻す）
+ const end2=T0=>{const q=actv(T0).find(x=>x!=p),memo=new Map();let cnt=0;
+  const res=U=>{if((U.bad||[]).includes(p))return 0;if((U.bad||[]).includes(q))return 1;const i=U.fin.indexOf(p),j=U.fin.indexOf(q);return i<0&&j<0?null:j<0||i>=0&&i<j?1:0}; // 終わると残った人も fin に入るので、順で決める
+  const f=T=>{if(++cnt>20000)throw 0;const k=T.hands[p].join()+'|'+T.hands[q].join()+'|'+(T.last?T.last.cs.join()+'/'+T.last.p+'/'+(T.last.k.b||''):'')+'|'+T.rev+'|'+T.turn+'|'+(T.pd||[]).join();
+   if(memo.has(k))return memo.get(k);const t=T.turn,ms=gen(T.hands[t],T.last?T.last.k:null,T.rev).concat(T.last?[null]:[]);let r=t==p?0:1;
+   for(const m of ms){const U=JSON.parse(JSON.stringify(T));step(U,t,m);let v=res(U);if(v==null)v=f(U);if(t==p&&v){r=1;break}if(t!=p&&!v){r=0;break}}
+   memo.set(k,r);return r};
+  try{return f(T0)}catch(e){if(e===0)return null;throw e}};
  const w=cands.map(()=>0);
  const t0=Date.now(),lim=ex?700:350; // 時間の上限：手札が多い序盤でも待たせない（最低1局面は読む）
  // 打ち切りの1手ごとに時間を見る。上限を超えたら、読みかけの局面は数えずに止める（遅いスマホでも上限＋CPU 1手ぶんで止まる。1局面目は必ず読む）
