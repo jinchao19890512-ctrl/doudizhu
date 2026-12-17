@@ -49,7 +49,7 @@ body.land #top h1{display:none}
    <div class="oh" id="h1"></div><div class="oh" id="h2"></div><div class="oh" id="h3"></div>
    <div class="bb" id="rkx" hidden>荒牌流局</div><div class="bb bub y" id="b0" hidden></div><div class="bb bub y" id="b1" hidden></div><div class="bb bub y" id="b2" hidden></div><div class="bb bub y" id="b3" hidden></div>
   </div>
-  <div id="fcs"><div class="cor fc" id="f0"></div><div class="cor fc" id="f1"></div><div class="cor fc" id="f2"></div><div class="cor fc" id="f3"></div></div><div id="side"><div id="ms"></div><div id="bs"></div><button id="auxb" class="ent-hint" aria-label="ヒント（勧める牌を光らせる）">💡</button><div id="aux" class="fold"><button id="auxc" aria-label="補助を開く">▶</button><button data-x="sr"><b>理</b><span>自動整理</span></button><button data-x="ag"><b>和</b><span>自動和了</span></button><button data-x="nc"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg"><b>切</b><span>ツモ切り</span></button></div></div>
+  <button id="stp" aria-label="スタンプ">☺</button><div id="stpk" hidden><button data-sp="0" aria-label="スタンプ1">👍</button><button data-sp="1" aria-label="スタンプ2">😄</button><button data-sp="2" aria-label="スタンプ3">😮</button><button data-sp="3" aria-label="スタンプ4">😢</button><button data-sp="4" aria-label="スタンプ5">💦</button><button data-sp="5" aria-label="スタンプ6">🙏</button></div><div id="fcs"><div class="cor fc" id="f0"></div><div class="cor fc" id="f1"></div><div class="cor fc" id="f2"></div><div class="cor fc" id="f3"></div></div><div id="side"><div id="ms"></div><div id="bs"></div><button id="auxb" class="ent-hint" aria-label="ヒント（勧める牌を光らせる）">💡</button><div id="aux" class="fold"><button id="auxc" aria-label="補助を開く">▶</button><button data-x="sr"><b>理</b><span>自動整理</span></button><button data-x="ag"><b>和</b><span>自動和了</span></button><button data-x="nc"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg"><b>切</b><span>ツモ切り</span></button></div></div>
  </main>
  <section id="me"><div id="hand"></div></section>
  <div id="res" class="hub-bd" hidden></div>
@@ -1059,6 +1059,11 @@ async function join(t){
  if(!T||T.me==null){ON=null;window.HUB&&HUB.why(T?'満席です':'接続できませんでした');return lobby()}
  me.T=T;ME=T.me;$('#dlb').close();
 }
+// スタンプ（雀魂の右の縁の丸）：押すと6つの絵を出し、選ぶと自分の顔の上に2.5秒出す
+const SPS=[...document.querySelectorAll('#stpk button')].map(b=>b.textContent);
+function showStamp(p,k){const r=(p-ME+S.n)%S.n,land=document.body.classList.contains('land'),f=$((land?'#f':'#c')+r)?.querySelector('.hub-nt');if(!f)return;const d=document.createElement('div');d.className='stb';d.textContent=SPS[k]||'';const b=f.getBoundingClientRect();d.style.left=Math.max(30,Math.min(innerWidth-30,b.left+b.width/2))+'px';d.style.top=b.top+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
+$('#stp').onclick=()=>{$('#stpk').hidden=!$('#stpk').hidden};
+$('#stpk').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;$('#stpk').hidden=true;showStamp(ME,+b.dataset.sp)};
 NET.here('riichi');
 // 遊び方：役の一覧（牌の絵つき）
 const YK=[

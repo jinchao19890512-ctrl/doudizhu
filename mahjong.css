@@ -187,7 +187,7 @@ body.land #side{width:auto;padding-left:0;right:14%}body.land #bs{flex-wrap:wrap
 body:has(.mj-res:not([hidden])) #aux,body:has(.mj-res:not([hidden])) #auxb,body:has(.mj-res:not([hidden])) #info{display:none!important} /* 結果の板（mahjong-res.js）の間は補助と💡を隠す */
 /* ── 横の組み直し（雀魂の％に合わせる、12-17 夜。手本 layout\mahjong-手本.jpg） ── */
 #fcs{display:none}body.land #fcs{display:block}body.land .fc{position:fixed;width:auto;height:auto;transform:none;z-index:3;pointer-events:none}body.land .fc .hd{flex-direction:column;align-items:center}
-body.land #f0{left:26%;top:62%}body.land #f1{left:84%;top:27%}body.land #f2{left:67%;top:3%}body.land #f3{left:10%;top:27%}
+body.land #f0{left:26%;top:62%}body.land #f1{left:81%;top:27%}body.land #f2{left:67%;top:3%}body.land #f3{left:10%;top:27%}
 body.land #me{padding-right:10%}
 body.land #sq .cor>.hd{visibility:hidden}
 /* 横：相手の裏の手牌を雀魂と同じく立てて、卓の縁に置く（対面は奥の端 y5〜9、上家・下家は左右の縁の奥の半分 y11〜56）。木の縁は奥の端まで延ばす */
@@ -202,8 +202,17 @@ body.land #bs button{clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 10
 body.land #side{right:28%} /* 雀魂：鳴きのボタンは手牌の真ん中より右の上（ポン x47〜57・スキップ x59〜70） */
 /* 横の補助（雀魂）：畳んだ時は左の縁の1本の細い帯（y42〜77）に理・和・鳴・切の字を詰め、下に ▶。帯のどこを押しても開く。開くと名前つきの切り替えの板、下に ◀ */
 body.land #aux{top:42%!important;flex-direction:column}body.land #aux.fold{width:34px;padding:4px 0!important;gap:0!important;cursor:pointer}
-body.land #aux.fold button[data-x]{display:block!important;pointer-events:none;box-shadow:none!important;border:0!important;min-height:0!important;height:24px;width:34px!important;background:none;font-size:16px}body.land #aux.fold #auxc{width:34px!important;min-height:30px!important;background:none;box-shadow:none!important}
+body.land #aux.fold button[data-x]{display:block!important;pointer-events:none;box-shadow:none!important;border:0!important;min-height:0!important;height:24px;width:34px!important;background:none;font-size:16px}body.land #aux.fold #auxc{width:34px!important;min-height:30px!important;background:none;box-shadow:none!important;border:0!important}
 body.land #aux:not(.fold){top:27%!important}body.land #aux:not(.fold) button[data-x]{width:96px!important;font-size:14px}body.land #aux:not(.fold) button[data-x] b{display:none}body.land #aux:not(.fold) button[data-x] span{display:inline!important}body.land #aux:not(.fold) #auxc{width:96px!important}
 body.land #info .rl{font-size:13px;font-weight:800;color:#f3d9a0;letter-spacing:.05em;padding:2px 2px 0}#info .rl{white-space:nowrap}
 .rv .ls,.mld.ls{box-shadow:none}.rv .ls::after{content:'▼';font-size:calc(var(--w,var(--t))*.45)} /* 雀魂：最後の捨て牌は枠を付けず、牌の上の小さな ▼ だけ */
 .sl.tn{background:none}.sl>span{position:relative}.sl.tn>span::after{content:"";position:absolute;left:15%;right:15%;bottom:-3px;height:3px;border-radius:2px;background:#ffe14d;box-shadow:0 0 6px 1px #ffe14dcc} /* 雀魂：番の人は点の下の短く明るい帯 */
+/* スタンプ（雀魂：右の縁の真ん中の丸 x89〜93 y37〜47）。押すと絵の板、選ぶと自分の顔の上に出る */
+#stp{position:fixed;right:calc(env(safe-area-inset-right,0px) + 6%);top:37%;z-index:4;width:44px;height:44px;min-width:0;padding:0;border-radius:50%;background:#0008;color:#fff;font-size:24px;box-shadow:inset 0 0 0 2px #fff5}
+@media (orientation:portrait){#stp{right:6px;top:auto;bottom:calc(var(--ht,48px)*1.333 + 120px)}}
+#stpk{position:fixed;right:calc(env(safe-area-inset-right,0px) + 6% + 52px);top:calc(37% - 40px);z-index:6;display:grid;grid-template-columns:repeat(3,44px);gap:4px;padding:6px;border-radius:12px;background:#000c}#stpk[hidden]{display:none}
+@media (orientation:portrait){#stpk{right:56px;top:auto;bottom:calc(var(--ht,48px)*1.333 + 100px)}}
+#stpk button{min-width:0;width:44px;height:44px;padding:0;font-size:26px;background:#fff1;border-radius:10px}
+.stb{position:fixed;z-index:7;transform:translate(-50%,-100%);font-size:40px;line-height:1;pointer-events:none;animation:stb 2.5s ease-out forwards;filter:drop-shadow(0 2px 4px #0008)}
+@keyframes stb{0%{opacity:0;transform:translate(-50%,-80%) scale(.6)}12%{opacity:1;transform:translate(-50%,-100%) scale(1.1)}20%{transform:translate(-50%,-100%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-120%)}}
+body:has(.mj-res:not([hidden])) #stp,body:has(.mj-res:not([hidden])) #stpk{display:none!important}
