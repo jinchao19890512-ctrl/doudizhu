@@ -608,7 +608,8 @@ function setZone(el,p,i){
  el.style.setProperty('--ov',n>1?Math.min(-cw*.5,((el._w||el.clientWidth)-8-cw)/(n-1)-cw)+'px':'');
 }
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
-// 掛け声（本場の中国語、12-16 本人「闘地主なら抢地主」）：入札の吹き出し・パス・爆弾などの形・春天。席ごとに声を替える
+// 掛け声（言語の設定に従う、12-17 本人の決め D。中国語なら 抢地主 など）：入札の吹き出し・パス・爆弾などの形・春天。席ごとに声を替える
+const LG=()=>SND.lang?SND.lang():'ja'; // 本人の決め D：掛け声は言語の設定（hub-lang、既定 日本語）
 const BIDV={'地主になる！':'jiao','ならない':'bujiao','奪う！':'qiang','奪わない':'buqiang','倍にする！':'jiabei','倍にしない':'bujiabei','パス':'buyao'},PLAYV={bomb:'zhadan',rocket:'wangzha',plane:'feiji',plane1:'feiji',plane2:'feiji',straight:'shunzi',pairs:'liandui'};
 // 爆弾・ロケット：手本（欢乐斗地主、YouTube jRPFIdINhGU 299〜302秒）＝卓の真ん中に大きな飾り文字を約1.5秒、続けて「×2」を約1秒
 let BK=null;function bomb(){const n=S.bombs||0,t=S.last&&S.last.k&&S.last.k.t;
@@ -625,9 +626,9 @@ let RK=-1; // -1＝まだ描いていない（読み込み時に終わった局�
 let SK=null;function sfx(){const o=SK,k=SK={h:S.bottom.join(),n:S.out.length,b:S.bombs,ps:S.passes,t:S.turn,ph:S.phase,r:S.res&&S.res.k,sh:S.shown.map(x=>x&&x.txt||'')};if(!o)return;
   // 配った直後・自分が地主で出す番に変わった時も（最初の3回）
  if(k.h!=o.h)return SND.play('deal');
- if(k.r&&k.r!=o.r){const sp=S.res.rows.some(r=>/完封/.test(r[0]));if(sp)SND.say('chuntian','zh',S.res.w);const wl=S.res.d[ME]>0?'win':'lose';return setTimeout(()=>SND.play(wl),sp?900:0)} // 先に決める（すぐ次の局を押すと S.res が null）
- const bp=[0,1,2].find(p=>k.sh[p]&&k.sh[p]!=o.sh[p]&&BIDV[k.sh[p]]);if(bp!=null)SND.say(BIDV[k.sh[bp]],'zh',bp);
- if(k.n>o.n){const L=S.last&&S.last.k,v=L&&(PLAYV[L.t]||{trio1:'sandaiyi',trio2:'sandaiyidui'}[L.t]);if(v)SND.say(v,'zh',S.last.p);SND.play(k.b>o.b?'bomb':'play')}else if(k.ps>o.ps&&bp==null)SND.play('pass');
+ if(k.r&&k.r!=o.r){const sp=S.res.rows.some(r=>/完封/.test(r[0]));if(sp)SND.say('chuntian',LG(),S.res.w);const wl=S.res.d[ME]>0?'win':'lose';return setTimeout(()=>SND.play(wl),sp?900:0)} // 先に決める（すぐ次の局を押すと S.res が null）
+ const bp=[0,1,2].find(p=>k.sh[p]&&k.sh[p]!=o.sh[p]&&BIDV[k.sh[p]]);if(bp!=null)SND.say(BIDV[k.sh[bp]],LG(),bp);
+ if(k.n>o.n){const L=S.last&&S.last.k,v=L&&(PLAYV[L.t]||{trio1:'sandaiyi',trio2:'sandaiyidui'}[L.t]);if(v)SND.say(v,LG(),S.last.p);SND.play(k.b>o.b?'bomb':'play')}else if(k.ps>o.ps&&bp==null)SND.play('pass');
  if(k.t==ME&&o.t!=ME&&k.ph!='over')setTimeout(()=>SND.play('turn'),250)}
 function render(){
  sfx();bomb();
@@ -664,7 +665,7 @@ function drawAct(){
  if(B){a.innerHTML=`<button class="go" data-bid="1">${B[0]}</button><button class="no" data-bid="0">${B[1]}</button>`;return} // 手本の今の版：する方（橙）が左
  const can=!S.last||gen(S.hands[ME],S.last.k).length;
  if(!can){a.innerHTML='<button id="bp" class="no">出せない</button>';return} // 手本（今のスマホ版 _vJnoB_TT-U）：出せる札が無い時は「要不起」1つ
- a.innerHTML=`${S.sel.length?`<button id="bc" class="bc-s" aria-label="キャンセル（選んだ札を外す）">✕</button>`:''}<button id="bp" ${S.last?'':'disabled'} class="no">パス</button><button id="bh" class="ent-hint" aria-label="ヒント" ${can?'':'disabled'}>💡</button><button class="go${hintI<0?'':' hl'}" id="bo" ${can?'':'disabled'}>出す</button>`;
+ a.innerHTML=`${S.sel.length?`<button id="bc" class="bc-s" aria-label="キャンセル（選んだ札を外す）">✕</button>`:''}<button id="bp" ${S.last?'':'disabled'} class="no">パス</button>${HON()?`<button id="bh" class="ent-hint" aria-label="ヒント" ${can?'':'disabled'}>💡</button>`:`<button id="bh" class="go" ${can?'':'disabled'}>ヒント</button>`}<button class="go${hintI<0?'':' hl'}" id="bo" ${can?'':'disabled'}>出す</button>`;
 }
 function drawHand(){
  const el=$('#hand'),h=S.hands[ME],W=HW||el.clientWidth||320,vw=VW||innerWidth,vh=VH||innerHeight,land=vw>vh;
@@ -832,6 +833,8 @@ function tryPlay(){
  if(S.last&&!beats(k,S.last.k)){S.msg=`${want()}を出してください`;return render()}
  const cs=S.sel;S.sel=[];playStep(ME,cs);
 }
+// 本人の決め A：💡は設定でオン/オフ（hub-ui の鍵 hub-hint、'0' でオフ）。オフは手本の「提示」と同じ字のボタン
+const HON=()=>window.HUB&&HUB.hintOn?HUB.hintOn():localStorage.getItem('hub-hint')!=='0';
 function hint(){
  const tg=S.last?S.last.k:null,opts=gen(S.hands[ME],tg);
  if(!opts.length)return HUB.why('出せる札がありません');
@@ -841,7 +844,7 @@ function hint(){
  opts.sort((a,b)=>(loose(b)-loose(a))||sc(a)-sc(b));
  hintI=(hintI+1)%opts.length;S.sel=opts[hintI].slice();
  const k=cls(S.sel,S.last&&S.last.k),why=k.t=='bomb'||k.t=='rocket'?'強い札。通常は取っておく':loose(S.sel)?'出すと残りの手数が減る札':'出せる中で最も弱い組';
-S.msg=`ヒント ${hintI+1}／${opts.length}：${desc(k)}（${why}）`;render(); // ヒントは真ん中の文の行だけに出す（上の帯は縦で名札とボタンにかぶった。大富豪と同じ形）
+S.msg=HON()?`ヒント ${hintI+1}／${opts.length}：${desc(k)}（${why}）`:'';render(); // オフ（手本と同じ）は理由の1行を出さない // ヒントは真ん中の文の行だけに出す（上の帯は縦で名札とボタンにかぶった。大富豪と同じ形）
 }
 document.addEventListener('change',e=>{
  const el=e.target;if(!el.matches('#lvr select'))return;
