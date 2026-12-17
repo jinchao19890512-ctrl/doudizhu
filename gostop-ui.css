@@ -1,0 +1,153 @@
+/* 花札系（マッコ・花札）の共通の台：한게임 신맞고（スマホ版・横）の画面の約束事の並び。gostop-ui.js と一緒に読む
+   位置と大きさは公式の画面写真 1126×634（08_image_01・02_image_02・03_image_04〜07）と動画のコマの比で決める。
+   --W・--H・--L（左8割の幅）は gostop-ui.js が #gs の大きさから入れる */
+#gs{position:fixed;inset:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);overflow:hidden;
+ --kh:calc(var(--H)*.101);--kw:calc(var(--kh)*.69);--fh:calc(var(--H)*.15);--fw:calc(var(--fh)*.653);--hh:calc(var(--H)*.248);
+ --gold:#ffe14a;--pan:#0000002e;font-size:max(12px,calc(var(--H)*.03))}
+#gs .cd{height:calc(var(--w)*1.515)!important;border-radius:calc(var(--w)*.07)}#gs .cd img{object-fit:fill}
+/* 場の明るい楕円（手本の卓の照明） */
+#gs::before{content:'';position:absolute;left:calc(var(--L)*-.1);width:calc(var(--L)*1.2);top:calc(var(--H)*.05);height:calc(var(--H)*.68);border-radius:50%;background:radial-gradient(closest-side,#ffffff1f,transparent);pointer-events:none}
+/* 上の帯＝相手の取り札、下の帯＝自分の取り札（手本 0〜72・393〜465 / 634） */
+.gs-cap{position:absolute;left:0;width:var(--L);height:calc(var(--H)*.114);background:#0000001a}
+#opcap{top:0}#mycap{top:calc(var(--H)*.62)}
+#opcap.gs-on{box-shadow:inset 0 -3px 0 var(--gold)} /* 相手の番：帯の下に黄色い線 */
+.gs-g{position:absolute;bottom:calc(var(--H)*.006);height:var(--kh);display:flex}
+.gs-g .cd{--w:var(--kw);flex:none;box-shadow:-1px 0 1px #0005}
+.gs-g i{position:absolute;right:-3px;bottom:-2px;z-index:3;font-style:normal;font-weight:800;font-size:max(12px,calc(var(--H)*.028));line-height:1.15;padding:0 3px;border-radius:4px;background:#e9e9e9;color:#222;border:1px solid #555}
+.gs-g i.p{background:var(--gold)} /* 点が付いた束は「N点」 */
+/* 帯の右端の縦の欄（ゴー／振り／ポク。0は薄く） */
+.gs-ct{position:absolute;right:2px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:space-around;align-items:flex-end;font-size:12px;line-height:1;color:#c8f0a0}
+.gs-ct span{opacity:.35;white-space:nowrap}.gs-ct span.n{opacity:1;font-weight:800}.gs-ct b{margin-right:3px;font-size:max(12px,calc(var(--H)*.03))}
+.gs-ct span:not(.n) b{display:none}
+/* 点の箱（手本 132×36 / 1126×634） */
+.gs-pt{position:absolute;right:calc(var(--W) - var(--L));width:calc(var(--W)*.117);height:calc(var(--H)*.057);background:#00000040;border-radius:4px 0 0 4px;display:flex;align-items:center;justify-content:flex-end;padding-right:4px;box-sizing:border-box;color:#ffffff55;font-weight:800}
+.gs-pt b{color:var(--gold);font-size:max(14px,calc(var(--H)*.045));margin-right:2px}
+#optl{top:calc(var(--H)*.118)}#mytl{top:calc(var(--H)*.56)}
+/* 場：山を真ん中、月の束をまわりの決まった枠に（位置は gostop-ui.js） */
+#mid{position:absolute;left:0;top:0;width:var(--L);height:calc(var(--H)*.733);pointer-events:none}
+#mid .cd,#mid button{pointer-events:auto}
+.gs-dk{position:absolute;transform:translate(-50%,-50%)}
+.gs-dk .gs-bk,.gs-dk .bk{width:calc(var(--fw)*1.1)!important;height:calc(var(--fh)*1.06)!important;border-radius:6px;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 5px #244a86,2px 2px 0 #0f2d55,4px 4px 0 #0a1f3c,0 4px 6px #0006}
+.gs-dk .cd{--w:calc(var(--H)*.2);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;box-shadow:0 4px 10px #0008} /* めくった札：山の上に大きく（手本 x33〜45%・y17〜47%） */
+.gs-mg{position:absolute;transform:translate(-50%,-50%);width:var(--fw);height:calc(var(--fw)*1.515)}
+.gs-mg .cd{--w:var(--fw);position:absolute;left:0;top:0;box-shadow:0 1px 3px #0006}
+/* できごとの字（쪽・뻑など）：場の札の上に */
+.gs-say{position:absolute;z-index:8;transform:translate(-50%,-60%);pointer-events:none;white-space:nowrap;font-weight:900;font-size:max(18px,calc(var(--H)*.065));color:#ffe3ef;-webkit-text-stroke:1.5px #c2185b;text-shadow:0 2px 6px #0008;animation:gs-say 1.3s ease-out both}
+@keyframes gs-say{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.1)}25%{transform:translate(-50%,-60%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-75%)}}
+/* 手札：下いっぱいに枠（マッコ10・花札8）。空いた枠は薄い枠のまま。自分の番は帯に黄色い枠 */
+#hand{position:absolute;left:0;top:calc(var(--H)*.733);width:var(--W);height:calc(var(--H)*.267);box-sizing:border-box;display:flex;background:#0000002a}
+#hand.gs-on{box-shadow:inset 0 0 0 3px var(--gold)}
+.gs-sl{flex:1 1 0;position:relative;margin:calc(var(--H)*.008) 4px;border-radius:6px;background:#ffffff10;box-shadow:inset 0 0 0 1px #ffffff1c;min-width:0}
+.gs-sl .cd{--w:var(--hw);position:absolute;left:50%;top:0;transform:translateX(-50%);cursor:pointer;box-shadow:0 2px 4px #0006}
+.gs-sl.gs-sel .cd{transform:translate(-50%,calc(var(--H)*-.03));box-shadow:0 0 0 3px var(--gold),0 6px 10px #0008}
+.gs-mk{position:absolute;left:50%;top:calc(var(--H)*-.028);transform:translateX(-50%);width:calc(var(--hw)*.42);z-index:2;pointer-events:none}
+.gs-mk svg{display:block;width:100%}
+.gs-sl.gs-sel .gs-mk{display:none} /* 押している札の印は消えて見える（手本 6:03.5） */
+.gs-dm{position:absolute;left:50%;top:0;transform:translateX(-50%);width:var(--hw);height:calc(var(--hw)*1.515);border-radius:calc(var(--hw)*.07);background:#3a3a3a;box-shadow:inset 0 0 0 3px #c62828,0 2px 4px #0006;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;font-size:12px;font-weight:800}
+.gs-dm svg{width:60%}
+/* 右2割の縦の帯：上＝相手の名札、真ん中＝倍の欄・ボタンの段、下＝自分の名札（手本 x875〜 / y0〜465） */
+#side{position:absolute;left:var(--L);right:0;top:0;height:calc(var(--H)*.733);display:flex;flex-direction:column;gap:calc(var(--H)*.005);padding:0 2px;box-sizing:border-box}
+.gs-nt{position:relative;background:#00000030;border-radius:4px;display:flex;flex-direction:column;justify-content:center;padding:2px 6px 2px 6px;box-sizing:border-box;min-height:0;color:#fff;overflow:hidden}
+#opnt{height:calc(var(--H)*.173);padding-right:52px} /* 右上の「≡」の分（共通の上の列） */
+#mynt{height:calc(var(--H)*.172)}
+.gs-nt .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-nt .sb{color:#ffe9a8;font-weight:800;white-space:nowrap}
+.gs-nt .fm{position:absolute;left:0;top:0;background:#d32f2f;color:#fff;font-size:12px;font-weight:900;line-height:1;padding:3px;border-radius:0 0 4px 0}
+.gs-nt .fm+.nm{padding-left:16px}
+.gs-bar{display:flex;gap:2px;height:calc(var(--H)*.028);margin-top:2px}.gs-bar i{width:calc(var(--H)*.019);background:#e53935;box-shadow:inset 0 0 0 1px #7f0000}
+#mul{height:calc(var(--H)*.188);border-radius:6px;background:#f3ead2;color:#6a3d12;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;box-sizing:border-box;overflow:hidden}
+#mul ul{list-style:none;margin:0;padding:0;font-size:12px;font-weight:700;line-height:1.25}
+#mul b{font-size:max(20px,calc(var(--H)*.085));font-weight:900;color:#c75b12;-webkit-text-stroke:1px #6a3d12;line-height:1}
+#mul b.x1{opacity:.3}
+.gs-bt{height:calc(var(--H)*.084);display:flex;gap:calc(var(--H)*.005)}
+.gs-bt button,#gsb2 button{flex:1 1 0;min-width:0;min-height:0;height:100%;padding:0 4px;border-radius:4px;font-size:max(12px,calc(var(--H)*.03));font-weight:800;line-height:1.1;white-space:nowrap}
+#gsb2{height:calc(var(--H)*.1);display:flex}
+/* 真ん中の板（ゴー／ストップ・2枚から選ぶ・振り）：暗い半透明、角丸 */
+.gs-bd{position:absolute;z-index:12;box-sizing:border-box;border-radius:calc(var(--H)*.035);background:#1d2a16d9;border:2px solid #a7d36a;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center}
+.gs-bd h3{margin:0;font-size:max(14px,calc(var(--H)*.042));font-weight:800}.gs-bd p{margin:0;color:var(--gold);font-weight:800}
+.gs-bd .tm{width:40%;height:calc(var(--H)*.012);min-height:4px;border-radius:4px;background:#ff8a1e;margin:calc(var(--H)*.015) 0;transform-origin:left;animation:gs-tm 30s linear both}
+@keyframes gs-tm{to{transform:scaleX(0)}}
+.gs-bd .two{display:flex;gap:calc(var(--W)*.02);margin-top:auto;margin-bottom:calc(var(--H)*.03)}
+.gs-bd .two button{width:calc(var(--L)*.19);height:calc(var(--H)*.118);min-height:44px;border-radius:999px;font-size:max(16px,calc(var(--H)*.05));font-weight:900;color:#fff;border:2px solid #0003}
+.gs-bd button.l{background:linear-gradient(#a8622a,#7a3e12)}.gs-bd button.r{background:linear-gradient(#ffc23a,#f08a00)}
+.gs-bd button small{display:block;font-size:12px;opacity:.85;font-weight:700}
+.gs-see{position:absolute;z-index:13;min-height:44px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:800;background:#7a1d1d;color:#fff;border:2px solid #ffd54f}
+#gs.gs-peek .gs-bd{visibility:hidden}
+#gsq{left:calc(var(--L)*.24);width:calc(var(--L)*.52);top:calc(var(--H)*.177);height:calc(var(--H)*.438);padding-top:calc(var(--H)*.07)}
+#gsq h3 em{font-style:normal;color:var(--gold);font-size:1.3em;margin-right:4px}
+#gsp{left:calc(var(--L)*.283);width:calc(var(--L)*.455);top:calc(var(--H)*.135);height:calc(var(--H)*.52);padding-top:calc(var(--H)*.1)}
+#gsp .cs{display:flex;gap:calc(var(--L)*.05);margin-top:calc(var(--H)*.06)}#gsp .cs button{background:none;border:0;padding:0;min-height:44px;box-shadow:none;color:#fff;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+#gsp .cd{--w:calc(var(--H)*.204*.653)}
+#gsk{left:calc(var(--L)*.283);width:calc(var(--L)*.46);top:calc(var(--H)*.079);height:calc(var(--H)*.63);padding-top:calc(var(--H)*.07);background:#1d2a16c4}
+#gsa{left:calc(var(--L)*.284);width:calc(var(--L)*.454);top:calc(var(--H)*.086);height:calc(var(--H)*.625);padding-top:calc(var(--H)*.07)}
+#gsa .cs{display:flex;gap:calc(var(--L)*.015);margin-top:calc(var(--H)*.06)}#gsa .cd{--w:calc(var(--H)*.208*.653)}#gsa .two{margin-bottom:calc(var(--H)*.05)}
+#gsk{top:calc(var(--H)*.086);height:calc(var(--H)*.625)}#gsk .cs{display:flex;gap:calc(var(--W)*.012);margin-top:auto;margin-bottom:calc(var(--H)*.05)}#gsk .cd{--w:calc(var(--H)*.229*.653)}
+/* 結果の板：画面の中央に灰色の角丸の板 */
+#res.gs-res{position:absolute;z-index:14;left:calc(var(--W)*.2225);width:calc(var(--W)*.555);top:calc(var(--H)*.264);max-height:calc(var(--H)*.7);box-sizing:border-box;border-radius:calc(var(--H)*.04);background:#5a5a5a;border:2px solid #ffffff40;color:#fff;text-align:center;padding:calc(var(--H)*.07) 12px calc(var(--H)*.03);display:flex;flex-direction:column;align-items:center}
+#res.gs-res[hidden]{display:none}
+#res .wl{position:absolute;left:50%;top:0;transform:translate(-50%,-75%);width:calc(var(--W)*.24);height:calc(var(--H)*.16);display:grid;place-items:center;font-weight:900;font-size:max(18px,calc(var(--H)*.085));color:#3f8aa8}
+#res .wl svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 3px #0006)}#res .wl b{position:relative}
+#res.w .wl{width:calc(var(--W)*.34);height:calc(var(--H)*.16);font-size:max(18px,calc(var(--H)*.09));transform:translate(-50%,-70%);color:var(--gold);-webkit-text-stroke:1px #6a3d12}
+#res.gs-res.w{background:linear-gradient(#8a4f1e 0 60%,#a5652a 60%);border:3px solid #e0a24a}#res.w .am{color:var(--gold)}#res.w .ln button{background:#5a3110;border-color:#d0904044}#res.w .ln{border-top-color:#ffffff40}
+#res .am{font-size:max(20px,calc(var(--H)*.09));font-weight:900;color:#8fe6f0;margin:0}
+#res .ln{width:90%;display:flex;justify-content:space-between;align-items:center;border-top:2px dotted #ffffff70;margin-top:calc(var(--H)*.02);padding-top:4px;font-weight:700}
+#res .ln button{min-height:44px;padding:0 12px;border-radius:999px;background:#3a3a3a;color:#fff;font-size:12px;border:1px solid #ffffff55}
+#res .dt{width:90%;overflow:auto;font-size:12px;text-align:left;margin-top:4px;min-height:0;flex:0 1 auto}
+#res .dt div{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff22;padding:2px 0}
+#res .two{display:flex;gap:calc(var(--W)*.01);margin-top:calc(var(--H)*.03)}
+#res .two button{width:calc(var(--W)*.18);height:calc(var(--H)*.125);min-height:44px;border-radius:999px;font-size:max(15px,calc(var(--H)*.045));font-weight:900;color:#fff;border:2px solid #0003;line-height:1.1}
+#res .two button small{display:block;font-size:12px;opacity:.8}
+#res button.l{background:linear-gradient(#b8742e,#8a4a14)}#res button.r{background:linear-gradient(#ffc23a,#f08a00)}
+/* 共通の上の列（‹ ≡）を左上・右上に（右2割の帯の上の約56px が ≡、相手の帯の左端が ‹）。卓の楕円の線は使わない */
+#felt::before{display:none}
+#felt>#top{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);z-index:20;padding:2px calc(2px + env(safe-area-inset-right,0px)) 0 calc(2px + env(safe-area-inset-left,0px));pointer-events:none;flex-wrap:nowrap}
+#felt>#top>*{pointer-events:auto}#felt>#top h1{display:none}
+/* 名札の顔の丸（頭文字） */
+.gs-nt .av{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:calc(var(--H)*.08);height:calc(var(--H)*.08);min-width:26px;min-height:26px;border-radius:50%;background:#fff3;display:grid;place-items:center;font-weight:900;font-size:12px}
+.gs-nt{padding-left:calc(max(26px,var(--H)*.08) + 12px)!important}
+/* 💡 の補助（共通の .ent-hint。≡ の「ヒント」でオフにすると手本と同じ画面）：役の進みと、おすすめの札 */
+.gs-yk{position:absolute;left:4px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#e8ffd0;white-space:nowrap;overflow:hidden}
+#ophint{top:calc(var(--H)*.118);height:calc(var(--H)*.05);max-width:calc(var(--L)*.6)}
+#myhint{top:calc(var(--H)*.62 - 46px);height:44px;max-width:calc(var(--L)*.18)}
+.gs-yk span{cursor:pointer}.gs-yk .dn{color:var(--gold)}
+.gs-yk button{min-width:44px;min-height:44px;padding:0;border-radius:50%;font-size:20px;background:#0004;box-shadow:none;border:1px solid #fff4}
+#gs .cd.gs-hint{box-shadow:0 0 0 3px #7df,0 0 12px #7df}
+/* 結果の板の間は卓を暗く */
+#res.gs-res{box-shadow:0 6px 20px #0008;border:3px solid #bdbdbd} /* 共通の #res の黄色い輪は使わない（手本は灰の縁） */
+#gs:has(#res.gs-res:not([hidden]))::after{content:'';position:absolute;inset:0;z-index:13;background:#000a;pointer-events:none} /* 大きな影（box-shadow 200vmax）は描かれなかった（mg4-vs-result で卓が暗くならない） */
+/* 縦（手本に無い）：右の帯の中身を、名札は上の列・倍とボタンと自分の名札は手札の上の1段に */
+#gs.gs-v #side{flex-direction:row;padding:0 4px;gap:4px}
+#gs.gs-v #mynt{height:auto;flex:1 1 34%}#gs.gs-v #mul{height:auto;flex:0 0 22%}#gs.gs-v .gs-bt{height:auto;flex:1 1 44%}#gs.gs-v #gsb2{display:none}
+#gs.gs-v .gs-bt button{min-height:44px}
+#gs.gs-v #mul b{font-size:24px}#gs.gs-v #mul ul{font-size:12px}#gs.gs-v #opnt{padding-right:6px;flex-direction:row;align-items:center;gap:8px;justify-content:center}
+#gs.gs-v .gs-sl{flex:0 0 calc(100%/var(--per,5) - 8px);height:calc(var(--hw)*1.515)}#gs.gs-v #hand{flex-wrap:wrap;align-content:space-around}
+#gs.gs-v .gs-pt{right:auto}
+#gs.gs-v #gsq,#gs.gs-v #gsp,#gs.gs-v #gsk,#gs.gs-v #gsa{left:8px;width:calc(var(--W) - 16px);top:calc(var(--H)*.18);height:auto;min-height:calc(var(--H)*.36);padding:16px 8px 8px}
+#gs.gs-v #res.gs-res{left:8px;width:calc(var(--W) - 16px);top:calc(var(--H)*.18);max-height:calc(var(--H)*.72)}
+#gs.gs-v .gs-bd .two button,#gs.gs-v #res .two button{width:calc(var(--W)*.4);height:52px}
+#gs.gs-v #gsp .cd,#gs.gs-v #gsk .cd,#gs.gs-v #gsa .cd{--w:calc(var(--W)*.2)}
+#gs.gs-v .gs-nt .av{width:32px;height:32px;min-width:0;min-height:0}#gs.gs-v .gs-nt{padding-left:44px!important}
+.gs-bd .gs-see{right:calc(var(--H)*-.11);bottom:calc(var(--H)*.02)} /* 「場を見る」は板の右下の外（手本 바닥패보기） */
+#gs.gs-v .gs-bd .gs-see{right:8px;bottom:8px}
+#res.gs-res{transform:none;margin:0;max-width:none}
+#res.gs-res{overflow:visible;min-height:calc(var(--H)*.555);justify-content:space-between}
+.gs-bt{height:max(44px,calc(var(--H)*.084));flex:none}#gsb2{height:max(44px,calc(var(--H)*.1));flex:none}#mul{flex:1 1 auto;min-height:0}
+#res .gs-rv{align-self:flex-end;min-height:44px;padding:0 10px;background:none;border:0;box-shadow:none;color:#fff;opacity:.85;font-size:12px;text-decoration:underline}
+.gs-bd[hidden]{display:none}
+.gs-busy{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#gs.gs-v #gsq,#gs.gs-v #gsp,#gs.gs-v #gsk,#gs.gs-v #gsa{top:var(--fy);min-height:0;max-height:var(--fH);overflow:hidden}
+/* 縦：三枚見せ・爆弾の問いは場の高さに収める（ボタンが切れない）、結果の板の印と点は字の大きさを決め打ち（高さの比だと縦で大きすぎる） */
+#gs.gs-v #gsa .cd{--w:min(calc(var(--W)*.15),calc(var(--fH)*.28*.653))}#gs.gs-v #gsa .cs{margin-top:8px}#gs.gs-v #gsa .two{margin-bottom:0;margin-top:8px}
+#gs.gs-v #res .wl{width:170px;height:64px;font-size:30px}#gs.gs-v #res.w .wl{width:230px}#gs.gs-v #res .am{font-size:40px}
+#gs.gs-v #gsa .two{align-self:flex-start;margin-left:4px}#gs.gs-v #gsa .two button{width:calc(var(--W)*.3)} /* 縦は右下の「場を見る」とボタンが重ならないよう左に寄せる */
+.gs-nt .av.cpu::before{content:'';position:absolute;left:-5px;bottom:-5px;width:20px;height:20px;z-index:2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9.5' fill='%2337474f' stroke='%23fff' stroke-width='1'/%3E%3Cpath d='M10 3.2v2' stroke='%23cfd8dc' stroke-width='1.2'/%3E%3Ccircle cx='10' cy='3' r='1.1' fill='%23ffca28'/%3E%3Crect x='4.6' y='5.6' width='10.8' height='8.6' rx='2.4' fill='%23cfd8dc'/%3E%3Crect x='3.3' y='8.4' width='1.3' height='3' rx='.6' fill='%23cfd8dc'/%3E%3Crect x='15.4' y='8.4' width='1.3' height='3' rx='.6' fill='%23cfd8dc'/%3E%3Ccircle cx='7.8' cy='9.4' r='1.3' fill='%2300bcd4'/%3E%3Ccircle cx='12.2' cy='9.4' r='1.3' fill='%2300bcd4'/%3E%3Crect x='7.4' y='11.9' width='5.2' height='1' rx='.5' fill='%2337474f'/%3E%3C/svg%3E") center/100% no-repeat;pointer-events:none} /* CPU はロボットの印（本人の決め。common.css の .hub-nt と同じ絵・同じ位置＝顔の左下） */
+#mul li.hd{color:#6a3d12;opacity:.75} /* 見出しの1行（花札の月） */
+.gs-note{position:absolute;z-index:15;left:calc(var(--L)*.5);top:calc(var(--H)*.125);transform:translateX(-50%);width:max-content;max-width:calc(var(--L) - 16px);box-sizing:border-box;padding:6px 14px;border-radius:16px;background:#141e2de6;color:#fff;font-size:max(13px,calc(var(--H)*.032));font-weight:700;text-align:center;pointer-events:none}.gs-note[hidden]{display:none}
+#gs.gs-v .gs-note{left:50%;top:calc(var(--fy) + 4px);max-width:calc(var(--W) - 16px)}
+#gs:not(.gs-v) #opnt{margin-right:52px;padding-right:6px} /* 横：右上の ≡（44×44）を名札の外に（名札の中に空けると箱に ≡ が乗って見えた） */
+#gs:not(.gs-v) #opnt .gs-bar{max-width:100%}#gs:not(.gs-v) #opnt .gs-bar i{flex:0 1 auto;min-width:3px} /* 狭くなった名札でも残り札の棒が切れない */
+#gs.gs-v .gs-bd .two button{font-size:22px} /* 縦：高さの比（.05H＝33〜42px）だと「1回続行」「こいこい」が幅 146〜152px で2行になり下が切れた */
+#gs.gs-v #gsq{padding-bottom:60px} /* 縦：右下の「場を見る」（下から8〜52px）の上にボタンを置く */
+#gs.gs-v .gs-dk .cd{--w:var(--fw);left:45%;top:-8%;transform:none} /* 縦：めくって待つ札を山の右半分に重ねる（右の枠の束と重ならない） */
+/* 横で 16:9 より横長（スマホ 844×390 など）：手本（16:9）の比のまま真ん中に置き、左右は卓の地を見せる。高さの比で決めた札と幅の比で決めた場・手札・右の帯がずれていた（844×390 で場の幅 34%・手札 7.6% 対 手本 41%・9.1%） */
+@media (orientation:landscape) and (min-aspect-ratio:16/9){#gs{left:max(env(safe-area-inset-left,0px),calc(50vw - 88.89vh));right:max(env(safe-area-inset-right,0px),calc(50vw - 88.89vh));left:max(env(safe-area-inset-left,0px),calc(50vw - 88.89dvh));right:max(env(safe-area-inset-right,0px),calc(50vw - 88.89dvh))}}
