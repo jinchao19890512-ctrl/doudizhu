@@ -623,7 +623,7 @@ function drawField(){
  $('#lk').textContent='';$('#rvk').textContent=''; // 革命・しばりは下の帯へ（手本今の「倍」の場所） // 手本：縛りは場の右、革命は場の真下の中央 // 手本：縛りの間は場の右下に小さく残す
  if(fkey===key)return;fkey=key;
  const nw=key!==fseen;fseen=key,sl=q=>$('#sl'+(q-ME+4)%4);
- const paint=()=>{for(let q=0;q<4;q++){const e=sl(q),cs=plays[q];e.className='sl'+(F&&!F.dead&&q==F.p?' big':'');e.innerHTML=cs?cs.map(x=>card(x)).join(''):'';e.style.removeProperty('--ov')}};
+ const paint=()=>{for(let q=0;q<4;q++){const e=sl(q),cs=plays[q];e.getAnimations().forEach(x=>x.cancel()); /* 流れた時の消える動き（fill:forwards）が、消えきる前に次の札が出ると残って、札が見えなかった（㉓：自動パスの時の不透明度 0 を4回測った） */e.className='sl'+(F&&!F.dead&&q==F.p?' big':'');e.innerHTML=cs?cs.map(x=>card(x)).join(''):'';e.style.removeProperty('--ov')}};
  if(!F||F.dead){if(!F||!nw){plays={};return paint()}
   const ss=[...el.querySelectorAll('.sl')].filter(e=>e.innerHTML);if(!ss.length){plays={};return paint()}
   let k=ss.length;for(const e of ss){const a=e.animate([{opacity:1},{opacity:0}],{duration:380,easing:'ease-in',fill:'forwards'});a.onfinish=()=>{if(--k==0&&fkey===key){plays={};paint();ss.forEach(e=>e.getAnimations().forEach(x=>x.cancel()))}}}return} // 手本：流れたら札が消え、空の場を見せる
