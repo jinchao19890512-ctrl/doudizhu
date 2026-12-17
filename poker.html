@@ -349,7 +349,7 @@ function wt(S,q,h){
  return w;
 }
 // 勝率をモンテカルロで出す：残りの札から相手の手札（賭け方に合う手ほど選ばれやすい）と場の残りを何百通りも配って比べる
-function equity(S,p,T){
+function equity(S,p,T,U=5){
  const opp=ALL.filter(q=>q!=p&&!S.fold[q]),my=S.hole[p];
  const known=new Set(my.concat(S.board)),deck=[...Array(52).keys()].filter(x=>!known.has(x));
  let w=0,k=0;
@@ -357,7 +357,7 @@ function equity(S,p,T){
  for(let t=0;t<T;t++){
   k=0;const hs=[];
   for(const q of opp){let h;for(let n=0;n<6;n++){const k0=k;h=[draw(),draw()];if(n==5||Math.random()<wt(S,q,h))break;k=k0}hs.push(h)}
-  const b=S.board.slice();while(b.length<5)b.push(draw());
+  const b=S.board.slice();while(b.length<U)b.push(draw());
   const mv=ev(my.concat(b));let tie=0,lose=false;
   for(const h of hs){const v=ev(h.concat(b));if(v>mv){lose=true;break}if(v==mv)tie++}
   if(!lose)w+=1/(tie+1);
@@ -439,7 +439,7 @@ function wtab(S,q,dead,lite){
  }
  return out;
 }
-function equity3(S,p,T,lite){
+function equity3(S,p,T,lite,U=5){
  const opp=ALL.filter(q=>q!=p&&!S.fold[q]),my=S.hole[p],dead=new Set(my.concat(S.board));
  const tabs=opp.map(q=>{const w=wtab(S,q,dead,lite),cum=new Float64Array(w.length);let t=0;for(let i=0;i<w.length;i++)cum[i]=t+=w[i];return{cum,t}});
  const pickC=({cum,t})=>{const x=Math.random()*t;let lo=0,hi=cum.length-1;while(lo<hi){const m=lo+hi>>1;if(cum[m]<x)lo=m+1;else hi=m}return COMBO[lo]};
@@ -449,12 +449,21 @@ function equity3(S,p,T,lite){
   const used=new Set(),hs=[];let ok=true;
   for(const tb of tabs){let h,k=0;do h=pickC(tb);while((used.has(h[0])||used.has(h[1]))&&++k<20);if(k>=20){ok=false;break}used.add(h[0]);used.add(h[1]);hs.push(h)}
   if(!ok)continue;
-  const b=S.board.slice();while(b.length<5){const x=deck[Math.floor(Math.random()*deck.length)];if(!used.has(x)&&!b.includes(x))b.push(x)}
+  const b=S.board.slice();while(b.length<U){const x=deck[Math.floor(Math.random()*deck.length)];if(!used.has(x)&&!b.includes(x))b.push(x)}
   const mv=ev(my.concat(b));let tie=0,lose=false;
   for(const h of hs){const v=ev(h.concat(b));if(v>mv){lose=true;break}if(v==mv)tie++}
   n++;if(!lose)w+=1/(tie+1);
  }
  return n?w/n:0;
+}
+// 相手が上位 X の手のどれか、として勝率を出す（短い持ちの押す・払うの判断）
+// shortcut: 2人だけで比べる。後ろに残る人は数えない（短い持ちでは降りる人が多いため）。3人以上で困ったら equity3 に替える
+function eqR(S,p,X,T){
+ const my=S.hole[p],hs=COMBO.filter((h,i)=>PRE[i]<=X&&!my.includes(h[0])&&!my.includes(h[1]));let w=0;
+ for(let t=0;t<T;t++){const o=hs[Math.floor(Math.random()*hs.length)],u=new Set([...my,...o]),b=[];
+  while(b.length<5){const x=Math.floor(Math.random()*52);if(!u.has(x)){u.add(x);b.push(x)}}
+  const a=ev(my.concat(b)),v=ev(o.concat(b));w+=a>v?1:a==v?.5:0}
+ return w/T;
 }
 // lite：上級が使う。相手の数は読まない（だれもふつうの人の値として打つ）
 function aiPro(S,p,lite){
@@ -463,6 +472,14 @@ function aiPro(S,p,lite){
  const live=ALL.filter(q=>!S.fold[q]),opp=live.filter(q=>q!=p),nO=opp.length,pos=(p-S.dealer+N)%N,odds=L.toCall/(pot+L.toCall);
  if(st==0){
   const c=pct(h),rs=opp.filter(q=>S.ag[q][0]==2),lim=opp.filter(q=>S.ag[q][0]==1).length;
+  // 短い持ち：全部賭けるか降りるか（Nash の push/fold 表の近似。https://www.holdemresources.net/hu-nash）
+  const eff=Math.min(stack+S.bet[p],Math.max(...opp.map(q=>S.chips[q]+S.bet[q])))/BB,ps=q=>(q-S.dealer+N)%N,AI={a:'r',to:L.max};
+  const pr=x=>x==1?.45+(15-eff)*.03:x==0?.3+(15-eff)*.02:x==2?.3:OPEN[x]+(15-eff)*.01; // 席ごとの全部賭けの幅（後ろが少ないほど広い）
+  if(eff<=15&&!rs.length&&!lim){if(c<=pr(pos)||pos<=1&&h[0]>>2==h[1]>>2)return AI;return L.toCall?F:C}
+  if(eff<=20&&rs.length){ // 上げ・全部賭けを受けた：相手の幅に対する勝率とポットオッズで、全部賭けて返すか降りる（ついていくだけはしない）
+   const X=Math.max(...rs.map(q=>S.chips[q]==0?pr(ps(q)):OPEN[ps(q)]));
+   return eqR(S,p,X,lite?100:300)>odds?AI:F;
+  }
   if(!rs.length){ // だれも上げていない
    if(c<=(lim?Math.min(OPEN[pos],.12):OPEN[pos]))return R(BB*2.5+BB*lim);
    if(L.toCall==0)return C;
@@ -475,6 +492,7 @@ function aiPro(S,p,lite){
    // BB の守り：定石は 37〜58%（Pokerskill BB defense）。上級は狭いまま
    const cw=!lite&&pos==2&&rs.length==1&&!lim?Math.min(.58,.2+rr*.9):rr*(pos==2?1:.7);
    if(c<=cw&&L.toCall<=stack*.1)return C;
+   if(h[0]>>2==h[1]>>2&&rs.length==1&&L.toCall*15<=Math.min(stack,...rs.map(q=>S.chips[q])))return C; // セット狙い：両方の持ちがコール額の15倍以上ある時だけ（インプライドオッズ）
    if(!lite&&rr>=.25&&c<=cw+.06&&r<.5)return R(S.cur*(pos<=2?3.5:3)); // ブラフの3ベット：ついていく幅のすぐ外の手で
    return F;
   }
@@ -482,7 +500,7 @@ function aiPro(S,p,lite){
   if(c<=Math.max(.045,rr*.3)&&L.toCall<=stack*.3)return C;
   return F;
  }
- const e=lite?equity(S,p,Math.round((S.trials||300)/3)):equity3(S,p,Math.min(S.trials||300,nO>=3?150:300)),I=info(h,S.board),ts=opp.map(q=>stat(S,q,lite));
+ const T=lite?Math.round((S.trials||300)/3):Math.min(S.trials||300,nO>=3?150:300),e=lite?equity(S,p,T):equity3(S,p,T),I=info(h,S.board),ts=opp.map(q=>stat(S,q,lite));
  const ff=ts.reduce((a,t)=>a+t.ff,0)/nO,sta=ff<.3; // sta：よくついてくる相手（降りない）にはブラフせず、大きく賭ける
  const big=e>Math.min(.82,.5+.3/nO+.12),val=e>Math.min(.7,.5/nO+.2);
  if(L.toCall==0){
@@ -500,12 +518,14 @@ function aiPro(S,p,lite){
   return C;
  }
  if(big&&L.canRaise)return R(S.cur*2.5+pot*.3);
+ // フロップで賭けを受けたドローは、次の1枚までの勝率で払う（リバーまでの勝率は、ターンでもう一度払う分を数えていない：場面の問題 pk06）
+ const d1=st==1&&I.draw&&L.toCall<stack,e1=d1?(lite?equity(S,p,T,4):equity3(S,p,T,lite,4)):e;
  if(!lite&&I.draw&&st<3&&nO==1&&L.canRaise&&r<.35){ // セミブラフのレイズ（チェックのあとならチェックレイズ）：降ろす分と引いて勝つ分で、コールより得なら
   const x=S.cur*2.5+pot*.3,add=x-S.bet[p],oa=x-S.cur;
-  if(ff*pot+(1-ff)*(e*(pot+add+oa)-add)>e*(pot+L.toCall)-L.toCall)return R(x);
+  if(ff*pot+(1-ff)*(e*(pot+add+oa)-add)>Math.max(0,e1*(pot+L.toCall)-L.toCall))return R(x); // 比べる相手はコールと降りる（0）の良い方
  }
- const need=st<3&&I.draw?odds*.8:odds;
- return e>need?C:F;
+ const need=st<3&&I.draw&&!d1?odds*.8:odds; // 1枚分で比べる時は、後で取り返す分（×0.8）を見込まない
+ return e1>need?C:F;
 }
 //LOGIC-END
 const $=s=>document.querySelector(s);
@@ -652,7 +672,7 @@ function render(){
  WK=over&&R?R.k:null;
  $('#pot').innerHTML=over||!tot?'':chips(tot,2).replace('class="am">','class="am">ポット '); // 額は「ポット ○」の1つだけ（前に出ている賭けも足す）。賭けは各席の前（見直し 2）
  const pb0=PB;PB=nb;PH=S.hand;
- $('#board').innerHTML=S.board.map(c=>card(c,b5&&!b5.includes(c)?'dim':'')).join('')+'<i class="ph"></i>'.repeat(5-S.board.length); // 場札の空き枠5つ（手本どおり。無いと卓が作りかけに見えた：見直し v56 ①）
+ $('#board').innerHTML=S.board.map(c=>card(c,b5&&!b5.includes(c)?'dim':'')).join(''); // 配る前の空き枠は出さない（作り直し：欢乐斗地主の約束事。#board の min-height で卓の高さは保つ）
  if(newSt)[...$('#board').children].forEach((c,i)=>{if(i>=pb0&&i<nb){c.classList.add('nw');c.style.animationDelay=(.35+(i-pb0)*.1)+'s'}});
  const SN=['配った直後','フロップ','ターン','リバー'];
  let msg='',sub='';
@@ -670,7 +690,7 @@ function render(){
  }
  if(PRAC)sub=over?sub+`<br>練習：今日 ${pst().ok}／${pst().n} がおすすめどおり`:PM&&S.turn!=ME?PM:sub;
  if(land&&over)sub=''; else if(land&&PM&&S.turn!=ME){msg=PMS;sub=''} // 横の案内の欄は幅 84px（1行7字）。理由の1行・練習の長い文は右下の席や賭けにかかったので、結果は見出しだけ（役の名前は席の下）、練習は短く
- $('#ms').classList.toggle('ov',over);$('#ms').innerHTML=over?'':`<p>${msg}<small>${sub}</small></p>`;$('#res').hidden=!over;if(over)$('#res').innerHTML=`<p class="why">${msg}</p>${sub&&(land||innerHeight>700)?`<small>${land?sub:sub.replace('に、あなた','に、<br>あなた')}</small>`:''}<div class="btns">${ON?'<p class="wait">まもなく次のハンドです</p>':'<button class="go" id="rn">次のハンド</button>'}<button id="rv">場を見る</button></div>`; /* 卓では「次」を出さない：配る役でない人が押すと卓がずれる。場を見る・やめるは共通の lobby.js */ // 結果は共通の結果の板に（指示役 43回目）。札・ポット・±を隠さないよう、下の操作の欄の上に置き、後ろは暗くしない // 理由は「あなたの」の前で改行（語の途中で折れた）
+ $('#ms').classList.toggle('ov',over);$('#ms').innerHTML=`<p${over?' class="rs"':''}>${msg}<small>${sub}</small></p>`;$('#res').hidden=true; // 毎ハンドの結果は卓の真ん中の帯と各席の±だけ（作り直し：指示役 12-17。暗い全画面の結果はやめる時・成績の時だけ）
  $('#hbx').innerHTML=S.phase=='bet'&&S.turn==ME&&!S.fold[ME]?'<button id="bh" class="ent-hint" aria-label="ヒント">💡</button>':''; // BJ と同じ形：操作の列の右上に電球
  $('#mine').className=(S.turn==ME&&!over?'on':'')+(S.fold[ME]?' fd':'');
  const won=over&&R.win[ME]>0;
@@ -698,7 +718,7 @@ PMS='おすすめ：'+r.nm;PM=a==r.a?null:`練習：おすすめは${r.nm}（勝
 }
 function drawCtl(){
  const el=$('#ctl');
- if(S.phase=='over'){el.innerHTML='';return} // 次のハンドは結果の板の中（#rn） // 卓ではボタンを出さない：配る役でない人が押すと、別の配りが送られて食い違う。配る役が約3秒で次へ
+ if(S.phase=='over'){el.innerHTML=ON?'<p class="wait">まもなく次のハンドです</p>':`<div id="bs"><button class="go" id="bn">次のハンド</button></div>`;return} // 卓ではボタンを出さない：配る役でない人が押すと、別の配りが送られて食い違う。配る役が約3秒で次へ
  if(S.turn!=ME){el.innerHTML=`<p class="wait">${S.fold[ME]?'降りました。このハンドが終わるのを待っています':S.chips[ME]?'':'オールインしています'}</p>`;return}
  const L=legal(S,ME),pot=potTot(),key=S.hand+'-'+S.street+'-'+S.cur;
  if(key!=RK){RK=key;RZ=L.min}
@@ -706,11 +726,11 @@ function drawCtl(){
  el.innerHTML=(L.canRaise?`<div id="rz">${[['m','最小'],['b','3BB'],['p','ポット'],['a','最大']].map(([q,t])=>`<button class="sm qk" data-q="${q}">${t}<small>${fmt(qv(q))}</small></button>`).join('')}<div class="rzr"><button class="sm" data-q="-" aria-label="減らす">−</button><input type="range" id="sl" min="${L.min}" max="${L.max}" step="10" value="${RZ}" aria-label="賭ける額"><button class="sm" data-q="+" aria-label="増やす">＋</button></div></div>`:'')+
   `<div id="bs"><button id="bf" ${L.toCall?'':'class="off" aria-disabled="true"'}>フォールド${tip('手を捨てて降りる')}</button><button id="bc">${L.toCall?(L.toCall>=S.chips[ME]?'オールイン ':'コール ')+fmt(L.toCall):'チェック'}${tip(L.toCall?'同じ額を出す':'賭けずに次へ')}</button>${L.canRaise?`<button class="go" id="br"></button>`:`<button class="go off" id="br" aria-disabled="true" data-why="${S.chips[ME]<=L.toCall?'チップが足りないので、レイズできません':'ほかの人が全員オールインなので、レイズできません'}">${S.cur?'レイズ':'ベット'}</button>`}</div>`; // 押せない時も消さずに理由を出す（BJ と同じ）
  rzLabel();
- {const hn=HINT&&HINT.k==hkey()&&$('#'+HINT.a);if(hn){hn.classList.add('hint');hn.querySelector('.tp')?.remove();hn.insertAdjacentHTML('beforeend',`<small class="tp">${HINT.t}</small>`)}} // ヒントはおすすめのボタンの中に（案内の欄に出すと横で席に重なった）
+ {const hn=HINT&&HINT.k==hkey()&&$('#'+HINT.a);if(hn)hn.classList.add('hint')} // ヒントはおすすめのボタンの中に（案内の欄に出すと横で席に重なった）
 }
 const rzLabel=()=>{const b=$('#br');if(b&&!b.classList.contains('off'))b.innerHTML=(RZ>=S.bet[ME]+S.chips[ME]?'オールイン '+fmt(RZ):S.cur?fmt(RZ)+' までレイズ':'ベット '+fmt(RZ))+tip(S.cur?'額を上げる':'先に賭ける')};
 // 最初の3ハンドだけ、ボタンの下に意味を1行（要望⑭）
-const tip=t=>S&&S.hand<=3?`<small class="tp">${t}</small>`:''; // 押す前に読めるよう、最初の3ハンドはいつもボタンの下に（見直し役 N7）。4ハンド目からは押した時に HUB.tip（htip）
+const tip=t=>''; // ボタンは1行の字だけ（作り直し：欢乐斗地主のボタンは字1つ。意味の説明は2行目に出さない） // 押す前に読めるよう、最初の3ハンドはいつもボタンの下に（見直し役 N7）。4ハンド目からは押した時に HUB.tip（htip）
 const htip=id=>{if(!(window.HUB&&HUB.tip)||S.hand<=3)return;const L=legal(S,ME);const ai=id=='bc'&&L.toCall>=S.chips[ME]||id=='br'&&RZ>=S.bet[ME]+S.chips[ME];HUB.tip('poker-'+(ai?'ai':id=='bc'&&!L.toCall?'bk':id=='br'&&!S.cur?'bb':id),ai?'オールイン：持っているチップを全部出す':{bf:'フォールド：手を捨てて、このハンドを降りる',bc:L.toCall?'コール：同じ額を出して続ける':'チェック：賭けずに次へ回す',br:S.cur?'レイズ：額を上げて、相手にもっと出させる':'ベット：先に賭けて、相手に出させる'}[id])};
 function drawRes(){
  const el=$('#res'),R=S.res;
