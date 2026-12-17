@@ -576,7 +576,7 @@ function render(){
  if(xc){$('#xb').innerHTML=`<p>${turnTxt}${S.turn==me?` <b class="n">${S.sel.length}/${nBack(S,me)}</b>`:''}</p>`;turnTxt=''} // 手本どおり1行の帯（見出し・説明3行はやめた。指示役の決め A） // 交換の知らせは帯に出し、下の文と二重にしない
  if(S.turn!=me||S.phase!='play')tip='';
  // 最初の3ゲームだけ、今出ているボタンの意味を小さな1行で（闘地主 7791d5d と同じ形。本人の要望⑭・決まり B8）
- const bt=S.turn==me&&S.phase!='over'&&(+localStorage.getItem('dfg-games')||0)<3?S.phase=='xchg'?'札を押して選ぶ／交換＝選んだ札を相手に渡す':S.sel.length?'出す＝選んだ札を場に出す／キャンセル＝選んだ札を外す':'札を押して「出す」／パス＝出さずに次の人へ／💡＝出せる札を選ぶ':'';
+ const bt=S.turn==me&&S.phase!='over'&&(+localStorage.getItem('dfg-games')||0)<3?S.phase=='xchg'?'札を押して選ぶ／交換＝選んだ札を相手に渡す':S.sel.length?'出す＝選んだ札を場に出す／キャンセル＝選んだ札を外す':(S.last?'札を押して「出す」／パス＝見送る／💡＝ヒント':'パス＝出さずに次の人へ／💡＝出せる札を選ぶ'):'';
  $('#ms').innerHTML=`<p>${S.phase=='play'&&S.turn==me&&!S.fin.includes(me)?tip||turnTxt:msg||turnTxt}${bt?`<small class="tip">${bt}</small>`:''}</p>`; // 見直し役 A2：真ん中の文は1行（交換でもらった札は交換の帯、ボタンの意味はヒントで出す）
  drawAct();drawHand();drawRes();
 }
