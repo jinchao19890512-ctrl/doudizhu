@@ -8,7 +8,7 @@ const NAVI = '1人で|補助|自動和了|鳴きなし|ツモ切り|^‹$|^≡$|
 const END = '配る|次の局|次の対局|次の月|次のハンド|次のラウンド|次のゲーム|次の半荘|もう一度|次へ';
 let blocked = 0, blockedWs = 0, wsLeak = 0;
 (async () => {
-  const b = await pw[bn].launch();
+  const b = await pw[bn].launch(bn == 'chromium' ? { args: ['--mute-audio'] } : {}); // 音を出さない（本人 12-17）
   for (const g of gl.split(',')) for (const [w, h] of SIZES) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true }); await ctx.route(/firebaseio.com|firebasedatabase.app|googleapis.com|identitytoolkit|securetoken/, rt => { blocked++; return rt.abort(); }); if (ctx.routeWebSocket) await ctx.routeWebSocket(/firebaseio.com|firebasedatabase.app|googleapis.com/, ws => { blockedWs++; ws.close(); }); const p = await ctx.newPage(); p.on("websocket", w => { if (!/firebaseio|firebasedatabase|googleapis/.test(w.url())) return; wsLeak++; });
     await p.route(u => u.pathname.endsWith('/' + g + '.html'), async rt => { const rs = await rt.fetch(); const tx = (await rs.text()).replace('//LOGIC-END', 'globalThis.__st=()=>{try{return{phase:S.phase,turn:S.turn,me:typeof ME=="undefined"?0:ME,st:S.st,cl:S.cl==null?null:1}}catch(e){return null}};//LOGIC-END'); await rt.fulfill({ response: rs, body: tx }); });
