@@ -655,7 +655,8 @@ let SK=null;function sfx(){const o=SK,my=S.turn==ME&&S.st=='act'||S.st=='claim'&
  if(k.my&&!o.my)setTimeout(()=>SND.play('turn'),250)}
 // 鳴き・アガリの声：その人の河の上に大きな字で約1.5秒（日本麻雀の .bb と同じ所。字は 碰・杠・胡・自摸）
 function callOut(e){const w={pon:'碰',kan:'杠',ankan:'杠',kakan:'杠',ron:'胡',ts:'自摸'}[e.k];for(const p of[].concat(e.p)){const b=$('#b'+pos(p));b.textContent=w;b.hidden=false;clearTimeout(b.tm);b.tm=setTimeout(()=>b.hidden=true,1500)}}
-function render(){if(render.ph!==S.phase){if(render.ph=='swap'&&S.phase=='que'){const b=$('#xb');b.innerHTML=`<i>${['','↺','⇅','↻'][S.dir]}</i>交換中<small>今回は${DIR[S.dir]}へ渡す</small>`;b.hidden=false;clearTimeout(render.xt);render.xt=setTimeout(()=>{b.hidden=true},1600);render.gt=Date.now();setTimeout(()=>render(),1250)}render.ph=S.phase}{const n=S.hus.length;if(render.hn!=null&&render.hid==S.id&&n>render.hn&&S.phase!='over'){const w=S.hus[n-1],b=$('#xb');b.innerHTML=`<i>${w.how=='ts'?'ツモ':'ロン'}</i>${nm(w.p)}<small>${n}人目のアガリ</small>`;b.hidden=false;clearTimeout(render.xt);render.xt=setTimeout(()=>{b.hidden=true},1400)}render.hn=n;render.hid=S.id} // 和了を真ん中に大きく（欢乐麻将 VA 183秒）
+function render(){if(render.ph!==S.phase){if(render.ph=='swap'&&S.phase=='que'){const b=$('#xb');b.innerHTML=`<i>${['','↺','⇅','↻'][S.dir]}</i>交換中<small>今回は${DIR[S.dir]}へ渡す</small>`;b.hidden=false;clearTimeout(render.xt);render.xt=setTimeout(()=>{b.hidden=true},1600);render.gt=Date.now();setTimeout(()=>render(),1250)}if(render.ph=='play'&&S.phase=='over'){const b=$('#xb');b.innerHTML='局の終わり';b.hidden=false;clearTimeout(render.xt);render.xt=setTimeout(()=>{b.hidden=true},1800);render.ovt=Date.now();setTimeout(()=>render(),1900)} // 精算の板の前に帯を約2秒（欢乐麻将 VA 205〜207秒・VB 244〜256秒）
+render.ph=S.phase}{const n=S.hus.length;if(render.hn!=null&&render.hid==S.id&&n>render.hn&&S.phase!='over'){const w=S.hus[n-1],b=$('#xb');b.innerHTML=`<i>${w.how=='ts'?'ツモ':'ロン'}</i>${nm(w.p)}<small>${n}人目のアガリ</small>`;b.hidden=false;clearTimeout(render.xt);render.xt=setTimeout(()=>{b.hidden=true},1400)}render.hn=n;render.hid=S.id} // 和了を真ん中に大きく（欢乐麻将 VA 183秒）
  // 換三張の向きを1.6秒、受け取った3枚を1.2秒浮かせる（欢乐麻将 VB 15〜20秒）
 if(S&&S.river&&S.river.some(x=>x.length))$('#rot').hidden=true; // 捨て牌が出たら横向きの一言は消す（捨て牌に重なる）
  sfx();
@@ -751,6 +752,7 @@ const WHY={zy:'呼叫転移（槓上砲でカンの点を渡す）',ron:'ロン'
 function drawRes(){
  const el=$('#res');
  if(S.phase=='over'&&S.d)window.RANK&&RANK.done('sichuan',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:S.d[ME]>0,p:S.d[ME],id:S.id,place:1+S.d.filter(v=>v>S.d[ME]).length},S);else if(S.phase!='over') window.RANK&&RANK.live('sichuan',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。勝ち＝その局で点がプラス
+ if(S.phase=='over'&&Date.now()-(render.ovt||0)<1850){el.hidden=true;return}
  const hu=S.hus[seenHu];
  if(hu&&hu.p!=ME){el.hidden=true;if(!drawRes.t)drawRes.t=setTimeout(()=>{drawRes.t=0;if(S&&S.hus[seenHu]===hu){seenHu++;if(!ON)save();render();sched()}},1800);return} // ほかの人のアガリは板を出さない（欢乐麻将と同じく、胡の声と±点だけ出して局は続く）
  if(hu){
