@@ -455,6 +455,7 @@ function hval(S,p,c,ms,v){
  let best=-1000*a.sh+a.uk*2**Math.min(CAP,fest(c,ms,one));
  if(!one&&cs[main]>=9&&ms.every(m=>su(m.t)==main)){
   const b=ev1(c,ms.length,ex|1<<oth,v,4),e=-1000*b.sh+b.uk*2**Math.min(CAP,fest(c,ms,1));
+  const hm=S.hands[p].filter(x=>su(x>>2)==main).length+3*ms.length;if(hm>=11&&b.sh<=a.sh+1)return e-cs[oth]*300-best*1e-3; // 手（切る前）の主の色が11枚以上で、清一色の道が1向聴遅いまでなら清一色に決める。副の色はつながりを切る牌から（点検役の期待値：清一色-01〜03）
   if(e>best)best=e;
  }
  return best;
