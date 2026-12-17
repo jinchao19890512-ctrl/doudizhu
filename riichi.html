@@ -30,9 +30,8 @@ body #top>button.sm{min-height:44px;min-width:44px}
 body #res .btns button,body #res>button.ent-top{min-height:46px}
 /* 縦画面のときだけ、横向きを勧める一言（閉じたら出さない） */
 /* 「横向きにすると…」は ‹ と ≡ の間の帯に出す（卓・上の名札にかぶらない）。自分の最初の番で消す */
-#rot{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);max-width:calc(100% - 112px);overflow:hidden;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;background:#000a;border-radius:16px;padding:0 0 0 12px}#rot[hidden]{display:none} /* 上の display:flex が共通の [hidden] より強く、× で消えなかった（点検役） */
-#rot button{min-width:44px;min-height:44px;padding:0;background:none;box-shadow:none;color:#fff;font-size:18px}
-@media (orientation:landscape){#rot{display:none}}
+#rot{display:none;position:fixed;inset:0;z-index:99;background:#0b1830;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:18px;font-size:20px;font-weight:700}#rot i{width:46px;height:80px;border:4px solid #fff;border-radius:9px;animation:rot 2s ease-in-out infinite}@keyframes rot{0%,25%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait){#rot{display:flex}dialog,dialog::backdrop{display:none!important}} /* 雀魂と同じく横だけ。縦では遊べる画面を出さず、回す絵だけ（本人・指示役 12-17） */
 #hand .hb{flex-basis:100%;height:0} /* 縦2段：1段目の終わり。2段目は残りの手牌＋ツモ牌＋鳴いた面子（四川と同じ） */
 body.land #top{position:absolute;right:calc(env(safe-area-inset-right,0px) + 4px);left:auto;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:3;display:grid;grid-template-columns:1fr 1fr;width:var(--sw);gap:4px;padding:0}
 body.land #top>button.sm{font-size:11px;padding:0 2px;min-width:0}
@@ -43,7 +42,7 @@ body.land #top h1{display:none}
 </head>
 <body>
 <div id="felt">
- <div id="rot" hidden>横向きにすると、卓が広く見えます<button id="rotx" aria-label="閉じる">×</button></div>
+ <div id="rot"><i></i>横にしてください</div>
  <div id="top"><h1>日本麻雀</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">ルール</button></div>
  <div id="info"></div>
  <main id="tb">
@@ -784,7 +783,6 @@ function render(){
  }
  const di=doraInd(S);
  {const t=`<div class="rd">${RND(S)}</div><small>${S.honba}本場　供託${S.kyotaku}</small><small>残り ${S.live.length}枚</small><div class="dr">${[0,1,2,3,4].map(i=>tile(i<di.length?di[i]:-1)).join('')}</div><small>ドラ表示</small>`;H($('#info'),t);H($('#mid'),t)}
- if(S.turn==ME&&S.phase=='turn'||S.phase=='over'||S.phase=='end')$('#rot').hidden=true;
  {const t3=S.river.some(v=>v.length>12)?[...document.querySelectorAll('.rv .tl')].map(e=>e.getBoundingClientRect()):[];for(const e of document.querySelectorAll('.cor .hub-nt')){const b=e.getBoundingClientRect();e.classList.toggle('thru',t3.some(x=>x.right>b.left+1&&x.left<b.right-1&&x.bottom>b.top+1&&x.top<b.bottom-1))}} // 川が3段目に届き名札にかかる時だけ、名札を薄くして下の牌を見せる（指示役 案B。牌は小さくしない） // 「横向きにすると…」は自分の最初の番で消す（卓と河にかぶるため）
  drawHand();drawMsg();drawRes();drawAux();fit();placeAux();
 }
@@ -1022,9 +1020,7 @@ document.addEventListener('click',e=>{
 });
 function doKan(x){sel=null;mimRec(x.t);if(x.t=='ankan')ankan(S,ME,x.k);else kakan(S,ME,x.k);go()}
 addEventListener('resize',()=>S&&render());
-$('#rot').hidden=ls('riichi-rot')=='1';setTimeout(()=>{$('#rot').hidden=true},5000);$('#rotx').onclick=()=>{ls('riichi-rot','1');$('#rot').hidden=true}; // 帯は河に重なるので5秒で消す（×で閉じれば次から出さない）。× の処理がコメントの中に入っていて押しても消えなかった（点検役）
 // 閉じられる板は、板の外（あいている所）を押しても閉じる（本人の決定）。鳴き・結果など選ばないと進めないものは除く
-document.addEventListener('pointerdown',e=>{if(!$('#rot').hidden&&!e.target.closest('#rot,dialog')){ls('riichi-rot','1');$('#rot').hidden=true}},true);
 for(const id of['#dr','#dl','#dlb'])$(id).addEventListener('click',e=>{const d=e.currentTarget;if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;if(id=='#dlb'&&$('#lbcr').hidden)return;if(id=='#dlb')$('#lbc').click();else d.close()});
 
 // ── ロビーと卓（共通の通信 net.js） ──
