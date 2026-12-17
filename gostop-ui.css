@@ -167,3 +167,8 @@
 /* 色はスキンに従う（本人の決め「色は全体で統一・スキン」）：主のボタンと演出の字は共通の --acc から */
 #gs .gs-bd button.r,#res button.r{background:linear-gradient(color-mix(in srgb,var(--acc) 70%,#fff),var(--acc))}
 #gs .gs-say{color:var(--acc);-webkit-text-fill-color:color-mix(in srgb,var(--acc) 80%,#fff);text-shadow:0 3px 0 color-mix(in srgb,var(--acc) 80%,#000),0 6px 0 color-mix(in srgb,var(--acc) 60%,#000),0 9px 0 color-mix(in srgb,var(--acc) 40%,#000),0 12px 14px #000a;-webkit-text-stroke-color:color-mix(in srgb,var(--acc) 40%,#000)}
+/* 倍の板と副のボタン（上がる・いいえ・やめる）も共通の色に（本人の決め：色は全体で統一。hub-ui b2f2c21 の --plate・--rim） */
+#gs #mul{background:linear-gradient(var(--plate),var(--plate2));color:var(--plate-ink)}
+#gs #mul b{color:var(--plate-sub);-webkit-text-stroke-color:var(--plate-ink)}
+#gs #mul li.hd{color:var(--plate-ink)}
+#gs .gs-bd button.l,#res button.l{background:linear-gradient(var(--rim-h),var(--rim))}
