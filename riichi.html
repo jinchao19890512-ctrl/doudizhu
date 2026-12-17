@@ -30,7 +30,7 @@ body #top>button.sm{min-height:44px;min-width:44px}
 body #res .btns button,body #res>button.ent-top{min-height:46px}
 /* 縦画面のときだけ、横向きを勧める一言（閉じたら出さない） */
 /* 「横向きにすると…」は ‹ と ≡ の間の帯に出す（卓・上の名札にかぶらない）。自分の最初の番で消す */
-#rot{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);max-width:calc(100% - 112px);overflow:hidden;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;background:#000a;border-radius:16px;padding:0 0 0 12px}
+#rot{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);max-width:calc(100% - 112px);overflow:hidden;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;background:#000a;border-radius:16px;padding:0 0 0 12px}#rot[hidden]{display:none} /* 上の display:flex が共通の [hidden] より強く、× で消えなかった（点検役） */
 #rot button{min-width:44px;min-height:44px;padding:0;background:none;box-shadow:none;color:#fff;font-size:18px}
 @media (orientation:landscape){#rot{display:none}}
 #hand .hb{flex-basis:100%;height:0} /* 縦2段：1段目の終わり。2段目は残りの手牌＋ツモ牌＋鳴いた面子（四川と同じ） */
