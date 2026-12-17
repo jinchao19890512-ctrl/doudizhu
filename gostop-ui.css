@@ -151,3 +151,8 @@
 #gs.gs-v .gs-dk .cd{--w:var(--fw);left:45%;top:-8%;transform:none} /* 縦：めくって待つ札を山の右半分に重ねる（右の枠の束と重ならない） */
 /* 横で 16:9 より横長（スマホ 844×390 など）：手本（16:9）の比のまま真ん中に置き、左右は卓の地を見せる。高さの比で決めた札と幅の比で決めた場・手札・右の帯がずれていた（844×390 で場の幅 34%・手札 7.6% 対 手本 41%・9.1%） */
 @media (orientation:landscape) and (min-aspect-ratio:16/9){#gs{left:max(env(safe-area-inset-left,0px),calc(50vw - 88.89vh));right:max(env(safe-area-inset-right,0px),calc(50vw - 88.89vh));left:max(env(safe-area-inset-left,0px),calc(50vw - 88.89dvh));right:max(env(safe-area-inset-right,0px),calc(50vw - 88.89dvh))}}
+/* 横の名札：신맞고どおり人物の札（角丸の四角）は名札の右、名前・点・残り札は左（本人 20時「レイアウトと演出は参考通り」。絵は写さず自前＝頭文字の札、hub-tr と同じ考え） */
+#gs:not(.gs-v) .gs-nt .av{left:auto;right:6px;width:calc(var(--H)*.13);height:calc(var(--H)*.13);border-radius:16%;border:2px solid #fff8;font-size:calc(var(--H)*.05)}
+#gs:not(.gs-v) .gs-nt{padding-left:6px!important;padding-right:calc(max(26px,var(--H)*.13) + 14px)!important}
+/* 山：신맞고どおり厚みのある束（下に重なった札の縁が段で見える） */
+#gs .gs-dk .gs-bk,#gs .gs-dk .bk{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 5px #244a86,0 2px 0 #dfe6f0,0 3px 0 #1d3f73,0 5px 0 #dfe6f0,0 6px 0 #1d3f73,0 8px 0 #dfe6f0,0 9px 0 #16345f,0 11px 0 #dfe6f0,0 12px 0 #102a4e,0 14px 10px #0008;transform:translateY(-6px)}
