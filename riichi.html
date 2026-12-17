@@ -1052,7 +1052,7 @@ async function join(t){
  let T=null;
  // 名前が空のまま卓に着くと、相手の画面で「あなたの番です」と紛れるので「ゲスト」にする
  try{T=await NET.join('riichi',t,t<=2?4:3,myName()=='あなた'?'ゲスト':myName(),{
-  seats:s=>{if(ON!==me)return;me.seats=s;if(S){render();sched()}},
+  seats:s=>{if(ON!==me)return;me.seats=s;s.forEach((x,q)=>{const at=x&&x.sp&&x.sp.at;if(!at)return;const k=(me.spAt||(me.spAt={}))[q];me.spAt[q]=at;if(k!==undefined&&k!==at&&q!==ME&&S)showStamp(q,+x.sp.k)});if(S){render();sched()}},
   state:(d,f)=>{if(ON===me)recv(d,f)},
  // 席を取られたら1人用の局に戻す（オンラインの局を1人用として続けると、1人用の保存が上書きされる）
   lost:()=>{if(ON!==me)return;leave();let d=null;try{d=JSON.parse(ls('riichi-st'))}catch(e){}try{S=d&&d.hands&&d.n&&d.phase!='end'?d:fresh(loadN());render()}catch(e){S=fresh(loadN());render()}sched();alert('席がほかの人に座られました');lobby()}})}catch(e){}
@@ -1063,7 +1063,7 @@ async function join(t){
 const SPS=[...document.querySelectorAll('#stpk button')].map(b=>b.textContent);
 function showStamp(p,k){const r=(p-ME+S.n)%S.n,land=document.body.classList.contains('land'),f=$((land?'#f':'#c')+r)?.querySelector('.hub-nt');if(!f)return;const d=document.createElement('div');d.className='stb';d.textContent=SPS[k]||'';const b=f.getBoundingClientRect();d.style.left=Math.max(30,Math.min(innerWidth-30,b.left+b.width/2))+'px';d.style.top=b.top+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
 $('#stp').onclick=()=>{$('#stpk').hidden=!$('#stpk').hidden};
-$('#stpk').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;$('#stpk').hidden=true;showStamp(ME,+b.dataset.sp)};
+$('#stpk').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;$('#stpk').hidden=true;showStamp(ME,+b.dataset.sp);if(ON&&ON.T&&ON.T.stamp)ON.T.stamp(b.dataset.sp)};
 NET.here('riichi');
 // 遊び方：役の一覧（牌の絵つき）
 const YK=[
