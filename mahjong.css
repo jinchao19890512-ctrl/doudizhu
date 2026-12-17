@@ -195,3 +195,15 @@ body.land #h2{top:calc(var(--t)*-6.2);transform:translateX(-50%) rotateX(-70deg)
 body.land #h1,body.land #h3{top:calc(var(--t)*-4)}body.land #h1 .tl,body.land #h3 .tl{width:calc(var(--t)*1.15);height:calc(var(--t)*1.02)}
 body.land #h3{left:calc(var(--t)*-.6);transform:rotateY(60deg);transform-origin:0 50%}body.land #h1{right:calc(var(--t)*-.6);transform:rotateY(-60deg);transform-origin:100% 50%}
 body.land #sq::after{inset:calc(var(--t)*-7.6) calc(var(--t)*-.55) 0}
+/* 横：遊ぶ面の台形（雀魂 上の辺 y12・下の辺 y73）。前の楕円の線は雀魂に無いので消す */
+body.land #felt::before{display:none}body.land #sq::before{inset:calc(var(--t)*-3.4) calc(var(--t)*1.8) calc(var(--t)*2);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Crect x='0' y='0' width='100' height='100' stroke='%23ffffff40' stroke-width='.5' fill='%23ffffff0a' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+/* 横：鳴き・立直・和了のボタンは雀魂と同じ斜めに切った帯。牌の絵は出さない（チーの候補が2つ以上の時だけ、どれで鳴くかを見せる） */
+body.land #bs button{clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);border-radius:0;padding:0 26px;min-width:96px;box-shadow:none}body.land #bs button:not(.mc) .tl{display:none}
+body.land #side{right:28%} /* 雀魂：鳴きのボタンは手牌の真ん中より右の上（ポン x47〜57・スキップ x59〜70） */
+/* 横の補助（雀魂）：畳んだ時は左の縁の1本の細い帯（y42〜77）に理・和・鳴・切の字を詰め、下に ▶。帯のどこを押しても開く。開くと名前つきの切り替えの板、下に ◀ */
+body.land #aux{top:42%!important;flex-direction:column}body.land #aux.fold{width:34px;padding:4px 0!important;gap:0!important;cursor:pointer}
+body.land #aux.fold button[data-x]{display:block!important;pointer-events:none;box-shadow:none!important;border:0!important;min-height:0!important;height:24px;width:34px!important;background:none;font-size:16px}body.land #aux.fold #auxc{width:34px!important;min-height:30px!important;background:none;box-shadow:none!important}
+body.land #aux:not(.fold){top:27%!important}body.land #aux:not(.fold) button[data-x]{width:96px!important;font-size:14px}body.land #aux:not(.fold) button[data-x] b{display:none}body.land #aux:not(.fold) button[data-x] span{display:inline!important}body.land #aux:not(.fold) #auxc{width:96px!important}
+body.land #info .rl{font-size:13px;font-weight:800;color:#f3d9a0;letter-spacing:.05em;padding:2px 2px 0}#info .rl{white-space:nowrap}
+.rv .ls,.mld.ls{box-shadow:none}.rv .ls::after{content:'▼';font-size:calc(var(--w,var(--t))*.45)} /* 雀魂：最後の捨て牌は枠を付けず、牌の上の小さな ▼ だけ */
+.sl.tn{background:none}.sl>span{position:relative}.sl.tn>span::after{content:"";position:absolute;left:15%;right:15%;bottom:-3px;height:3px;border-radius:2px;background:#ffe14d;box-shadow:0 0 6px 1px #ffe14dcc} /* 雀魂：番の人は点の下の短く明るい帯 */

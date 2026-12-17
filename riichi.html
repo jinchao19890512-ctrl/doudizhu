@@ -49,7 +49,7 @@ body.land #top h1{display:none}
    <div class="oh" id="h1"></div><div class="oh" id="h2"></div><div class="oh" id="h3"></div>
    <div class="bb" id="rkx" hidden>荒牌流局</div><div class="bb bub y" id="b0" hidden></div><div class="bb bub y" id="b1" hidden></div><div class="bb bub y" id="b2" hidden></div><div class="bb bub y" id="b3" hidden></div>
   </div>
-  <div id="fcs"><div class="cor fc" id="f0"></div><div class="cor fc" id="f1"></div><div class="cor fc" id="f2"></div><div class="cor fc" id="f3"></div></div><div id="side"><div id="ms"></div><div id="bs"></div><button id="auxb" class="ent-hint" aria-label="ヒント（勧める牌を光らせる）">💡</button><div id="aux"><button id="auxc" aria-label="補助を畳む">◀</button><button data-x="sr"><b>理</b><span>自動整理</span></button><button data-x="ag"><b>和</b><span>自動和了</span></button><button data-x="nc"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg"><b>切</b><span>ツモ切り</span></button></div></div>
+  <div id="fcs"><div class="cor fc" id="f0"></div><div class="cor fc" id="f1"></div><div class="cor fc" id="f2"></div><div class="cor fc" id="f3"></div></div><div id="side"><div id="ms"></div><div id="bs"></div><button id="auxb" class="ent-hint" aria-label="ヒント（勧める牌を光らせる）">💡</button><div id="aux" class="fold"><button id="auxc" aria-label="補助を開く">▶</button><button data-x="sr"><b>理</b><span>自動整理</span></button><button data-x="ag"><b>和</b><span>自動和了</span></button><button data-x="nc"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg"><b>切</b><span>ツモ切り</span></button></div></div>
  </main>
  <section id="me"><div id="hand"></div></section>
  <div id="res" class="hub-bd" hidden></div>
@@ -779,7 +779,7 @@ function render(){
  }
  {const L=document.body.classList.contains('land');for(let r=0;r<4;r++){const f=$('#f'+r),c=$('#c'+r);if(!f)continue;f.className='cor fc'+(c.classList.contains('on')?' on':'');const h=L&&c.querySelector(':scope>.hd'),x=h?h.outerHTML:'';if(f.innerHTML!=x)f.innerHTML=x}} // 横：顔と名前は画面の％の固定の層へ（雀魂は顔を卓でなく画面の縁に置く）
  const di=doraInd(S);
- {const t=`<div class="rd">${RND(S)}</div><small>${S.honba}本場　供託${S.kyotaku}</small><small>残り ${S.live.length}枚</small><div class="dr">${[0,1,2,3,4].map(i=>tile(i<di.length?di[i]:-1)).join('')}</div><small>ドラ表示</small>`;H($('#info'),`<div class="dr">${[0,1,2,3,4].map(i=>tile(i<di.length?di[i]:-1)).join('')}</div><div class="stk"><span><i class="b1"></i>×${S.kyotaku}</span><span><i class="b2"></i>×${S.honba}</span></div>`);H($('#mid'),`<div class="rd">${RND(S)}</div><small>残り ${S.live.length}</small>`)} // 雀魂：左上は王牌と供託・本場の棒×数、真ん中の板は局と残り
+ {const t=`<div class="rd">${RND(S)}</div><small>${S.honba}本場　供託${S.kyotaku}</small><small>残り ${S.live.length}枚</small><div class="dr">${[0,1,2,3,4].map(i=>tile(i<di.length?di[i]:-1)).join('')}</div><small>ドラ表示</small>`;H($('#info'),`<div class="dr">${[0,1,2,3,4].map(i=>tile(i<di.length?di[i]:-1)).join('')}</div><div class="stk"><span><i class="b1"></i>×${S.kyotaku}</span><span><i class="b2"></i>×${S.honba}</span></div><div class="rl">${ON?'友人戦':'CPU戦'}・${S.n==3?'三人':'四人'}${S.len==1?'東':'南'}</div>`);H($('#mid'),`<div class="rd">${RND(S)}</div><small>残り ${S.live.length}</small>`)} // 雀魂：左上は王牌と供託・本場の棒×数、真ん中の板は局と残り
  {const t3=S.river.some(v=>v.length>12)?[...document.querySelectorAll('.rv .tl')].map(e=>e.getBoundingClientRect()):[];for(const e of document.querySelectorAll('.cor .hub-nt')){const b=e.getBoundingClientRect();e.classList.toggle('thru',t3.some(x=>x.right>b.left+1&&x.left<b.right-1&&x.bottom>b.top+1&&x.top<b.bottom-1))}} // 川が3段目に届き名札にかかる時だけ、名札を薄くして下の牌を見せる（指示役 案B。牌は小さくしない） // 「横向きにすると…」は自分の最初の番で消す（卓と河にかぶるため）
  drawHand();drawMsg();drawRes();drawAux();fit();placeAux();
 }
@@ -844,7 +844,7 @@ function drawMsg(){
    if(a.t=='ron')B.push(`<button class="go" data-a="${i}">ロン</button>`);
    if(a.t=='pon')B.push(`<button data-a="${i}" class="go cp">ポン ${tile(t)}</button>`); // 四川と同じく牌の絵つき
    if(a.t=='kan')B.push(`<button data-a="${i}" class="go cp">カン ${tile(t)}</button>`);
-   if(a.t=='chi')B.push(`<button data-a="${i}" class="go cp">チー ${a.u.map(x=>tile(x)).join('')}</button>`);
+   if(a.t=='chi')B.push(`<button data-a="${i}" class="go cp${ask.filter(x=>x.t=='chi').length>1?' mc':''}">チー ${a.u.map(x=>tile(x)).join('')}</button>`);
   }
   B.push(`<button data-a="-1">スキップ</button>`);b=B.join('');
  }else if(my){
@@ -977,7 +977,7 @@ document.addEventListener('click',e=>{
  if(!S&&!e.target.closest('dialog,#lob,#rules,#kpb'))return; // 卓に座って最初の状態が届くまで、盤のボタン・札は押せない
  const t=e.target.closest('#hand>.tl');if(t)return tapTile(+t.dataset.id);
  if(e.target.closest('#auxb')){if(S.turn!=ME||S.phase!='turn')return;try{const a=aiTurn(S,ME);tipId=a&&a.t=='discard'?a.id:null}catch(_){tipId=null}return drawHand()} // 💡：CPU と同じ考えで勧める牌を光らせる
- if(e.target.closest('#auxc')){const f=$('#aux').classList.toggle('fold');$('#auxc').textContent=f?'▶':'◀';placeAux();return}
+ if(e.target.closest('#auxc')||document.body.classList.contains('land')&&e.target.closest('#aux.fold')){const f=$('#aux').classList.toggle('fold');$('#auxc').textContent=f?'▶':'◀';placeAux();return}
  if(!e.target.closest('#aux'))$('#aux').classList.remove('op');
  {const x=e.target.closest('#aux button');if(x){AUX[x.dataset.x]=!AUX[x.dataset.x];ls('riichi-aux',JSON.stringify(AUX));drawAux();return sched()}}
  const b=e.target.closest('button');if(!b)return;
