@@ -30,7 +30,6 @@
 .sl.oy b{background:#d9661f}
 .sl .pl{font-style:normal;font-weight:900;color:#fff;background:#2554b8;border-radius:6px;padding:0 .4em;font-size:calc(var(--t)*.6)}.sl .pl.p1{background:linear-gradient(#ffd34d,#f5a400);color:#5a3500}.sl.fin b{display:none} /* 雀魂の終局：各席に順位・名前・持ち点（実況 3:13:00） */
 .sl span,.sl em{display:none} /* 名前と点は四隅の名札（.cor .hd）へ移した。真ん中の板は風・リーチ棒・順位・点の増減だけ */
-.cor .who{display:flex;flex-direction:column;line-height:1.15;min-width:0}.cor .nm{max-width:calc(var(--t)*2.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cor .sc{font-size:12px}
 .sl em{font-style:normal;font-size:calc(var(--t)*.45);font-weight:700;color:#fff;max-width:calc(var(--t)*2.2);overflow:hidden;text-overflow:ellipsis}
 .sl i.st{display:block;width:calc(var(--t)*1.1);height:calc(var(--t)*.22);background:radial-gradient(circle,#c8321a 0 30%,#fff 34%);border-radius:3px;padding:0} /* リーチ棒 */
 /* 宣言（ロン・ポン…）は、その人の辺の真ん中（板の上）に出す */
@@ -53,8 +52,6 @@ body.land #b0{top:calc(var(--t)*7.9)}body.land #b2{top:calc(var(--t)*4.9)}body.l
 #c3{left:0;top:0}#c2{right:0;top:0;align-items:flex-end}#c1{right:0;bottom:0;align-items:flex-end;justify-content:flex-end}#c0{left:0;bottom:0;justify-content:flex-end}
 .cor .hd{display:flex;align-items:center;gap:5px}
 #c2 .hd,#c1 .hd{flex-direction:row-reverse;text-align:right}
-.cor .av{width:calc(var(--t)*1.5);height:calc(var(--t)*1.5);font-size:calc(var(--t)*.7);box-shadow:0 0 0 2px #ffffffcc,0 2px 4px #0006}
-.cor .nm{font-size:13px}
 .cor .ml{display:flex;flex-wrap:wrap;gap:3px;--w:calc(var(--t)*.62)}
 #c2 .ml,#c1 .ml{justify-content:flex-end}
 .mld{display:flex;align-items:flex-end}
@@ -146,7 +143,6 @@ body.land #info{display:flex;position:absolute;left:calc(env(safe-area-inset-lef
 body.land #info .rd{font-size:16px;font-weight:900}body.land #info small{color:var(--mut);font-size:12px}body.land #info .dr{display:flex;gap:1px;--w:22px}
 body.land #mid>:not(:nth-child(3)){display:none}body.land #mid{font-size:calc(var(--t)*.6)} /* 真ん中は残り枚数だけ */
 body.land #bs{gap:6px}body.land #bs button{min-width:0;padding-left:10px;padding-right:10px}
-
 /* 横も縦と同じく、補助の切り替え4つは 💡 を押した時だけ開く（左の縁に暗い四角を常に置かない、指示役 12-17） */
 body.land #auxb:not([hidden]){display:grid;place-items:center}body.land #auxb{position:fixed;left:calc(env(safe-area-inset-left,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 116px)} /* 左の縁、局の箱（#info）の下。案内（#side）にかぶらない */
 body.land #aux{display:none;position:fixed;left:calc(env(safe-area-inset-left,0px) + 68px);top:calc(env(safe-area-inset-top,0px) + 116px);bottom:auto;transform:none}
@@ -154,9 +150,11 @@ body.land #aux.op{display:flex}
 body.land #auxc{display:none!important}
 body.land #res .rh,body.land #res .rdr{margin-top:2px;margin-bottom:2px} /* 667×375 のアガリの板が 4px はみ出してスクロールが出ていた */
 /* 名札に風（真ん中の板の東西南北と同じ字。親は橙）。縦は名札を河の外側へ：自分は卓の下（手牌の上の左）、対面は上の真ん中、左右の相手は上の左右の角（指示役 12-17 案B） */
-.cor .wd{display:inline-grid;place-items:center;width:16px;height:16px;margin-right:3px;border-radius:3px;background:#fff3;font-size:11px;vertical-align:1px}.cor .wd.oy{background:#d9661f}
+.cor .wd{display:inline-grid;place-items:center;width:17px;height:17px;margin-right:3px;border-radius:3px;background:#fff3;font-size:12px;vertical-align:1px}.cor .wd.oy{background:#d9661f}
 @media (orientation:portrait){#auxb{left:auto;right:4px}#c2{left:50%;right:auto;transform:translateX(-50%);align-items:center}#c1{top:0;bottom:auto;justify-content:flex-start}#c0{bottom:auto;top:calc(100% + 2px);justify-content:flex-start}}
 /* 相手の手牌の枚数：縦は裏の手牌（.oh）を出さないので、名札の丸に枚数を出す。横は裏の手牌があるので出さない */
-.cor .av .cnt{height:22px;min-width:20px;font-size:12px;bottom:-4px;right:-2px}#c3 .av .cnt{right:auto;left:-2px} /* 左の相手は名前と点が丸の右にあるので、枚数は丸の左へ */body.land .cor .av .cnt{display:none}
+body.land .cor .av .cnt{display:none}
 body.land #res table:not(.tot4) tbody{grid-template-columns:repeat(3,1fr)} /* 横：役が多い（跳満など）と 667×375 で 44px はみ出していた。役の表は3列 */
 body.land #res .rh,body.land #res .rdr{display:inline-flex;vertical-align:middle;margin-left:4px;margin-right:4px} /* 横：ドラ表示を手牌の右に並べて1行詰める */
+/* 名札は共通の .hub-nt（common.css、hub-ui b0cd59e）。丸・名前・点・手番の金の輪・親（左上）・CPU（右上）は共通の決めに任せ、ここは置き場と風の札だけ（43回目、指示役） */
+.cor .hub-nt{max-width:none;flex-shrink:0}#c1{align-items:flex-end} /* 名札は .cor の幅で縮めない（名前が「…」に切れた）。右の相手は左へ伸ばす */
