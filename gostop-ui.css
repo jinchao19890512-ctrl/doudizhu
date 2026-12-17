@@ -163,3 +163,4 @@
 #gs #gsq:not(:has(button)){height:auto;min-height:0;padding:calc(var(--H)*.03) calc(var(--L)*.03);top:calc(var(--H)*.3);left:50%;width:max-content;max-width:calc(var(--L)*.6);transform:translateX(-50%)}
 #gs #gsq:not(:has(button)) h3{font-size:max(14px,calc(var(--H)*.04));margin:0}
 #gs.gs-v #gsq:not(:has(button)){left:50%;width:max-content;max-width:calc(var(--W) - 16px);padding:12px 16px;min-height:0}
+#gs .gs-nt .nm{flex-shrink:0;min-width:max-content} /* 名前は縮めない（縦で「ミナ」が18/20px になり「ミ…」に切れた）。狭い時は残り札の棒の側が縮む */
