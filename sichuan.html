@@ -83,7 +83,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
    <div class="oh" id="h1"></div><div class="oh" id="h2"></div><div class="oh" id="h3"></div>
    <div class="bb" id="b0" hidden></div><div class="bb" id="b1" hidden></div><div class="bb" id="b2" hidden></div><div class="bb" id="b3" hidden></div>
   </div>
-  <div id="side"><div id="ms"></div><div id="bs"></div><button id="auxb" class="ent-hint" aria-label="補助（自動和了・鳴きなし・ツモ切り）">💡</button><div id="aux"><button id="auxc" aria-label="補助を畳む">◀</button><button data-x="hu" title="和了れる牌が来たら自動で和了る"><b>和</b><span>自動和了</span></button><button data-x="nc" title="ポン・カンを聞かずに見送る"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg" title="引いた牌をそのまま捨てる"><b>切</b><span>ツモ切り</span></button></div></div>
+  <div id="fcs"><div class="cor fc" id="f0"></div><div class="cor fc" id="f1"></div><div class="cor fc" id="f2"></div><div class="cor fc" id="f3"></div></div><div id="side"><div id="ms"></div><div id="bs"></div><button id="auxb" class="ent-hint" aria-label="補助（自動和了・鳴きなし・ツモ切り）">💡</button><div id="aux"><button id="auxc" aria-label="補助を畳む">◀</button><button data-x="hu" title="和了れる牌が来たら自動で和了る"><b>和</b><span>自動和了</span></button><button data-x="nc" title="ポン・カンを聞かずに見送る"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg" title="引いた牌をそのまま捨てる"><b>切</b><span>ツモ切り</span></button></div></div>
  </main>
  <section id="me"><div id="hand"></div></section>
  <div id="res" class="hub-bd" hidden></div>
@@ -689,6 +689,7 @@ if(S&&S.river&&S.river.some(x=>x.length))$('#rot').hidden=true; // 捨て牌が�
   const hd=`<div class="hd"><div class="hub-nt${S.turn==q&&play?' on':''}">${S.dealer==q?'<b class="role">親</b>':''}<div class="av c${q}">${nm(q)[0]}${tb}${r&&!S.won[q]?`<span class="cnt">${S.hands[q].length}</span>`:''}</div>${q==ME||ON&&ON.seats[q]?'':'<i class="cp">（CPU）</i>'}<div class="who"><span class="nm">${nm(q)}</span><span class="sc">${S.score[q]}</span></div></div>${tg}</div>`,ml=`<div class="ml">${S.melds[q].map(meldH).join('')}${S.won[q]?`<span class="mld hu">${tile(S.won[q].id)}</span>`:''}</div>`; // 名札：四隅に丸い顔＋名前＋点（日本麻雀 13f0c9a と同じ）
   el.innerHTML=r?(r==1?ml+hd:hd+ml):tingH()+hd;
  }
+ {const L=document.body.classList.contains('land');for(let r=0;r<4;r++){const f=$('#f'+r),c=$('#c'+r);if(!f)continue;f.className='cor fc'+(c.classList.contains('on')?' on':'');const h=L&&c.querySelector(':scope>.hd'),x=h?h.outerHTML:'';if(f.innerHTML!=x)f.innerHTML=x}} // 横：顔と名前は画面の％の固定の層へ（日本麻雀 313a7ea と同じ）
  {const a=`<div class="rd">血戦到底</div><small>${S.phase=='swap'?'交換：'+DIR[S.dir]+'へ':'アガリ '+S.won.filter(x=>x).length+'人'}</small>`;$('#info').innerHTML=a;$('#mid').innerHTML=`<div class="rd">血戦</div><small>残り ${S.wall.length}</small>`} // 残り枚数は真ん中だけ（左上と二重だった）
  $('#ms').innerHTML=msgTxt();
  drawAct();drawHand();drawRes();fit();
@@ -710,10 +711,10 @@ function layout(){
  document.body.classList.toggle('land',land);
  const R=document.documentElement.style,M=S?S.melds[ME]:[];
  const n=S?S.hands[ME].length:14,mt=M.reduce((a,m)=>a+(m.k=='pon'?3:4)*.72,0)+(M.length?.35:0),gp=4*M.length;
- let ht=Math.floor(Math.min(land?Math.min(52,H*.125):56,(W-10-gp)/(n+.5+mt))),rows=1;
+ let ht=Math.floor(Math.min(land?Math.min(52,H*.125,innerWidth*.04):56,(W-10-gp)/(n+.5+mt))),rows=1;
  if(!land&&ht<40){const m=n%3==2?n-1:n,a=Math.max(1,Math.min(m-1,Math.ceil((m+1.35+mt)/2))),w=Math.max(a,m-a+1.35+mt)+.1;layout.a=a;ht=Math.floor(Math.min(56,(W-10-gp)/w));rows=2;R.setProperty('--hw',Math.ceil(w*ht+gp)+'px')}else R.setProperty('--hw','100%');if(rows==1)layout.a=0; // 縦2段：1段目は a 枚、2段目は残りの手牌＋ツモ牌＋面子（面子が手牌と同じ行の右に来るように）
  const hh=rows*ht*1.333+(rows-1)*ht*.3+20,top=land?0:56; // 縦の top：上の段（≡・左上の箱・補助、下端 約56px）の分（日本麻雀 571f944 と同じ）
- const t=land?Math.min((H-hh-8)/(12.8*.9),(W-2*130)/16.8):Math.min((W-8)/14.6,(H-top-hh-110)/14.6);
+ const t=land?Math.min((H-hh-8)/(12.8*.9),(W-180)/16.8):Math.min((W-8)/14.6,(H-top-hh-110)/14.6);
  R.setProperty('--ht',ht+'px');if(land)R.setProperty('--sw',Math.floor((W-16.8*Math.max(12,Math.floor(t*10)/10))/2)-6+'px');R.setProperty('--t',Math.max(12,Math.floor(t*10)/10)+'px');
 }
 // 案内：1行目＝いまのこと、小さい字＝直前の動き・やり方
