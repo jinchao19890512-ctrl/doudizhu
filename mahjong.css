@@ -107,14 +107,7 @@ body.land #res{width:min(calc(100vw - 124px),740px)}body.land #res tbody{display
 body.land #tb{flex-direction:row;justify-content:center;padding:4px 0 0}
 body.land #sq{width:calc(var(--t)*16.8);height:calc(var(--t)*12.8);transform:perspective(calc(var(--t)*40)) rotateX(22deg);transform-origin:50% 100%;margin-top:calc(var(--t)*-12.8*.08)} /* D1：雀魂の写し。奥（上）を狭く見せる斜めの卓 */
 body.land .rv{left:calc(var(--t)*5.4);top:calc(var(--t)*8.7);width:calc(var(--t)*12);height:calc(var(--t)*4.1);transform-origin:calc(var(--t)*3) calc(var(--t)*-2.3);pointer-events:none}
-body.land #r1,body.land #r3{top:calc(var(--t)*10.7);transform-origin:calc(var(--t)*3) calc(var(--t)*-4.3)}
 .rv .br{display:block;flex-basis:100%;height:0;margin:0} /* 河は 6・6・残り の3段 */
-body.land #cn{left:calc(var(--t)*4.1);top:calc(var(--t)*4.1);width:calc(var(--t)*8.6);height:calc(var(--t)*4.6)}
-body.land .sl{width:calc(var(--t)*8.6);top:calc(var(--t)*3.5);transform-origin:calc(var(--t)*4.3) calc(var(--t)*-1.2)}
-body.land #l1,body.land #l3{width:calc(var(--t)*4.6);left:calc(var(--t)*2);top:calc(var(--t)*5.5);transform-origin:calc(var(--t)*2.3) calc(var(--t)*-3.2)}
-body.land #mid{width:calc(var(--t)*6.4);height:calc(var(--t)*2.4);display:grid;grid-template-columns:auto auto;column-gap:calc(var(--t)*.4);row-gap:0;align-content:center;justify-content:center;align-items:center}
-body.land #mid>.rd,body.land #mid>small:nth-of-type(1),body.land #mid>small:nth-of-type(2){grid-column:1}
-body.land #mid>.dr{grid-column:2;grid-row:1/3}body.land #mid>small:nth-of-type(3){grid-column:2;grid-row:3}
 body.land .cor{width:calc(var(--t)*5.3);height:calc(var(--t)*3.3)}
 body.land #side{position:absolute;right:0;bottom:2px;width:var(--sw);z-index:2;box-sizing:border-box;padding-left:18px} /* 左端が下家の裏の手牌（#h1）に6px重なり、案内の字がかかっていた */
 body.land #ms{font-size:14px}
@@ -175,7 +168,7 @@ body.land #res.hub-bd{padding-top:6px;padding-bottom:6px}
 /* ── 作り直し（雀魂に合わせる、日本麻雀・四川で共通。12-17） ── */
 /* 作り直し（雀魂に合わせる）：点は真ん中の板の辺、角はアイコンと下の名前だけ。CPU・親・枚数の札は出さない */.sl span{display:block;font-weight:800;color:#fff;font-size:calc(var(--t)*.55)}.cor .hub-nt{flex-direction:column;background:none;box-shadow:none;padding:0;gap:2px}.cor .hub-nt .av{width:calc(var(--t)*1.5);height:calc(var(--t)*1.5);font-size:calc(var(--t)*.7)}.cor .hub-nt .role,.cor .hub-nt .cp,.cor .hub-nt .cnt,.cor .hub-nt .sc,.cor .hub-nt .wd{display:none}.cor .hub-nt .nm{font-size:12px;text-shadow:0 1px 2px #000}
 body.land #auxb{left:auto;right:calc(env(safe-area-inset-right,0px) + 6px);top:calc(env(safe-area-inset-top,0px) + 56px)} /* 💡：横は ≡ の下の空き（左は補助4つ） */
-body:has(#res:not([hidden])) #aux{display:none!important}.hub-nohint #auxb{display:none!important} /* 共通の ≡「ヒント：オフ」で💡も隠す（lobby.js は #auxb を除くが、作り直しで #auxb は💡そのもの） */ /* 結果の板の間は補助を出さない */
+body:has(#res:not([hidden])) #aux{display:none!important} /* 共通の ≡「ヒント：オフ」で💡も隠す（lobby.js は #auxb を除くが、作り直しで #auxb は💡そのもの） */ /* 結果の板の間は補助を出さない */
 #hand .tl.tip{box-shadow:0 0 0 3px #ffd34d,0 0 12px #ffd34d;transform:translateY(-8px)} /* 💡 が勧める牌 */
 @media (orientation:portrait){#info{display:flex;position:fixed;left:calc(env(safe-area-inset-left,0px) + 58px);top:calc(env(safe-area-inset-top,0px) + 4px);z-index:3;flex-direction:column;gap:2px;background:#0008;border-radius:8px;padding:3px 6px}#info .dr{display:flex;gap:1px;--w:16px}#info .stk{font-size:11px;gap:6px;margin:0}#aux{display:flex!important;flex-direction:row;position:fixed;right:calc(env(safe-area-inset-right,0px) + 4px);left:auto;top:calc(env(safe-area-inset-top,0px) + 4px);bottom:auto;background:none;padding:0;gap:2px}#aux button{min-width:44px;width:44px;padding:0;font-size:16px}#aux b{display:block}#aux span,#aux #auxc{display:none!important}} /* 縦：上の段に、≡ の右に王牌と棒の数、右上に補助4つ（1文字） */
 #mid .rd,#mid small{display:block!important;text-align:center;color:#fff}#mid .rd{font-size:calc(var(--t)*.7);font-weight:800}#mid small{font-size:calc(var(--t)*.5)}#info .stk{display:flex;gap:10px;margin-top:4px;font-size:13px;font-weight:700}#info .stk i{display:inline-block;width:22px;height:5px;border-radius:2px;margin-right:3px;vertical-align:middle;background:radial-gradient(circle,#c8321a 0 30%,#fff 34%)}#info .stk i.b2{background:repeating-linear-gradient(90deg,#fff 0 3px,#222 3px 5px)} /* 供託の棒（点1つ）と本場の棒（黒い点の並び） */
@@ -189,3 +182,16 @@ body.land #sq{transform:perspective(calc(var(--t)*16)) rotateX(40deg) scale(1.9)
 /* 横の卓の大きさ：scale 1.9 は 667・844・932 で河を18枚ずつ埋めても、相手の手牌・河・名札が補助の帯・💡・≡・手牌に重ならない上限（2.0 から横の手牌が帯と💡にかかる） */
 @media (orientation:portrait){#auxb{top:auto;bottom:calc(100% + 6px)}} /* 縦：💡はボタンの段の上の右（ボタンの段に置くと、鳴きのボタンが3つ並んだ時に重なった。360〜414 で河・名札・ボタンと重なり0） */
 @media (orientation:portrait){#tb{padding-top:8px}} /* 縦：奥の河の1段目を王牌の箱（#info、下端 56px）から離す。360×640・375×667 で 4px かかっていた */
+body.land #hand:has(.myml){width:100%}body.land #hand .myml{margin-left:auto} /* 雀魂：横は鳴いた組を手牌から離して右下の隅へ */
+body.land #side{width:auto;padding-left:0;right:14%}body.land #bs{flex-wrap:wrap-reverse;justify-content:flex-end;max-width:calc(86vw - 120px);gap:6px}body.land #bs button{min-height:44px;font-size:16px;padding:0 10px}body.land #bs .cp{gap:3px;font-size:15px}body.land #bs button .tl{--w:16px} /* 雀魂：横の鳴き・立直・和了のボタンは手牌の右寄りの上に横一列（縦に積むと右手前の顔の丸と下家の手牌にかかった：932「カン」）。568〜932、ボタン5つまで重なり0 */
+body:has(.mj-res:not([hidden])) #aux,body:has(.mj-res:not([hidden])) #auxb,body:has(.mj-res:not([hidden])) #info{display:none!important} /* 結果の板（mahjong-res.js）の間は補助と💡を隠す */
+/* ── 横の組み直し（雀魂の％に合わせる、12-17 夜。手本 layout\mahjong-手本.jpg） ── */
+#fcs{display:none}body.land #fcs{display:block}body.land .fc{position:fixed;width:auto;height:auto;transform:none;z-index:3;pointer-events:none}body.land .fc .hd{flex-direction:column;align-items:center}
+body.land #f0{left:26%;top:62%}body.land #f1{left:84%;top:27%}body.land #f2{left:67%;top:3%}body.land #f3{left:10%;top:27%}
+body.land #me{padding-right:10%}
+body.land #sq .cor>.hd{visibility:hidden}
+/* 横：相手の裏の手牌を雀魂と同じく立てて、卓の縁に置く（対面は奥の端 y5〜9、上家・下家は左右の縁の奥の半分 y11〜56）。木の縁は奥の端まで延ばす */
+body.land #h2{top:calc(var(--t)*-6.2);transform:translateX(-50%) rotateX(-70deg);transform-origin:50% 100%}body.land #h2 .tl{--w:calc(var(--t)*.8)}
+body.land #h1,body.land #h3{top:calc(var(--t)*-4)}body.land #h1 .tl,body.land #h3 .tl{width:calc(var(--t)*1.15);height:calc(var(--t)*1.02)}
+body.land #h3{left:calc(var(--t)*-.6);transform:rotateY(60deg);transform-origin:0 50%}body.land #h1{right:calc(var(--t)*-.6);transform:rotateY(-60deg);transform-origin:100% 50%}
+body.land #sq::after{inset:calc(var(--t)*-7.6) calc(var(--t)*-.55) 0}
