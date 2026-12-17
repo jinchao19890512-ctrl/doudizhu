@@ -617,11 +617,11 @@ function setZone(el,p,i){
 const BIDV={'地主になる！':'jiao','ならない':'bujiao','奪う！':'qiang','奪わない':'buqiang','倍にする！':'jiabei','超倍にする！':'jiabei','倍にしない':'bujiabei','パス':'buyao'},PLAYV={bomb:'zhadan',rocket:'wangzha',plane:'feiji',plane1:'feiji',plane2:'feiji',straight:'shunzi',pairs:'liandui'};
 // 爆弾・ロケット：手本（欢乐斗地主、YouTube jRPFIdINhGU 299〜302秒）＝卓の真ん中に大きな飾り文字を約1.5秒、続けて「×2」を約1秒
 let BK=null;function bomb(){const n=S.bombs||0,t=S.last&&S.last.k&&S.last.k.t;
- if(BK!=null&&n>BK&&(t=='bomb'||t=='rocket'))HUB.big(t=='rocket'?'ロケット':'爆弾','×'+multOf(ME));
+ if(BK!=null&&n>BK&&(t=='bomb'||t=='rocket'))(LB=Date.now(),HUB.big(t=='rocket'?'ロケット':'爆弾','×'+multOf(ME)));
  BK=n;
  // 春天：手本（YouTube 4UdpHVmzXRQ 262〜265秒）＝上がった直後、卓の真ん中に大きな「春天」約2.5秒→結果の板。ここでは結果の板が出る 1.8秒まで
  const rk=S.res&&S.res.k,sp=rk&&S.res.rows.find(r=>/完封/.test(r[0]));
- if(RK!==-1&&rk&&rk!=RK&&sp)HUB.big(sp[0]=='完封'?'春天':'反春','×'+multOf(ME));
+ if(RK!==-1&&rk&&rk!=RK&&sp)(LB=Date.now(),HUB.big(sp[0]=='完封'?'春天':'反春','×'+multOf(ME)));
  // 点の±は HUB.tableResult が席の脇に出す（前は顔のそばに浮かせていた）
  RK=rk}
 let RK=-1; // -1＝まだ描いていない（読み込み時に終わった局の春天は出さない）
@@ -670,7 +670,7 @@ function drawAct(){
  if(!can){a.innerHTML='<button id="bp" class="no">パス</button>';return} // 言葉は作り直しの大富豪とそろえて「パス」1つ（横の行に「前の人より強い札がありません」） // 手本（今のスマホ版 _vJnoB_TT-U）：出せる札が無い時は「要不起」1つ
  a.innerHTML=`<button id="bp" ${S.last?'':'disabled'} class="no">パス</button><button id="bh" class="ent-hint keep" aria-label="ヒント" ${can?'':'disabled'}>💡</button><button class="go${hintI<0?'':' hl'}" id="bo" ${can?'':'disabled'}>出す</button>`;
 }
-let LD=0; // 地主が決まった時刻（⑩）
+let LD=0,LB=0; // LB：最後に春天・爆弾の帯を出した時（勝ち負けの字はその帯が消えてから） // 地主が決まった時刻（⑩）
 function drawHand(){
  const el=$('#hand'),h=S.hands[ME],W=HW||el.clientWidth||320,vw=VW||innerWidth,vh=VH||innerHeight,land=vw>vh;
  // 横画面は手札を大きく1列、縦画面は幅に合わせて2段まで
@@ -697,7 +697,7 @@ function drawRes(){
   rows:[0,1,2].map(p=>[S.land==p?'地主':'農民',nm(p),sgn(R.d[p]),p==ME,S.hands[p].length?rc(p==ME?$('#hand'):$('#z'+((p-ME+3)%3))):null]),why,nextLabel:'次の局',next:()=>{RH=null;next()},look:true})};
  if(!fresh||!HUB.tableResult)return show();
  const seat=p=>{const i=(p-ME+3)%3;return i?$('#o'+i+' .hub-nt'):$('#mine')};
- HUB.win((R.lw?'地主':'農民')+'の勝ち',R.d[ME]>0).then(()=>HUB.tableResult([0,1,2].map(p=>({el:seat(p),win:R.d[p]>0,delta:sgn(R.d[p])})),2500)).then(show); // 帯（春天・爆弾の後に並ぶ）→卓の上の勝ち負け→精算の板
+ new Promise(ok=>setTimeout(ok,Math.max(0,LB+1300-Date.now()))).then(()=>Promise.all([HUB.win((R.lw?'地主':'農民')+'の勝ち',R.d[ME]>0,2500),HUB.tableResult([0,1,2].map(p=>({el:seat(p),win:R.d[p]>0,delta:sgn(R.d[p])})),2500)])).then(show); /* 手本：真ん中の大きな字と席の横の±の帯は同時（春天・爆弾の帯の後） */ // 帯（春天・爆弾の後に並ぶ）→卓の上の勝ち負け→精算の板
 }
 const rc=el=>{const w=document.createElement('div');w.append(...[...el.querySelectorAll('.cd')].map(c=>c.cloneNode(true)));return w}; // 残り札は札だけを渡す（#hand・#z ごと写すと横の固定位置まで写った）
 let RH=null,RHK=0; // 出している HUB.result と、その局
