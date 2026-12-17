@@ -17,7 +17,7 @@ function build(P){
  S.lvs=[1,1,1,1];S.phase=st.phase=='claim'?'play':st.phase;
  if(st.phase=='swap'){S.swp=[0,0,0,0];return S}
  S.swp=[1,1,1,1];
- if(st.phase=='que'){S.que=[0,1,2,0].map((x,i)=>i==p?-1:x);return S}
+ if(st.phase=='que'){S.que=[0,1,2,0].map((x,i)=>i==p?-1:x);S.got=[[],[],[],[]];for(const t of ids(st.got,{}).map(x=>x>>2)){const k=S.hands[p].find(x=>x>>2==t&&!S.got[p].includes(x));if(k==null)throw Error(P.id+' got が手に無い');S.got[p].push(k)}return S} // got：換三張で受け取った牌
  const q=SU.indexOf(st.que);S.que=[0,1,2,0].map((x,i)=>i==p?q:(q+1+i)%3);
  if(st.phase=='play'){S.turn=p;S.st='act';S.drawn=S.hands[p][S.hands[p].length-1];return S}
  // 鳴き・ロン：捨てられた牌に対して自分が言えること
@@ -50,5 +50,6 @@ for(const P of PZ){
  }
  if(V||row.some(r=>!r.startsWith('ok')))console.log(P.id.padEnd(8),row.join('  '));
 }
-console.log('\n段ごとの正解数（N 回の平均。典型20・難20）');
-for(let lv=0;lv<4;lv++){const T=tot[lv];console.log(`${LV[lv]}  典型 ${T.典型.toFixed(1)}/20  難 ${T.難.toFixed(1)}/20  計 ${(T.典型+T.難).toFixed(1)}/40`)}
+const NT=PZ.filter(x=>x.lvl=='典型').length,NH=PZ.length-NT;console.log(`
+段ごとの正解数（N 回の平均。典型${NT}・難${NH}）`);
+for(let lv=0;lv<4;lv++){const T=tot[lv];console.log(`${LV[lv]}  典型 ${T.典型.toFixed(1)}/${NT}  難 ${T.難.toFixed(1)}/${NH}  計 ${(T.典型+T.難).toFixed(1)}/${NT+NH}`)}
