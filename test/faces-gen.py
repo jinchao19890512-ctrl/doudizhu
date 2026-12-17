@@ -10,12 +10,12 @@ def hair(i,c):
     return back,f'<path d="{top}" fill="{c}"/>'
 for i in range(6):
     b,t=hair(i,HAIR[i]);sk=SK[i]
-    eyes='<circle cx="42" cy="50" r="3" fill="#2a1a12"/><circle cx="58" cy="50" r="3" fill="#2a1a12"/>'
+    eyes='<path d="M36 42q5-3 10 0M54 42q5-3 10 0" fill="none" stroke="'+HAIR[i]+'" stroke-width="2" stroke-linecap="round"/><ellipse cx="42" cy="50" rx="3.2" ry="3.8" fill="#2a1a12"/><ellipse cx="58" cy="50" rx="3.2" ry="3.8" fill="#2a1a12"/><circle cx="43.2" cy="48.6" r="1.1" fill="#fff"/><circle cx="59.2" cy="48.6" r="1.1" fill="#fff"/>'
     if i==1:eyes+='<g fill="none" stroke="#2a1a12" stroke-width="1.8"><circle cx="42" cy="50" r="6"/><circle cx="58" cy="50" r="6"/><path d="M48 50h4"/></g>'
-    cheek='<circle cx="37" cy="58" r="3.5" fill="#ff8a8a55"/><circle cx="63" cy="58" r="3.5" fill="#ff8a8a55"/>' if i in (2,3,4) else ''
+    cheek='<circle cx="37" cy="58" r="3.5" fill="#ff8a8a55"/><circle cx="63" cy="58" r="3.5" fill="#ff8a8a55"/>' if i in (2,3,4) else '<circle cx="37" cy="58" r="3" fill="#ff8a8a33"/><circle cx="63" cy="58" r="3" fill="#ff8a8a33"/>'
     svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">{b}
 <path d="M14 100 Q16 78 36 74 L64 74 Q84 78 86 100 Z" fill="{SHIRT[i]}"/><path d="M42 74 L50 84 L58 74 Z" fill="#0002"/>
 <rect x="43" y="62" width="14" height="14" rx="4" fill="{sk}"/>
-<ellipse cx="50" cy="48" rx="21" ry="23" fill="{sk}"/>{t}{eyes}{cheek}
+<ellipse cx="50" cy="48" rx="21" ry="23" fill="{sk}"/><ellipse cx="29" cy="51" rx="3" ry="5" fill="{sk}"/><ellipse cx="71" cy="51" rx="3" ry="5" fill="{sk}"/><path d="M49 53q1 3 2 0" fill="none" stroke="#c98a70" stroke-width="1.4"/>{t}{eyes}{cheek}
 <path d="M44 61 Q50 66 56 61" fill="none" stroke="#a0473a" stroke-width="2" stroke-linecap="round"/></svg>'''
     open(os.path.join(os.path.dirname(__file__),'..','faces',f'c{i}.svg'),'w',encoding='utf-8').write(svg)
