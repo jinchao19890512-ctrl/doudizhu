@@ -255,3 +255,4 @@ body.land #h2{top:calc(var(--t)*-7.6);left:calc(50% + var(--t)*1.1)}body.land #h
 body.land.nch #f3{margin-top:4vh}body.land.nch #fcs>#h1{left:calc(var(--sl) + var(--sw)*.755)} /* 切り欠きの時は卓が縮むので、上家の顔は左上の箱の下へ、下家の列は顔から離す */
 body.land #bs{max-width:52vw} /* チーが3通り出てもボタンが自分の顔（26-31%）まで伸びないよう、超えたら上の段へ */
 body.land #fcs>.oh{transform-origin:0 0}body.land #fcs>#h3{left:calc(var(--sl) + var(--sw)*.225);width:calc(var(--sw)*.03);transform:skewX(-8deg)}body.land #fcs>#h1,body.land.nch #fcs>#h1{left:calc(var(--sl) + var(--sw)*.77);width:calc(var(--sw)*.035);transform:skewX(12deg)}body.land #fcs>.oh .tl{border-bottom-width:3px;border-radius:3px} /* 横の裏の手牌は卓の傾きに沿った斜めの列（雀魂）：上家は下ほど左、下家は下ほど右。両端を雀魂の箱へ */
+@media (orientation:portrait){#stp{bottom:calc(var(--ht,48px)*1.333 + 153px)}} /* 縦はチーが2通り出るとボタンの列が右端まで伸びるので、スタンプは列より上（ヒントの下）へ */
