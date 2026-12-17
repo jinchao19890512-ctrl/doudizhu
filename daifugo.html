@@ -76,7 +76,7 @@ body:has(#res:not([hidden]):not(.late))::after{content:'';position:fixed;inset:0
 #fx b{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:30px;font-weight:900;letter-spacing:.08em;color:#ffe27a;text-shadow:0 2px 0 #7a4300,0 0 2px #7a4300,0 0 14px #ffcf4dcc;animation:fxi .25s ease-out,fxf .3s ease-in .9s forwards} @keyframes fxi{from{transform:translate(-50%,-50%) scale(1.6);opacity:0}}@keyframes fxf{to{opacity:0}} /* 手本今：出した札の近くに金の大きな字と光。席は隠さない（hub-review ⑦⑬） */
 @keyframes bin{from{transform:scaleY(0)}}
 @keyframes fxo{to{opacity:0;transform:scaleY(0)}}
-#fx[hidden]{display:none}#fx b.big{font-size:clamp(40px,12vw,64px);text-align:center;line-height:1.1}#fx b.big small{display:block;font-size:.4em;letter-spacing:0}
+#fx[hidden]{display:none}body.fxbig #bs{visibility:hidden} /* 手本：大きな字・帯の間はボタンの列を出さない（見直し役 K） */#fx b.big{font-size:clamp(40px,12vw,64px);text-align:center;line-height:1.1}#fx b.big:has(small){transform:translate(-50%,-75%)} /* 名前の行の分だけ上げ、題の字を真ん中 y48〜60% に（見直し役 D） */#fx b.big small{display:block;font-size:.4em;letter-spacing:0}
 #hand{touch-action:none;padding-top:14px;position:relative}
 .row{display:flex;justify-content:center}
 .row+.row{margin-top:calc(var(--cw)*-.55)}
@@ -89,7 +89,7 @@ body #top button.sm,body #res button.ent-top{min-height:44px}
 body #res{position:fixed;inset:0;left:0;top:0;transform:none;width:auto;max-height:none;border-radius:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#0d1a2b;color:#fff;text-align:center;padding:12px;overflow:auto;box-shadow:none}
 body #res h2{margin:0;font-size:32px;line-height:1.2;padding:6px 40px;color:#fff;border-radius:8px;text-shadow:0 2px 0 #0006}
 body #res :is(h2.win,h2.lose){color:#fff} /* 共通の common.css の #res h2.win（橙）・lose（青）が勝ち、赤・紺の帯に溶けて読めなかった */
-body #res h2.win{background:linear-gradient(#e0475f,#a8183a);box-shadow:0 0 0 3px #ffd34d}body #res h2.lose{background:linear-gradient(#5c6f8f,#34425c);box-shadow:0 0 0 3px #9fb3d1}
+body body 
 body #res #rv{background:#fff!important;color:#14212c!important;opacity:1!important;filter:none!important;border-radius:99px!important;text-decoration:none!important;padding:0 18px!important;box-shadow:0 2px 0 #0003!important} /* 「場を見る」は下線の字でなく白い丸いボタン（見直し役） */
 @media (orientation:landscape) and (max-height:560px){body #res{gap:3px;padding:6px}body #res h2{font-size:22px;padding:2px 24px}body #res .tot b{font-size:22px}body #res .rl{gap:2px}body #res .rw{padding:2px 10px!important;min-height:0!important}body #res .rw em small{display:inline!important;margin-left:6px}body #res .rw em{white-space:nowrap}body #res .btns{margin-top:4px}}
 #res.hub-bd>*{flex-shrink:0} /* 共通のクリームの板（hub-ui 19030a5）：板の高さに詰められて4人目がボタンの下に重なった */
@@ -153,7 +153,7 @@ body.ent-peek #kpb{display:none} /* 場を見る中は要らない（「相手�
 /* 横は手本（今のスマホ版の闘地主）の画面に対する比率で置く（hub-review 12-17 trump-手本.jpg、本人 19時「根本的にレイアウトが違う」）：
    左右の相手の顔 x10〜22% y15〜55%、上の相手は上の真ん中、相手の出した札は席から真ん中寄りに離す（左 x27〜46% y23〜40%）、自分の出した札は手札の上の真ん中、自分の顔は左下 x0〜14% y55〜92%、手札 x14〜98% */
 @media (orientation:landscape) and (max-height:560px){
- #o1,#o3{position:fixed;top:19vh;width:13vw;max-width:none;padding:0;z-index:3}
+ #o1,#o3{position:fixed;top:12vh;width:13vw;max-width:none;padding:0;z-index:3}
  #o3{left:9vw}#o1{right:7vw}
  #o2{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transform:translateX(-50%);padding:0;z-index:3}
  #fz{position:fixed;inset:0;min-width:0;z-index:2;pointer-events:none}#fz>:not(.sl){pointer-events:auto}
@@ -161,12 +161,13 @@ body.ent-peek #kpb{display:none} /* 場を見る中は要らない（「相手�
  #sl1{left:auto;right:27vw;top:23vh;transform:none}
  #sl2{top:27vh}body.hub-tr #o2 .hub-nt .av{width:min(9vw,20vh);height:min(9vw,20vh);font-size:min(4.5vw,10vh)} /* 上の相手は顔を小さめにし、出した札を顔の下へ（大きな顔に札が隠れた） */
  #sl0{bottom:auto;top:44vh}
- #mine{position:fixed;left:1vw;top:60vh;width:10vw;justify-content:center}
+ #mine{position:fixed;left:1vw;top:49vh;width:10vw;justify-content:center}
  #hand{padding-left:11vw}#hand .row{justify-content:flex-start}
  #me #bs{left:18vw;width:51vw;transform:none;justify-content:space-between}#me #bs button:not(.xs){flex:1 1 0;min-width:0;max-width:none}#me #bs button.ent-hint.hl{max-width:none} /* 手本：ボタン列 x25〜76%（hub-review 5） */
  #hand{margin-bottom:0} /* 手本：手札 y60〜92%、下の帯に隠さない（hub-review 4） */
  .ra{position:fixed;width:22vw;height:1px;visibility:hidden;pointer-events:none} /* 結果の±を出す目印：手本の各席の脇の帯 */
- #ra3{left:14vw;top:61vh}#ra1{right:24vw;top:61vh}#ra2{left:56vw;top:19vh}#ra0{left:14vw;top:92vh}
+ #ra3{left:22vw;top:50vh}#ra1{right:28vw;top:50vh} /* 手本：±の帯は顔の横の高さ y40〜48%（見直し役 E） */#ra2{left:68vw;top:19vh}#ra0{left:25vw;top:92vh} /* 自分の±の帯は名前の右 x14〜36%（見直し役 N） */
+ body.hub-tr .hub-nt .role{top:30%;left:100%;margin-left:4px}body.hub-tr #o3 .hub-nt .role{left:auto;right:100%;margin:0 4px 0 0} /* 役の札は顔の外側に接して（左の人は左、ほかは右。角に浮いて切れた：見直し役 L・M） */
 }
 .ra{position:fixed;width:0;height:0}
 body.nolob #top h1,body.nolob #rst,body.nolob #lvb{display:none}
@@ -191,7 +192,7 @@ body.nolob #top #lob{position:fixed;left:calc(env(safe-area-inset-left,0px) + 8p
   <div id="hand"></div>
  </section>
  <div id="res" class="hub-bd" hidden></div>
-<div id="strip"><span id="stp"></span><span id="sts"></span></div>
+<div id="strip" class="hub-band"><span id="stp"></span><span id="sts"></span></div>
  <div id="fx" hidden></div><i class="ra" id="ra0"></i><i class="ra" id="ra1"></i><i class="ra" id="ra2"></i><i class="ra" id="ra3"></i>
 </div>
 
@@ -585,7 +586,7 @@ const kname=(k,cs)=>k.jj?'ジョーカー2枚':k.t=='one'?cname(cs[0]):k.t=='grp
 let revSeen=null,finSeen=null;
 let msgSeen;const fx=(t,q,big,ms=1300)=>{ // big：手本どおり場の真ん中に大きく（革命・上がり：指示役 12-17） // q：その人の札の脇（無ければ席）に出す。q が無ければ場の真ん中（高さをそろえる：hub-review ⑧）
  const e=$('#fx'),a=q==null?null:(()=>{const z=$('#sl'+(q-ME+4)%4);return z&&z.innerHTML?z:$((q-ME+4)%4?'#o'+(q-ME+4)%4:'#mine')})(),r=(a||$('#fz')).getBoundingClientRect(),x=Math.min(Math.max(r.left+r.width/2,90),innerWidth-90);
- e.innerHTML=`<b${big?' class="big"':''} style="left:${x}px;top:${r.top+r.height/2}px;animation-delay:0s,${(ms-400)/1000}s">${t}</b>`;e.hidden=false;clearTimeout(fx.t);fx.t=setTimeout(()=>e.hidden=true,ms)};
+ e.innerHTML=`<b${big?' class="big"':''} style="left:${x}px;top:${r.top+r.height/2}px;animation-delay:0s,${(ms-400)/1000}s">${t}</b>`;e.hidden=false;clearTimeout(fx.t);document.body.classList.toggle('fxbig',!!big);fx.t=setTimeout(()=>{e.hidden=true;document.body.classList.remove('fxbig')},ms)};
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
 let SK=null;function sfx(){const o=SK,k=SK={h:S.rnd+'|'+S.bl,n:S.out.length,rv:S.rev,pd:(S.pd||[]).length,t:S.turn,ph:S.phase,r:S.res&&S.res.k,lk:S.last&&S.last.k.b||'',fin:S.fin.length,och:S.ochi};if(!o)return;
  if(k.h!=o.h)return SND.play('deal');
@@ -604,7 +605,7 @@ function render(){
  for(const i of[1,2,3]){
   const p=(ME+i)%4,n=S.hands[p].length,el=$('#o'+i);
   el.className='opp';
-  el.innerHTML=`<div class="hub-nt${i!=2&&innerHeight>innerWidth?' v':''}${S.turn==p&&S.phase!='over'?' on':''}"><div class="av c${p}">${nm(p)[0]}<span class="cnt ${n&&n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span><span class="l2">${role(p)}${dl(p)}</span></div></div>${bub(p)}${S.phase=='over'&&S.res?`<b class="rkn">${TT[place(p)]}</b>`:''}`;
+  el.innerHTML=`<div class="hub-nt${i!=2&&innerHeight>innerWidth?' v':''}${(p-ME+4)%4==1?' r':''}${S.turn==p&&S.phase!='over'?' on':''}"><div class="av c${p}">${nm(p)[0]}<span class="cnt ${n&&n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span><span class="l2">${role(p)}${dl(p)}</span></div></div>${bub(p)}${S.phase=='over'&&S.res?`<b class="rkn">${TT[place(p)]}</b>`:''}`;
  }
  $('#mine').className='';
  document.body.classList.toggle('revon',!!S.rev&&S.phase!='over');
@@ -684,7 +685,7 @@ function drawHand(){
  let html='';
  for(let i=0;i<rows;i++)html+=`<div class="row">${hs.slice(i*per,(i+1)*per).map((id,j)=>card(id,(S.sel.includes(id)?'up ':'')+(got.includes(id)?'nw':'')).replace('class="cd',`style="margin-left:${j?step-cw:0}px" class="cd`)).join('')}</div>`;
  el.innerHTML=html;fit();
- {const k=S.rnd+'|'+S.score.join();if(S.out.length==0&&n>=13&&S.phase!='over'&&dealSeen!==k){dealSeen=k;const f=$('#fz').getBoundingClientRect();el.querySelectorAll('.cd').forEach((c,j)=>{const r=c.getBoundingClientRect();c.animate([{transform:`translate(${f.left+f.width/2-r.left-r.width/2}px,${f.top+f.height/2-r.top-r.height/2}px) scale(.4)`,opacity:0},{transform:'none',opacity:1}],{duration:260,delay:j*45,easing:'ease-out',fill:'backwards'})})}} // 手本今：配る時、真ん中から左の札から順に1枚ずつ増える（hub-review ⑫）
+ {const k=S.rnd+'|'+S.score.join();if(S.out.length==0&&n>=13&&S.phase!='over'&&dealSeen!==k){dealSeen=k;if(window.HUB&&HUB.deal)HUB.deal([1,2,3].map(o=>$('#o'+o)),{n:13}); /* 共通の配る動き：山から相手の席へ裏の札が飛ぶ（hub-ui 2f00026、指示役 12-17）。自分の手札は下の動きで1枚ずつ */const f=$('#fz').getBoundingClientRect();el.querySelectorAll('.cd').forEach((c,j)=>{const r=c.getBoundingClientRect();c.animate([{transform:`translate(${f.left+f.width/2-r.left-r.width/2}px,${f.top+f.height/2-r.top-r.height/2}px) scale(.4)`,opacity:0},{transform:'none',opacity:1}],{duration:260,delay:j*45,easing:'ease-out',fill:'backwards'})})}} // 手本今：配る時、真ん中から左の札から順に1枚ずつ増える（hub-review ⑫）
 }
 let dealSeen=null;
 // 難易度の画面：人が座っていない席ごとに 初級・中級・上級・達人・まねできる人（MIMIC.MIN 手以上たまった人）
@@ -705,8 +706,10 @@ function drawRes(){ // 手本今の2段：卓は明るいまま各席の脇に�
   if(R.set&&S.fv){const j=R.set.indexOf(ME);resUI=HUB.result({win:j<=1,title:'最終結果',sub:`あなたは ${j+1}位（4ゲームの合計）`,rows:R.set.map((q,n)=>[`${n+1}位`,nm(q),S.score[q]+'点',q==ME?1:0]),next,nextLabel:'次のセット',look:true});return}
   resUI=HUB.result({win,title:TT[i],sub:`${sgn(R.d[ME])}点　合計 ${S.score[ME]}点`,rows:S.fin.map((q,n)=>[TT[n],nm(q),sgn(R.d[q])+'点',q==ME?1:0,rl(q)]),why:S.ochi>=0?(S.ochi==ME?'あなたは都落ち':`${nm(S.ochi)}は都落ち`):'',next:R.set?()=>{S.fv=1;render()}:next,nextLabel:R.set?'最終結果へ':'次へ',look:true})};
  if(S.fv||!window.HUB||!HUB.tableResult)return show();
+ [0,1,2,3].forEach(q=>HUB.say&&HUB.say(seat(q),'')); // 前の番の「パス」の字を消す
  const lw=innerWidth>innerHeight&&innerHeight<=560;if(lw)for(let q=0;q<4;q++)if(q!=ME&&S.hands[q].length){const z=$('#sl'+(q-ME+4)%4);z.className='sl';z.innerHTML=S.hands[q].map(x=>card(x)).join('')} // 横：負けた相手の残り札は、その人の出した札の場所に表で（手本 x27〜79% y23〜37%）
- fx(TT[i],null,1,2500); // 手本：±の間ずっと出す（hub-review 9）。：結果の1段目は真ん中に大字（x35〜65% y48〜60%）
+ window.HUB&&HUB.cheer&&HUB.cheer('おしまい！'); // 手本の「打完啦!」に当たる飾り字（hub-ui a0eb14e、見直し役 11）
+ HUB.win?HUB.win(TT[i],win,2500):fx(TT[i],null,1,2500); // 共通の勝ち負けの大きな絵（hub-ui 2f00026、指示役 12-17）。手本：±の間ずっと出す（hub-review 9）。：結果の1段目は真ん中に大字（x35〜65% y48〜60%）
  HUB.tableResult([0,1,2,3].map(q=>({el:seat(q),win:place(q)<=1,delta:sgn(R.d[q]),cards:lw?null:rl(q)})),2500) /* 手本：負けた人の残り札を表で見せる（hub-review 高③） */.then(show);
 }
 
@@ -918,6 +921,7 @@ async function join(t){
 }
 window.claude?.hot?.snapshot?.(()=>S);
 try{if(localStorage.getItem('dfg-kp')){$('#kp').hidden=false;$('#kpb').classList.add('sel')}}catch(e){}
+try{window.HUB&&HUB.icon&&HUB.icon($('#kpb'))}catch(e){} // 手本：右上の丸い印（hub-ui 1c3ee2b）。HUB.icon が無い版では今のまま
 const start=d=>{if(d&&d.hands&&d.hands.length==4){S=d;S.sel=S.sel||[];if(S.phase=='over')deal(S.score,S.nt,S.rnd,S.bl);go()}else{S=loadSt();resum=!!S&&S.phase!='over';if(!S)deal();render();lobby()}};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
