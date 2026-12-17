@@ -349,7 +349,7 @@ function wt(S,q,h){
  return w;
 }
 // 勝率をモンテカルロで出す：残りの札から相手の手札（賭け方に合う手ほど選ばれやすい）と場の残りを何百通りも配って比べる
-function equity(S,p,T){
+function equity(S,p,T,U=5){
  const opp=ALL.filter(q=>q!=p&&!S.fold[q]),my=S.hole[p];
  const known=new Set(my.concat(S.board)),deck=[...Array(52).keys()].filter(x=>!known.has(x));
  let w=0,k=0;
@@ -357,7 +357,7 @@ function equity(S,p,T){
  for(let t=0;t<T;t++){
   k=0;const hs=[];
   for(const q of opp){let h;for(let n=0;n<6;n++){const k0=k;h=[draw(),draw()];if(n==5||Math.random()<wt(S,q,h))break;k=k0}hs.push(h)}
-  const b=S.board.slice();while(b.length<5)b.push(draw());
+  const b=S.board.slice();while(b.length<U)b.push(draw());
   const mv=ev(my.concat(b));let tie=0,lose=false;
   for(const h of hs){const v=ev(h.concat(b));if(v>mv){lose=true;break}if(v==mv)tie++}
   if(!lose)w+=1/(tie+1);
@@ -439,7 +439,7 @@ function wtab(S,q,dead,lite){
  }
  return out;
 }
-function equity3(S,p,T,lite){
+function equity3(S,p,T,lite,U=5){
  const opp=ALL.filter(q=>q!=p&&!S.fold[q]),my=S.hole[p],dead=new Set(my.concat(S.board));
  const tabs=opp.map(q=>{const w=wtab(S,q,dead,lite),cum=new Float64Array(w.length);let t=0;for(let i=0;i<w.length;i++)cum[i]=t+=w[i];return{cum,t}});
  const pickC=({cum,t})=>{const x=Math.random()*t;let lo=0,hi=cum.length-1;while(lo<hi){const m=lo+hi>>1;if(cum[m]<x)lo=m+1;else hi=m}return COMBO[lo]};
@@ -449,7 +449,7 @@ function equity3(S,p,T,lite){
   const used=new Set(),hs=[];let ok=true;
   for(const tb of tabs){let h,k=0;do h=pickC(tb);while((used.has(h[0])||used.has(h[1]))&&++k<20);if(k>=20){ok=false;break}used.add(h[0]);used.add(h[1]);hs.push(h)}
   if(!ok)continue;
-  const b=S.board.slice();while(b.length<5){const x=deck[Math.floor(Math.random()*deck.length)];if(!used.has(x)&&!b.includes(x))b.push(x)}
+  const b=S.board.slice();while(b.length<U){const x=deck[Math.floor(Math.random()*deck.length)];if(!used.has(x)&&!b.includes(x))b.push(x)}
   const mv=ev(my.concat(b));let tie=0,lose=false;
   for(const h of hs){const v=ev(h.concat(b));if(v>mv){lose=true;break}if(v==mv)tie++}
   n++;if(!lose)w+=1/(tie+1);
@@ -482,7 +482,7 @@ function aiPro(S,p,lite){
   if(c<=Math.max(.045,rr*.3)&&L.toCall<=stack*.3)return C;
   return F;
  }
- const e=lite?equity(S,p,Math.round((S.trials||300)/3)):equity3(S,p,Math.min(S.trials||300,nO>=3?150:300)),I=info(h,S.board),ts=opp.map(q=>stat(S,q,lite));
+ const T=lite?Math.round((S.trials||300)/3):Math.min(S.trials||300,nO>=3?150:300),e=lite?equity(S,p,T):equity3(S,p,T),I=info(h,S.board),ts=opp.map(q=>stat(S,q,lite));
  const ff=ts.reduce((a,t)=>a+t.ff,0)/nO,sta=ff<.3; // sta：よくついてくる相手（降りない）にはブラフせず、大きく賭ける
  const big=e>Math.min(.82,.5+.3/nO+.12),val=e>Math.min(.7,.5/nO+.2);
  if(L.toCall==0){
@@ -500,12 +500,14 @@ function aiPro(S,p,lite){
   return C;
  }
  if(big&&L.canRaise)return R(S.cur*2.5+pot*.3);
+ // フロップで賭けを受けたドローは、次の1枚までの勝率で払う（リバーまでの勝率は、ターンでもう一度払う分を数えていない：場面の問題 pk06）
+ const d1=st==1&&I.draw&&L.toCall<stack,e1=d1?(lite?equity(S,p,T,4):equity3(S,p,T,lite,4)):e;
  if(!lite&&I.draw&&st<3&&nO==1&&L.canRaise&&r<.35){ // セミブラフのレイズ（チェックのあとならチェックレイズ）：降ろす分と引いて勝つ分で、コールより得なら
   const x=S.cur*2.5+pot*.3,add=x-S.bet[p],oa=x-S.cur;
-  if(ff*pot+(1-ff)*(e*(pot+add+oa)-add)>e*(pot+L.toCall)-L.toCall)return R(x);
+  if(ff*pot+(1-ff)*(e*(pot+add+oa)-add)>Math.max(0,e1*(pot+L.toCall)-L.toCall))return R(x); // 比べる相手はコールと降りる（0）の良い方
  }
- const need=st<3&&I.draw?odds*.8:odds;
- return e>need?C:F;
+ const need=st<3&&I.draw&&!d1?odds*.8:odds; // 1枚分で比べる時は、後で取り返す分（×0.8）を見込まない
+ return e1>need?C:F;
 }
 //LOGIC-END
 const $=s=>document.querySelector(s);
