@@ -137,6 +137,9 @@ body.ent-peek #kpb{display:none} /* 場を見る中は要らない（「相手�
  #ms p{font-size:13px}
  #felt::before{top:4%;bottom:24%}
 }
+body.nolob #top h1,body.nolob #rst,body.nolob #lvb{display:none}
+@media (orientation:portrait){body.nolob #top{padding-left:60px}body.nolob #info{position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);left:8px;margin:0;z-index:4}} /* lobby.js が無い時：題と「最初から」は ≡ の代わりの #dr にある */
+body.nolob #top #lob{position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px);z-index:6;font-size:26px;line-height:1;padding:0 14px} /* 共通の形と同じく左上の角 */
 </style>
 </head>
 <body>
@@ -862,5 +865,6 @@ try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)
 }
 </script>
 <script src="lobby.js"></script>
+<script>if(!window.HUB){document.body.classList.add('nolob');const l=document.getElementById('lob');l.textContent='‹';l.setAttribute('aria-label','ロビー')} /* lobby.js が途中で止まった時の守り：上の段を共通の形（‹ と右の数個）に寄せる（点検役 c2872ad） */</script>
 </body>
 </html>
