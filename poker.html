@@ -21,7 +21,7 @@
 /* 席：卓の楕円のまわりに置く（位置は JS が % で入れる） */
 .st{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;width:96px;z-index:2;text-align:center}
 .st.dn{transform:translate(-50%,-40px)}.st.dn:not(.pl) .sd,.st.dn:not(.pl) .hn{transform:translateX(8px)}.st.dn.pl .sd,.st.dn.pl .hn{transform:translateX(-8px)} /* 下の左右の見せ札は外へ 8px（自分の札が名札の分だけ右に寄り、右下の見せ札が 6px かかった） */ /* 縦の下の左右：見せた札で席が伸びても顔を動かさない（上へずれて場の札に重なった） */
-#mine .who{background:#000b;border-radius:8px;padding:1px 8px;line-height:1.25;min-width:60px}.sc.ac{color:#fff}#mine .who{position:relative}.who2:has(>.db){padding-right:12px}#mine .who:has(>.db){padding-left:12px} /* D の丸（右下の角）がチップの数にかかった：点検役 */.who2 .db,#mine .who .db{right:-8px;top:-8px;left:auto;transform:none;width:20px;height:20px;font-size:12px}.who2 .db{top:auto;bottom:-6px} /* D は親の名札の角に（浮いていて誰が親か分からなかった） */#mine.on .av{box-shadow:0 0 0 4px #ffd34d,0 0 22px 6px #ffd34d}#mine.on .who{box-shadow:0 0 0 2px #ffd34d} /* 自分の手番の印（席は共通の名札 .hub-nt.on） */ /* 名札：名前と持ちチップを顔の真下の1枚の板に。直前の手は持ちチップの行に（手本 PokerStars：指示役の決め 案2） */
+#mine .who{background:#000b;border-radius:8px;padding:1px 8px;line-height:1.25;min-width:60px}.sc.ac{color:#fff}#mine .who{position:relative}.who2:has(>.db){padding-right:12px}#mine .who:has(>.db){padding-left:12px} /* D の丸（右下の角）がチップの数にかかった：点検役 */.who2 .db,#mine .who .db{right:-8px;top:-8px;left:auto;transform:none;width:20px;height:20px;font-size:12px}.who2 .db{top:auto;bottom:-6px} /* D は親の名札の角に（浮いていて誰が親か分からなかった） */#mine.on .av{box-shadow:0 0 0 4px #ffd34d,0 0 22px 6px #ffd34d}#mine.on .who{box-shadow:0 0 0 2px #ffd34d}@media(orientation:portrait){body.hub-tr :is(.hub-nt,#mine) .av.c0{background:url(faces/c0.svg) 50% 100%/100% no-repeat}body.hub-tr :is(.hub-nt,#mine) .av.c1{background:url(faces/c1.svg) 50% 100%/100% no-repeat}body.hub-tr :is(.hub-nt,#mine) .av.c2{background:url(faces/c2.svg) 50% 100%/100% no-repeat}body.hub-tr :is(.hub-nt,#mine) .av.c3{background:url(faces/c3.svg) 50% 100%/100% no-repeat}body.hub-tr :is(.hub-nt,#mine) .av.c4{background:url(faces/c4.svg) 50% 100%/100% no-repeat}body.hub-tr :is(.hub-nt,#mine) .av.c5{background:url(faces/c5.svg) 50% 100%/100% no-repeat}body.hub-tr :is(.hub-nt,#mine) .av{color:transparent}body.hub-tr :is(.hub-nt,#mine) .av .cnt{color:#fff}}@media(orientation:portrait){body.hub-tr #seats .st .hc{left:auto;right:-6px;bottom:-6px}body.hub-tr #seats .st .hc .bk{--sw:14px}body.hub-tr #seats .st .hc .bk+.bk{margin-left:-9px}body.hub-tr #felt::before{display:none}body.hub-tr #ms:not(.ov){visibility:hidden}}@media(orientation:landscape){body.hub-tr #mine.on .av{box-shadow:none;animation:none;filter:drop-shadow(0 0 8px #ffd34d)}body.hub-tr #mine.on .who{box-shadow:none}}@media(orientation:landscape){body.hub-tr #seats .st.lo .hub-nt>.who{bottom:auto;transform:none;background:none;max-width:none;padding:0;position:absolute;top:22%;display:flex;flex-direction:column;align-items:center;gap:3px;width:max-content;left:auto;right:calc(100% + 4px);text-shadow:0 1px 2px #000}body.hub-tr #seats .st.lo.sr .hub-nt>.who{right:auto;left:calc(100% + 4px)}body.hub-tr #seats .st.lo .who2 .db{position:static;transform:none}body.hub-tr #seats .st.lo .who2:has(>.db){padding-right:0}body.hub-tr #seats .st.u3 .who2 .db{right:-24px;bottom:0}} /* 左右の相手の名前と点は顔の外の脇（闘地主・大富豪 54316f2 と同じ。上の3席は隣の±の帯にかかるので顔の中のまま） */body.hub-tr #ctl .hub-acts>button.no{background:linear-gradient(#fff,#e6edf4);color:#123} /* 闘地主（ddz-remake2）にそろえる：縦も人物の絵・縦の卓の線は無し・番の光は絵の形・降りる側の札は白 */ /* 自分の手番の印（席は共通の名札 .hub-nt.on） */ /* 名札：名前と持ちチップを顔の真下の1枚の板に。直前の手は持ちチップの行に（手本 PokerStars：指示役の決め 案2） */
 .st .hc{position:absolute;bottom:-4px;right:-26px;display:flex}
 .st .hc .bk{--sw:20px;border-radius:3px}.st .hc .bk+.bk{margin-left:-12px}
 .st .sd{display:flex;gap:2px;margin-top:2px}.st .sd .cd{--w:30px}
@@ -627,7 +627,7 @@ function chips(n,m=5){ // m：山の数とひと山の枚数の上限（額の�
 }
 const sgn=v=>(v>0?'＋':v<0?'−':'±')+fmt(Math.abs(v));
 // 席の位置（卓の中の %）。0 が自分（下の真ん中）で、時計回り（左回りの順番）に並べる
-const POS={p:[[50,99],[12,72],[12,30],[50,11],[88,30],[88,72]],l:[[50,104],[16,33],[28,11],[50,11],[72,11],[85,33]]};
+const POS={p:[[50,99],[16,72],[16,30],[50,11],[84,30],[84,72]],l:[[50,104],[16,33],[28,11],[50,11],[72,11],[85,33]]};
 const lerp=(a,b,t)=>a+(b-a)*t;
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
 let SK=null,BT=-1;function sfx(){const SND=window.SND||{play(){},say(){}}; // sound.js が読めなくても描き直しを止めない（読み込みに失敗すると、ここで投げて卓が止まった）
@@ -674,7 +674,7 @@ function render(){
   const ro=!over&&runout(S)&&!S.bet.some(v=>v),show=ro&&!S.fold[p]||over&&R.sd&&!S.fold[p]&&(!R.shw||R.shw[p]),muck=over&&R.sd&&!S.fold[p]&&!show,won=over&&R.win[p]>0;
   // up：縦画面の上の左右2席は、見せた札を席の上に出す（下に出すと場の札に重なる）
   h+=`<div data-p="${p}" class="st${S.turn==p&&!over?' on':''}${S.fold[p]||muck?' fd':''}${won?' wn':''}${!land&&(i==2||i==4)?' up':''}${land?' tp':''}${land&&(i==1||i==5)?' lo':''}${land&&i==3?' tc':''}${land&&i>=2&&i<=4?' u3':''}${land&&i==3?' t3':''}${land&&i&&i!=3?(x<50?' sl':' sr'):''}${!land&&i&&i!=3&&x<50?' pl':''}${!land&&(i==1||i==5)?' pb':''}${!land&&(i==1||i==5)?' dn':''}" style="left:${x}%;top:${y}%">
-   <div class="hub-nt${land?'':' v'}${S.turn==p&&!over?' on':''}"><div class="av c${p}">${nm1(p)}${!S.fold[p]&&!show&&!muck?'<span class="hc"><i class="bk"></i><i class="bk"></i></span>':''}</div>
+   <div class="hub-nt${S.turn==p&&!over?' on':''}"><div class="av c${p}">${nm1(p)}${!S.fold[p]&&!show&&!muck?'<span class="hc"><i class="bk"></i><i class="bk"></i></span>':''}</div>
    <div class="who who2">${p==S.dealer?'<b class="db">D</b>':''}<span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span>${(t=>t?`<span class="sc ac">${t}</span>`:`<span class="sc">${fmt(S.chips[p])}</span>`)(lab(p))}
 </div></div>
    ${muck?'<span class="hn mk">伏せた</span>':''}${show?`<div class="sd">${S.hole[p].map(c=>card(c,b5&&!b5.includes(c)?'dim':'')).join('')}</div>${ro?(S.board.length?`<span class="hn">${hname(ev(S.hole[p].concat(S.board)))}</span>`:''):`<span class="hn">${hname(R.vals[p])}</span>`}`:''}
@@ -743,7 +743,7 @@ PMS='おすすめ：'+r.nm;PM=a==r.a?null:`練習：おすすめは${r.nm}（勝
 }
 function drawCtl(){
  const el=$('#ctl');if(DL){el.innerHTML='';return} // 配っている間はボタンを出さない（手本：配り終わってから。点検役 25df890）
- if(S.phase=='over'){el.innerHTML='';if(TR!==S.hand){TR=S.hand;const h=S.hand,R=S.res;requestAnimationFrame(()=>{const L=ALL.map(p=>({p,el:p==ME?$('#mine'):$(`#seats .st[data-p="${p}"] .hub-nt`),win:R.win[p]>0,delta:R.net[p]?sgn(R.net[p]):'±0',word:false}));const done=()=>{if(!ON&&S&&S.hand==h)next()};if(window.HUB&&HUB.win&&WT)HUB.win(WT,R.win[ME]>0,1800,ALL.filter(p=>R.win[p]>0).slice(0,1).map(p=>'c'+p));if(!(window.HUB&&HUB.tableResult))return setTimeout(done,2500);const n0=document.querySelectorAll('.ent-say.res').length;HUB.tableResult(L,2500).then(done);/* 横の±の帯の置き場（手本 結果_卓：左の席 x14-36 y40-48、自分 x14-36 y83-90）。共通の帯は幅22%で、6人だとほかの人の顔にかかったので、上の3席は細くして顔の右 */const lb=[...document.querySelectorAll('.ent-say.res')].slice(n0);if(innerWidth>innerHeight&&innerHeight<=560)L.filter(o=>o.el).forEach((o,k)=>{const w=lb[k];if(!w)return;const i=(o.p-ME+N)%N,vw=innerWidth/100,vh=innerHeight/100;if(i>=2&&i<=4){w.style.width=w.style.minWidth=w.style.maxWidth=13*vw+'px';w.style.boxSizing='border-box';const r=o.el.querySelector('.av').getBoundingClientRect();w.style.left=(r.right+4)+'px';w.style.top=(r.top+r.height/2-w.offsetHeight/2)+'px';return}const[c,y]=[[25,86.5],[25,44],,,,[76,44]][i];w.style.left=(c*vw-w.offsetWidth/2)+'px';w.style.top=(y*vh-w.offsetHeight/2)+'px'})})}return} /* 毎ハンドの結果：手本どおり全員の席に±（共通 tableResult）を出し、ボタン無しで自動で次のハンドへ（指示役 12-17）。卓（ON）は配る役が進める */ // 卓ではボタンを出さない：配る役でない人が押すと、別の配りが送られて食い違う。配る役が約3秒で次へ
+ if(S.phase=='over'){el.innerHTML='';if(TR!==S.hand){TR=S.hand;const h=S.hand,R=S.res;requestAnimationFrame(()=>{const L=ALL.map(p=>({p,el:p==ME?$('#mine'):$(`#seats .st[data-p="${p}"] .hub-nt`),win:R.win[p]>0,delta:R.net[p]?sgn(R.net[p]):'±0',word:R.net[p]!=0}));const done=()=>{if(!ON&&S&&S.hand==h)next()};if(window.HUB&&HUB.win&&WT)HUB.win(WT,R.win[ME]>0,1800,ALL.filter(p=>R.win[p]>0).slice(0,1).map(p=>'c'+p));if(!(window.HUB&&HUB.tableResult))return setTimeout(done,2500);const n0=document.querySelectorAll('.ent-say.res').length;HUB.tableResult(L,2500).then(done);/* 横の±の帯の置き場（手本 結果_卓：左の席 x14-36 y40-48、自分 x14-36 y83-90）。共通の帯は幅22%で、6人だとほかの人の顔にかかったので、上の3席は細くして顔の右 */const lb=[...document.querySelectorAll('.ent-say.res')].slice(n0);if(innerWidth>innerHeight&&innerHeight<=560)L.filter(o=>o.el).forEach((o,k)=>{const w=lb[k];if(!w)return;const i=(o.p-ME+N)%N,vw=innerWidth/100,vh=innerHeight/100;if(i>=2&&i<=4){w.style.width=w.style.minWidth=w.style.maxWidth=13*vw+'px';w.style.boxSizing='border-box';const r=o.el.querySelector('.av').getBoundingClientRect();w.style.left=(r.right+4)+'px';w.style.top=(r.top+r.height/2-w.offsetHeight/2)+'px';return}const[c,y]=[[25,86.5],[25,44],,,,[76,44]][i];w.style.left=(c*vw-w.offsetWidth/2)+'px';w.style.top=(y*vh-w.offsetHeight/2)+'px'})})}return} /* 毎ハンドの結果：手本どおり全員の席に±（共通 tableResult）を出し、ボタン無しで自動で次のハンドへ（指示役 12-17）。卓（ON）は配る役が進める */ // 卓ではボタンを出さない：配る役でない人が押すと、別の配りが送られて食い違う。配る役が約3秒で次へ
  if(S.turn!=ME){el.innerHTML=`<p class="wait">${S.fold[ME]?'降りました。このハンドが終わるのを待っています':S.chips[ME]?'':'オールインしています'}</p>`;return}
  const L=legal(S,ME),pot=potTot(),key=S.hand+'-'+S.street+'-'+S.cur;
  if(key!=RK){RK=key;RZ=L.min;RO=false}
@@ -773,7 +773,8 @@ function sched(){
  if(!human(S.turn)&&drv())timer=setTimeout(cpu,idle?80:900)
 }
 function cpu(){if(!S)return;const p=S.turn;if(p<0||human(p)||S.phase!='bet')return;const v=S.lvs[p],d=typeof v=='string'?mimAct(S,p,v.slice(2)):aiAct(S,p);act(S,p,d.a,d.to);go()}
-function next(){if(!S||S.phase!='over')return;PM=null;startHand(S);S.hideRes=0;if(window.HUB&&HUB.deal){DL=1;render();HUB.deal([document.querySelector('#mine'),...document.querySelectorAll('#seats .st .hub-nt')],{n:2,from:document.querySelector('#pot')}).then(()=>{DL=0;go()})}else go()} // 手本：配り終わってから自分の札が表に出る（共通 HUB.deal を待つ）
+function next(){if(!S||S.phase!='over')return;PM=null;startHand(S);S.hideRes=0;dealGo()}
+function dealGo(){if(window.HUB&&HUB.deal){DL=1;render();HUB.deal([document.querySelector('#mine'),...document.querySelectorAll('#seats .st .hub-nt')],{n:2,from:document.querySelector('#pot')}).then(()=>{DL=0;go()})}else go()} // 手本：配り終わってから自分の札が表に出る（共通 HUB.deal を待つ）
 // 卓の状態が届いた（版が古いものは捨てる。force は自分の書き込みが負けたとき）
 function recv(d,force){
  if(!d){if(drv()){S=newGame(loadLv());startHand(S);go()}return}
@@ -810,7 +811,7 @@ document.addEventListener('click',e=>{
  if(b.id=='lbc'){saveName();closeLobby();render();return sched()} // 戻した局が CPU の番でも止まらない
  if(b.id=='home')return location.href='./';
  // 対局中（「対局に戻る」が出ている）なら「最初から1人で対局」：確かめてから本当に配り直す。そうでなければ1人用の続き
- if(b.id=='solo'){const mid=!$('#lbcr').hidden;(mid?ask('チップを 2,000 に戻して、最初から1人で対局しますか？','始める','やめる'):Promise.resolve(true)).then(ok=>{if(!ok)return;saveName();closeLobby();leave();if(mid){S=newGame(loadLv());startHand(S)}else S=soloS();go()});return}
+ if(b.id=='solo'){const mid=!$('#lbcr').hidden;(mid?ask('チップを 2,000 に戻して、最初から1人で対局しますか？','始める','やめる'):Promise.resolve(true)).then(ok=>{if(!ok)return;saveName();closeLobby();leave();if(mid){S=newGame(loadLv());startHand(S);dealGo()}else{const v=loadSolo();S=soloS();if(!v||v.phase=='over')dealGo();else go()}});return} // 新しいハンドは配ってから（続きのハンドはそのまま）
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rn'||b.id=='bn')return next();
  if(DL||!S||S.turn!=ME||S.phase!='bet')return;
@@ -825,7 +826,7 @@ document.addEventListener('click',e=>{
 const sayEl=p=>p==ME?$('#mine .av'):$(`#seats .st[data-p="${p}"] .av`);
 // 文字は画面に固定なので、出ている間は毎フレーム顔の上に置き直す（操作の段などで卓の高さが変わると顔が動き、文字が顔や名前にかかった）
 function follow(){let n=0;SAY.forEach((x,p)=>{const e=x&&x.e,el=sayEl(p);if(!e||!e.isConnected||!el)return;n++;const r=el.getBoundingClientRect();
- e.style.left=Math.max(4,Math.min(innerWidth-e.offsetWidth-4,r.left+r.width/2-e.offsetWidth/2))+'px';e.style.top=Math.max(4,r.top-e.offsetHeight-6)+'px'});if(n)requestAnimationFrame(follow);else follow.on=0}
+ e.style.left=Math.max(4,Math.min(innerWidth-e.offsetWidth-4,r.left+r.width/2-e.offsetWidth/2))+'px';e.style.top=(document.body.classList.contains('ent-L')?r.top+r.height*.5-e.offsetHeight/2:Math.max(4,r.top-e.offsetHeight-6))+'px'});if(n)requestAnimationFrame(follow);else follow.on=0}
 function says(over){for(const p of ALL){const t=over?'':S.shown[p]?S.shown[p].txt:'',k=t&&S.hand+'-'+t+'-'+S.put[p];if(SAY[p]&&SAY[p].k===k)continue;
  if(SAY[p]&&SAY[p].e)SAY[p].e.remove();const el=sayEl(p);
  SAY[p]={k,e:t&&el&&window.HUB&&HUB.say?HUB.say(el,t,t=='フォールド'||t=='オールイン'?0:1500):null}}
