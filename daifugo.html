@@ -706,7 +706,7 @@ function drawRes(){ // 手本今の2段：卓は明るいまま各席の脇に�
   resUI=HUB.result({win,title:TT[i],sub:`${sgn(R.d[ME])}点　合計 ${S.score[ME]}点`,rows:S.fin.map((q,n)=>[TT[n],nm(q),sgn(R.d[q])+'点',q==ME?1:0,rl(q)]),why:S.ochi>=0?(S.ochi==ME?'あなたは都落ち':`${nm(S.ochi)}は都落ち`):'',next:R.set?()=>{S.fv=1;render()}:next,nextLabel:R.set?'最終結果へ':'次へ',look:true})};
  if(S.fv||!window.HUB||!HUB.tableResult)return show();
  const lw=innerWidth>innerHeight&&innerHeight<=560;if(lw)for(let q=0;q<4;q++)if(q!=ME&&S.hands[q].length){const z=$('#sl'+(q-ME+4)%4);z.className='sl';z.innerHTML=S.hands[q].map(x=>card(x)).join('')} // 横：負けた相手の残り札は、その人の出した札の場所に表で（手本 x27〜79% y23〜37%）
- fx(TT[i],null,1,2500); // 手本：±の間ずっと出す（hub-review 9）。：結果の1段目は真ん中に大字（x35〜65% y48〜60%）
+ HUB.win?HUB.win(TT[i],win,2500):fx(TT[i],null,1,2500); // 共通の勝ち負けの大きな絵（hub-ui 2f00026、指示役 12-17）。手本：±の間ずっと出す（hub-review 9）。：結果の1段目は真ん中に大字（x35〜65% y48〜60%）
  HUB.tableResult([0,1,2,3].map(q=>({el:seat(q),win:place(q)<=1,delta:sgn(R.d[q]),cards:lw?null:rl(q)})),2500) /* 手本：負けた人の残り札を表で見せる（hub-review 高③） */.then(show);
 }
 
