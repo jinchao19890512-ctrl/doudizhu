@@ -528,7 +528,7 @@ function render(){if(ON&&S&&S.phase=='bet'&&!drv()&&human(ME)&&S.cb&&S.cb[ME]==S
   if(!S.act[p]&&!human(p))continue;
   const net=R&&S.act[p]?R.net[p]:0;
   h+=`<div data-p="${p}" class="st${x>50?' r':''}${S.tp==p?' on':''}${S.hands[p].length>1?' sp'+Math.min(3,S.hands[p].length):''}" style="left:${x>50?`min(calc(100% - 4px - env(safe-area-inset-right,0px)),calc(${x}% + 52px))`:`max(calc(4px + env(safe-area-inset-left,0px)),calc(${x}% - 52px))`};top:${y}%">
-   <div class="hub-nt${S.tp==p?' on':''}"><div class="av c${p}">${nm1(p)}</div><div class="who"><span class="nm">${nmOrAct(p)}</span><span class="sc">${fmt(S.chips[p])}</span></div></div><div class="sb">
+   <div class="hub-nt${S.tp==p?' on':''}"><div class="av c${p}">${nm1(p)}</div><div class="who"><span class="nm">${nmOrAct(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span><span class="sc">${fmt(S.chips[p])}</span></div></div><div class="sb">
    ${S.act[p]?(S.hands[p].length?`<div class="hrs">${hands(p)}${sab(p)}</div>`:S.bet[p]?'':'<span class="wait">賭け額を<br>考え中</span>')+(ph=='over'?'':chips(S.hands[p].reduce((a,x,k)=>a+(gone(p,k)?0:x.b),0)||(S.hands[p].length?0:S.bet[p]))):'<span class="wait">次のハンドから</span>'}
 </div>
   </div>`;
