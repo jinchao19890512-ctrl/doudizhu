@@ -63,7 +63,8 @@ const T = WK ? await tabWebkit() : await tab(); let total = 0; const rows = [], 
 for (const g of (GAMES.length ? GAMES : ALL)) for (const [w, h] of SIZES) {
   await T.call('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true });
   await T.call('Page.navigate', { url: `${BASE}/${g}.html` }); await sl(1800);
-  await T.ev(`localStorage.removeItem('FAKEFB');window.FAKEFB&&FAKEFB.clear();1`);
+  await T.ev(`localStorage.clear();window.FAKEFB&&FAKEFB.clear();1`); // 前の回の対局の保存も消す（終わった局を「続ける」と、対局中に結果の板が出ていて数えを誤る）
+  await T.call('Page.navigate', { url: `${BASE}/${g}.html` }); await sl(1800);
   for (let i = 0; i < 100 && !(await T.ev(`!!document.querySelector('.ent-head')`)); i++) await sl(200); // lobby.js が板を作り終えるまで待つ
   const shot = async st => { let r = await T.ev(MEASURE); if (!Array.isArray(r)) r = [['測れない', r && r.err || '結果なし', '']]; seen[g + ' ' + st] = (seen[g + ' ' + st] || 0) + 1; for (const x of r) rows.push([g, w + '×' + h, st, ...x]); total += r.length };
   const q = s => `document.querySelector(${JSON.stringify(s)})`;
@@ -71,6 +72,9 @@ for (const g of (GAMES.length ? GAMES : ALL)) for (const [w, h] of SIZES) {
   await T.ev(`(()=>{const c=${q('.ent-1>.ent-go')};if(c)c.click();else{const s=${q('#solo')};s&&s.click()}return 1})()`); await sl(2500);
   await T.ev(`document.querySelectorAll('dialog[open]').forEach(d=>{if(d.id!='dlb')return;d.close()});1`);
   await shot('対局中');
+  // 対局中に結果の板（.hub-bd・#res）が見えていたら1件。中身の無い空の板は上の数え方に掛からない（四川の横で空の黄色い帯が出ていた：指示役）
+  { const r = await T.ev(`[...document.querySelectorAll('#res,.hub-bd')].filter(e=>{const s=getComputedStyle(e),b=e.getBoundingClientRect();return !e.hidden&&s.display!='none'&&s.visibility!='hidden'&&+s.opacity>0&&b.height>0&&b.width>0}).map(e=>(e.id?'#'+e.id:'.'+e.className)+' '+Math.round(e.getBoundingClientRect().width)+'×'+Math.round(e.getBoundingClientRect().height))`);
+    if (Array.isArray(r)) for (const x of r) { rows.push([g, w + '×' + h, '対局中', '結果の板が出ている', x, '']); total++ } }
   for (const [st, open] of [['≡の中', `${q('#hm')}.click()`], ['CPUの強さ', `firebase.database().ref('prof/${g}').set(null);${q('#lvb')}.click()`], ['CPUの強さ（人まね3人・長い名前）', `firebase.database().ref('prof/${g}').set({k1:{nm:'ともだちのたろう',n:999,m:[1,1,1,1],x:0},k2:{nm:'ミキ',n:999,m:[1,1,1,1],x:0},k3:{nm:'きん',n:999,m:[1,1,1,1],x:0}});${q('#lvb')}.click()`], ['ルール', `${q('#rules')}.click()`], ['成績', `(document.getElementById('rank')||{click(){}}).click()`]]) {
     if (open.includes('firebase')) for (let i = 0; i < 100 && !(await T.ev(`typeof (window.firebase||{}).database=='function'`)); i++) await sl(200); // 配信が遅いと firebase がまだ揃っていない
     let oe, any = false;
