@@ -17,7 +17,7 @@
 #top .chip{margin-left:auto}#rz>button.qk{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}#rz>button.qk small{font-size:12px;font-weight:600;opacity:.85} /* 押した時の額を下に（3BB などの意味を知らなくても額で選べる） */#top button.sm{min-height:44px;min-width:44px} /* lobby.js が ‹ ≡ に作り替える前でも押す所は44px（38回目の門：390×844 で 32px だった） */
 #table{flex:1;position:relative;min-height:0;margin:0 4px}
 /* 幅の狭い iPhone：上の列がボタンで埋まるので、ブラインドは列の下（卓の右上の空き）に重ねる */
-@media(max-width:420px) and (orientation:portrait){#ms p.rs{white-space:normal;max-width:56vw;margin:0 auto}#top .chip{position:absolute;right:10px;top:100%;margin-top:4px}#table{margin-top:32px}}
+@media(max-width:420px) and (orientation:portrait){body .ent-say{font-size:18px;-webkit-text-stroke-width:1.2px}#ms p.rs{white-space:normal;max-width:56vw;margin:0 auto}#top .chip{position:absolute;right:10px;top:100%;margin-top:4px}#table{margin-top:32px}}
 /* 席：卓の楕円のまわりに置く（位置は JS が % で入れる） */
 .st{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;width:96px;z-index:2;text-align:center}
 .st.dn{transform:translate(-50%,-40px)}.st.dn:not(.pl) .sd,.st.dn:not(.pl) .hn{transform:translateX(8px)}.st.dn.pl .sd,.st.dn.pl .hn{transform:translateX(-8px)} /* 下の左右の見せ札は外へ 8px（自分の札が名札の分だけ右に寄り、右下の見せ札が 6px かかった） */ /* 縦の下の左右：見せた札で席が伸びても顔を動かさない（上へずれて場の札に重なった） */
@@ -533,7 +533,7 @@ const $=s=>document.querySelector(s);
 const CPU=['タロウ','ケン','リュウ','ハナ','ミキ','ジョー'];
 // 確かめは hub-ui の HUB.ask、知らせは HUB.why（アプリの中では confirm が出ず自動でキャンセルになるため。lobby.js feed9cd 以降が要る）
 const ask=(t,y,n)=>HUB.ask(t,y,n),note=t=>HUB.why(t);
-let S,timer,ME=0,ON=null,RK='',RZ=0,run=0,stopLob=null,LT=[]; //LT：席ごとの直前の手を出し始めた時刻
+let S,timer,ME=0,ON=null,RK='',RZ=0,run=0,stopLob=null,SAY=[]; //SAY：席ごとに出している飾り文字（手が変わった時だけ出し直す）
 const fmt=n=>n.toLocaleString('ja-JP');
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
 const human=p=>ON?!!ON.seats[p]:p==0;
@@ -628,7 +628,7 @@ function render(){
  $('#top h1').textContent=ON?'卓'+ON.t:'ポーカー';$('#rst').hidden=!!ON;
  const land=innerWidth>innerHeight&&innerHeight<=560,P=POS[land?'l':'p'],over=S.phase=='over',R=S.res;
 // 手本（PokerStars）：誰が何をしたかは、名札の名前の所に黄色い字で出す
- const lab=p=>{const t=over?'':S.shown[p]?S.shown[p].txt:rbNow.includes(p)?'買い直し':'';if(!t||t=='オールイン'||t=='フォールド')return t; /* 降りた印は消さない（降りた席だけ持ちチップに戻って、暗いのに理由が分からなかった） */const k=S.hand+'-'+t+'-'+S.put[p];/* 新しい手（出した額が変わる）の時だけ出す。段が変わるたびに前の手を出し直さない */if(!LT[p]||LT[p].k!=k)LT[p]={k,at:Date.now()};const left=2500-(Date.now()-LT[p].at);if(left<=0)return'';if(!LT[p].tm)LT[p].tm=setTimeout(()=>S&&render(),left+30);return t}; // 直前の手は名前の上の小さな札で約2.5秒（オールインは残す）。名前と持ちチップはいつも出す（見直し 1）
+ const lab=p=>!over&&!S.shown[p]&&rbNow.includes(p)?'買い直し':''; // 手（コール・レイズ等）は名札でなく席の横の飾り文字（HUB.say、手本 欢乐斗地主）
  const rbNow=!over&&S.rebuy&&S.street==0&&!S.put.some((x,i)=>x>(i==(S.dealer+1)%N?SB:i==(S.dealer+2)%N?BB:0))?S.rebuy:[]; // 配った直後、まだ誰も賭けていない間だけ「買い直し」を出す
  const bw=Math.round(land?Math.min(64,innerHeight*.112):Math.min(56,innerWidth*.13,innerHeight*.075));
  document.documentElement.style.setProperty('--bw',bw+'px');
@@ -652,7 +652,7 @@ function render(){
   if(i==0)continue;
   const ro=!over&&runout(S)&&!S.bet.some(v=>v),show=ro&&!S.fold[p]||over&&R.sd&&!S.fold[p]&&(!R.shw||R.shw[p]),muck=over&&R.sd&&!S.fold[p]&&!show,won=over&&R.win[p]>0;
   // up：縦画面の上の左右2席は、見せた札を席の上に出す（下に出すと場の札に重なる）
-  h+=`<div class="st${S.turn==p&&!over?' on':''}${S.fold[p]||muck?' fd':''}${won?' wn':''}${!land&&(i==2||i==4)?' up':''}${land?' tp':''}${land&&i==3?' t3':''}${land&&i&&i!=3?(x<50?' sl':' sr'):''}${!land&&i&&i!=3&&x<50?' pl':''}${!land&&(i==1||i==5)?' pb':''}${!land&&(i==1||i==5)?' dn':''}" style="left:${x}%;top:${y}%">
+  h+=`<div data-p="${p}" class="st${S.turn==p&&!over?' on':''}${S.fold[p]||muck?' fd':''}${won?' wn':''}${!land&&(i==2||i==4)?' up':''}${land?' tp':''}${land&&i==3?' t3':''}${land&&i&&i!=3?(x<50?' sl':' sr'):''}${!land&&i&&i!=3&&x<50?' pl':''}${!land&&(i==1||i==5)?' pb':''}${!land&&(i==1||i==5)?' dn':''}" style="left:${x}%;top:${y}%">
    <div class="hub-nt${land?'':' v'}${S.turn==p&&!over?' on':''}"><div class="av c${p}">${nm1(p)}${over&&R.net[p]&&(R.sd||won)?`<b class="dl ${R.net[p]>0?'plus':'minus'}">${sgn(R.net[p])}</b>`:''}${!S.fold[p]&&!show&&!muck?'<span class="hc"><i class="bk"></i><i class="bk"></i></span>':''}</div>
    <div class="who who2">${p==S.dealer?'<b class="db">D</b>':''}<span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span>${(t=>t?`<span class="sc ac">${t}</span>`:`<span class="sc">${fmt(S.chips[p])}</span>`)(lab(p))}
 </div></div>
@@ -696,6 +696,7 @@ function render(){
  $('#mine').className=(S.turn==ME&&!over?'on':'')+(S.fold[ME]?' fd':'');
  const won=over&&R.win[ME]>0;
  $('#mine').innerHTML=`<div class="av c${ME}">${nm1(ME)}</div><div class="who">${ME==S.dealer?'<b class="db">D</b>':''}<span class="nm">${nm(ME)}</span>${(t=>t?`<span class="sc ac">${t}</span>`:`<span class="sc">${fmt(S.chips[ME])}</span>`)(lab(ME))}${over&&R.net[ME]?`<b class="dl ${R.net[ME]>0?'plus':'minus'}">${sgn(R.net[ME])}</b>`:''}</div>`;
+ requestAnimationFrame(()=>S&&says(over)); // 操作の段まで描いて席の位置が決まってから置く（直後に置くと、後の段で卓の高さが変わり顔にかかった）
  const mine=S.hole[ME],mv=S.board.length?ev(mine.concat(S.board)):null;
  $('#my').innerHTML=mine.map(c=>card(c,S.fold[ME]?'dim':over&&R.sd&&b5&&!b5.includes(c)?'dim':'')).join('')+(mv!=null&&!S.fold[ME]?`<span class="hn">${hname(mv)}</span>`:'');
  drawCtl();drawRes();
@@ -797,7 +798,16 @@ document.addEventListener('click',e=>{
  if(b.id=='bc'){prac('bc');htip('bc');act(S,ME,'c');return go()}
  if(b.id=='br'){if(b.classList.contains('off'))return window.HUB&&HUB.why&&HUB.why(b.dataset.why);prac('br');htip('br');act(S,ME,'r',RZ);return go()}
 });
-addEventListener('resize',()=>render());
+// 相手の手は席の横の金の飾り文字（HUB.say）。降りた・オールインは次のハンドまで残し、ほかは1.5秒
+const sayEl=p=>p==ME?$('#mine .av'):$(`#seats .st[data-p="${p}"] .av`);
+// 文字は画面に固定なので、出ている間は毎フレーム顔の上に置き直す（操作の段などで卓の高さが変わると顔が動き、文字が顔や名前にかかった）
+function follow(){let n=0;SAY.forEach((x,p)=>{const e=x&&x.e,el=sayEl(p);if(!e||!e.isConnected||!el)return;n++;const r=el.getBoundingClientRect();
+ e.style.left=Math.max(4,Math.min(innerWidth-e.offsetWidth-4,r.left+r.width/2-e.offsetWidth/2))+'px';e.style.top=Math.max(4,r.top-e.offsetHeight-6)+'px'});if(n)requestAnimationFrame(follow);else follow.on=0}
+function says(over){for(const p of ALL){const t=over?'':S.shown[p]?S.shown[p].txt:'',k=t&&S.hand+'-'+t+'-'+S.put[p];if(SAY[p]&&SAY[p].k===k)continue;
+ if(SAY[p]&&SAY[p].e)SAY[p].e.remove();const el=sayEl(p);
+ SAY[p]={k,e:t&&el&&window.HUB&&HUB.say?HUB.say(el,t,t=='フォールド'||t=='オールイン'?0:1500):null}}
+ if(!follow.on){follow.on=1;requestAnimationFrame(follow)}}
+addEventListener('resize',()=>{SAY.forEach(x=>x&&x.e&&x.e.remove());SAY=[];render()}); // 残した飾り文字は画面に固定なので、大きさが変わったら置き直す
 
 // 役の一覧（遊び方）
 const id=s=>RC.indexOf(s[0])*4+'SHCD'.indexOf(s[1]);
