@@ -16,7 +16,7 @@
 <style>
 /* 卓・河・手牌・結果の板は mahjong.css（日本麻雀と同じ見た目）。ここには四川だけの物 */
 /* 欠く色：席の札の四角に色の字（萬＝赤・筒＝青・索＝緑）。手の中の欠く色の牌には赤い線 */
-.cor .hd{position:relative}.cor .av>b{position:absolute;left:-7px;bottom:-7px;display:grid;place-items:center;width:20px;height:20px;border-radius:4px;color:#fff;font-size:12px;font-weight:800;box-shadow:0 0 0 1.5px #fff}.cor .av>b.q0{background:#c8321a}.cor .av>b.q1{background:#1f6fc0}.cor .av>b.q2{background:#2a8a45}.cor .av>i.wn{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:800;line-height:1.4;background:#fff;color:#c8321a;border-radius:6px;padding:0 3px;white-space:nowrap}/* 欠く色は顔の左下の角（左上は共通の「親」、上は CPU の札）、ロン・ツモは顔の下（アガった人は枚数を出さないので空いている）（名前が顔の左にある #c1・#c2 は左右を入れ替え、名前に掛けない）（欢乐麻将も顔の横に出す。名前の幅を取らない） */
+.cor .hd{position:relative}.cor .av>b{position:absolute;left:-7px;bottom:-7px;display:grid;place-items:center;width:20px;height:20px;border-radius:4px;color:#fff;font-size:12px;font-weight:800;box-shadow:0 0 0 1.5px #fff}.cor .av>b.q0{background:#c8321a}.cor .av>b.q1{background:#1f6fc0}.cor .av>b.q2{background:#2a8a45}.cor .av>i.wn{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);font-style:normal;font-size:12px;font-weight:800;line-height:1.4;background:#fff;color:#c8321a;border-radius:6px;padding:0 3px;white-space:nowrap}/* 欠く色は顔の左下の角（左上は共通の「親」、上は CPU の札）、ロン・ツモは顔の下（アガった人は枚数を出さないので空いている）（名前が顔の左にある #c1・#c2 は左右を入れ替え、名前に掛けない）（欢乐麻将も顔の横に出す。名前の幅を取らない） */
 .cor .hd{width:max-content}.cor .fpt{position:absolute;left:calc(100% + 6px);top:50%;margin-top:-.65em;font-weight:900;font-size:18px;text-decoration:none;white-space:nowrap;text-shadow:0 1px 3px #000a;animation:fpt 2.6s forwards;pointer-events:none;z-index:3}.cor .fpt.plus{color:#ffb347}.cor .fpt.minus{color:#8ec5ff} #c1 .fpt{left:auto;right:calc(100% + 6px)}body:not(.land) #c3 .fpt{left:30px;top:100%;margin-top:2px}body:not(.land) #c1 .fpt{right:4px;top:100%;margin-top:2px} /* 縦の左上・右は横が名札・河なので下へ。 名札（hub-nt）の横に。上に出すと上の席は ‹・≡ や CPU の札に掛かった */.cor:has(.fpt){z-index:4} /* ±点は名札の顔の上に浮かせる（自分は上に「胡」の箱があるので名前の右。河や鳴きの下に隠れないよう前へ） */
 .sl .wn{background:#ffd34d;color:#3a1d00}
 .sl.wo{opacity:.75}
@@ -32,6 +32,7 @@
 #hand .myml{order:1}#mid .rd,#info .rd{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px} /* 押すと血戦到底の1行の説明 */.ent-rot{display:none!important}
 body.land #res table:not(.tot4) tbody{grid-template-columns:1fr 1fr} /* 四川の明細は「花猪：ハナ → ケン」のように長く、3列（mahjong.css 63d0e3b、日本麻雀の役向け）だと折れて 844 で 421/374 にはみ出した。2列に戻す */
 body.land #res.hub-bd:not([hidden]){display:block;padding-top:8px;padding-bottom:6px}#res.hub-bd{gap:2px}#res.hub-bd>table{align-self:stretch;width:100%}#res.hub-bd>.rkr{order:-1;box-sizing:border-box;padding-right:30px!important} /* 右上の ≡ に掛からない */#res.hub-bd td:first-child{text-align:left} /* 縦：成績の1行は板の頭に（下だとボタンの帯に隠れる） */ /* 共通の板（hub-bd、hub-ui 19030a5）は縦に積む flex で、横の明細2列・1行の得点が崩れて 434/366 にはみ出した。横は前の流れに戻す */body.land #res:has(.rkr) h2{text-align:left}body.land #res .rkr{position:absolute;top:4px;right:10px;width:auto!important;flex-basis:auto!important;margin:0!important;justify-content:flex-end!important;font-size:13px!important} /* 横：成績の1行（rank.js）を題の右へ。下に足すと、ボタンの帯に隠れていた（hub-rank） */
+body:not(.land) #c0 .wt{width:max-content;max-width:min(330px,calc(100vw - 40px))} /* 待ちが多いと #c0 の幅（名札の幅）で1つずつ縦に積まれ、名札が手牌に掛かった */
 .cor .wd{font-size:12px} /* 「親」11px → 12px（hub-rank） */
 body.land #res td:last-child{white-space:nowrap}body.land #res tr:has(+tr.hh){grid-column:1/-1}body.land #res td{font-size:13px} /* 667×375：点が「4/点」と折れ、アガリの行が半分の幅で2行になっていた */ /* 入口の黄色い帯（横向きの勧め）は出さない（指示役 12-17） */#hand .hb{flex-basis:100%;height:0}
 #res .yk{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;margin:2px 0 6px;--w:20px}#res .yk .gap{width:6px}#res tr.hh td{border-top:0;padding-top:0}#res tr.hh .yk{justify-content:flex-start;--w:16px;margin:0 0 4px} /* 終局の板：アガった人ごとの手牌（見直し役：文字だけで上がった牌が無い） */
@@ -47,7 +48,7 @@ body #res>.btns{bottom:-14px;margin-bottom:-14px;padding-bottom:14px} /* 日本�
 @media (max-width:420px){#top{gap:3px;padding:6px 5px 0;flex-wrap:nowrap}#top h1{font-size:15px;margin:0;white-space:nowrap}button.sm{padding:0 7px;font-size:12px;white-space:nowrap}}
 body #top>button.sm{min-height:44px;min-width:44px}
 body.land #top{position:absolute;right:calc(env(safe-area-inset-right,0px) + 4px);left:auto;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:3;display:grid;grid-template-columns:1fr 1fr;width:var(--sw);gap:4px;padding:0}
-body.land #top>button.sm{font-size:11px;padding:0 2px;min-width:0}
+body.land #top>button.sm{font-size:12px;padding:0 2px;min-width:0}
 body.land #top h1{display:none}
 /* ルールの例 */
 .exr{padding:7px 0;border-bottom:1px solid #0000000f}
@@ -568,6 +569,7 @@ function cpuMove(S,p){
 const $=s=>document.querySelector(s);
 const CPU=['ミキ','ケン','リュウ','ハナ'],LV=['初級','中級','上級','達人'],DIR=['','右の人','向かいの人','左の人'];
 const TF=['Man','Pin','Sou'];
+window.HUB=window.HUB||{why(){},ask:q=>Promise.resolve(confirm(q))}; // lobby.js が HUB を作る前に止まっても、1人の対局は始められるように（lobby.js は window.HUB= で上書きする。点検役）
 let S,timer,ME=0,ON=null,sel=[],seenHu=0,hideRes=0,run=0;
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
 const human=p=>ON?!!ON.seats[p]:p==0;
