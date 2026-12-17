@@ -325,6 +325,12 @@ html body.hub-tr #hand .cd{--w:var(--hw)}
 @media (orientation:landscape){html body.hub-tr #hand{top:61vh;bottom:auto;padding-top:0}html body.hub-tr #hand .cd.up{transform:translateY(-2.5vh)}html body.hub-tr #bs{top:46.8vh;height:44px}html body.hub-tr #bs button{height:44px}html body.hub-tr .hub-band,html body.hub-tr #info{z-index:6}}
 @media (orientation:portrait){html body.hub-tr .row+.row{margin-top:calc(var(--hw)*-.55)}html body.hub-tr .row+.row .cd.up{transform:translateY(calc(var(--hw)*-.1))}}
 @media (orientation:landscape){html body.hub-tr #ra0{top:61.5vh}} /* 手札を大きくしたので、自分の±は手札のすぐ上（y52〜60、左の±の下）。手札に掛けない */
+/* 指示役 dz24：A 手札は自分のアイコンの右（13vw）から右端まで B/C 出した札・残り札は数字が読める間隔（_w が古いと深く重なった） C 相手の残り札は真ん中に寄せて大きく D 終わった時は手札を下げ、自分の±は自分のアイコンの右横 E 縦の結果2段目は相手の席を隠す */
+@media (orientation:landscape){html body.hub-tr #hand{left:calc(13vw + env(safe-area-inset-left,0px));right:max(1vw,env(safe-area-inset-right,0px))}
+html body.hub-tr.ov #z1 .cd,html body.hub-tr.ov #z2 .cd{--w:10vh}html body.hub-tr.ov #z2{justify-content:flex-end}html body.hub-tr.ov #z1{justify-content:flex-start}html body.hub-tr.ov #z2.two{justify-content:flex-start;align-items:flex-end}html body.hub-tr.ov #z1.two{justify-content:flex-start;align-items:flex-start}
+html body.hub-tr.ov #hand{top:74vh}html body.hub-tr.ov #ra0{top:73.5vh}}
+@media (orientation:portrait){html body.hub-tr:has(.hub-res.full) .opp{visibility:hidden}}
+@media (orientation:landscape){html body.hub-tr.ov .zone.two .zr+.zr{margin-top:-7.6vh}} /* 2段の残り札が±の帯に掛からない（y22〜42） */
 </style>
 </head>
 <body class="hub-tr"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".4" style="stop-color:var(--win)"/><stop offset="1" style="stop-color:var(--rim)"/></linearGradient><radialGradient id="hgR" cx=".38" cy=".3" r=".8"><stop offset="0" style="stop-color:color-mix(in srgb,var(--rb) 55%,#fff)"/><stop offset=".5" style="stop-color:var(--rb)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--rb) 65%,#000)"/></radialGradient><linearGradient id="hgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c8"/><stop offset=".5" style="stop-color:color-mix(in srgb,var(--rim-h) 50%,#f0c860)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--rim) 80%,#6b4010)"/></linearGradient></defs></svg>
@@ -724,7 +730,9 @@ function setZone(el,p,i){
  el.innerHTML=!z?'':z.txt?`<span class="bub ${z.y?'y':''}${z.txt=='パス'?(p==ME?' ps me':' ps'):''}">${z.txt}</span>`:two?[z.cs.slice(0,Math.ceil(z.cs.length/2)),z.cs.slice(Math.ceil(z.cs.length/2))].map(r=>`<div class="zr">${r.map(x=>card(x)).join('')}</div>`).join(''):z.cs.map(x=>card(x)).join('');el.classList.toggle('two',two);ld(el); // 局の終わりの相手の残り札が多いときは2段にして字を読めるように
  // 枚数が多い（階段・残り札）ときは重ねを深くして枠からはみ出さない
  const sw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sw'))||44,n=z&&z.cs?(two?Math.ceil(z.cs.length/2):z.cs.length):0,cw=(el.querySelector('.cd')||{}).offsetWidth||(two?sw*.7:sw);
- el.style.setProperty('--ov',n>1?Math.min(-cw*.5,((el._w||el.clientWidth)-8-cw)/(n-1)-cw)+'px':'');
+ const av=Math.max(el._w||0,el.clientWidth)||1e4; // 隠れていて幅0の時に計ると札が真上に重なった（自分の番は #mz が隠れる）
+ let w=cw;if(n>1&&(av-8-w)/(n-1)<w*.3){w=Math.floor((av-8)/(1+.3*(n-1)));for(const c of el.querySelectorAll('.cd'))c.style.setProperty('--w',w+'px')} // 枚数が多くて 10 の字（札の幅の27%）が欠けるなら札を小さく（絵は変えない）
+ el.style.setProperty('--ov',n>1?Math.min(-w*.5,(av-8-w)/(n-1)-w)+'px':'');
 }
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
 // 掛け声（言語の設定に従う、12-17 本人の決め D。中国語なら 抢地主 など）：入札の吹き出し・パス・爆弾などの形・春天。席ごとに声を替える
@@ -795,9 +803,10 @@ function drawHand(){
  document.documentElement.style.setProperty('--sw',Math.round(land?Math.min(60,Math.max(34,vh*.11)):Math.min(66,Math.max(36,vw*.15),vh*.09))+'px');
  const n=h.length;if(!n){el.innerHTML='';return}
  // 手札だけ手本の大きさ（本人 12-18「絵を変えずに札の大きさだけそろえる」）：横は札の高さ 61vh＝左上の数字が画面の約9%、下は帯の裏・画面の外へ。1枚の見える幅は手本の 4.9vw、入らなければ深く重ねる。縦は幅の 25%
- const hw=Math.round(land?vh*.43:Math.min(100,vw*.25));document.documentElement.style.setProperty('--hw',hw+'px');
+ const hw=Math.round(land?Math.min(vh*.43,W/(1+.28*(n-1||1))):Math.min(100,vw*.25)); // 横：数字の高さは vh*.43 で画面の約9%。枚数が多くて 10 の字（札の幅の27%）が欠けるなら札を小さくする（絵は変えない）
+ document.documentElement.style.setProperty('--hw',hw+'px');
  const maxPer=land||n<=10?n:Math.ceil(n/2),rows=Math.ceil(n/maxPer),per=Math.ceil(n/rows);
- const step=Math.min(land?vw*.049:hw*.62,per>1?(W-hw-8)/(per-1):hw);
+ const step=Math.min(land?Math.max(vw*.049,hw*.28):hw*.62,per>1?(W-hw-8)/(per-1):hw);
  let html='';
  for(let i=0;i<rows;i++)html+=`<div class="row">${h.slice(i*per,(i+1)*per).map((id,j)=>card(id,S.sel.includes(id)?'up':S.phase=='dbl'&&S.land==ME&&S.bottom.includes(id)?'nb':'').replace('class="cd',`style="margin-left:${j?step-hw:0}px" class="cd`)).join('')}</div>`;
  el.innerHTML=html;ld(el);
