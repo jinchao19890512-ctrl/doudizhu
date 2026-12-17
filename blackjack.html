@@ -130,6 +130,7 @@ button.off{opacity:.35;box-shadow:none}
 .st{flex-direction:row;align-items:flex-start;width:auto;gap:6px}.st.r{flex-direction:row-reverse}.st .hub-nt{flex-direction:column;align-items:center;gap:1px;background:none;box-shadow:none;padding:0}.st .hub-nt .who{align-items:center;text-align:center}.st .sb{display:flex;flex-direction:column;align-items:center;gap:2px} /* 手本（欢乐斗地主）：相手の名前と点は顔の下、札は卓の内側 */
 #bs.row button{border-radius:999px;min-height:44px;font-weight:900;box-shadow:0 3px 0 #0005}#bs.row button.pas{background:linear-gradient(#6fb6ff,#2f7fe0);color:#fff}#bs.row button.go{background:linear-gradient(#ffc24a,#f08a1c);color:#fff}
 #mine{position:fixed;left:calc(6px + env(safe-area-inset-left,0px));bottom:calc(4px + env(safe-area-inset-bottom,0px));z-index:4}#mine .hub-nt{flex-direction:column;align-items:center;gap:1px;background:none;box-shadow:none;padding:0}#mine .who{align-items:center;text-align:center} #me{padding-left:calc(58px + env(safe-area-inset-left,0px))!important} /* 手本：自分は左下の角、名前と持ち点は顔の下。札とボタンはその右から */
+#betv{position:fixed;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:4;font-size:13px;font-weight:700;color:#ffe27a;background:#0008;border-radius:10px;padding:1px 9px;pointer-events:none}#betv b{font-size:16px} /* 手本の右下の「倍」の場所 */
 </style>
 </head>
 <body>
@@ -145,7 +146,7 @@ button.off{opacity:.35;box-shadow:none}
  </main>
  <section id="me">
   <div id="mrow"><div id="mine"></div><div id="my"></div></div>
-  <div id="ctl"></div><div id="hbx"></div>
+  <div id="ctl"></div><div id="hbx"></div><div id="betv"></div>
  </section>
 </div>
 
@@ -482,7 +483,7 @@ function hands(p,big){
   if(gone(p,k))return'<b class="gonex">バースト</b>'; // バストした手は少しして札と賭けを片付ける（手本）。結果で「−50」の理由が分かるよう、印だけ残す
   const cur=S.phase=='play'&&S.tp==p&&S.th==k&&H.length>1,r=R&&R.r[p][k];
   const info=`<span class="tt">${ttx(h.c,h.sp,h.done||S.phase=='over')}</span>${r?`<span class="rs ${r}">${big||r!='bj'?RW[r]:'勝ち'}</span>`:h.bust?'':h.sur?'<span class="rs">降りた</span>':h.dbl?'<span class="rs">ダブル</span>':''}`;
-  return big?`<div class="mh${cur?' cur':''}"><div class="hd">${h.c.map((c,i)=>cardK(c,`${S.hand}-${p}-${k}-${i}`)).join('')}${h.bust&&!r?'<b class="bustx">バースト</b>':''}</div><div class="ln">${info}</div>${bigChip(h.b)}</div>`
+  return big?`<div class="mh${cur?' cur':''}"><div class="hd">${h.c.map((c,i)=>cardK(c,`${S.hand}-${p}-${k}-${i}`)).join('')}${h.bust&&!r?'<b class="bustx">バースト</b>':''}</div><div class="ln">${info}</div></div>`
    :`<div class="hr${cur?' cur':''}"><div class="hd${h.c.length>4?' many':''}">${h.c.map((c,i)=>cardK(c,`${S.hand}-${p}-${k}-${i}`)).join('')}${h.bust&&!r?'<b class="bustx">バースト</b>':''}</div><div class="ln">${info}</div></div>`;
  }).join('');
 }
@@ -570,7 +571,7 @@ function render(){if(ON&&S&&S.phase=='bet'&&!drv()&&human(ME)&&S.cb&&S.cb[ME]==S
  const rs=$('#res');if(ph=='over'&&RB&&RB.me){if(rs.dataset.k!=RB.k+''){rs.dataset.k=RB.k;rs.innerHTML=`<h2 class="${RB.n>0?'win':RB.n<0?'lose':''}${RB.w.length>5?' lg':''}">${RB.w}</h2><p class="sub">${RB.why}</p><p class="bjn ${RB.n>0?'win':RB.n<0?'lose':''}">${RB.n>0?'＋'+fmt(RB.n):RB.n<0?'−'+fmt(-RB.n):'±0'}</p><div class="btns">${ON?'<p class="sub">まもなく次のハンド</p>':'<button class="go" id="bn">次のハンド</button>'}</div>`;rs.hidden=false}}else if(!rs.hidden){rs.hidden=true;rs.dataset.k=''}
  // 自分の手のブラックジャック・バーストは、8ゲーム共通の大きな文字（HUB.big、マッコの形）で1回だけ。配る・引く札の動きの後に
  if(me&&S.hands[ME])S.hands[ME].forEach((h,k)=>{const e=h.bust?'b':isBJ(h.c)&&S.hands[ME].length==1?'j':'';if(!e)return;const key=`${S.hand}-${k}-${e}`;if(BG[key])return;BG[key]=1;const w=Math.max(400,dealT-Date.now()+200);BGT=Math.max(BGT,Date.now()+w)+1300;HUB.big(e=='b'?'バースト':'ブラックジャック！',e=='b'?tot(h.c).t+'':'3：2',w)});
- $('#my').innerHTML=me&&S.hands[ME].length?hands(ME,1):me&&S.bet[ME]?bigChip(S.bet[ME]):me&&ph=='bet'?(Math.min(BET,MAXB,S.chips[ME])>=MINB?bigChip(Math.min(BET,MAXB,S.chips[ME])):''):''; // 賭ける前も今の賭け額を席に積んで見せる
+ $('#my').innerHTML=me&&S.hands[ME].length?hands(ME,1):'';{const v=me?(S.hands[ME].length?S.hands[ME].reduce((a,h)=>a+h.b,0):S.bet[ME]||(ph=='bet'?Math.min(BET,MAXB,S.chips[ME]):0)):0;$('#betv').innerHTML=v?`賭け <b>${fmt(v)}</b>`:''} // 手本：右下の角に「倍 180」→ BJ は今の賭け額
  seen0=1;drawCtl();
 }
 const hkey=()=>S.hand+'-'+S.phase+'-'+S.th+'-'+(S.hands[ME]||[]).map(x=>x.c.length).join();
