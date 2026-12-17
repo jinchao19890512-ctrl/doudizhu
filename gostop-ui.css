@@ -195,3 +195,9 @@
 #res .ln,#res.w .ln{border-top-color:color-mix(in srgb,var(--plate-ink) 35%,transparent)}
 #res .ln button,#res.w .ln button{background:color-mix(in srgb,var(--plate-ink) 12%,transparent);color:var(--plate-ink);border-color:color-mix(in srgb,var(--plate-ink) 30%,transparent)}
 #res .gs-rv,#res .dt div{color:var(--plate-ink);border-color:color-mix(in srgb,var(--plate-ink) 20%,transparent)}
+/* 相手の番・相手が決めている間：場の上に帯を出さず、相手の名札が光り、名札の下に小さな字（신맞고） */
+#gs .gs-nt.gs-think{box-shadow:0 0 0 2px var(--gold),0 0 14px var(--gold);animation:gs-think 1.2s ease-in-out infinite alternate}
+#gs .gs-nt.gs-think::after{content:attr(data-w);position:absolute;left:6px;right:6px;bottom:2px;font-size:12px;line-height:1.2;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes gs-think{to{box-shadow:0 0 0 2px var(--gold),0 0 4px var(--gold)}}
+#gs .gs-nt.gs-wake{animation:gs-wake .5s ease-out 2}
+@keyframes gs-wake{50%{box-shadow:0 0 0 3px var(--gold),0 0 18px var(--gold)}}

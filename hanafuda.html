@@ -558,7 +558,7 @@ function drawRes(){if(!S)return;
 // ── 操作 ──
 // 押しても進まないときの理由（相手の番・選ぶ番）
 function why(){
- if(S.turn!=ME)return`${nm0(S.turn)}の番です。少しお待ちください`;
+ if(S.turn!=ME){const n=document.querySelector('#opnt');if(n){n.classList.remove('gs-wake');void n.offsetWidth;n.classList.add('gs-wake')}return''} // 相手の番：場の上に帯を出さず、相手の名札を光らせる（신맞고）
  if(S.phase=='draw')return'山をめくっています。少しお待ちください';
  if(S.phase=='pick')return'取る札を、2枚から選んでください';
  if(S.phase=='koi')return'「こいこい」か「勝負」を選んでください';
@@ -579,7 +579,7 @@ document.addEventListener('click',e=>{
  const yp=e.target.closest('.gs-yk [data-y]');if(yp){const r=EX.find(x=>x[0]==(yp.dataset.y=='光'?'三光':yp.dataset.y));return r&&GS.note(`${r[0]}（${r[1]}）：${r[2]}`,3000)} // 役の名前を押すと役の意味
  const cd=e.target.closest('.cd[data-id]');
  if(cd&&cd.closest('#hand')){const id=+cd.dataset.id;if(S.turn==ME&&S.phase=='play'){S.sel=id;return matches(S,id).length==2?render():tryPlay()}return S.phase!='over'&&GS.note(why())} // マッコと同じく1タップで出す。場に同じ月が2枚ある時だけ、取る札を板で選ぶ
- if(cd&&cd.closest('#mid')){const id=+cd.dataset.id;if(!canTake().includes(id))return S.phase!='over'&&GS.note(why()||(S.sel<0?'手札を押すと出します':'選んだ手札と月が合わない札です'));return S.phase=='pick'?pickDrawn(id):tryPlay(id)}
+ if(cd&&cd.closest('#mid')){const id=+cd.dataset.id;if(!canTake().includes(id))return S.phase!='over'&&GS.note(why()||(S.turn!=ME?'':S.sel<0?'手札を押すと出します':'選んだ手札と月が合わない札です'));return S.phase=='pick'?pickDrawn(id):tryPlay(id)}
  const b=e.target.closest('button');if(!b)return;
  if(b.id=='rules2')return $('#dr').showModal();
  if(b.id=='brk')return window.RANK&&RANK.show('hanafuda');

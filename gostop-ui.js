@@ -88,8 +88,9 @@ function board(id,html,see){
 }
 // 短い知らせ（押しても進まない理由・ヒントの理由・役の意味）：場の上に1行、ms で消える
 function note(t,ms=1800,top){if(!t||!G)return;let e=G.querySelector('.gs-note');if(!e){e=document.createElement('div');e.className='gs-note';}e.classList.toggle('top',!!top);if(!e.parentNode){e.setAttribute('role','status');G.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(note.t);note.t=setTimeout(()=>e.hidden=true,ms)}
-function close(id){const e=G&&G.querySelector('#'+id);if(e){e.hidden=true;e.dataset.k=''}if(!G.querySelector('.gs-bd:not([hidden])')){peek=false;G.classList.remove('gs-peek')}}
-const ask=o=>board(o.cs?'gsa':'gsq',`<h3>${o.q}</h3>${o.sub?`<p>${esc(o.sub)}</p>`:''}${o.cs?`<div class="cs">${o.cs.map(x=>O.card(x,'')).join('')}</div>`:''}${o.l?`<div class="two"><button class="l" id="${o.l[0]}">${o.l[1]}</button><button class="r" id="${o.r[0]}">${o.r[1]}</button></div>`:''}`,!!o.l); // l・r が無ければ相手が決めている間の板（手本の「고스톱결정중」。時計は出さない）。cs（札）があれば三枚見せ・爆弾の問いの板（手本 shake-ask：問い・札・いいえ／はい）
+function close(id){if(id=='gsq')think();const e=G&&G.querySelector('#'+id);if(e){e.hidden=true;e.dataset.k=''}if(!G.querySelector('.gs-bd:not([hidden])')){peek=false;G.classList.remove('gs-peek')}}
+const think=t=>{const n=$('#opnt');if(n){n.classList.toggle('gs-think',!!t);n.dataset.w=t||''}}; // 신맞고は場の上に待ちの帯を出さない：相手の名札が光り、名札の中に小さな字
+const ask=o=>!o.l?(close('gsq'),think(o.q.replace(/<[^>]*>/g,''))):(think(),board(o.cs?'gsa':'gsq',`<h3>${o.q}</h3>${o.sub?`<p>${esc(o.sub)}</p>`:''}${o.cs?`<div class="cs">${o.cs.map(x=>O.card(x,'')).join('')}</div>`:''}${o.l?`<div class="two"><button class="l" id="${o.l[0]}">${o.l[1]}</button><button class="r" id="${o.r[0]}">${o.r[1]}</button></div>`:''}`,!!o.l)); // l・r が無ければ相手が決めている間の板（手本の「고스톱결정중」。時計は出さない）。※今は帯を出さず think() で名札を光らせる。cs（札）があれば三枚見せ・爆弾の問いの板（手本 shake-ask：問い・札・いいえ／はい）
 const pick2=(ids,q)=>board('gsp',`<h3>${esc(q)}</h3><div class="cs">${ids.map((x,i)=>`<button type="button" class="pick" data-pk="${x}">${O.card(x,'')}</button>`).join('')}</div>`,true);
 function shake(ids,t,ms=1000){const e=board('gsk',`<h3>${esc(t)}</h3><div class="cs">${ids.map(x=>O.card(x,'')).join('')}</div>`);clearTimeout(shake.t);shake.t=setTimeout(()=>close('gsk'),ms);return e}
 // 勝ちは上のリボン（手本 result-win）、負けは雲（手本 result-6m32）
