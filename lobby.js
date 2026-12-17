@@ -238,6 +238,8 @@ console.assert(HUB.handRows(13,355,71).rows==2&&HUB.handRows(5,355,71).rows==1,'
   const close=()=>{e.remove();document.querySelectorAll('.hub-res-back').forEach(x=>x.remove())},g=z.querySelector('.go');g.textContent=o.nextLabel||'次へ';g.onclick=()=>{close();o.next&&o.next()};
   if(o.look){const l=mk('button','lk','場を見る');l.type='button';z.appendChild(l);const back=mk('button','hub-res-back','結果に戻る');back.type='button';l.onclick=()=>{e.hidden=true;document.body.appendChild(back)};back.onclick=()=>{back.remove();e.hidden=false;g.focus()}}
   document.body.appendChild(e);g.focus();return{close,el:e}},
+ // 下の帯「倍 N」：HUB.rate(12)（右下の角）／HUB.rate(12, 下の帯の要素)（帯の中。縦は右下の角が手札にかかるので帯の中に置く）。変わった時だけ跳ねる。HUB.rate(null) で消す
+ rate(n,box){let e=document.querySelector('.hub-rate');if(n==null){if(e)e.remove();return}if(!e)e=mk('div','hub-rate','倍<b></b>');if(box){if(e.parentNode!=box)box.appendChild(e);e.classList.add('in')}else if(!e.parentNode)document.body.appendChild(e);const b=e.querySelector('b');if(b.textContent!=String(n)){b.textContent=n;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}},
  // 結果の1段目（手本は2段：卓は明るいまま各席の脇に金の字の勝ち負けと±点、残り札を表に数秒 → HUB.result）。指示役 12-17
  // 使い方：await HUB.tableResult([{el:席の要素,win:true,delta:'+6',cards:残り札の要素（写して出すので卓の上の物を渡してよい。無ければ省く）},…],2500); HUB.result({…})
  tableResult(L,ms=2500){const made=[];for(const o of L){if(!o.el)continue;const w=HUB.say(o.el,o.win?'勝ち':'負け',0);if(!w)continue;w.classList.add(o.win?'win':'lose');
