@@ -544,6 +544,8 @@ function aiBid(S,p,lv=2){
 //LOGIC-END
 const $=s=>document.querySelector(s);
 const CPU=['ケン','リュウ','ハナ'],BASE=10;
+// lobby.js が途中で止まって HUB が無い時の控え（入口の「最初から1人で」が HUB.ask で止まった：点検役）。lobby.js が読めればそちらが上書きする
+window.HUB=Object.assign({ask:t=>Promise.resolve(confirm(t)),why:t=>console.warn(t),big:()=>{}},window.HUB||{});
 let S,timer,hintI=-1,ME=0,ON=null; // ME＝自分の席、ON＝卓に座っているときの通信の状態
 const zkey=['','',''];
 const myName=()=>{try{return(localStorage.getItem('ddz-nm')||'').trim()||'あなた'}catch(e){return'あなた'}};
