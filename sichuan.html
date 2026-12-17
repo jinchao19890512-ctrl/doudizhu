@@ -493,11 +493,12 @@ function pickDis(S,p){
  else if(lv==0)t=Math.random()<.1?types[Math.floor(Math.random()*types.length)]:types.map(x=>[isoScore(c,x)-c[x]*0+Math.random()*2,x]).sort((a,b)=>a[0]-b[0])[0][1];
  else{
   const v=seen(S,p),ex=1<<q;let bs=-1e9;
-  const sh0=lv==3?shanten(c,nm,ex):0,sloppy=lv==1&&Math.random()<.5; // 中級は半分ほど向聴を見ずに捨てる
+  const sh0=lv==3?shanten(c,nm,ex):0,sloppy=lv==1&&Math.random()<.25; // 中級は4回に1回ほど向聴を見ずに捨てる
   for(const x of types){
    c[x]--;let s;
    if(lv==1&&sloppy)s=-isoScore(c,x);
-   else if(lv<=2)s=-shanten(c,nm,ex)*1000-isoScore(c,x); // 上級（と中級の残り半分）：向聴数。同じなら孤立した牌から
+   else if(lv==1){const e=ev1(c,nm,ex,cnt27(S.hands[p]));s=-e.sh*1000+e.uk*4-isoScore(c,x)} // 中級の残り：受け入れ枚数まで見る。河の見えた牌は数えない（上級との差）
+   else if(lv==2){const e=ev1(c,nm,ex,v);s=-e.sh*1000+e.uk*4-isoScore(c,x)} // 上級：向聴が同じなら受け入れ枚数（河・鳴きで見えた牌は数えない）。両面＞嵌張、見えた待ちを避ける
    else s=hval(S,p,c,ms,v)-danger(S,p,x,v)*(sh0>=2?40:sh0==1?15:4); // 守りは同じ向聴の中でだけ効く
    c[x]++;
    if(s>bs){bs=s;t=x}
@@ -520,6 +521,7 @@ function aiAct(S,p){
 function aiClaim(S,p){
  const op=S.cl.op[p],lv=lvOf(S,p);
  if(op.includes('hu'))return'hu';
+ {const t=S.cl.id>>2,c=cnt27(S.hands[p]),q=S.que[p],nm=S.melds[p].length,w0=waits(c,nm,q).length;if(w0){if(op.includes('kan')){const c2=c.slice();c2[t]-=3;if(waits(c2,nm+1,q).length>=w0)return'kan'}return'pass'}} // 全段：聴牌なら、待ちが減る槓とポンはしない
  if(lv==0)return op.includes('kan')?'kan':op.includes('pon')?'pon':'pass';
  const t=S.cl.id>>2,c=cnt27(S.hands[p]),q=S.que[p],ex=1<<q,ms=S.melds[p],nm=ms.length,sh0=shanten(c,nm,ex);
  if(op.includes('kan')){const c2=c.slice();c2[t]-=3;if(shanten(c2,nm+1,ex)<=sh0)return'kan'}
@@ -537,7 +539,8 @@ function aiSwap(S,p){
  const ok=[0,1,2].filter(s=>cs[s].length>=3);
  if(lv==0){const s=ok.sort((a,b)=>cs[a].length-cs[b].length)[0],a=cs[s].slice().sort(()=>Math.random()-.5);return a.slice(0,3)}
  const give=(s,score)=>{const a=[],cc=c.slice();for(let n=0;n<3;n++){let b=null,bs=1e9;for(const x of cs[s]){if(a.includes(x))continue;const sc=score(cc,x>>2);if(sc<bs){bs=sc;b=x}}a.push(b);cc[b>>2]--}return a};
- if(lv<=2){const s=ok.sort((a,b)=>cs[a].length-cs[b].length)[0];return give(s,isoScore)}
+ if(lv==1){const s=ok.sort((a,b)=>cs[a].length-cs[b].length)[0];return give(s,isoScore)}
+ if(lv>=2){const sc=(cc,t)=>isoScore(cc,t)+(cc[t]>=3?60:0)+(t%9==2||t%9==6?4:0);let best=null,bv=1e9;for(const s of ok){const a=give(s,sc),cc=c.slice();let r=cs[s].length*100;for(const x of a){r+=sc(cc,x>>2);cc[x>>2]--}if(r<bv){bv=r;best=a}}return best} // 上級・達人：刻子と3・7を渡さない（游戏日报の欢乐麻将の攻略）
  const v=cnt27(h);let best=null,bv=1e9;
  for(const s of ok){
   const a=give(s,(cc,t)=>{cc[t]--;const r=queVal(cc,v).v;cc[t]++;return r});
@@ -554,7 +557,7 @@ function queVal(c,v){
 }
 function aiQue(S,p){
  const h=S.hands[p],lv=lvOf(S,p),c=cnt27(h),n=[0,1,2].map(s=>h.filter(x=>su(x>>2)==s).length);
- if(lv==3)return queVal(c,c).q;
+ if(lv>=2)return queVal(c,c).q; // 上級も手の良さで決める（刻子の色を欠かない）
  const pr=[0,1,2].map(s=>{let k=0;for(let i=s*9;i<s*9+9;i++)if(c[i]>=2)k++;return k});
  return[0,1,2].sort((a,b)=>n[a]-n[b]||(lv?pr[a]-pr[b]:Math.random()-.5))[0];
 }
