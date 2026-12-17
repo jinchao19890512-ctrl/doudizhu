@@ -633,7 +633,7 @@ function render(){
   // up：縦画面の上の左右2席は、見せた札を席の上に出す（下に出すと場の札に重なる）
   h+=`<div class="st${S.turn==p&&!over?' on':''}${S.fold[p]||muck?' fd':''}${won?' wn':''}${!land&&(i==2||i==4)?' up':''}${land?' tp':''}${land&&i==3?' t3':''}${land&&i&&i!=3?(x<50?' sl':' sr'):''}${!land&&i&&i!=3&&x<50?' pl':''}${!land&&(i==1||i==5)?' pb':''}${!land&&(i==1||i==5)?' dn':''}" style="left:${x}%;top:${y}%">
    <div class="hub-nt${land?'':' v'}${S.turn==p&&!over?' on':''}"><div class="av c${p}">${nm1(p)}${over&&R.net[p]&&(R.sd||won)?`<b class="dl ${R.net[p]>0?'plus':'minus'}">${sgn(R.net[p])}</b>`:''}${!S.fold[p]&&!show&&!muck?'<span class="hc"><i class="bk"></i><i class="bk"></i></span>':''}</div>
-   <div class="who who2">${p==S.dealer?'<b class="db">D</b>':''}<span class="nm">${nm(p)}</span>${(t=>t?`<span class="sc ac">${t}</span>`:`<span class="sc">${fmt(S.chips[p])}</span>`)(lab(p))}
+   <div class="who who2">${p==S.dealer?'<b class="db">D</b>':''}<span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span>${(t=>t?`<span class="sc ac">${t}</span>`:`<span class="sc">${fmt(S.chips[p])}</span>`)(lab(p))}
 </div></div>
    ${muck?'<span class="hn mk">伏せた</span>':''}${show?`<div class="sd">${S.hole[p].map(c=>card(c,b5&&!b5.includes(c)?'dim':'')).join('')}</div>${ro?(S.board.length?`<span class="hn">${hname(ev(S.hole[p].concat(S.board)))}</span>`:''):`<span class="hn">${hname(R.vals[p])}</span>`}`:''}
   </div>`;
