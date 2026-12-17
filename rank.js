@@ -26,7 +26,7 @@ function db(){
   return{D:app.database(),uid:a.currentUser.uid};
  }).catch(e=>{dbp=null;throw e}));
 }
-const okNm=nm=>(nm=(nm||'').trim())&&nm!='あなた'&&nm!='ゲスト'?nm:'';
+const okNm=nm=>(nm=(nm||'').trim())&&nm!='あなた'&&!/^ゲスト[0-9]*$/.test(nm)?nm:''; // 「ゲストN」は lobby.js が名前の無い人に付ける
 // 順位で数えるゲーム（まとまりの終わりで1戦）と人数。置き場は rk2（12-16 本人：半荘で遊ぶのに1局ずつは意味がない。古い rk は消さずに残す）。s＝順位の合計、w＝1位の回数
 const PL={riichi:4,riichi3:3,sichuan:4,hanafuda:2,daifugo:4},MON={poker:1,blackjack:1},base=k=>(PL[k.split('/')[0]]?'rk2/':'rk/')+k,lastP=k=>PL[k.split('/')[0]]||0;
 const add=(k,nm,n,w,p,s)=>{const q=ld(Q,{}),c=q[k]||{nm,n:0,w:0,p:0};c.n+=n;c.w+=w;c.p+=Math.round(+p||0);if(lastP(k))c.s=(c.s||0)+(s||lastP(k)*n);q[k]=c;sv(Q,q);flush()};
