@@ -165,5 +165,6 @@ body.hub-tr .hub-nt{flex-direction:column;align-items:center;background:none;box
 body.hub-tr .hub-nt .av{width:min(12vw,28vh);height:min(12vw,28vh);font-size:min(6vw,14vh);border-radius:16%;border-width:3px}
 body.hub-tr .hub-nt .nm{font-size:13px;text-shadow:0 1px 2px #000;max-width:min(14vw,34vh)}
 body.hub-tr .hub-nt.me .av{width:min(9vw,20vh);height:min(9vw,20vh);font-size:min(4.5vw,10vh)}
+body.hub-tr #felt::before{left:8%;right:5%;top:44%;bottom:-45%;border:3px solid #ffffff33;background:#ffffff0d} /* 卓の楕円は画面の下半分（手本：上の縁 y44%、左右 x8〜95%、下は画面の外） */
 body.hub-tr .hub-nt .cnt{position:absolute;right:-4px;bottom:22px;transform:none}
 }

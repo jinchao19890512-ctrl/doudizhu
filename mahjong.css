@@ -189,3 +189,5 @@ body.land #sq{transform:perspective(calc(var(--t)*16)) rotateX(40deg) scale(1.9)
 /* 横の卓の大きさ：scale 1.9 は 667・844・932 で河を18枚ずつ埋めても、相手の手牌・河・名札が補助の帯・💡・≡・手牌に重ならない上限（2.0 から横の手牌が帯と💡にかかる） */
 @media (orientation:portrait){#auxb{top:auto;bottom:calc(100% + 6px)}} /* 縦：💡はボタンの段の上の右（ボタンの段に置くと、鳴きのボタンが3つ並んだ時に重なった。360〜414 で河・名札・ボタンと重なり0） */
 @media (orientation:portrait){#tb{padding-top:8px}} /* 縦：奥の河の1段目を王牌の箱（#info、下端 56px）から離す。360×640・375×667 で 4px かかっていた */
+body.land #hand:has(.myml){width:100%}body.land #hand .myml{margin-left:auto} /* 雀魂：横は鳴いた組を手牌から離して右下の隅へ */
+body.land #side{width:auto;padding-left:0;right:14%}body.land #bs{flex-wrap:wrap-reverse;justify-content:flex-end;max-width:calc(86vw - 120px);gap:6px}body.land #bs button{min-height:44px;font-size:16px;padding:0 10px}body.land #bs .cp{gap:3px;font-size:15px}body.land #bs button .tl{--w:16px} /* 雀魂：横の鳴き・立直・和了のボタンは手牌の右寄りの上に横一列（縦に積むと右手前の顔の丸と下家の手牌にかかった：932「カン」）。568〜932、ボタン5つまで重なり0 */
