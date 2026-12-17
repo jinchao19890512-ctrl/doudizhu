@@ -76,3 +76,11 @@
   };
   window.firebase = F; window.FAKEFB = { uid, clear: () => ls.removeItem(K), dump: () => rd(K, {}) };
 })();
+// 試しでは音を出さない（本人 12-17「いらない音声がたまに流れる、やめて」）。偽 Firebase を入れる道具は全部これで無音になる。Chrome は起動に --mute-audio も付ける
+(() => {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (AC) { const R = AC.prototype.resume; AC.prototype.resume = function () { return Promise.resolve() }; const S = AC.prototype.suspend;
+    const W = function (...a) { const c = new AC(...a); try { S.call(c) } catch (e) {} return c }; W.prototype = AC.prototype; window.AudioContext = window.webkitAudioContext = W; void R }
+  const P = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { this.muted = true; this.volume = 0; return P.call(this) };
+  if (window.speechSynthesis) window.speechSynthesis.speak = () => {};
+})();

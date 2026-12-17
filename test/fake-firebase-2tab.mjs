@@ -1,4 +1,4 @@
-// 偽の Firebase で待ち合わせを2タブで試す例。Chrome を --remote-debugging-port=9351 で開き、ゲームを 8798 で配信して node test/fake-firebase-2tab.mjs matgo
+// 偽の Firebase で待ち合わせを2タブで試す例。Chrome を --mute-audio --remote-debugging-port=9351 で開き、ゲームを 8798 で配信して node test/fake-firebase-2tab.mjs matgo
 import fs from 'fs';
 const PRE = fs.readFileSync(new URL('./fake-firebase.js', import.meta.url), 'utf8') + ';window.confirm=()=>true;';
 const G = process.argv[2] || 'matgo', U = `http://127.0.0.1:8798/${G}.html`;
