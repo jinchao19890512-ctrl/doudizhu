@@ -30,13 +30,14 @@ body #top>button.sm{min-height:44px;min-width:44px}
 body #res .btns button,body #res>button.ent-top{min-height:46px}
 /* 縦画面のときだけ、横向きを勧める一言（閉じたら出さない） */
 /* 「横向きにすると…」は ‹ と ≡ の間の帯に出す（卓・上の名札にかぶらない）。自分の最初の番で消す */
-#rot{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);max-width:calc(100% - 112px);overflow:hidden;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;background:#000a;border-radius:16px;padding:0 0 0 12px}
+#rot{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);max-width:calc(100% - 112px);overflow:hidden;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:12px;background:#000a;border-radius:16px;padding:0 0 0 12px}#rot[hidden]{display:none} /* 上の display:flex が共通の [hidden] より強く、× で消えなかった（点検役） */
 #rot button{min-width:44px;min-height:44px;padding:0;background:none;box-shadow:none;color:#fff;font-size:18px}
 @media (orientation:landscape){#rot{display:none}}
 #hand .hb{flex-basis:100%;height:0} /* 縦2段：1段目の終わり。2段目は残りの手牌＋ツモ牌＋鳴いた面子（四川と同じ） */
 body.land #top{position:absolute;right:calc(env(safe-area-inset-right,0px) + 4px);left:auto;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:3;display:grid;grid-template-columns:1fr 1fr;width:var(--sw);gap:4px;padding:0}
 body.land #top>button.sm{font-size:11px;padding:0 2px;min-width:0}
 body.land #top h1{display:none}
+@media (orientation:landscape){#dlb[open]>.ent-1>h3:nth-of-type(n+2),#dlb[open]>.ent-1>#pns,#dlb[open]>.ent-1>#lns{order:5}#dlb[open]>.ent-1>.ent-adv{order:6}} /* 横は最初の画面に CPU の強さ（.ent-sh・.ent-cards）が入らなかった（見直し役）。人数・長さは強さの後ろへ */
 </style>
 </head>
 <body>
@@ -1020,7 +1021,7 @@ document.addEventListener('click',e=>{
 });
 function doKan(x){sel=null;mimRec(x.t);if(x.t=='ankan')ankan(S,ME,x.k);else kakan(S,ME,x.k);go()}
 addEventListener('resize',()=>S&&render());
-$('#rot').hidden=ls('riichi-rot')=='1';setTimeout(()=>{$('#rot').hidden=true},5000); // 帯は河に重なるので5秒で消す（×で閉じれば次から出さない）$('#rotx').onclick=()=>{ls('riichi-rot','1');$('#rot').hidden=true};
+$('#rot').hidden=ls('riichi-rot')=='1';setTimeout(()=>{$('#rot').hidden=true},5000);$('#rotx').onclick=()=>{ls('riichi-rot','1');$('#rot').hidden=true}; // 帯は河に重なるので5秒で消す（×で閉じれば次から出さない）。× の処理がコメントの中に入っていて押しても消えなかった（点検役）
 // 閉じられる板は、板の外（あいている所）を押しても閉じる（本人の決定）。鳴き・結果など選ばないと進めないものは除く
 document.addEventListener('pointerdown',e=>{if(!$('#rot').hidden&&!e.target.closest('#rot,dialog')){ls('riichi-rot','1');$('#rot').hidden=true}},true);
 for(const id of['#dr','#dl','#dlb'])$(id).addEventListener('click',e=>{const d=e.currentTarget;if(e.target!==d)return;const r=d.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)return;if(id=='#dlb'&&$('#lbcr').hidden)return;if(id=='#dlb')$('#lbc').click();else d.close()});
