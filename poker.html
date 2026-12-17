@@ -82,6 +82,7 @@
 .chl .ch{--chw:22px}
 /* 横画面：上のボタンを左上に寄せ、自分の欄を1列に */
 @media (orientation:landscape) and (max-height:560px){
+ #top .chip{position:fixed;right:10px;bottom:8px;top:auto;margin:0;z-index:3}#ctl .hub-acts,#ctl .rzr{margin-right:150px} /* ブラインドは右下の帯（手本 欢乐斗地主 今のスマホ版の横：右下に「倍」の帯） */
  #top{padding:3px 8px 0}#top button.ent-fx,button.ent-fx{min-width:44px;min-height:44px} /* hub-ui の ‹ ≡ は 44px のまま（ui-check で 33×32 だった） */#top .chip{margin-right:52px} /* 右上の「≡」（hub-ui、横は固定）の 50px を空ける */
  #top h1{font-size:15px}
  .rzr{flex:2 1 260px} #rz>button.sm{min-width:44px} /* 横は早押しと額の行を1行に */
@@ -92,7 +93,7 @@
  .st .bub{left:50%;transform:translateX(-50%)}.st.sl .bub{left:0;transform:none}.st.sr .bub{left:auto;right:0;transform:none} /* 横の左右の席：吹き出しを外側に寄せる（自分の番でレイズの欄が出ると卓が 48px 縮み、下の席の吹き出しが上の席の D にかかった） */
  .st .sd{position:absolute;top:100%;left:0}.st.tp .sd,.st.tp .hn{position:absolute;top:50%;transform:translateY(-50%);left:calc(100% + 3px);right:auto;bottom:auto;margin:0}.st.tp .hn{left:calc(100% + 68px)}.st.tp .hn.mk{left:calc(100% + 3px)}.st.sr .hn.mk{left:auto;right:calc(100% + 3px)} /* 「伏せた」は見せ札の場所に */.st.tp .sd .cd{--w:30px}.st.sr .sd,.st.sr .hn{left:auto;right:calc(100% + 3px)}.st.sr .hn{right:calc(100% + 68px)}.st.tp .dl{left:50%;right:auto;top:auto;bottom:calc(100% + 1px);transform:translateX(-50%)} /* 横：見せ札・役は名前の横の卓の内側、±は顔の上（顔の上に重ねると誰が勝ったか読めなかった：見直し役 N8） */.st.tp.t3 .bub{left:auto;right:100%;top:50%;bottom:auto;transform:translateY(-50%);margin-right:4px} /* 横：見せ札は手本どおり顔の上に重ねる（下だと場の札・下の席に重なった）。上の席の吹き出しは左（上だと上のボタンに重なった） */
  #mid{top:45%;gap:3px;width:auto}
- #ms{min-height:0;position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;width:max-content;max-width:min(440px,60vw);text-align:center;white-space:nowrap}#ms p{font-size:12px;line-height:1.1}#ms.ov{top:auto;bottom:100%;margin:0 0 5px}#ms p.rs{font-size:min(20px,2.7vw);line-height:1} /* 横の結果は場の上（ポットの所）に縦と同じ大きさで。場の下は下の左右の席の役の札にかかった */#ms p small{display:inline;margin-left:8px} /* 横：案内は場の札の下に1行（右の狭い所で折り返した：見直し役 N9） */
+ #ms{min-height:0;position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:1px;width:max-content;max-width:min(440px,60vw);text-align:center;white-space:nowrap}#ms p{font-size:12px;line-height:1.1}#ms.ov{top:auto;bottom:100%;margin:0 0 8px}#ms p.rs{font-size:min(20px,2.7vw);line-height:1} /* 横の結果は場の上（ポットの所）に縦と同じ大きさで。場の下は下の左右の席の役の札にかかった */#ms p small{display:inline;margin-left:8px} /* 横：案内は場の札の下に1行（右の狭い所で折り返した：見直し役 N9） */
  #me{flex-direction:row;align-items:center;gap:12px;padding-top:2px}#my{margin-left:0}
  #ctl{flex:1;max-width:560px;margin-left:auto}
 }
