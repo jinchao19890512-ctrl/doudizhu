@@ -823,6 +823,7 @@ function drawHand(){
  const tp=TIP()&&my&&!rmode&&!S.riichi[ME]?new Set(h.map(kd).filter(k=>{const c=cnt34(h);c[k]--;return waits(c,S.melds[ME]).length})):new Set(); // 打牌のヒント：切るとテンパイになる牌を、ふだんも明るく（点検役の9）
  const cls=id=>(sel===id?'up ':'')+(tipId===id?'tip ':'')+(my&&!ok(id)&&!S.riichi[ME]?'dim':tp.has(kd(id))?'tp':'');
  H(el,base.map((id,i)=>(i&&i==layout.a?'<i class="hb"></i>':'')+tile(id,cls(id))).join('')+(dr!=null?tile(dr,cls(dr)+' nw'):'')+(S.melds[ME].length||kitaHTML(ME)?`<span class="myml">${meldsHTML(ME)}${kitaHTML(ME)}</span>`:''));
+ {const k=S.kyoku+'-'+S.honba+'-'+S.oya;if(S.river.every(r=>!r.length)&&!S.melds.some(m=>m.length)&&drawHand.dk!==k){drawHand.dk=k;el.classList.remove('deal');void el.offsetWidth;[...el.querySelectorAll(':scope>.tl')].forEach((t,n)=>t.style.animationDelay=(Math.floor(n/4)*.3)+'s');el.classList.add('deal');setTimeout(()=>el.classList.remove('deal'),1500)}} // 雀魂の配る動き：左から4枚ずつ（約0.3秒ごと）
 }
 // 雀魂：立直で切る牌を選ぶと、待ち牌と残り枚数（自分から見えない数）の板を出す（実況 25:05）
 const waitBoard=h=>{const v=vis(S,ME);return `<span class="wtb">${waits(cnt34(h),S.melds[ME]).map(k=>`<i class="wi">${tile(k*4+1)}<em>${Math.max(0,4-v[k])}枚</em></i>`).join('')}</span>`};

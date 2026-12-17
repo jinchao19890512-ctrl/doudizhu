@@ -231,3 +231,4 @@ body.land #h3{left:calc(var(--t)*1.3);top:calc(var(--t)*-1.8);transform:rotateY(
 body.land .gx.rc{left:50%!important;top:50%!important;width:100vw;height:34vh;display:flex!important;align-items:center;justify-content:center;background:linear-gradient(90deg,#0000,#0b1428cc 20%,#0b1428cc 80%,#0000);animation:rc 1.5s ease-out forwards}
 body.land .gx.rc::before{content:'';width:30vh;height:34vh;margin-right:2vw;background:var(--fc) 50% 100%/contain no-repeat}
 @keyframes rc{0%{opacity:0;transform:translate(-30%,-50%)}15%{opacity:1;transform:translate(-50%,-50%)}80%{opacity:1}100%{opacity:0;transform:translate(-55%,-50%)}}
+#hand.deal>.tl{animation:dl .25s ease-out backwards}@keyframes dl{from{opacity:0;transform:translateY(-40%)}} /* 雀魂：配牌は左から4枚ずつ出る */
