@@ -112,6 +112,7 @@ body #top button,body #top button.sm{min-height:44px}
  #res h2{font-size:22px}#res td{padding:2px}#res .yl{max-width:26em}
  /* 板は共通の .hub-bd。横は見出し・月・理由・点を1行に、内訳の見出しを省いて「あなたの点」まで巻かずに見せる（左右120px は「‹」「≡」にかけない分） */
  body #res.hub-bd{display:block;width:min(640px,calc(100vw - 120px));padding-top:6px;padding-bottom:8px}#res h2,#res .sub,#res .why,#res .amt{display:inline-block;vertical-align:baseline;margin:0 6px}#res .amt{font-size:28px;line-height:1.2}#res summary{display:none}
+ .rsb{display:flex;gap:14px;align-items:flex-start}.rsb>*{flex:1 1 0;min-width:0}.rsb>.fin{margin-top:0;padding-top:0;border-top:0;border-left:2px solid #3a240833;padding-left:12px}#res .mh td{padding:1px 3px}#res .rsb .yc .cd{--w:18px} /* 最後の月：内訳と通しの結果を左右に並べて巻かない */
  /* 入口の板（lobby.js の共通部品）：月数の見出しを行の頭に入れて、横の3つの大きさで縦に巻かずに収める */
  #dlb .ent-1>h3:has(+.mons){display:none}#dlb .mons{grid-template-columns:auto repeat(3,1fr);align-items:center}#dlb .mons button{white-space:nowrap;padding:0 4px}#dlb .ent-1>h3:first-child{margin-top:2px}#dlb .mons::before{content:"月数";font-size:13px;font-weight:800;color:#1f4f7a}
  #dlb .ent-1{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}#dlb .ent-1>*{flex:1 1 100%}#dlb .ent-1>.ent-adv:not([open]){flex:0 0 auto}#dlb .ent-1>#solo{flex:1 1 0;margin-top:0} /* 「くわしい設定」と「1人で始める」を1行に */
@@ -688,9 +689,9 @@ function drawRes(){
  el.innerHTML=`<h2 class="${w<0?'':win?'win':'lose'}">${w<0?'流れ':win?'勝利！':'敗北'}</h2>
  <p class="sub">${S.mon}月目／全${S.months}か月</p>
  <p class="why">${w<0?'誰も上がらず流れ'+(S.mon<S.months?'（次の月は親が交代）':''):`${w==ME?'あなた':nm(w)}が${R.inst?'配られた手札で':''}上がり`}</p>
- <p class="amt" style="color:${col}">${sgn(d)}点</p>${w<0?'':`
+ <p class="amt" style="color:${col}">${sgn(d)}点</p><div class="rsb">${w<0?'':`
  <details open><summary>点の内訳</summary><div class="yl">${rows.map(([a,c,b])=>`<div><span>${a}</span>${c||'<span></span>'}<b>${b}</b></div>`).join('')}
- <div class="tot"><span>あなたの点</span><span></span><b style="color:${col}">${sgn(d)}</b></div></div></details>`}${fin}
+ <div class="tot"><span>あなたの点</span><span></span><b style="color:${col}">${sgn(d)}</b></div></div></details>`}${fin}</div>
  <div class="btns"><button class="go" id="rn">${S.mon>=S.months?'もう一度':'次の月'}</button><button id="rv">場を見る</button></div>`; // 場を見る：8ゲーム共通の部品（lobby.js）が下の行の左に置き、押すと「結果に戻る」を出す // 8ゲーム共通の型：見出し・理由の1行・点・下に「やめる」（hub-ui が足す）と「次の月」。マッコと同じく、大きな点数1つ＋「くわしく」で内訳
 }
 
