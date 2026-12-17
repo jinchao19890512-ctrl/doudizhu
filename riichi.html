@@ -1121,6 +1121,7 @@ setSkin(ls('ddz-skin')||'');
  lobby();
  $('#dlb').addEventListener('close',()=>{if(S&&!ON)sched()});
 }
+window.addEventListener('load',()=>{if(window.HUB&&HUB.menu)HUB.menu('トップへ',()=>{$('#lob').click()})}); // 「‹」は雀魂に無いので消し、抜け道は ≡ の中に
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
