@@ -28,7 +28,7 @@ for(const P of PZ){
  }
  if(V)console.log(P.id,row.join(' '));
 }
-for(let lv=0;lv<4;lv++)console.log(LV[lv],'典型',tot[lv].典型.toFixed(1)+'/20','難',tot[lv].難.toFixed(1)+'/20','典型の悪手',tot[lv].悪);
+for(let lv=0;lv<4;lv++)console.log(LV[lv],'典型',tot[lv].典型.toFixed(1)+'/20','難',tot[lv].難.toFixed(1)+'/20','典型の悪手',tot[lv].悪,lv==0?'（初級は勘で引く・止めるので、数えないと外す難しい問題にたまたま当たる。強さの比べには使わない）':'');
 const t3=tot[3],t2=tot[2],pass=t3.典型>=17&&t3.悪==0&&t3.難>=14&&t3.難-t2.難>=4;
 console.log('合格（典型 達人17以上・悪手0／難しい 達人14以上・上級+4以上）：',pass?'合格':'不合格',miss.length?'\n外した：'+miss.join(' / '):'');
 process.exit(pass?0:1);

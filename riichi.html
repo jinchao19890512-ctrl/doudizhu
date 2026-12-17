@@ -809,7 +809,7 @@ function layout(){
  let ht=Math.floor(Math.min(land?Math.min(52,H*.125):56,(W-10-gp)/(n+.5+mt))),rows=1;
  // 縦画面で1列だと押しにくい（40px 未満）ときは2段にする。1段目に手牌の半分、2段目に残り・ツモ牌・鳴き
  layout.a=0;if(!land&&ht<40){const m=n%3==2?n-1:n,a=Math.max(1,Math.min(m-1,Math.ceil((m+1.35+mt)/2))),w=Math.max(a,m-a+1.35+mt)+.1;ht=Math.floor(Math.min(56,(W-10-gp)/w));rows=2;layout.a=a;R0.setProperty('--hw',Math.ceil(w*ht+gp)+'px')}else R0.setProperty('--hw','100%'); // m＝ツモ牌を除いた枚数。2段目はツモ牌（前に .35ht）と鳴き
- const hh=rows*ht*1.333+(rows-1)*ht*.3+20,top=land?0:40;
+ const hh=rows*ht*1.333+(rows-1)*ht*.3+20,top=land?0:56; // 縦の top：上の段（≡・王牌の箱・補助、下端 約56px）の分。40 だと 375×667 で奥の河の1段目が王牌の箱に 4px かかった
  const t=land?Math.min((H-hh-8)/(12.8*.9),(W-2*130)/16.8):Math.min((W-8)/14.6,(H-top-hh-110)/14.6);
  const R=document.documentElement.style;R.setProperty('--ht',ht+'px');if(land)R.setProperty('--sw',Math.floor((W-16.8*Math.max(12,Math.floor(t*10)/10))/2)-6+'px');R.setProperty('--t',Math.max(12,Math.floor(t*10)/10)+'px');
 }
@@ -849,7 +849,7 @@ function drawMsg(){
  }else if(my){
   const o=turnOpts(S,ME);
   if(kpick){m='どれをカンしますか？';b=o.kan.map((x,i)=>`<button data-k="${i}" class="cp">${x.t=='ankan'?'暗槓':'加槓'} ${tile(x.k*4+1)}</button>`).join('')+`<button class="bl" id="kx">やめる</button>`}
-  else if(rmode){m='立直：捨てる牌をタップ';s=sel!=null?waitBoard(S.hands[ME].filter(x=>x!=sel)):'明るい牌を捨てるとテンパイです';b=`${sel==null?'':'<button class="go" id="dsc">捨てる</button>'}<button class="bl" id="rx">やめる</button>`}
+  else if(rmode){m='立直：捨てる牌をタップ';s=sel!=null?waitBoard(S.hands[ME].filter(x=>x!=sel)):'明るい牌を捨てるとテンパイです';b=`<button class="bl" id="rx">やめる</button>`}
   else{
    const B=[];
    if(o.tsumo)B.push(`<button class="go" id="ts">ツモ</button>`);
@@ -858,7 +858,6 @@ function drawMsg(){
    if(o.kita)B.push(`<button id="kt">北を抜く</button>`);
    if(o.kyuu)B.push(`<button id="ky">九種九牌で流す</button>`);
    if(S.riichi[ME]&&(o.tsumo||o.kan.length||o.kita))B.push(`<button id="sk">スキップ</button>`);
-   if(!S.riichi[ME]&&sel!=null)B.push(`<button class="go" id="dsc">捨てる</button>`); // 「捨てる」は牌を選んだ時だけ出す（押せない灰色のボタンを置かない、指示役 12-17）。2回タップでも捨てられる
    b=B.join('');
    m=S.riichi[ME]?'リーチ中':'あなたの番です';
    s=o.tsumo?'ツモでアガれます':S.riichi[ME]?'引いた牌は自動で捨てます':sel!=null?'もう一度タップで捨てます':S.drawn==null?'鳴いたので1枚捨てます':''; // 2行目は要る時だけ（いつも出していた「捨てる牌をタップ」はやめた。四川と同じ）
@@ -1006,7 +1005,6 @@ document.addEventListener('click',e=>{
  const o=turnOpts(S,ME);
  if(b.id=='ts'){sel=null;mimRec('tsumo');agari(S,ME,-1,S.drawn,0);return go()}
  if(b.id=='ri'){rmode=1;sel=null;return render()}
- if(b.id=='dsc'){if(sel!=null)tapTile(sel);return} // ルールの板の「閉じる」(#dc) と id が同じで、捨てるを押すと板を閉じる処理に吸われて捨てられなかった
  if(b.id=='rx'){rmode=0;sel=null;return render()}
  if(b.id=='kn'){if(o.kan.length==1)return doKan(o.kan[0]);kpick=1;return render()}
  if(b.id=='kx'){kpick=0;return render()}
@@ -1116,7 +1114,8 @@ setSkin(ls('ddz-skin')||'');
  lobby();
  $('#dlb').addEventListener('close',()=>{if(S&&!ON)sched()});
 }
-document.addEventListener('DOMContentLoaded',()=>{if(window.HUB&&HUB.menu){HUB.menu('トップへ',()=>{$('#lob').click()});const hm=$('#hm');if(hm)hm.addEventListener('click',()=>{for(const b of document.querySelectorAll('#hmd button'))if(/^ヒント/.test(b.textContent))b.hidden=false})};new MutationObserver(()=>{tipId=null;try{drawHand()}catch(_){}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}); // 「‹」は雀魂に無いので消し、抜け道は ≡ の中に // ヒントのオン/オフをすぐ手牌の明るさにも
+document.addEventListener('DOMContentLoaded',()=>{if(window.HUB&&HUB.menu){HUB.menu('トップへ',()=>{$('#lob').click()});const hm=$('#hm');if(hm)hm.addEventListener('click',()=>{for(const b of document.querySelectorAll('#hmd button'))if(/^ヒント/.test(b.textContent))b.hidden=false})};new MutationObserver(()=>{tipId=null;try{drawHand()}catch(_){}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}); // 「‹」は雀魂に無いので消し、抜け道は ≡ の中に
+ // ヒントのオン/オフをすぐ手牌の明るさにも
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
