@@ -608,7 +608,7 @@ function drawField(){
  const fw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fw'))||56,n=F?F.cs.length:0,W=(innerHeight>innerWidth?Math.min(el.clientWidth,innerWidth-156):el.clientWidth)-8; // 縦は左右の相手の席の間に収める（3枚で席にかぶった）
  fc.style.setProperty('--ov',n>1?Math.min(-fw*.3,(W-fw)/(n-1)-fw)+'px':'0px');
 }
-const hintOn=()=>localStorage.getItem('dfg-hint')!='0'; // 本人 12-17 A：💡は設定でオン/オフ、オフで手本と同じ
+const hintOn=()=>{try{return localStorage.getItem('hub-hint')!='0'}catch(e){return true}}; // 本人 12-17 A：💡は共通の ≡「ヒント：オン／オフ」（lobby.js hub-hint、1e7a728）に従う。オフで手本と同じ
 function drawAct(){
  const a=$('#bs');
  if(S.phase=='over'){a.innerHTML=S.hideRes?'<button class="go" id="br">結果に戻る</button>':'';return} // 場を見ている間は「結果に戻る」（8ゲーム共通）
@@ -875,6 +875,5 @@ try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)
 }
 </script>
 <script src="lobby.js"></script>
-<script>if(window.HUB&&HUB.menu){const t=()=>'ヒント（💡）：'+(hintOn()?'オン':'オフ');HUB.menu(t(),()=>{localStorage.setItem('dfg-hint',hintOn()?'0':'1');hintI=-1;if(S)render();return t()})} // 本人 12-17 A：💡は設定でオン/オフ</script>
 </body>
 </html>
