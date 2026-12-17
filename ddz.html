@@ -138,7 +138,7 @@ body:not(.ent-peek):has(#res:not([hidden])) #ms{visibility:hidden} /* 結果の�
 #res h2.win{background:linear-gradient(#e0475f,#a8183a);box-shadow:0 0 0 3px #ffd34d}#res h2.lose{background:linear-gradient(#5c6f8f,#34425c);box-shadow:0 0 0 3px #9fb3d1}
 #res .pt{font-size:20px;font-weight:800;background:#0006;border-radius:99px;padding:2px 14px}
 #res .tot{font-size:16px}#res .tot b{font-size:42px;color:#ffd34d;margin-left:8px;font-variant-numeric:tabular-nums}
-#res .sub{font-size:13px;opacity:.85;margin:0}
+#res .sub{font-size:13px;opacity:.85;margin:0}#res .sub .nw{white-space:nowrap}
 /* 結果の板のボタン：.btns に #rn と #rv を置けば lobby.js（hub-ui）が「やめる」左・#rn 右・「場を見る」下に小さく並べる。場を見るの小さな形は本人の要望 */
 #res .btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}#res .btns button{min-width:140px}#res .btns>#rv{order:4;flex-basis:100%;min-width:0;min-height:44px;background:none;box-shadow:none;border:0;color:inherit;opacity:.8;font-size:14px;text-decoration:underline}
 dialog{border:0;border-radius:20px;background:#fff;color:#14212c;max-width:min(560px,92vw);max-height:86vh;padding:22px;overflow:auto;box-shadow:0 10px 40px #000a}
@@ -687,7 +687,7 @@ function drawRes(){
  el.innerHTML=`<h2 class="${win?'win':'lose'}">${win?'勝利！':'敗北'}</h2>
  <div class="pt">${sgn(R.d[ME])}</div>
  <div class="tot">総点<b>${S.score[ME]}</b></div>
- <p class="sub">${R.lw?'地主':'農民'}の${R.wn}が先に上がった（${[...R.rows.slice(1).map(([a,b])=>({完封:'完封（農民が1枚も出せず）',逆完封:'逆完封（地主が1回しか出せず）'}[a]||a.replace(/（[^）]*）/g,'').replace('爆弾・ロケット','爆弾'))+b.replace(/（.*/,'')),'倍率'+multOf(ME)].join('・')}）</p>
+ <p class="sub">${R.lw?'地主':'農民'}の${R.wn}が先に上がった（${[...R.rows.slice(1).map(([a,b])=>'<span class=nw>'+(({完封:'完封（農民が1枚も出せず）',逆完封:'逆完封（地主が1回しか出せず）'}[a]||a.replace(/（[^）]*）/g,'').replace('爆弾・ロケット','爆弾'))+b.replace(/（.*/,''))+'</span>'),'<span class=nw>倍率'+multOf(ME)+'</span>'].join('・')}）</p>
  <div class="btns"><button class="go" id="rn">次の局</button><button id="rv">場を見る</button></div>`;
 }
 
@@ -696,7 +696,7 @@ function deal(keep){
  for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
  const first=Math.floor(Math.random()*3);
  S={v:S&&S.v||0,score:keep||(ON?[0,0,0]:loadScore()),lvs:ON&&S&&S.lvs||loadLvs(),hands:[d.slice(0,17),d.slice(17,34),d.slice(34,51)].map(sortH),bottom:d.slice(51),out:[],
-  land:-1,cand:-1,caller:-1,nno:0,q:[],rob:0,bombs:0,mult:1,dbl:[0,0,0],phase:'call',turn:first,last:null,passes:0,shown:[null,null,null],plays:[0,0,0],sel:[],res:null,
+  land:-1,cand:-1,caller:-1,nno:0,q:[],rob:0,bombs:0,rockets:0,mult:1,dbl:[0,0,0],phase:'call',turn:first,last:null,passes:0,shown:[null,null,null],plays:[0,0,0],sel:[],res:null,
   msg:`${nm(first)}から始めます`};
  hintI=-1;
 }
@@ -755,7 +755,7 @@ function playStep(p,cs){
   const k=cls(cs,S.last&&S.last.k);
   S.hands[p]=S.hands[p].filter(x=>!cs.includes(x));
   S.out.push(...cs);
-  if(k.t=='bomb'||k.t=='rocket'){S.mult*=2;S.bombs++}
+  if(k.t=='bomb'||k.t=='rocket'){S.mult*=2;S.bombs++;if(k.t=='rocket')S.rockets=(S.rockets||0)+1}
   S.last={p,k,cs};S.passes=0;S.plays[p]++;
   S.shown[p]={cs:sortH(cs.slice())};
   S.msg=`${nm(p)}：${NAME[k.t]}${k.t=='bomb'||k.t=='rocket'?'！ 倍率2倍':''}`;
@@ -775,7 +775,9 @@ function end(w){
  S.phase='over';S.turn=-1;S.hideRes=0;
  const rows=[['基本点',BASE]];
  if(S.rob)rows.push([`奪い合い（${S.rob}回）`,'×'+2**S.rob]);
- if(S.bombs)rows.push([`爆弾・ロケット（${S.bombs}回）`,'×'+2**S.bombs]);
+ const rkn=S.rockets||0,bm=S.bombs-rkn; // 何で倍になったか分かるよう、爆弾とロケットを分けて出す
+ if(bm)rows.push([`爆弾（${bm}回）`,'×'+2**bm]);
+ if(rkn)rows.push([`ロケット（${rkn}回）`,'×'+2**rkn]);
  if(spring)rows.push([spring=='春'?'完封':'逆完封','×2']);
  if(S.dbl[S.land])rows.push([`地主（${nm(S.land)}）が倍にした`,'×2']);
  for(const q of far)if(S.dbl[q])rows.push([`${nm(q)}が倍にした`,'×2（'+nm(q)+'と地主の間）']);
