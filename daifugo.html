@@ -167,13 +167,13 @@ body.ent-peek #kpb{display:none} /* 場を見る中は要らない（「相手�
  #hand{margin-bottom:0} /* 手本：手札 y60〜92%、下の帯に隠さない（hub-review 4） */
  .ra{position:fixed;width:22vw;height:1px;visibility:hidden;pointer-events:none} /* 結果の±を出す目印：手本の各席の脇の帯 */
  #ra3{left:22vw;top:50vh}#ra1{right:28vw;top:50vh} /* 手本：±の帯は顔の横の高さ y40〜48%（見直し役 E） */#ra2{left:68vw;top:19vh}#ra0{left:25vw;top:92vh}.cnt.rs{visibility:hidden} /* 結果の間は札数を隠す（±の帯と重なる。残り札は表で出す：見直し役） */ /* 自分の±の帯は名前の右 x14〜36%（見直し役 N） */
- body.hub-tr .hub-nt .role{top:30%;left:100%;margin-left:4px}body.hub-tr #o3 .hub-nt .role{left:auto;right:100%;margin:0 4px 0 0} /* 役の札は顔の外側に接して（左の人は左、ほかは右。角に浮いて切れた：見直し役 L・M） */
+ body.hub-tr #mine .hub-nt .role{top:30%;left:100%;margin-left:4px}body.hub-tr :is(#o1,#o2,#o3) .hub-nt>.who{bottom:auto;transform:none;background:none;max-width:none;padding:0;position:absolute;top:8%;display:flex;flex-direction:column;align-items:center;gap:3px;width:max-content;left:calc(100% + 4px)}body.hub-tr :is(#o2,#o3) .hub-nt>.who{left:auto;right:calc(100% + 4px)}body.hub-tr :is(#o1,#o2,#o3) .hub-nt .l2{flex-direction:column;align-items:center;gap:3px}body.hub-tr :is(#o1,#o2,#o3) .hub-nt .role{position:static} /* 相手の名前・役・点は顔の外の脇に縦（闘地主 ddz-remake2 と同じ） */ /* 役の札は顔の外側に接して（左の人は左、ほかは右。角に浮いて切れた：見直し役 L・M） */
 }
 .ra{position:fixed;width:0;height:0}
 body.nolob #top h1,body.nolob #rst,body.nolob #lvb{display:none}
 @media (orientation:portrait){body.nolob #top{padding-left:60px}body.nolob #info{position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);left:8px;margin:0;z-index:4}} /* lobby.js が無い時：題と「最初から」は ≡ の代わりの #dr にある */
 body.nolob #top #lob{position:fixed;left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px);z-index:6;font-size:26px;line-height:1;padding:0 14px} /* 共通の形と同じく左上の角 */
-</style>
+@media(orientation:portrait){body.hub-tr .hub-nt .av.c0{background:url(faces/c0.svg) 50% 100%/100% no-repeat}body.hub-tr .hub-nt .av.c1{background:url(faces/c1.svg) 50% 100%/100% no-repeat}body.hub-tr .hub-nt .av.c2{background:url(faces/c2.svg) 50% 100%/100% no-repeat}body.hub-tr .hub-nt .av.c3{background:url(faces/c3.svg) 50% 100%/100% no-repeat}body.hub-tr .hub-nt .av.c4{background:url(faces/c4.svg) 50% 100%/100% no-repeat}body.hub-tr .hub-nt .av.c5{background:url(faces/c5.svg) 50% 100%/100% no-repeat}body.hub-tr .hub-nt .av{color:transparent}body.hub-tr .hub-nt .av .cnt{color:#fff}}@media(orientation:portrait){body .hub-cheer{font-size:9vw;white-space:nowrap;left:auto;right:4vw;top:70vh}} /* 縦も人物の絵（闘地主 ddz-remake2 の写し）。縦の「おしまい！」は1行に */</style>
 </head>
 <body class="hub-tr">
 <div id="felt">
