@@ -232,9 +232,10 @@ console.assert(HUB.handRows(13,355,71).rows==2&&HUB.handRows(5,355,71).rows==1,'
   e.style.left=Math.max(4,Math.min(innerWidth-e.offsetWidth-4,r.left+r.width/2-e.offsetWidth/2))+'px';e.style.top=Math.max(4,r.top-e.offsetHeight-6)+'px';if(ms)setTimeout(()=>{e.remove();if(sy.get(el)==e)sy.delete(el)},ms);return e},
  // 結果は全画面（トランプ4つ共通、大富豪担当の下書き・手本の「胜利」の画面）：暗くして、勝ちは王冠、帯に題、点と合計、順位を1行ずつ、ボタンは「次へ」1つ。理由の1行（本人の要望）と「場を見る」は渡した時だけ
  // 使い方：HUB.result({win:true,title:'大富豪',sub:'+6点　合計 14点',rows:[['1位 大富豪','あなた','+6',1],['2位 富豪','ミキ','+4']],why:'8切りで流して…',next:()=>次の局(),look:true})。戻り値の close() で消す
- result(o){document.querySelectorAll('.hub-res').forEach(x=>x.remove());const e=mk('div','hub-res'+(o.win===false?' lose':''),'<div class="in" role="dialog" aria-modal="true">'+(o.win?'<i class="cr"></i>':'')+'<b class="bd"></b><p class="sb"></p><table></table><p class="wy"></p><button type="button" class="go"></button></div>'),z=e.firstChild,f=(k,v)=>{const x=z.querySelector(k);if(v)x.textContent=v;else x.remove()};
+ result(o){document.querySelectorAll('.hub-res,.hub-res-back').forEach(x=>x.remove()); // 「場を見る」の後に外から close・作り直しても「結果に戻る」を残さない（点検役）
+ const e=mk('div','hub-res'+(o.win===false?' lose':''),'<div class="in" role="dialog" aria-modal="true">'+(o.win?'<i class="cr"></i>':'')+'<b class="bd"></b><p class="sb"></p><table></table><p class="wy"></p><button type="button" class="go"></button></div>'),z=e.firstChild,f=(k,v)=>{const x=z.querySelector(k);if(v)x.textContent=v;else x.remove()};
   f('.bd',o.title);f('.sb',o.sub);f('.wy',o.why);const T=z.querySelector('table');for(const r of o.rows||[]){const tr=T.insertRow();if(r[3])tr.className='me';for(const c of r.slice(0,3))tr.insertCell().textContent=c}if(!T.rows.length)T.remove();
-  const close=()=>e.remove(),g=z.querySelector('.go');g.textContent=o.nextLabel||'次へ';g.onclick=()=>{close();o.next&&o.next()};
+  const close=()=>{e.remove();document.querySelectorAll('.hub-res-back').forEach(x=>x.remove())},g=z.querySelector('.go');g.textContent=o.nextLabel||'次へ';g.onclick=()=>{close();o.next&&o.next()};
   if(o.look){const l=mk('button','lk','場を見る');l.type='button';z.appendChild(l);const back=mk('button','hub-res-back','結果に戻る');back.type='button';l.onclick=()=>{e.hidden=true;document.body.appendChild(back)};back.onclick=()=>{back.remove();e.hidden=false;g.focus()}}
   document.body.appendChild(e);g.focus();return{close,el:e}},
  // 結果の1段目（手本は2段：卓は明るいまま各席の脇に金の字の勝ち負けと±点、残り札を表に数秒 → HUB.result）。指示役 12-17
