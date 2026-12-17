@@ -13,8 +13,8 @@
 .tl.b{background:#244a86;box-shadow:inset 0 0 0 1px #fff,inset 0 0 0 2px #244a86,inset 0 0 0 3px #ffffff66,0 1px 2px #0005}
 .sd{width:calc(var(--w,var(--t))*1.333);height:var(--w,var(--t));position:relative;flex:none;display:block}
 .sd>.tl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg)}
-/* 河：自分の河の位置に置いて、卓の中心で回す */
-.rv{position:absolute;left:calc(var(--t)*4.1);top:calc(var(--t)*10.5);width:calc(var(--t)*12);height:calc(var(--t)*4.1);transform-origin:calc(var(--t)*3.2) calc(var(--t)*-3.2);pointer-events:none;
+/* 河：自分の河の位置に置いて、卓の中心で回す。幅は 7.2牌（6枚で折り、3段目は1人18枚前後で7枚まで。12牌だと縦で向かいの河の箱が画面の左に -35px はみ出した） */
+.rv{position:absolute;left:calc(var(--t)*4.1);top:calc(var(--t)*10.5);width:calc(var(--t)*7.2);height:calc(var(--t)*4.1);transform-origin:calc(var(--t)*3.2) calc(var(--t)*-3.2);pointer-events:none;
  display:flex;flex-wrap:wrap;align-content:flex-start;align-items:flex-end;padding-top:calc(var(--t)*.1)}
 .rv>*{margin-bottom:1px}
 #r1{transform:rotate(-90deg)}#r2{transform:rotate(180deg)}#r3{transform:rotate(90deg)}
