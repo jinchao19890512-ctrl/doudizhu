@@ -1110,7 +1110,7 @@ setSkin(ls('ddz-skin')||'');
  lobby();
  $('#dlb').addEventListener('close',()=>{if(S&&!ON)sched()});
 }
-document.addEventListener('DOMContentLoaded',()=>{if(window.HUB&&HUB.menu){HUB.menu('トップへ',()=>{$('#lob').click()});const hm=$('#hm');if(hm)hm.addEventListener('click',()=>{for(const b of document.querySelectorAll('#hmd button'))if(/^ヒント/.test(b.textContent))b.hidden=false})};new MutationObserver(()=>{tipId=null;try{drawHand()}catch(_){}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}); // 「‹」は雀魂に無いので消し、抜け道は ≡ の中に
+document.addEventListener('DOMContentLoaded',()=>{if(window.HUB&&HUB.menu){HUB.menu('トップへ',()=>{$('#lob').click()})};new MutationObserver(()=>{tipId=null;try{drawHand()}catch(_){}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}); // 「‹」は雀魂に無いので消し、抜け道は ≡ の中に
  // ヒントのオン/オフをすぐ手牌の明るさにも
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
