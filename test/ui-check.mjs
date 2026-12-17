@@ -89,6 +89,15 @@ for (const g of (GAMES.length ? GAMES : ALL)) for (const [w, h] of SIZES) {
     for(const m of marks){if(!m.matches('.role'))continue;const av=m.closest('.hub-nt').querySelector('.av'),b=av&&vis(av),a=vis(m);if(!b)continue;const x=Math.min(a.right,b.right)-Math.max(a.left,b.left),y=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(x>0&&y>0)out.push(nm(m)+' が自分の丸に '+Math.round(x)+'×'+Math.round(y)+'px かかる')} // 身分の札が丸の角にかかる（四川・日本麻雀：指示役）
     return [...new Set(out)]})()`);
     if (Array.isArray(r)) for (const x of r) { rows.push([g, w + '×' + h, st, '名札の印が隣の文字に近い', x, '']); total++ } };
+  // 名札（丸・点を含む全体）が手札（#hand・#my の中の札）や押す所に重なれば1件。配った直後＝手札がいちばん多い時に測る（本人の iPhone 横の花札で、自分の名札が手札の右の2枚に重なっていた：指示役）
+  const nameHand = async st => { const r = await T.ev(`(()=>{const out=[],vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!='hidden'&&+s.opacity>0?r:null},nm=e=>(e.id?'#'+e.id:'.'+((e.className&&typeof e.className=='string'?e.className.trim().split(/ +/)[0]:e.tagName.toLowerCase())))+'「'+(e.textContent||'').trim().slice(0,8)+'」';
+    const tags=[...document.querySelectorAll('.hub-nt')].filter(vis);
+    const cards=[...document.querySelectorAll('#hand *,#my *')].filter(e=>{const r=vis(e);return r&&r.width>=20&&r.height>=20&&r.width<200&&!e.closest('.hub-nt')});
+    const btns=[...document.querySelectorAll('button')].filter(b=>vis(b)&&!b.closest('dialog,.hub-nt,#rot')&&!b.closest('#hand,#my'));
+    for(const t of tags){const a=vis(t),seen=new Set();for(const o of [...cards,...btns]){if(t.contains(o)||o.contains(t))continue;const b=vis(o),x=Math.min(a.right,b.right)-Math.max(a.left,b.left),y=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(x>2&&y>2){const k=(o.matches('button')?'押す所 ':'手札 ')+nm(o);if(!seen.has(k)){seen.add(k);out.push(nm(t)+' と '+k+' '+Math.round(x)+'×'+Math.round(y)+'px')}}}}
+    return out})()`);
+    if (Array.isArray(r)) for (const x of r) { rows.push([g, w + '×' + h, st, '名札が手札・押す所に重なる', x, '']); total++ } };
+  await nameHand('対局中（配った直後）');
   await nameMarks('対局中');
   // ポーカー：CPU が賭けてチップ（.am）が出た後でも測る（始めた直後はチップが無く、CPU の印×チップを見落とした：指示役）
   if (g == 'poker') { for (let i = 0; i < 40 && !(await T.ev(`[...document.querySelectorAll('.am')].some(e=>e.getBoundingClientRect().width>0&&/[0-9]/.test(e.textContent))`)); i++) await sl(200); await nameMarks('対局中（賭けた後）') }
