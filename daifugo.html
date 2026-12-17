@@ -121,6 +121,8 @@ body.ent-peek #kpb{display:none} /* 場を見る中は要らない（「相手�
 .exr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid #0000000f}
 .exr b{font-size:15px}.exr span{display:block;font-size:13px;color:#4a5a64}
 .ex{display:flex;flex-wrap:wrap;justify-content:flex-end;padding-top:4px}
+.hub-left .rl{display:flex;padding-left:14px}.hub-left .rl .cd{--w:34px;margin-left:-14px;box-shadow:-1px 0 2px #0003}
+.hub-res{background:#0000002e}.hub-res .in{background:#123a6ef2;border-radius:14px;padding:14px 16px;box-shadow:0 6px 24px #0009} /* 手本の結果は明るい：画面全体を暗くせず、板だけ置く（hub-review 高③） */
 .ex .cd{--w:38px;margin-left:-14px;box-shadow:-1px 0 2px #0003;border:1px solid #0000001a}
 .ex .cd:first-child{margin-left:0}
 #exs{justify-content:flex-start}#exs .cd{margin-left:-6px}#exs .cd:first-child{margin-left:0}
@@ -685,7 +687,7 @@ function drawRes(){ // 手本今の2段：卓は明るいまま各席の脇に�
   if(R.set&&S.fv){const j=R.set.indexOf(ME);resUI=HUB.result({win:j<=1,title:'最終結果',sub:`あなたは ${j+1}位（4ゲームの合計）`,rows:R.set.map((q,n)=>[`${n+1}位`,nm(q),S.score[q]+'点',q==ME?1:0]),next,nextLabel:'次のセット',look:true});return}
   resUI=HUB.result({win,title:TT[i],sub:`${sgn(R.d[ME])}点　合計 ${S.score[ME]}点`,rows:S.fin.map((q,n)=>[TT[n],nm(q),sgn(R.d[q])+'点',q==ME?1:0]),why:S.ochi>=0?(S.ochi==ME?'あなたは都落ち':`${nm(S.ochi)}は都落ち`):'',next:R.set?()=>{S.fv=1;render()}:next,nextLabel:R.set?'最終結果へ':'次へ',look:true})};
  if(S.fv||!window.HUB||!HUB.tableResult)return show();
- HUB.tableResult([0,1,2,3].map(q=>({el:seat(q),win:place(q)<=1,delta:sgn(R.d[q])})),2500).then(show);
+ HUB.tableResult([0,1,2,3].map(q=>({el:seat(q),win:place(q)<=1,delta:sgn(R.d[q]),cards:q!=ME&&S.hands[q].length?Object.assign(document.createElement('div'),{className:'rl',innerHTML:S.hands[q].map(x=>card(x)).join('')}):null})),2500) /* 手本：負けた人の残り札を表で見せる（hub-review 高③） */.then(show);
 }
 
 // rnd：セットの中で何ゲーム目か。4ゲームで1セット（公式ルールブック77条9）。新しいセットは点を0にし、交換・都落ちなしで、ブラインドを選び直す（13・80条）
