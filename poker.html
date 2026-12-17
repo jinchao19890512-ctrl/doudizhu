@@ -692,7 +692,7 @@ function render(){
  }
  if(PRAC)sub=over?sub+`<br>練習：今日 ${pst().ok}／${pst().n} がおすすめどおり`:PM&&S.turn!=ME?PM:sub;
  if(land&&over)sub=''; else if(land&&PM&&S.turn!=ME){msg=PMS;sub=''} // 横の案内の欄は幅 84px（1行7字）。理由の1行・練習の長い文は右下の席や賭けにかかったので、結果は見出しだけ（役の名前は席の下）、練習は短く
- $('#ms').classList.toggle('ov',over);$('#ms').innerHTML=`<p${over?' class="rs"':''}>${msg}<small>${sub}</small></p>`;$('#res').hidden=true; // 毎ハンドの結果は卓の真ん中の帯と各席の±だけ（作り直し：指示役 12-17。暗い全画面の結果はやめる時・成績の時だけ）
+ const rkr=over&&$('#ms .rkr');$('#ms').classList.toggle('ov',over);$('#ms').innerHTML=`<p${over?' class="rs"':''}>${msg}<small>${sub}</small></p>`;if(rkr)$('#ms p').appendChild(rkr); /* rank.js が入れた成績の1行は、ハンドの終わりの描き直しで消さない（hub-rank：入れては1秒以内に消され、残らなかった） */$('#res').hidden=true; // 毎ハンドの結果は卓の真ん中の帯と各席の±だけ（作り直し：指示役 12-17。暗い全画面の結果はやめる時・成績の時だけ）
  $('#hbx').innerHTML=S.phase=='bet'&&S.turn==ME&&!S.fold[ME]?'<button id="bh" class="ent-hint keep" aria-label="ヒント">💡</button>':''; // BJ と同じ形：操作の列の右上に電球
  $('#mine').className=(S.turn==ME&&!over?'on':'')+(S.fold[ME]?' fd':'');
  const won=over&&R.win[ME]>0;
