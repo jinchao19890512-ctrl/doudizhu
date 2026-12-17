@@ -310,18 +310,25 @@ if(res){new MutationObserver(addTop).observe(res,{childList:true,attributes:true
 // 使い方：HUB.win('農民の勝ち',true) ／ HUB.win('地主の負け',false)（真ん中 x35〜65% y48〜60% に1.8秒、手本の「农民胜利」の大字。HUB.big と同じ順番待ち）
 // 使い方：await HUB.deal([席0の要素,席1の要素,席2の要素],{n:17,from:山の要素})（山から各席へ裏の札が順に飛ぶ。from が無ければ画面の真ん中。動きを減らす設定なら飛ばさない）
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:`
-.hub-win{position:fixed;left:50%;top:54%;z-index:61;pointer-events:none;width:min(38vw,460px);aspect-ratio:3/1;display:grid;place-items:center;transform:translate(-50%,-50%);animation:hubwin 1.8s ease-out both}
-.hub-win::before{content:"";position:absolute;inset:-60% -10%;background:repeating-conic-gradient(from 0deg,#ffe9a066 0 6deg,#ffe9a000 6deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 30%,#0000 100%);mask:radial-gradient(closest-side,#000 30%,#0000 100%);animation:hubrays 1.8s linear both}
-.hub-win i{position:absolute;left:4%;right:4%;top:30%;bottom:22%;background:linear-gradient(color-mix(in srgb,var(--rb,#c8321e) 80%,#fff),var(--rb,#c8321e));clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);box-shadow:inset 0 3px 0 #fff6}
-.hub-win b{position:relative;font-size:min(11vh,6vw,64px);font-weight:900;letter-spacing:.06em;white-space:nowrap;color:var(--win,#ffe066);-webkit-text-stroke:3px var(--win-s,#9a3c00);paint-order:stroke fill;text-shadow:0 3px 0 #0008,0 0 18px color-mix(in srgb,var(--win,#ffe066) 60%,transparent)}
+.hub-win{position:fixed;left:50%;top:54%;z-index:61;pointer-events:none;width:min(30vw,420px);height:max(12vh,44px);display:grid;place-items:center;transform:translate(-50%,-50%);animation:hubwin 1.8s ease-out both}
+.hub-win::before{content:"";position:absolute;inset:-120% -15%;background:repeating-conic-gradient(from 0deg,#ffe9a066 0 6deg,#ffe9a000 6deg 18deg);-webkit-mask:radial-gradient(closest-side,#000 30%,#0000 100%);mask:radial-gradient(closest-side,#000 30%,#0000 100%);animation:hubrays 1.8s linear both}
+.hub-win i{position:absolute;inset:0;background:linear-gradient(color-mix(in srgb,var(--rb,#c8321e) 80%,#fff),var(--rb,#c8321e));clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);box-shadow:inset 0 3px 0 #fff6}
+.hub-win b{position:relative;font-size:min(9vh,4.6vw,56px);font-weight:900;letter-spacing:.06em;white-space:nowrap;color:var(--win,#ffe066);-webkit-text-stroke:3px var(--win-s,#9a3c00);paint-order:stroke fill;text-shadow:0 3px 0 #0008,0 0 18px color-mix(in srgb,var(--win,#ffe066) 60%,transparent)}
 .hub-win.lose::before{display:none}.hub-win.lose i{background:linear-gradient(color-mix(in srgb,var(--rb-l,#45586b) 80%,#fff),var(--rb-l,#45586b))}.hub-win.lose b{color:var(--lose,#ff9a5c);-webkit-text-stroke-color:var(--lose-s,#7a1c08)}
 @keyframes hubwin{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}20%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
 @keyframes hubrays{to{rotate:40deg}}
+.hub-cheer{position:fixed;left:14vw;top:58vh;z-index:58;pointer-events:none;font-size:max(10vh,30px);font-weight:900;font-style:italic;letter-spacing:.04em;color:#fff;-webkit-text-stroke:3px color-mix(in srgb,var(--bg,#0b2238) 60%,#000);paint-order:stroke fill;text-shadow:0 4px 0 #0007;rotate:-8deg;animation:hubcheer 2.5s ease-out both}
+@keyframes hubcheer{0%{opacity:0;scale:1.6}12%{opacity:1;scale:1}85%{opacity:1}100%{opacity:0}}
 .hub-fly.bk{position:fixed;z-index:59;pointer-events:none;width:min(5.5vw,9vh,44px);height:auto;aspect-ratio:5/7;margin:0} /* 裏の絵はスキンの .bk（common.css） */
 @media (orientation:landscape){body.hub-tr .ent-fx,body.hub-tr #hm.ent-fx{top:calc(2px + env(safe-area-inset-top));background:#0b1c3380}}
 `}));
+// 使い方：HUB.icon(ボタンの要素)（横の hub-tr で ≡ の左に丸い印として並ぶ。呼んだ順に右から。縦は元の場所のまま）
 {let wq=Promise.resolve();window.HUB=Object.assign(window.HUB||{},{
- win(t,win=true,ms=1800){wq=wq.then(()=>new Promise(ok=>{const e=mk('div','hub-win'+(win?'':' lose'),'<i></i><b></b>');e.lastChild.textContent=t;document.body.appendChild(e);setTimeout(()=>{e.remove();ok()},ms)}));return wq},
+ icon(el){if(!el)return;const n=document.querySelectorAll('.hub-ic').length,ph=document.createComment('hub-ic'),mq=matchMedia('(orientation:landscape)');el.classList.add('hub-ic');el.style.setProperty('--i',n);el.before(ph);
+  const mv=()=>{if(mq.matches&&document.body.classList.contains('hub-tr'))document.body.appendChild(el);else ph.after(el)};mq.addEventListener('change',mv);mv();return el}, /* 横は body へ（#top に transform があると fixed が効かない）、縦は元の場所へ戻す */
+ win(t,win=true,ms=1800){wq=wq.then(()=>new Promise(ok=>{const e=mk('div','hub-win'+(win?'':' lose'),'<i></i><b></b>');e.lastChild.textContent=t;e.style.animationDuration=ms+'ms';document.body.appendChild(e);setTimeout(()=>{e.remove();ok()},ms)}));return wq}, /* 消えるのも ms に合わせる（±の帯 2.5秒の間ずっと出す：BJ） */
+ cheer(t,ms=2500){const e=mk('div','hub-cheer');e.textContent=t;e.style.animationDuration=ms+'ms';document.body.appendChild(e);setTimeout(()=>e.remove(),ms);return e}, // 結果1段目の飾り字（手本の「打完啦!」：左下に斜めの大字）。HUB.cheer('おしまい！')
+
  deal(seats,o={}){const n=o.n||13,step=o.step||40,L=seats.filter(Boolean);if(!L.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return Promise.resolve();
   const f=o.from?.getBoundingClientRect?.(),fx=f?f.left+f.width/2:innerWidth/2,fy=f?f.top+f.height/2:innerHeight*.4,all=[];
   for(let k=0;k<n*L.length;k++){const r=L[k%L.length].getBoundingClientRect(),c=mk('div','hub-fly bk');document.body.appendChild(c);const w=c.offsetWidth,h=c.offsetHeight;c.style.left=fx-w/2+'px';c.style.top=fy-h/2+'px';
