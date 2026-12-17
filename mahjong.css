@@ -188,7 +188,7 @@ body:has(.mj-res:not([hidden])) #aux,body:has(.mj-res:not([hidden])) #auxb,body:
 /* ── 横の組み直し（雀魂の％に合わせる、12-17 夜。手本 layout\mahjong-手本.jpg） ── */
 #fcs{display:none}body.land #fcs{display:block}body.land .fc{position:fixed;width:auto;height:auto;transform:none;z-index:3;pointer-events:none}body.land .fc .hd{flex-direction:column;align-items:center}
 body.land #f0{left:26%;top:62%}body.land #f1{left:81%;top:27%}body.land #f2{left:67%;top:3%}body.land #f3{left:10%;top:27%}
-body.land #me{padding-right:10%}
+body.land #me{padding-right:5%;margin:0 -40px}
 body.land #sq .cor>.hd{visibility:hidden}
 /* 横：相手の裏の手牌を雀魂と同じく立てて、卓の縁に置く（対面は奥の端 y5〜9、上家・下家は左右の縁の奥の半分 y11〜56）。木の縁は奥の端まで延ばす */
 body.land #h2{top:calc(var(--t)*-6.2);transform:translateX(-50%) rotateX(-70deg);transform-origin:50% 100%}body.land #h2 .tl{--w:calc(var(--t)*.8)}
@@ -222,14 +222,37 @@ body.land #sq #b0:not(.ten),body.land #sq #b1:not(.ten),body.land #sq #b2:not(.t
 .gx{display:none}body.land .gx:not([hidden]){display:block;position:fixed;z-index:6;pointer-events:none;transform:translate(-50%,-50%);font-size:calc(var(--t)*2.4);font-weight:900;color:#ff4a3a;white-space:nowrap;letter-spacing:.05em;-webkit-text-stroke:2px #fff;paint-order:stroke;text-shadow:0 3px 8px #0009;animation:gx .9s ease-out}
 body.land #g0{left:40%;top:62%}body.land #g1{left:74%;top:40%}body.land #g2{left:57%;top:16%}body.land #g3{left:25%;top:40%}
 @keyframes gx{0%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-/* 顔は自前の人物の絵（faces/c0〜c5.svg、共通）。雀魂と同じ四角い枠の中の顔、名前は下の帯 */
-.cor .hub-nt .av.c0{background:url(faces/c0.svg) 50% 15%/cover no-repeat,#2a3550}.cor .hub-nt .av.c1{background:url(faces/c1.svg) 50% 15%/cover no-repeat,#2a3550}.cor .hub-nt .av.c2{background:url(faces/c2.svg) 50% 15%/cover no-repeat,#2a3550}.cor .hub-nt .av.c3{background:url(faces/c3.svg) 50% 15%/cover no-repeat,#2a3550}.cor .hub-nt .av.c4{background:url(faces/c4.svg) 50% 15%/cover no-repeat,#2a3550}.cor .hub-nt .av.c5{background:url(faces/c5.svg) 50% 15%/cover no-repeat,#2a3550}
-.cor .hub-nt .av{color:transparent;border-radius:6px;box-shadow:0 0 0 2px #d9c48a,0 2px 6px #0008}.cor .hub-nt .av .cnt{color:#fff}
 /* 横：上家・下家の裏の手牌は卓の縁でなく内側に立てる（雀魂は細い列。縁に沿うと斜めに広がり太かった）。対面の顔にかからない所から。遊ぶ面の台形の下の辺は y73 */
 body.land #h3{left:calc(var(--t)*1.3);top:calc(var(--t)*-1.8);transform:rotateY(70deg)}body.land #h1{right:calc(var(--t)*1.3);top:calc(var(--t)*-1.8);transform:rotateY(-70deg)}body.land #sq::before{inset:calc(var(--t)*-3.4) calc(var(--t)*1.8) calc(var(--t)*2.4)}body.land #f2{left:64%}
 /* 雀魂の立直：人物の絵が「立直」の字と一緒に横から出て、約1.5秒で消える（横） */
-body.land .gx.rc{left:50%!important;top:50%!important;width:100vw;height:34vh;display:flex!important;align-items:center;justify-content:center;background:linear-gradient(90deg,#0000,#0b1428cc 20%,#0b1428cc 80%,#0000);animation:rc 1.5s ease-out forwards}
-body.land .gx.rc::before{content:'';width:30vh;height:34vh;margin-right:2vw;background:var(--fc) 50% 100%/contain no-repeat}
+body.land .gx.rc:not([hidden]){left:50%!important;top:50%!important;width:100vw;height:34vh;display:flex!important;align-items:center;justify-content:center;background:linear-gradient(90deg,#0000,#0b1428cc 20%,#0b1428cc 80%,#0000);animation:rc 1.5s ease-out forwards}
 @keyframes rc{0%{opacity:0;transform:translate(-30%,-50%)}15%{opacity:1;transform:translate(-50%,-50%)}80%{opacity:1}100%{opacity:0;transform:translate(-55%,-50%)}}
 #hand.deal>.tl{animation:dl .25s ease-out backwards}@keyframes dl{from{opacity:0;transform:translateY(-40%)}} /* 雀魂：配牌は左から4枚ずつ出る */
 body.land #hand>.tl{height:calc(var(--ht)*1.7)}body.land #h3{left:calc(var(--t)*1.1);top:calc(var(--t)*-3.6);transform:rotateY(80deg)}body.land #h1{right:calc(var(--t)*.5);top:calc(var(--t)*-1.4);transform:rotateY(-80deg)}body.land #h1 .tl,body.land #h3 .tl{height:calc(var(--t)*.74)} /* 雀魂：手牌1枚 幅4%・高さ約15%。上家・下家の裏の手牌は細い列（上家は奥寄り、下家は手前寄り） */
+/* 12-18 闘地主の横展開（手本＝雀魂）：人物の絵はやめて丸い頭文字のアイコン。印は雀魂の質：点棒は縦の白い棒（千点＝赤い点1つ、百点＝黒い点8つ）、真ん中の板は灰色の金属の枠＋暗い内側、点は金色、局は青緑、風の札は紺で親は赤。リーチ棒は細い白い棒に赤い点 */
+.cor .hub-nt .av{border-radius:50%!important}
+#info .stk i,#info .stk i.b2{width:8px;height:24px;border-radius:2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 26'%3E%3Crect x='.5' y='.5' width='7' height='25' rx='2' fill='%23f4f1ea' stroke='%23999' stroke-width='.6'/%3E%3Ccircle cx='4' cy='13' r='1.9' fill='%23d0281c'/%3E%3C/svg%3E") center/100% 100% no-repeat;margin-right:4px;vertical-align:middle}
+#info .stk i.b2{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 26'%3E%3Crect x='.5' y='.5' width='7' height='25' rx='2' fill='%23f4f1ea' stroke='%23999' stroke-width='.6'/%3E%3Cg fill='%23222'%3E%3Ccircle cx='2.7' cy='7' r='.9'/%3E%3Ccircle cx='5.3' cy='7' r='.9'/%3E%3Ccircle cx='2.7' cy='10' r='.9'/%3E%3Ccircle cx='5.3' cy='10' r='.9'/%3E%3Ccircle cx='2.7' cy='16' r='.9'/%3E%3Ccircle cx='5.3' cy='16' r='.9'/%3E%3Ccircle cx='2.7' cy='19' r='.9'/%3E%3Ccircle cx='5.3' cy='19' r='.9'/%3E%3C/g%3E%3C/svg%3E")}
+#info .stk{font-style:italic;font-size:15px;align-items:center}
+#cn::before{background:linear-gradient(160deg,#5b5f68,#33363d 45%,#26282e);box-shadow:inset 0 0 0 2px #1a1b1f}
+#mid{background:#1c1e23;border:1px solid #ffffff24;clip-path:polygon(12% 0,88% 0,100% 18%,100% 82%,88% 100%,12% 100%,0 82%,0 18%)}#mid .rd{color:#8ff0e0!important}#mid small{color:#8ff0e0!important}
+.sl>span{color:#f3cd6a!important}
+.sl b{background:#1f2440;color:#e9ecf5;box-shadow:inset 0 0 0 1px #ffffff40}.sl.oy b{background:#c8281e;color:#1a0806;box-shadow:inset 0 0 0 1px #00000040}
+.sl i.st{height:calc(var(--t)*.16);width:calc(var(--t)*1.3);background:radial-gradient(circle closest-side,#d0281c 0 calc(var(--t)*.06),#0000 calc(var(--t)*.07)) center/calc(var(--t)*.16) 100% no-repeat,#f4f1ea;border-radius:calc(var(--t)*.05);box-shadow:0 0 0 1px #888}
+body.land #hand>.tl{height:calc(var(--ht)*1.333)} /* 牌の絵は伸ばさない（12-18 本人：牌の絵は一切変えない） */
+/* iPhone 横の切り欠き：スタンプは切り欠きの内側の幅に対する％で置く（顔と声は riichi.html で卓の箱に合わせる） */
+body.land{--sl:env(safe-area-inset-left,0px);--sw:calc(100vw - 2*env(safe-area-inset-left,0px))}
+body.land #stp{right:calc(env(safe-area-inset-right,0px) + var(--sw)*.06)}
+body.land.nch #info{left:calc(env(safe-area-inset-left,0px) + 6px)}body.land.nch #stp{right:calc(env(safe-area-inset-right,0px) + 8px)} /* 切り欠きの時は卓が縮むので、左上の箱は切り欠きのすぐ内側・スタンプは下家の名前の下へ */
+body.land.nch #info{transform:scale(.86);transform-origin:0 0}
+body:has(.mj-res:not([hidden])) #fcs,body:has(.mj-res:not([hidden])) #gcs,body:has(.mj-res:not([hidden])) #tb,body:has(.mj-res:not([hidden])) #me,body:has(.mj-res:not([hidden])) #side,body:has(.mj-res:not([hidden])) #info,body:has(.mj-res:not([hidden])) #aux{visibility:hidden} /* 雀魂と同じく結果の間は卓・手牌・顔を隠す（札とボタンが手牌に乗り、河が透けていた）。「場を見る」で結果を閉じれば見える */
+html body #auxb{width:auto;min-width:0;height:44px;padding:0 16px;border-radius:999px;font-size:15px;font-weight:800;color:#16222c;background:#fff} /* ヒントは字のボタン（闘地主と同じ。💡の丸はやめた） */
+body.land #info{margin-top:4vh;transform:scale(.85,.93);transform-origin:0 0}body.land:not(.nch) #info{margin-left:1vw}body.land #stp{margin-top:-3vh} /* 雀魂の箱（左上 8-20/5-28・スタンプ 89-93/34-44）へ */
+body.land #f1 .av,body.land #f2 .av,body.land #f3 .av{width:calc(var(--t)*1.2);height:calc(var(--t)*1.2)}body.land #f0{margin-top:2.5vh}body.land #f2{margin-left:3vw}body.land #f1{margin-left:3vw;margin-top:2vh} /* 顔は雀魂の箱へ（自分 26-31/65-80・対面 67-72/4-18・下家 84-88/29-40） */
+body.land #cn{scale:.75 1.35}body.land #r0{translate:0 calc(var(--t)*1.2)}body.land #r2{translate:0 calc(var(--t)*-1.6)} /* 雀魂の板 43-57/28-50 と河の始まりへ */
+body.land #fcs>.oh{position:fixed;display:flex;flex-direction:column;gap:1px;transform:none;right:auto;margin:0}body.land #fcs>#h3{left:calc(var(--sl) + var(--sw)*.21);top:8vh;width:calc(var(--sw)*.05)}body.land #fcs>#h1{left:calc(var(--sl) + var(--sw)*.775);top:20vh;width:calc(var(--sw)*.05)}body.land #fcs>.oh .tl{width:100%;--w:auto;border-radius:2px;border:0;border-bottom:2px solid #dfe6f0}body.land #fcs>#h3 .tl{height:calc(47vh/13 - 1px)}body.land #fcs>#h1 .tl{height:calc(55vh/13 - 1px)} /* 上家 19-25/8-55・下家 77-86/20-75（雀魂） */
+body.land #h2{top:calc(var(--t)*-7.6);left:calc(50% + var(--t)*1.1)}body.land #h2 .tl{--w:calc(var(--t)*.9)} /* 対面の裏の手牌 40-66/0-6（雀魂） */
+body.land.nch #f3{margin-top:4vh}body.land.nch #fcs>#h1{left:calc(var(--sl) + var(--sw)*.755)} /* 切り欠きの時は卓が縮むので、上家の顔は左上の箱の下へ、下家の列は顔から離す */
+body.land #bs{max-width:52vw} /* チーが3通り出てもボタンが自分の顔（26-31%）まで伸びないよう、超えたら上の段へ */
+body.land #fcs>.oh{transform-origin:0 0}body.land #fcs>#h3{left:calc(var(--sl) + var(--sw)*.225);width:calc(var(--sw)*.03);transform:skewX(-8deg)}body.land #fcs>#h1,body.land.nch #fcs>#h1{left:calc(var(--sl) + var(--sw)*.77);width:calc(var(--sw)*.035);transform:skewX(12deg)}body.land #fcs>.oh .tl{border-bottom-width:3px;border-radius:3px} /* 横の裏の手牌は卓の傾きに沿った斜めの列（雀魂）：上家は下ほど左、下家は下ほど右。両端を雀魂の箱へ */
+@media (orientation:portrait){#stp{bottom:calc(var(--ht,48px)*1.333 + 153px)}} /* 縦はチーが2通り出るとボタンの列が右端まで伸びるので、スタンプは列より上（ヒントの下）へ */
