@@ -438,7 +438,7 @@ function drawLv(){
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
 const YKV={'五光':'goko','四光':'shiko','雨四光':'ameshiko','三光':'sanko','猪鹿蝶':'inoshikacho','赤短・青短':'akaao','赤短':'akatan','青短':'aotan','花見で一杯':'hanami','月見で一杯':'tsukimi','たね':'tane','たん':'tan','かす':'kasu'}; // 掛け声（12-16 本人「花札はこいこい・勝負・役名」）
 let SK=null;function sfx(){const o=SK,k=SK={y:[0,1].map(q=>yaku(S.caps[q]).map(x=>x[0])),kk:S.koi.slice(),h:S.mon+'|'+S.od,hd:S.hands[0].length+S.hands[1].length,dk:S.deck.length,t:S.turn,ph:S.phase,r:S.res&&S.res.k};if(!o)return;
- if(k.h!=o.h)return SND.play('deal');
+ if(k.h!=o.h){animUntil=Math.max(animUntil,Date.now()+GS.deal());return SND.play('deal')}
  if(k.h==o.h){const kp=[0,1].find(q=>k.kk[q]>o.kk[q]),yp=[0,1].find(q=>k.y[q].some(x=>!o.y[q].includes(x)));if(kp!=null)SND.say('koikoi','ja',kp);else if(k.r&&k.r!=o.r&&o.ph=='koi'&&S.res.w>=0)SND.say('shoubu','ja',S.res.w);else if(yp!=null)SND.say(YKV[k.y[yp].filter(x=>!o.y[yp].includes(x)).pop()],'ja',yp)}
  if(k.r&&k.r!=o.r){const n=S.res.w==ME?'win':'lose';return S.res.w>=0&&setTimeout(()=>SND.play(n),700)}
  if(k.ph=='koi'&&o.ph!='koi')SND.play('yaku');else if(k.hd<o.hd)SND.play('play');else if(k.dk<o.dk)SND.play('draw');
@@ -544,7 +544,7 @@ function drawRes(){if(!S)return;
  if(S.phase=='over'&&R&&S.mon>=S.months)window.RANK&&RANK.done('hanafuda',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),place:S.score[ME]>=S.score[1-ME]?1:2,p:S.score[ME]-S.score[1-ME],id:R.k},S);else if(S.phase!='over')window.RANK&&RANK.live('hanafuda',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。決めた月数の終わりに1戦、順位で（引き分けは両方1位）
  if(S.phase!='over'||!R||!R.k||S.hideRes){el.hidden=true;return}
  if(Date.now()<animUntil){el.hidden=true;clearTimeout(drawRes.t);drawRes.t=setTimeout(drawRes,animUntil-Date.now()+600);return} // 最後の手の動きを見せてから
- if(R.w>=0&&ykSeen!==R.k){ykSeen=R.k;for(const[n]of R.y)banner(n);banner(R.inst?'配り手で上がり':'上がり');el.hidden=true;clearTimeout(drawRes.t);drawRes.t=setTimeout(drawRes,Math.max(0,bEnd-Date.now()));return}
+ if(R.w>=0&&ykSeen!==R.k){ykSeen=R.k;for(const[n]of R.y)banner(n);banner(R.inst?'配り手で上がり':'上がり');const wn=R.w==ME;setTimeout(()=>window.HUB&&HUB.win&&HUB.win(wn?'勝ち':'負け',wn),Math.max(0,bEnd-Date.now()));el.hidden=true;clearTimeout(drawRes.t);drawRes.t=setTimeout(drawRes,Math.max(0,bEnd-Date.now())+1900);return} // 勝ち負けの大きな絵（共通の HUB.win）を見せてから結果の板
  const fin=S.mon>=S.months;if(drawRes.k!==R.k){drawRes.k=R.k;resOpen=fin} // 最後の月は「くわしく」を開いて通しの結果を見せる
  const w=R.w,win=w==ME,d=w<0?0:win?R.tot:-R.tot,m=(R.m7?2:1)*(R.kk?2:1),row=(a,b)=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`;
  let det='';

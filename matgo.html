@@ -439,8 +439,8 @@ function ykProg(p){
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
 // 掛け声（本場の韓国語、12-16 本人「マッコなら 1고・2고・고도리」）：고・스톱・뻑・쪽・따닥・폭탄・흔들기・쓸・총통、上がりの役（고도리・홍단・청단・초단）
 const KOV={'폭탄':'poktan','흔들기':'heundeulgi','쪽':'jjok','뻑':'ppeok','3뻑':'ppeok','첫뻑':'cheotppeok','연뻑':'yeonppeok','첫따닥':'cheotttadak','보너스':'bonus','따닥':'ttadak','쓸':'sseul','뻑먹기':'ppeokmeokgi','자뻑':'jappeok'},KOY={'총통':'chongtong','고도리':'godori','홍단':'hongdan','청단':'cheongdan','초단':'chodan','光（5':'ogwang','光（4':'sagwang','光（3':'samgwang','피박':'pibak','광박':'gwangbak','멍박':'meongbak','고박':'gobak'}; // 声は名前だけ渡す（言語は SND.say が hub-lang で選ぶ）
-let SK=null;function sfx(){const o=SK,k=SK={hd:S.hands[0].length+S.hands[1].length,dk:S.deck.length,ev:S.ev.join(),g:(S.go||[0,0]).slice(),t:S.turn,ph:S.phase,r:S.res&&S.res.k};if(!o)return;
- if(k.dk>o.dk)return SND.play('deal');
+let SK=null;function sfx(){const o=SK,k=SK={hd:S.hands[0].length+S.hands[1].length,dk:S.deck.length,ev:S.ev.join(),g:(S.go||[0,0]).slice(),t:S.turn,ph:S.phase,r:S.res&&S.res.k};
+ if(!o||k.dk>o.dk){animUntil=Math.max(animUntil,Date.now()+GS.deal());return SND.play('deal')}
  if(k.r&&k.r!=o.r){const w=S.res.w,y=Object.keys(KOY).find(x=>(S.res.rows||[]).some(r=>String(r[0]).includes(x))),v=o.ph=='go'?'stop':(S.res.rows||[]).some(r=>r[0]=='光（3枚）'&&r[1]==2)?'bisamgwang':w<0?'nagari':y&&KOY[y];if(v)SND.say(v,null,Math.max(0,w));return w>=0&&setTimeout(()=>SND.play(w==ME?'win':'lose'),v?900:0)}
  const gp=[0,1].find(q=>k.g[q]>o.g[q]);if(gp!=null)SND.say(k.g[gp]<=3?'go'+k.g[gp]:'go',null,gp);
  else if(k.ev&&k.ev!=o.ev){const e=S.ev[S.ev.length-1];if(KOV[e])SND.say(e=='폭탄'&&S.played&&S.played.length==2?'sooryutan':KOV[e],null,Math.max(0,S.lastP));if(/폭탄/.test(k.ev))SND.play('bomb')}else if(k.ph=='go'&&o.ph!='go')SND.play('yaku');else if(k.hd<o.hd)(S.played||[]).some(isB)?SND.say('bonus',null,Math.max(0,S.lastP)):SND.play('play');else if(k.dk<o.dk)SND.play('draw');
@@ -529,7 +529,7 @@ function drawRes(){if(!S)return; // オンラインへ移る間（S=null）に�
  if(Date.now()<animUntil){el.hidden=true;clearTimeout(drawRes.t);drawRes.t=setTimeout(drawRes,animUntil-Date.now()+600);return} // 最後の手の動きを見せてから結果を出す
  if(R.rows&&R.rows[0]&&/^총통/.test(R.rows[0][0])&&drawRes.cs!==R.k){ // 総統：4枚を板で3秒見せてから結果の板（振りの板と同じ形）
   drawRes.cs=R.k;el.hidden=true;const m=cntM(S.hands[R.w]).indexOf(4);GS.shake(S.hands[R.w].filter(c=>mo(c)==m),'四枚そろい（'+(R.w==ME?'あなた':'相手')+'）',3000);setTimeout(drawRes,3000);return}
- if(R.w>=0&&ykSeen!==R.k){ykSeen=R.k;for(const n of yk(S.caps[R.w]))banner(YN[n]);banner('上がり');el.hidden=true;clearTimeout(drawRes.t);drawRes.t=setTimeout(drawRes,Math.max(0,bEnd-Date.now()));return} // 上がりの役名とストップを場の上に1つずつ（卓は暗くしない）
+ if(R.w>=0&&ykSeen!==R.k){ykSeen=R.k;for(const n of yk(S.caps[R.w]))banner(YN[n]);banner('上がり');const wn=R.w==ME;setTimeout(()=>window.HUB&&HUB.win&&HUB.win(wn?'勝ち':'負け',wn),Math.max(0,bEnd-Date.now()));el.hidden=true;clearTimeout(drawRes.t);drawRes.t=setTimeout(drawRes,Math.max(0,bEnd-Date.now())+1900);return} // 勝ち負けの大きな絵（共通の HUB.win）を見せてから結果の板 // 上がりの役名とストップを場の上に1つずつ（卓は暗くしない）
  if(drawRes.k!==R.k){drawRes.k=R.k;resOpen=false}
  const win=R.w==ME,bd=S.bon?S.bon[ME]-S.bon[1-ME]:0,pay=R.w<0?0:win?R.pay:-R.pay,m=(R.rows||[]).filter(r=>/^×/.test(r[1])).reduce((a,r)=>a*+r[1].slice(1),1),s=R.pay/m;
  const row=(a,b)=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`;
