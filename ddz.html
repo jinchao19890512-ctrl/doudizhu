@@ -456,7 +456,8 @@ function aiPlay(S,p,L){ // L：段（0〜3）。省くと S.lv（読みの中の
  // 味方の札の後：味方が残り3枚以下なら任せる。それ以外は J 以下の札でかぶせるかを先読みで決める（ジョーカー・爆弾で味方にかぶせない）。
  // 顶牌：次が地主で味方の札が9以下の1枚・2枚なら、A・2 でかぶせて地主に小さい札を捨てさせない手も先読みに入れる（1200局で強さは同じ、顶牌の後は地主の8割がパス）
  const top=(p+1)%3==S.land&&tg&&(tg.t=='single'||tg.t=='pair')&&tg.m<=9;
- if(lv>2&&!S.sim&&tg&&S.last.p==mate)return S.hands[mate].length<=3?null:look(S,p,opts.filter(o=>{const k=cls(o,tg);return(k.m<=8||top&&k.t==tg.t&&k.m>=11&&k.m<=12)&&k.t!='bomb'&&k.t!='rocket'}).map(o=>[ev(o),o]).sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1]).concat([null]),lv>3);
+ // 顶する札は K・A・2（K を外すと、大王を最後の止めに残して K で顶す手が読めなかった：顶牌難-05）。顶牌の席（地主の上家）では、味方の残りが3枚以下でも任せきりにせず読む：小さい札のまま地主に回すと、地主が小さい札を逃がす（顶牌-07、12-17 本人の指摘）
+ if(lv>2&&!S.sim&&tg&&S.last.p==mate)return S.hands[mate].length<=3&&!top?null:look(S,p,opts.filter(o=>{const k=cls(o,tg);return(k.m<=8||top&&k.t==tg.t&&k.m>=10&&k.m<=12)&&k.t!='bomb'&&k.t!='rocket'}).map(o=>[ev(o),o]).sort((a,b)=>a[0]-b[0]).slice(0,8).map(x=>x[1]).concat([null]),lv>3);
  if(lv>2&&!S.sim)return look(S,p,opts.map(o=>[ev(o),o]).sort((a,b)=>a[0]-b[0]).slice(0,lv>3?10:8).map(x=>x[1]).concat(tg?[null]:[]),lv>3);
  for(const o of opts){const s=ev(o);if(s<bs){bs=s;best=o}}
  if(!tg)return best;
