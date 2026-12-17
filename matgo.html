@@ -24,7 +24,7 @@
 .bk{height:calc(var(--sw)*1.64)}
 #table{flex:1;display:flex;flex-direction:column;gap:4px;padding:4px 8px;min-height:0;position:relative}
 /* 신맞고の並び（縦）：上から 相手の名札→相手の取り札→山を真ん中にした場→自分の取り札→自分の名札→手札。‹ と ≡ は相手の名札と同じ行に重ねる */
-#top{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0);pointer-events:none}#top>*{pointer-events:auto}
+:root{--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px)}#top{position:absolute;left:0;right:0;top:env(safe-area-inset-top,0);pointer-events:none}#top>*{pointer-events:auto}
 .pl{display:flex;flex-direction:column;gap:4px}
 .opp{display:flex;align-items:center;gap:8px}
 #oi{padding:6px 56px 0 60px;min-height:56px}
@@ -80,12 +80,12 @@
  #oc{grid-area:oc;padding:4px 8px 0 54px} /* 左上の50px は共通の「‹」のために空ける（hub-ui） */#mid{grid-area:mid;min-height:0} /* 上下は1.25倍の選ぶ札が取り札の帯にかからない分 */#mc{grid-area:mc;padding:0 8px 2px}
  #hand{grid-area:hand;padding:4px 6px 4px}
  /* 右の帯は行の高さに関わらせない（相手・倍・ボタンは上から、自分は手札の上に置く） */
- #oi,#top,#mine,#mul,#bs{position:absolute;right:6px;width:calc(26% - 10px);z-index:2}
+ #oi,#top,#mine,#mul,#bs{position:absolute;right:calc(6px + var(--sar));width:calc(26% - 10px);z-index:2}
  #oi{top:4px;padding:9px 50px 0 0;min-height:0} /* 右上の50px は共通の「≡」のため。上の9px は名札の「CPU」の印（丸の右上から上へ出る）を画面の中に */#top{left:auto;top:calc(var(--oih,64px) + 10px);display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0}body.ent-L #top{display:none}
- #mine{bottom:calc(var(--cw)*1.64 + 14px)}
+ #mine{bottom:calc(var(--cw)*1.64 + 14px + var(--sab))} /* 右の帯は #felt の中の absolute で、iPhone の安全域（#felt の padding）の分は自分で足す。足さないと下の21px で手札が上がり、名札が手札の右の2枚に重なった（本人の iPhone の横） */
  #top h1{display:none}#top button{min-height:40px;padding:0 4px;font-size:12px;min-width:0}
  #mul{display:flex;top:calc(var(--oih,64px) + 8px);align-items:baseline;justify-content:center;gap:6px;padding:0;background:none;color:#ffd36a;font-weight:900;font-size:18px;line-height:1.15;text-shadow:0 1px 2px #000a}#mul:empty{display:none!important}#mul small{font-size:12px;font-weight:800}
- #bs{top:calc(var(--oih,64px) + 52px);bottom:calc(var(--cw)*1.64 + 66px);align-content:center;gap:4px}#bs button{flex:1 1 40%;font-size:12px;padding:0 6px;white-space:normal;line-height:1.15}#bgk0,#bgk1{flex-basis:100%!important} /* 국진の2つは長いので1つずつ全幅に */
+ #bs{top:calc(var(--oih,64px) + 52px);bottom:calc(var(--cw)*1.64 + 66px + var(--sab));align-content:center;gap:4px}#bs button{flex:1 1 40%;font-size:12px;padding:0 6px;white-space:normal;line-height:1.15}#bgk0,#bgk1{flex-basis:100%!important} /* 국진の2つは長いので1つずつ全幅に */
  #oi .dl,#mine .dl{font-size:16px}
  #felt::before{top:12%;bottom:30%;left:2%;right:26%}
  /* 結果の板が画面の下にはみ出して「次の局」「やめてトップへ」が押せなかった：高さを画面に収め、ボタンの段を板の下に貼りつける */
