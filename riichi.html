@@ -39,6 +39,7 @@ body.land #top h1{display:none}
 @media (orientation:landscape){#dlb[open]>.ent-1>h3:nth-of-type(n+2),#dlb[open]>.ent-1>#pns,#dlb[open]>.ent-1>#lns{order:5}#dlb[open]>.ent-1>.ent-adv{order:6}} /* 横は最初の画面に CPU の強さ（.ent-sh・.ent-cards）が入らなかった（見直し役）。人数・長さは強さの後ろへ */
 @media (orientation:portrait){.cor .hub-nt .role{left:2px;top:-1px}.cor .hub-nt .cp{left:30px;right:auto;top:-1px}} /* 縦：印が「‹」にかかり（3px）、親が左の名札の名前とくっついて「CPU親」と読めた（点検役・見直し役）。印を名札の内側へ */
 /* 作り直し（雀魂に合わせる）：点は真ん中の板の辺、角はアイコンと下の名前だけ。CPU・親・枚数の札は出さない */.sl span{display:block;font-weight:800;color:#fff;font-size:calc(var(--t)*.55)}.cor .hub-nt{flex-direction:column;background:none;box-shadow:none;padding:0;gap:2px}.cor .hub-nt .av{width:calc(var(--t)*1.5);height:calc(var(--t)*1.5);font-size:calc(var(--t)*.7)}.cor .hub-nt .role,.cor .hub-nt .cp,.cor .hub-nt .cnt,.cor .hub-nt .sc,.cor .hub-nt .wd{display:none}.cor .hub-nt .nm{font-size:12px;text-shadow:0 1px 2px #000}
+/* 作り直し：💡 と「‹」と案内の文は雀魂に無い。補助は左の縁に常に出し ◀ で畳む。番は板の辺の光だけで示す（顔の丸の輪は出さない） */#auxb,#lob{display:none!important}body.land #aux{display:flex}#ms>p{display:none}.cor .hub-nt.on .av{box-shadow:none;outline:0;border-color:transparent}
 </style>
 </head>
 <body>
