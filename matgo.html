@@ -181,12 +181,12 @@
 {
 //LOGIC-START
 // 札：id＝月(0〜11)×4＋番号。種類は h＝光、t＝たね（열끗）、r＝短冊（띠）、k＝かす（피）。並びは絵のファイル名どおり
-const KD=['h','r','k1','k2','t','r','k1','k2','h','r','k1','k2','t','r','k1','k2','t','r','k1','k2','t','r','k1','k2','t','r','k1','k2','h','t','k1','k2','t','r','k1','k2','t','r','k1','k2','h','t','r','k1','h','k1','k2','k3'];
+const KD=['h','r','k1','k2','t','r','k1','k2','h','r','k1','k2','t','r','k1','k2','t','r','k1','k2','t','r','k1','k2','t','r','k1','k2','h','t','k1','k2','t','r','k1','k2','t','r','k1','k2','h','t','r','k1','h','k1','k2','k3','k','k']; // 48＝2피・49＝3피（보너스패、한게임 신맞고）
 const TY=KD.map(k=>k[0]),mo=c=>c>>2,ty=c=>TY[c];
 const HONG=[1,5,9],CHEONG=[21,33,37],CHO=[13,17,25],GODORI=[4,12,29],RAIN=40,GUK=32,SSANG=[43,46];
-const PV=TY.map((k,c)=>k=='k'?(SSANG.includes(c)?2:1):0),piv=c=>PV[c]; // 쌍피（柳の雷・桐のかす1枚）は2枚分
-const YK=Array(48).fill(-1);[GODORI,HONG,CHEONG,CHO].forEach((s,j)=>s.forEach((c,i)=>YK[c]=j*3+i));const B3=[0,1,1,2,1,2,2,3]; // 役の札→役の番号（CPU が何度も数えるので表にする）
-const cntM=cs=>{const c=Array(12).fill(0);for(const x of cs)c[mo(x)]++;return c};
+const PV=TY.map((k,c)=>k=='k'?(SSANG.includes(c)?2:c>=48?c-46:1):0),piv=c=>PV[c],isB=c=>c>=48; // 쌍피（柳の雷・桐のかす1枚）は2枚分
+const YK=Array(50).fill(-1);[GODORI,HONG,CHEONG,CHO].forEach((s,j)=>s.forEach((c,i)=>YK[c]=j*3+i));const B3=[0,1,1,2,1,2,2,3]; // 役の札→役の番号（CPU が何度も数えるので表にする）
+const cntM=cs=>{const c=Array(13).fill(0);for(const x of cs)c[mo(x)]++;return c};
 const rm=(a,x)=>{const i=a.indexOf(x);if(i>=0)a.splice(i,1)};
 // 取った札の点。gj＝9月のたね（국진）をかす2枚分として数えるか
 function pts(caps,gj){
@@ -202,9 +202,10 @@ const gjs=(caps,g)=>caps.includes(GUK)?(g!=null?[g]:[0,1]):[0]; // g：국진を
 function best(caps,gk){let b=null;for(const g of gjs(caps,gk)){const o=pts(caps,g);if(!b||o.sum>b.sum||o.sum==b.sum&&g)b=o}return b}
 const shuf=(a,rnd=Math.random)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function deal(first,nag,rnd=Math.random){
- const d=shuf([...Array(48).keys()],rnd);
+ const d=shuf([...Array(50).keys()],rnd);
  const S={nc:[0,0],pk:[0,0],tn:[0,0],bon:[0,0],hands:[d.slice(0,10),d.slice(10,20)],floor:d.slice(20,28),deck:d.slice(28),caps:[[],[]],go:[0,0],gs:[6,6],gk:[null,null],shake:[0,0],bomb:[0,0],dummy:[0,0],rev:[[],[]],
-  ppk:{},turn:first,first,phase:'play',nag:nag||1,ev:[],pend:null,flip:null,played:null,took:[],res:null};
+  ppk:{},pb:{},turn:first,first,phase:'play',nag:nag||1,ev:[],pend:null,flip:null,played:null,took:[],res:null};
+ while(S.floor.some(isB)){const b=S.floor.find(isB);rm(S.floor,b);S.caps[first].push(b);S.floor.push(S.deck.pop())} // 場に来た보너스は先手が取り、山の上から足す（足すかは未確認の決め）
  const fm=cntM(S.floor).indexOf(4);
  if(fm>=0){S.res={k:Date.now()+Math.random(),fc:fm,w:first,pay:5*S.nag,rows:[[`場に${fm+1}月の4枚（총통）：先手の上がり`,5]].concat(S.nag>1?[['나가리の持ち越し','×'+S.nag]]:[])};S.phase='over';S.turn=-1;return S} // 신맞고ガイド「바닥패가 총통인 경우에도 게임이 종료」。namu.wiki 고스톱「선이 이긴 걸로 간주…선은 기본 점수만…넷마블(10점)과 한게임(5점)」。基準の한게임に合わせて5点（피망は나가리）
  for(const p of[first,1-first])if(cntM(S.hands[p]).includes(4)){S.phase='chong';S.turn=p;break} // 総統：上がるか続けるかを選ぶ（chong）
@@ -226,6 +227,7 @@ const diff=g=>ty(g[0])!=ty(g[1])||piv(g[0])!=piv(g[1])||g.includes(GUK);
 // 一手：手札を出し（または爆弾・めくるだけ）、山を1枚めくる。ch(S,2枚)＝めくった札で2枚から選ぶ方法。無ければ 'pick2' で止まって選ばせる
 function step(S,a,ch){
  const p=S.turn,h=S.hands[p],take=[];let steal=0,st=null;
+ if(isB(a.c)){rm(h,a.c);S.caps[p].push(a.c);S.ev=['보너스'];S.played=[a.c];S.flip=null;S.took=[a.c];S.stole=stl(S,p,1);h.push(S.deck.pop());return} // 보너스패：取り札へ・かす1枚・山の上を1枚手に。番はそのまま（数えない）
  S.ev=[];S.played=null;S.took=[];if(S.tn)S.tn[p]++;
  if(S.nc&&a.c!=null&&!a.bomb)for(const x of S.floor)if(mo(x)!=mo(a.c))S.nc[p]|=1<<mo(x); // 場にあって取らなかった月（達人が相手の手を読むのに使う）
  const fl=m=>S.floor.filter(x=>mo(x)==m);
@@ -240,13 +242,15 @@ function step(S,a,ch){
   if(!f.length){S.floor.push(c);st={m,k:'put',c}}
   else if(f.length==1){rm(S.floor,f[0]);st={m,k:'one',cs:[c,f[0]]}}
   else if(f.length==2){const pk=f.includes(a.pick)?a.pick:pickBest(S,p,f);rm(S.floor,pk);st={m,k:'two',cs:[c,pk],rest:f.find(x=>x!=pk)}}
-  else{for(const x of f)rm(S.floor,x);take.push(c,...f);steal+=S.ppk[m]==p?2:1;S.ev.push(S.ppk[m]==p?'자뻑':'뻑먹기');delete S.ppk[m];st={m,k:'x'}}
+  else{for(const x of f)rm(S.floor,x);take.push(c,...f,...pbt(S,m));steal+=S.ppk[m]==p?2:1;S.ev.push(S.ppk[m]==p?'자뻑':'뻑먹기');delete S.ppk[m];st={m,k:'x'}}
  }
- const f=S.deck.pop(),mf=mo(f);S.flip=f;
+ let f=S.deck.pop();while(isB(f)){take.push(f);f=S.deck.pop()} // めくった보너스は取り札へ、もう1枚めくる
+ const mf=mo(f);S.flip=f;
  if(st&&mf==st.m&&st.k!='x'){
   if(st.k=='put'){rm(S.floor,st.c);take.push(st.c,f);steal++;S.ev.push('쪽')}
   else if(st.k=='one'&&!S.deck.length){take.push(...st.cs,f)} // 最後の番はポクにならず3枚とも取る（ko.wikipedia 고스톱）
-  else if(st.k=='one'){S.floor.push(...st.cs,f);S.ppk[mf]=p;S.ev.push('뻑');
+  else if(st.k=='one'){S.floor.push(...st.cs,f);S.ppk[mf]=p;if(take.length)(S.pb=S.pb||{})[mf]=take.splice(0); // ポクの時のめくった보너스は場に残り、ポクを取った人が取る
+S.ev.push('뻑');
    if(S.pk){ // 첫뻑（最初の番）7点・연뻑（最初の2番続けて）14点を相手から。ポク3回（쓰리뻑）はその場で7点の上がり、最初の3番続けてなら＋21点（7+14+21+7=49、ハンゲーム신맞고ガイド）
     const k=++S.pk[p],t=S.tn[p];
     if(k==3){const r3=t==3?21:0;S.ev.push('3뻑');S.res={k:Date.now()+Math.random(),w:p,pay:7*S.nag+r3,rows:[['쓰리뻑（ポク3回）',7]].concat(S.nag>1?[['나가리の持ち越し','×'+S.nag]]:[],r3?[['3연뻑（最初の3番続けて）','＋21']]:[])};S.phase='over';S.turn=-1;if(S.score){S.score[p]+=S.res.pay;S.score[1-p]-=S.res.pay}return}
@@ -262,17 +266,17 @@ function step(S,a,ch){
  else if(g.length==2){
   if(diff(g)&&!ch){S.pend={take,steal,f,g};S.phase='pick2';return}
   const pk=diff(g)?ch(S,g):g[0];rm(S.floor,pk);take.push(f,pk);
- }else{for(const x of g)rm(S.floor,x);take.push(f,...g);steal+=S.ppk[mf]==p?2:1;S.ev.push(S.ppk[mf]==p?'자뻑':'뻑먹기');delete S.ppk[mf]} // 配った時点で場にあった3枚も同じ（자연뻑）
+ }else{for(const x of g)rm(S.floor,x);take.push(f,...g,...pbt(S,mf));steal+=S.ppk[mf]==p?2:1;S.ev.push(S.ppk[mf]==p?'자뻑':'뻑먹기');delete S.ppk[mf]} // 配った時点で場にあった3枚も同じ（자연뻑）
  fin(S,take,steal);
 }
 function pick2(S,x){const P=S.pend;if(!P||!P.g.includes(x))return;S.pend=null;S.phase='play';rm(S.floor,x);P.take.push(P.f,x);fin(S,P.take,P.steal)}
+const pbt=(S,m)=>{const b=S.pb&&S.pb[m]||[];if(S.pb)delete S.pb[m];return b};
+function stl(S,p,k){const oc=S.caps[1-p];let n=0;for(;n<k;n++){let x;for(const v of[1,2,3])if(x==null)x=oc.find(c=>piv(c)==v);if(x==null)break;rm(oc,x);S.caps[p].push(x);S.took.push(x)}return n} // 相手のかすを小さい方からもらう
 function fin(S,take,steal){
  const p=S.turn,o=1-p;S.caps[p].push(...take);S.took=take.slice();
  if(!S.deck.length)steal=S.ev.includes('폭탄')?1:0; // 最後の番の쪽・따닥・ポクを取るでは、かすはもらえない（爆弾は別）
  if(!S.floor.length&&S.deck.length){steal++;S.ev.push('쓸')}
- let n=0;
- for(let i=0;i<steal;i++){const oc=S.caps[o];let x=oc.find(c=>piv(c)==1);if(x==null)x=oc.find(c=>piv(c)==2);if(x==null)break;rm(oc,x);S.caps[p].push(x);S.took.push(x);n++}
- S.stole=n;
+ S.stole=stl(S,p,steal);
  const sc=best(S.caps[p],gk(S,p)).sum;
  if(sc>=7&&sc>S.gs[p]){if(S.caps[p].includes(GUK)&&gk(S,p)==null){S.phase='gk';return} // 신맞고：点が出た所で、국진をかすに使うか本人が選ぶ
   if(!left(S,p))return end(S,p);S.phase='go';return}
@@ -343,6 +347,7 @@ const chooser=(S,g)=>pickBest(S,S.turn,g);
 function evalAct(S,a,mem){
  const p=S.turn,o=1-p,h=S.hands[p],cp=S.caps[p],co=S.caps[o],base=hv(cp);
  if(a.flip)return .3;
+ if(isB(a.c))return 99;
  const m=mo(a.c),f=S.floor.filter(x=>mo(x)==m);
  let tk=[],st=0;
  if(a.bomb){tk=h.filter(x=>mo(x)==m).concat(f);st=1}
@@ -377,12 +382,12 @@ function easyAct(S,rnd=Math.random){
 }
 // 上級：見えない札（相手の手札と山）を配り直した局面を何通りも作り、候補ごとに最後まで打ってみて平均の得点で選ぶ
 const cl=S=>({...S,nc:S.nc&&S.nc.slice(),pk:S.pk&&S.pk.slice(),bon:S.bon&&S.bon.slice(),tn:S.tn&&S.tn.slice(),hands:S.hands.map(x=>x.slice()),floor:S.floor.slice(),deck:S.deck.slice(),caps:S.caps.map(x=>x.slice()),go:S.go.slice(),gs:S.gs.slice(),
- shake:S.shake.slice(),bomb:S.bomb.slice(),dummy:S.dummy.slice(),rev:S.rev.map(x=>x.slice()),ppk:{...S.ppk},score:null,ev:[],res:null,
+ shake:S.shake.slice(),bomb:S.bomb.slice(),dummy:S.dummy.slice(),rev:S.rev.map(x=>x.slice()),ppk:{...S.ppk},pb:{...S.pb},score:null,ev:[],res:null,
  pend:S.pend&&{...S.pend,take:S.pend.take.slice()}});
 function world(S,p,rnd,inf){
  const o=1-p,T=cl(S);
- const known=S.rev[o].filter(x=>S.hands[o].includes(x)),seen=new Set([...S.hands[p],...S.floor,...S.caps[0],...S.caps[1],...known,...(S.pend?[...S.pend.take,S.pend.f]:[])]);
- let u=shuf([...Array(48).keys()].filter(x=>!seen.has(x)),rnd);
+ const known=S.rev[o].filter(x=>S.hands[o].includes(x)),seen=new Set([...S.hands[p],...S.floor,...S.caps[0],...S.caps[1],...Object.values(S.pb||{}).flat(),...known,...(S.pend?[...S.pend.take,S.pend.f]:[])]);
+ let u=shuf([...Array(50).keys()].filter(x=>!seen.has(x)),rnd);
  // 達人：相手が場で取れたのに取らなかった月の札は、相手の手に来にくく配る（重み inf。手札は減るだけなので、その時に無かった月は今も無いことが多い）
  if(inf&&S.nc&&S.nc[o]){const k=u.map(c=>[S.nc[o]>>mo(c)&1?rnd()**(1/inf):rnd(),c]).sort((x,y)=>y[0]-x[0]);u=k.map(x=>x[1]);T.hands[o]=known.concat(u.splice(0,S.hands[o].length-known.length));T.deck=shuf(u,rnd);return T}
  T.hands[o]=known.concat(u.splice(0,S.hands[o].length-known.length));T.deck=u;
@@ -415,7 +420,7 @@ function hardPick(S,g,rnd=Math.random,H=HP){ // めくった札で選ぶ：両�
  for(let n=0;n<H.pw;n++){const W=world(S,p,rnd,H.inf);g.forEach((x,i)=>{const T=cl(W);pick2(T,x);sc[i]+=rollout(T,p,H)})}
  return sc[1]>sc[0]?g[1]:g[0];
 }
-function aiAct(S,lv,rnd){return lv==0?easyAct(S,rnd):lv==1?normalAct(S):hardAct(S,rnd,lv==3?HP3:HP)}
+function aiAct(S,lv,rnd){const b=S.hands[S.turn].find(isB);if(b!=null)return{c:b};return lv==0?easyAct(S,rnd):lv==1?normalAct(S):hardAct(S,rnd,lv==3?HP3:HP)}
 function aiGo(S,lv,rnd=Math.random){return lv==0?rnd()<.5:lv==1?normalGo(S):hardGo(S,rnd,lv==3?HP3:HP)}
 function aiPick(S,lv,rnd=Math.random){const g=S.pend.g;return lv==0?g[Math.floor(rnd()*2)]:lv==1?chooser(S,g):hardPick(S,g,rnd,lv==3?HP3:HP)}
 // 各段の CPU ならこの局面で何をするか（人の手番で計算して、まねる CPU の手本に渡す）
@@ -459,7 +464,9 @@ function setSkin(k){
 }
 try{setSkin(localStorage.getItem('ddz-skin')||'')}catch(e){setSkin('')}
 const f2=c=>String(mo(c)+1).padStart(2,'0')+KD[c];
+const BSV=n=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 61 100"><rect x="1.5" y="1.5" width="58" height="97" rx="5" fill="#fff" stroke="#888" stroke-width="3"/><text x="30.5" y="66" font-size="48" font-weight="700" text-anchor="middle" font-family="sans-serif" fill="#c0392b">${n}</text></svg>`); // 보너스패の絵（うちで作る仮の最小）
 function card(id,x=''){
+ if(isB(id))return`<div class="cd ${x}" data-id="${id}"><img src="${BSV(piv(id))}" alt="ボーナス札（かす${piv(id)}枚分）" draggable="false"></div>`;
  return`<div class="cd ${x}" data-id="${id}"><span>${mo(id)+1}月<br>${TN[ty(id)]}</span><img src="hanafuda/${f2(id)}.svg" alt="${mo(id)+1}月の${TN[ty(id)]}" draggable="false" onerror="this.previousElementSibling.style.visibility='visible';this.remove()"></div>`;
 }
 const sgn=v=>(v>0?'＋':v<0?'−':'±')+Math.abs(v);
@@ -545,7 +552,7 @@ function fitFloor(){
 // 1手を1段ずつ見せる：出した札→めくった札→取った札→もらったかす（ハンゲームと同じ順。一度に描くと何が起きたか追えない）
 // 手を打つ前に札の位置を覚え（mark）、描き直したあと、前の位置から今の位置へ時間差で動かす
 let pre=null,animUntil=0;
-const BN={'쪽':['쪽','チョク'],'따닥':['따닥','タダク'],'뻑':['뻑','ポク'],'뻑먹기':['뻑 먹기','ポクを取った'],'자뻑':['자뻑','自分のポクを取った'],'쓸':['싹쓸이','場を一掃'],'폭탄':['폭탄','爆弾'],'흔들기':['흔들기','振った'],'첫뻑':['첫뻑','相手から7点'],'연뻑':['연뻑','相手から14点'],'3뻑':['쓰리뻑','ポク3回で上がり']};
+const BN={'쪽':['쪽','チョク'],'따닥':['따닥','タダク'],'뻑':['뻑','ポク'],'뻑먹기':['뻑 먹기','ポクを取った'],'자뻑':['자뻑','自分のポクを取った'],'쓸':['싹쓸이','場を一掃'],'폭탄':['폭탄','爆弾'],'흔들기':['흔들기','振った'],'첫뻑':['첫뻑','相手から7点'],'연뻑':['연뻑','相手から14点'],'3뻑':['쓰리뻑','ポク3回で上がり'],'보너스':['보너스','ボーナス札']};
 const YD={'五光':'五光：光の札5枚で15点','四光':'四光：光の札4枚で4点','三光':'三光：光の札3枚で3点','雨入り三光':'雨入り三光：柳の光を含む光3枚で2点','光':'光：光の札を3枚集めると3点（4枚4点・5枚15点）','五鳥':'五鳥：梅・藤・すすき（8月）の鳥の3枚で5点','赤短':'赤短：1〜3月の赤い字の短冊3枚で3点','青短':'青短：6・9・10月の青い短冊3枚で3点','草短':'草短：4・5・7月の短冊3枚で3点'};
 const YN={'오광':'五光','사광':'四光','삼광':'三光','비삼광':'雨入り三光','고도리':'五鳥','홍단':'赤短','청단':'青短','초단':'草短'};
 const yk=c=>{const o=best(c),r=[];if(o.nh>=3)r.push(o.nh==5?'오광':o.nh==4?'사광':o.gw==2?'비삼광':'삼광');if(o.godori)r.push('고도리');if(o.hong)r.push('홍단');if(o.cheong)r.push('청단');if(o.cho)r.push('초단');return r};
@@ -751,6 +758,7 @@ const EX=[
  ['고도리','梅・藤・すすきの鳥3枚で5点',GODORI],['홍단','赤い字の短冊3枚で3点',HONG],['청단','青い短冊3枚で3点',CHEONG],['초단','藤・菖蒲・萩の短冊3枚で3点',CHO],
  ['たね（열끗）','5枚で1点、1枚ごとに＋1点',[4,12,16,20,24]],['短冊（띠）','5枚で1点、1枚ごとに＋1点',[1,5,9,13,42]],
  ['かす（피）','10枚分で1点、1枚分ごとに＋1点。柳の雷と桐の1枚は쌍피で2枚分',[2,3,43,47]],
+ ['ボーナス札（보너스패）','かす2枚分・3枚分。出すと取り札に入り、相手のかすを1枚もらって、山から1枚引いてもう一度出せる',[48,49]],
  ['菊のさかずき（국진）','たねにも、かす2枚分（쌍피）にも数えられる。上がった時に得な方で数えます',[GUK]]];
 const row=([t,d,cs])=>`<div class="exr"><div><b>${t}</b><span>${d}</span></div><div class="ex">${cs.map(x=>card(x)).join('')}</div></div>`;
 $('#exsp').innerHTML=SP.map(row).join('');$('#exl').innerHTML=EX.map(row).join('');
