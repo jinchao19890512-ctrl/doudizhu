@@ -37,6 +37,7 @@ body:not(.land) #c0 .wt{width:max-content;max-width:min(330px,calc(100vw - 40px)
 /* 作り直し（雀魂、日本麻雀 hub-riichi3-remake と同じ形）：点と風は真ん中の板の辺、角は顔の丸と下の名前だけ。欠く色・胡の札は顔の右下（左下は共通のロボットの印） */.sl b{display:block;font-weight:800;color:#ffd34d;font-size:calc(var(--t)*.5)}.sl span{display:block;font-weight:800;color:#fff;font-size:calc(var(--t)*.55)}.cor .hub-nt{flex-direction:column;background:none;box-shadow:none;padding:0;gap:2px}.cor .hub-nt .av{width:calc(var(--t)*1.5);height:calc(var(--t)*1.5);font-size:calc(var(--t)*.7)}.cor .hub-nt .role,.cor .hub-nt .cnt,.cor .hub-nt .sc,.cor .hub-nt .wd{display:none}.cor .hub-nt .nm{font-size:12px;text-shadow:0 1px 2px #000}.cor .av>b{left:auto;right:-7px}
 #mid .rd,#mid small{display:block!important;text-align:center;color:#fff}#mid .rd{font-size:calc(var(--t)*.6);font-weight:800}#mid small{font-size:calc(var(--t)*.5)}
 body.mact #ms,body.mact #bs{position:fixed;left:50%;right:auto;top:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);z-index:6;text-shadow:0 1px 3px #000,0 0 6px #000}body.mact #ms{bottom:calc(var(--hb,72px) + 64px)}body.mact #bs{bottom:calc(var(--hb,72px) + 8px)}body.mact #bs{display:flex;flex-direction:row;gap:8px;justify-content:center}body.mact #bs .qs button{width:56px;height:56px;border-radius:50%;font-size:22px}
+#xb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:7;background:#000c;color:#fff;border-radius:12px;padding:8px 18px;text-align:center;font-size:18px;font-weight:800;pointer-events:none;white-space:nowrap}#xb[hidden]{display:none}#xb i{display:block;font-style:normal;font-size:34px;color:#ffd34d;line-height:1}#xb small{display:block;font-size:13px;font-weight:600}
 #lob{display:none!important}body.land #aux{display:flex}body.land:has(#res:not([hidden])) #aux{display:none} /* 結果の板の間は補助を隠す（板のボタンに重なった） */body.land #aux #auxc{display:block!important}.cor .hub-nt.on .av,.cor.on .av{box-shadow:none;outline:0;border-color:transparent;animation:none} /* 「‹」は雀魂に無い（≡ の「トップへ」）。番は板の辺の光だけ */
 .cor .wd{font-size:12px} /* 「親」11px → 12px（hub-rank） */
 body.land #res td:last-child{white-space:nowrap}body.land #res tr:has(+tr.hh){grid-column:1/-1}body.land #res td{font-size:13px} /* 667×375：点が「4/点」と折れ、アガリの行が半分の幅で2行になっていた */ /* 入口の黄色い帯（横向きの勧め）は出さない（指示役 12-17） */#hand .hb{flex-basis:100%;height:0}
@@ -77,7 +78,7 @@ dialog .lvs#tbs{display:grid;grid-template-columns:1fr 1fr}
  <main id="tb">
   <div id="sq">
    <div class="rv" id="r0"></div><div class="rv" id="r1"></div><div class="rv" id="r2"></div><div class="rv" id="r3"></div>
-   <div id="cn"><div class="sl" id="l0"></div><div class="sl" id="l1"></div><div class="sl" id="l2"></div><div class="sl" id="l3"></div><div id="mid"></div></div>
+   <div id="cn"><div class="sl" id="l0"></div><div class="sl" id="l1"></div><div class="sl" id="l2"></div><div class="sl" id="l3"></div><div id="mid"></div><div id="xb" hidden></div></div>
    <div class="cor" id="c0"></div><div class="cor" id="c1"></div><div class="cor" id="c2"></div><div class="cor" id="c3"></div>
    <div class="oh" id="h1"></div><div class="oh" id="h2"></div><div class="oh" id="h3"></div>
    <div class="bb" id="b0" hidden></div><div class="bb" id="b1" hidden></div><div class="bb" id="b2" hidden></div><div class="bb" id="b3" hidden></div>
@@ -653,7 +654,8 @@ let SK=null;function sfx(){const o=SK,my=S.turn==ME&&S.st=='act'||S.st=='claim'&
  if(k.my&&!o.my)setTimeout(()=>SND.play('turn'),250)}
 // 鳴き・アガリの声：その人の河の上に大きな字で約1.5秒（日本麻雀の .bb と同じ所。字は 碰・杠・胡・自摸）
 function callOut(e){const w={pon:'碰',kan:'杠',ankan:'杠',kakan:'杠',ron:'胡',ts:'自摸'}[e.k];for(const p of[].concat(e.p)){const b=$('#b'+pos(p));b.textContent=w;b.hidden=false;clearTimeout(b.tm);b.tm=setTimeout(()=>b.hidden=true,1500)}}
-function render(){if(S&&S.river&&S.river.some(x=>x.length))$('#rot').hidden=true; // 捨て牌が出たら横向きの一言は消す（捨て牌に重なる）
+function render(){if(render.ph!==S.phase){if(render.ph=='swap'&&S.phase=='que'){const b=$('#xb');b.innerHTML=`<i>${['','↺','⇅','↻'][S.dir]}</i>交換中<small>今回は${DIR[S.dir]}へ渡す</small>`;b.hidden=false;clearTimeout(render.xt);render.xt=setTimeout(()=>{b.hidden=true},1600);render.gt=Date.now();setTimeout(()=>render(),1250)}render.ph=S.phase} // 換三張の向きを1.6秒、受け取った3枚を1.2秒浮かせる（欢乐麻将 VB 15〜20秒）
+if(S&&S.river&&S.river.some(x=>x.length))$('#rot').hidden=true; // 捨て牌が出たら横向きの一言は消す（捨て牌に重なる）
  sfx();
  if(S.phase=='swap'&&!S.swp[ME]&&render.sw!=S.id){render.sw=S.id;sel=aiSwap({...S,lvs:[3,3,3,3]},ME)} // 欢乐麻将と同じく、おすすめの3枚を最初から浮かせる
  {const v=[0,1,2,3].filter(p=>p!=ME&&!human(p)).map(p=>lvNm(S.lvs[p]));$('#lvb').textContent='CPU：'+(v.length&&v.every(x=>x==v[0])?v[0]:v.length?'席ごと':'なし')}
@@ -738,7 +740,7 @@ function drawHand(){
  h.sort((a,b)=>((su(a>>2)==q)-(su(b>>2)==q))||a-b); // 欠く色は右端に
  if(dr==null&&my&&h.length%3==2)dr=h.pop(); // 親の最初の手番（ツモ牌が無い14枚）も、最後の1枚を離す（日本麻雀と同じ）
  const tp=my?new Set(S.hands[ME].map(x=>x>>2).filter(k=>{const c=cnt27(S.hands[ME]);c[k]--;return waits(c,S.melds[ME].length,q).length})):new Set(); // 切るとテンパイになる牌を明るく（日本麻雀と同じ）
- const cls=x=>(sel.includes(x)?'up ':'')+(q>=0&&su(x>>2)==q?'qe ':'')+(S.phase=='que'&&S.got[ME].includes(x)||S.won[ME]&&x==S.won[ME].id?'gt ':'')+(tp.has(x>>2)?'tp ':'');
+ const cls=x=>(sel.includes(x)||S.phase=='que'&&S.got[ME].includes(x)&&Date.now()-(render.gt||0)<1200?'up ':'')+(q>=0&&su(x>>2)==q?'qe ':'')+(S.phase=='que'&&S.got[ME].includes(x)||S.won[ME]&&x==S.won[ME].id?'gt ':'')+(tp.has(x>>2)?'tp ':'');
  el.innerHTML=(S.melds[ME].length?`<span class="myml">${S.melds[ME].map(meldH).join('')}</span>`:'')+h.map((x,i)=>(i&&i==layout.a?'<i class="hb"></i>':'')+tile(x,cls(x))).join('')+(dr!=null?tile(dr,cls(dr)+'nw'):''); // 鳴きは DOM の先頭・見た目は右端（#hand の最後の子をいつも牌にする）
 }
 const WHY={zy:'呼叫転移（槓上砲でカンの点を渡す）',ron:'ロン',ts:'ツモ',qg:'搶槓',ak:'暗カン',jk:'加カン',mk:'明カン',hz:'花猪',dj:'大叫',tz:'退税（カンの点を返す）'};
