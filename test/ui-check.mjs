@@ -73,15 +73,25 @@ for (const g of (GAMES.length ? GAMES : ALL)) for (const [w, h] of SIZES) {
   await T.ev(`document.querySelectorAll('dialog[open]').forEach(d=>{if(d.id!='dlb')return;d.close()});1`);
   await shot('対局中');
   // 対局中に結果の板（.hub-bd・#res）が見えていたら1件。中身の無い空の板は上の数え方に掛からない（四川の横で空の黄色い帯が出ていた：指示役）
-  { const r = await T.ev(`[...document.querySelectorAll('#res,.hub-bd')].filter(e=>{const s=getComputedStyle(e),b=e.getBoundingClientRect();return !e.hidden&&s.display!='none'&&s.visibility!='hidden'&&+s.opacity>0&&b.height>0&&b.width>0}).map(e=>(e.id?'#'+e.id:'.'+e.className)+' '+Math.round(e.getBoundingClientRect().width)+'×'+Math.round(e.getBoundingClientRect().height))`);
+  { const vb = () => T.ev(`[...document.querySelectorAll('#res,.hub-bd')].filter(e=>{const s=getComputedStyle(e),b=e.getBoundingClientRect();return !e.hidden&&s.display!='none'&&s.visibility!='hidden'&&+s.opacity>0&&b.height>0&&b.width>0}).map(e=>(e.id?'#'+e.id:'.'+e.className)+' '+Math.round(e.getBoundingClientRect().width)+'×'+Math.round(e.getBoundingClientRect().height))`);
+    let r = await vb();
+    // 配った時点で局が終わる役（花札の手四・くっつき、マッコの총통）は本物の結果の板。1回だけ始め直して、まだ出ていれば数える（花札担当）
+    if (Array.isArray(r) && r.length) { await T.ev(`localStorage.clear();window.FAKEFB&&FAKEFB.clear();1`); await T.call('Page.navigate', { url: `${BASE}/${g}.html` }); await sl(1800);
+      for (let i = 0; i < 100 && !(await T.ev(`!!document.querySelector('.ent-head')`)); i++) await sl(200);
+      await T.ev(`(()=>{const c=${q('.ent-1>.ent-go')};if(c)c.click();else{const s=${q('#solo')};s&&s.click()}return 1})()`); await sl(2500);
+      await T.ev(`document.querySelectorAll('dialog[open]').forEach(d=>{if(d.id!='dlb')return;d.close()});1`); r = await vb() }
     if (Array.isArray(r)) for (const x of r) { rows.push([g, w + '×' + h, '対局中', '結果の板が出ている', x, '']); total++ } }
   // 名札の角の印（.cp の CPU・.role の身分）と、その名札の外の文字・押す所との間が 4px 未満なら1件（日本麻雀の上の席で「CPU」と隣の「親」が1語に読めた：見直し役）
-  { const r = await T.ev(`(()=>{const out=[],vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!='hidden'&&+s.opacity>0?r:null},nm=e=>(e.id?'#'+e.id:'.'+((e.className&&typeof e.className=='string')?e.className.trim().split(/\s+/)[0]:e.tagName.toLowerCase()))+'「'+(e.textContent||'').trim().slice(0,8)+'」';
+  const nameMarks = async st => { const r = await T.ev(`(()=>{const out=[],vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility!='hidden'&&+s.opacity>0?r:null},nm=e=>(e.id?'#'+e.id:'.'+((e.className&&typeof e.className=='string')?e.className.trim().split(/\s+/)[0]:e.tagName.toLowerCase()))+'「'+(e.textContent||'').trim().slice(0,8)+'」';
     const marks=[...document.querySelectorAll('.hub-nt .cp,.hub-nt .role')].filter(vis);
-    const others=[...document.querySelectorAll('body *')].filter(e=>!e.closest('dialog,#rot,.bub')&&vis(e)&&(e.matches('button,.cp,.role')||[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())));
+    const others=[...document.querySelectorAll('body *')].filter(e=>!e.closest('dialog,#rot,.bub,.ent-why')&&vis(e)&&(e.matches('button,.cp,.role')||[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())));
     for(const m of marks){const a=vis(m),nt=m.closest('.hub-nt');for(const o of others){if(nt.contains(o)||o.contains(nt))continue;const b=vis(o),gap=Math.max(b.left-a.right,a.left-b.right,b.top-a.bottom,a.top-b.bottom);if(gap<4&&!(o.matches('.hub-nt .cp,.hub-nt .role')&&marks.indexOf(o)<marks.indexOf(m)))out.push(nm(m)+' と '+nm(o)+' '+Math.round(gap)+'px')}}
+    for(const m of marks){if(!m.matches('.role'))continue;const av=m.closest('.hub-nt').querySelector('.av'),b=av&&vis(av),a=vis(m);if(!b)continue;const x=Math.min(a.right,b.right)-Math.max(a.left,b.left),y=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);if(x>0&&y>0)out.push(nm(m)+' が自分の丸に '+Math.round(x)+'×'+Math.round(y)+'px かかる')} // 身分の札が丸の角にかかる（四川・日本麻雀：指示役）
     return [...new Set(out)]})()`);
-    if (Array.isArray(r)) for (const x of r) { rows.push([g, w + '×' + h, '対局中', '名札の印が隣の文字に近い', x, '']); total++ } }
+    if (Array.isArray(r)) for (const x of r) { rows.push([g, w + '×' + h, st, '名札の印が隣の文字に近い', x, '']); total++ } };
+  await nameMarks('対局中');
+  // ポーカー：CPU が賭けてチップ（.am）が出た後でも測る（始めた直後はチップが無く、CPU の印×チップを見落とした：指示役）
+  if (g == 'poker') { for (let i = 0; i < 40 && !(await T.ev(`[...document.querySelectorAll('.am')].some(e=>e.getBoundingClientRect().width>0&&/[0-9]/.test(e.textContent))`)); i++) await sl(200); await nameMarks('対局中（賭けた後）') }
   for (const [st, open] of [['≡の中', `${q('#hm')}.click()`], ['CPUの強さ', `firebase.database().ref('prof/${g}').set(null);${q('#lvb')}.click()`], ['CPUの強さ（人まね3人・長い名前）', `firebase.database().ref('prof/${g}').set({k1:{nm:'ともだちのたろう',n:999,m:[1,1,1,1],x:0},k2:{nm:'ミキ',n:999,m:[1,1,1,1],x:0},k3:{nm:'きん',n:999,m:[1,1,1,1],x:0}});${q('#lvb')}.click()`], ['ルール', `${q('#rules')}.click()`], ['成績', `(document.getElementById('rank')||{click(){}}).click()`]]) {
     if (open.includes('firebase')) for (let i = 0; i < 100 && !(await T.ev(`typeof (window.firebase||{}).database=='function'`)); i++) await sl(200); // 配信が遅いと firebase がまだ揃っていない
     let oe, any = false;
@@ -120,7 +130,7 @@ for (const g of (GAMES.length ? GAMES : ALL).filter(g => g != 'blackjack')) {
     await T.ev(`(()=>{const r=document.getElementById('res');r.scrollIntoView&&r.scrollIntoView();return 1})()`);
     // 結果の板は dialog ではないので、板の中だけを測る（MEASURE は dialog が無ければ画面全体）
     await one('結果の板');
-    const lay = await T.ev(`(()=>{const q=s=>document.querySelector(s),r=e=>e&&e.getBoundingClientRect(),t=r(q('#res .ent-top')),n=r([q('#res #rn'),q('#res #rf')].find(e=>e&&e.checkVisibility())) /* 大富豪の4ゲーム目は「次へ」の代わりに「最終結果へ」#rf（統合役） */,v=r(q('#res #rv'));return !t||!n||!v?'ボタンが無い '+[!!t,!!n,!!v]:(t.left<n.left&&v.top>=n.bottom-1?'':'並びが違う（やめる左・次右・場を見る下）')})()`);
+    const lay = await T.ev(`(()=>{const q=s=>document.querySelector(s),r=e=>e&&e.getBoundingClientRect(),t=r(q('#res .ent-top')),n=r([q('#res #rn'),q('#res #rf')].find(e=>e&&e.checkVisibility())) /* 大富豪の4ゲーム目は「次へ」の代わりに「最終結果へ」#rf（統合役） */,v=r(q('#res #rv'));return !t||!n||!v?'ボタンが無い '+[!!t,!!n,!!v]:(t.left<n.left&&(v.top>=n.bottom-1||v.left>=n.right-1)?'':'並びが違う（やめる左・次右・場を見る下か右）') /* 場を見るは次の下、または右（ポーカーの横は板を1行：指示役 12-17） */})()`);
     if (lay) { rows.push([g, w + '×' + h, '結果の板', '並び', lay, '']); total++ }
     await T.ev(`document.querySelector('#res #rv').click();1`); await sl(700);
     await one('場を見る中');
@@ -128,6 +138,26 @@ for (const g of (GAMES.length ? GAMES : ALL).filter(g => g != 'blackjack')) {
     if (!bk) { rows.push([g, w + '×' + h, '場を見る中', '「結果に戻る」が無い', '', '']); total++ }
     await T.ev(`(document.querySelector('.ent-back')||{click(){}}).click();1`); await sl(700);
     if (!await T.ev(`!document.getElementById('res').hidden`)) { rows.push([g, w + '×' + h, '結果に戻る', '結果の板が戻らない', '', '']); total++ }
+  }
+}
+// BJ：めったに出ない場面は札を仕込んで出す（操作が5つ並ぶスプリットできる手で 💡 がヒットにかかったのを見逃した：指示役 12-17）
+// 自分 8・8 対ディーラー A → 保険 → スプリットできる手 → スプリット後。自分 A・K 対 A → BJ の保険（イーブンマネー）
+if ((GAMES.length ? GAMES : ALL).includes('blackjack')) for (const [w, h] of SIZES) for (const [me, cpu, up, hole, steps] of [[[8, 8], [10, 9], 11, 9, ['BJ 保険', 'BJ スプリットできる手', 'BJ スプリット後']], [[11, 10], [10, 9], 11, 9, ['BJ の BJ 保険']]]) {
+  await T.call('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true });
+  await T.call('Page.navigate', { url: `${BASE}/blackjack.html` }); await sl(1000);
+  await T.ev(`localStorage.clear();1`); // 前の場面のハンドの続きから始まらないよう
+  await T.call('Page.navigate', { url: `${BASE}/blackjack.html` }); await sl(1800);
+  for (let i = 0; i < 100 && !(await T.ev(`(c=>!!c&&!c.disabled)(document.querySelector('.ent-1>.ent-go'))`)); i++) await sl(200);
+  await T.ev(`document.querySelector('.ent-1>.ent-go').click();1`); await sl(1500);
+  const rig = await T.ev(`(()=>{const {S,ME,val}=window.__bj;const ps=S.act.map((a,i)=>a?i:-1).filter(i=>i>=0),mi=ps.indexOf(ME);const seq=[...ps.map((p,i)=>i==mi?${me[0]}:${cpu[0]}),${up},...ps.map((p,i)=>i==mi?${me[1]}:${cpu[1]}),${hole},3,10,2,10,10,10,10];const pick=x=>{const i=S.shoe.findIndex(c=>val(c)==x);return S.shoe.splice(i,1)[0]};const cs=seq.map(pick);S.shoe.push(...cs.reverse());document.querySelector('#bdeal').click();return 1})()`);
+  const vis = s => `(e=>!!e&&e.checkVisibility())(document.querySelector('${s}'))`;
+  const wait = async s => { for (let i = 0; i < 60; i++) { if (await T.ev(vis(s))) { await sl(800); return true } await sl(200) } return false };
+  const one = async st => { let r = await T.ev(MEASURE); if (!Array.isArray(r)) r = [['測れない', r && r.err || '結果なし', '']]; seen[st] = (seen[st] || 0) + 1; for (const x of r) rows.push(['blackjack', w + '×' + h, st, ...x]); total += r.length };
+  const need = [['#iy', null], ['[data-a=p]', '#in'], ['[data-a=s]', '[data-a=p]']];
+  for (let k = 0; k < steps.length; k++) {
+    if (need[k][1]) await T.ev(`document.querySelector('${need[k][1]}').click();1`);
+    if (rig && rig.err || !(await wait(need[k][0]))) { rows.push(['blackjack', w + '×' + h, steps[k], '開けない', rig && rig.err || need[k][0] + ' が出ない', '']); total++; break }
+    await one(steps[k]);
   }
 }
 await T.close();
