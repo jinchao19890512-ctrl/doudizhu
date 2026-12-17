@@ -119,11 +119,11 @@ dialog .btns[hidden]{display:none}
 .hub-nt.v .av:has(.cnt){margin-right:0}
 .hub-nt.v .role{left:-6px}
 .hub-nt .sc{font-size:13px}
-.hub-nt .role{position:absolute;top:-9px;left:-6px;z-index:2;font-size:12px;padding:0 5px;line-height:16px}
+.hub-nt .role{position:absolute;top:-16px;left:-2px;z-index:2;font-size:12px;padding:0 5px;line-height:16px}
 .hub-nt.on .av{box-shadow:0 0 0 3px #ffd34d,0 0 18px #ffd34dcc;animation:pulse 1.1s ease-in-out infinite}
 /* 開いた直後に、lobby.js が入口の板を作り直す前の古い画面（上の段・空の四角・💡・前の板・「接続できませんでした」）が一瞬見えていた（見直し役）。
    ゲームのページ（#dlb がある）は lobby.js が hub-ready を付けるまで隠す。lobby.js が読めなくても 3 秒で出す（1.5 秒では混んだ PC で lobby.js より先に出て古い上の段が見えた：闘地主担当） */
-body:has(#dlb):not(.hub-ready){visibility:hidden;animation:hubShow 0s 3s forwards!important} /* !important：「動きを減らす」の animation:none!important に消されると、ずっと隠れたままになる（点検役） */
+body:has(#dlb,#lob,#rot):not(.hub-ready){visibility:hidden;animation:hubShow 0s 3s forwards!important} /* !important：「動きを減らす」の animation:none!important に消されると、ずっと隠れたままになる（点検役） */
 @keyframes hubShow{to{visibility:visible}}
 
 /* 結果の全画面（HUB.result、トランプ4つ共通 12-17）：暗くして、王冠・赤い帯の題・点と合計・順位の行・「次へ」1つ。縦横とも1画面に収める */
@@ -141,3 +141,7 @@ body:has(#dlb):not(.hub-ready){visibility:hidden;animation:hubShow 0s 3s forward
 @media (max-height:500px){.hub-res .in{gap:4px}.hub-res .cr{width:40px;height:32px}.hub-res .bd{font-size:22px;padding:4px 12px}.hub-res .sb{font-size:17px}.hub-res td{padding:1px 12px;font-size:15px}.hub-res .go{min-height:44px}}
 /* 自分の番のボタンの列（トランプ4つ共通、指示役 12-17：自分の番だけ出す・真ん中から少し左）：<div class="hub-acts" hidden>…</div>。番が来たら hidden を外す */
 .hub-acts{display:flex;gap:10px;justify-content:center;align-items:center;margin-right:10%}.hub-acts[hidden]{display:none!important}.hub-acts>button{min-height:44px}
+/* 開いた dialog（showModal）は UA の dialog:modal{visibility:visible} で body の hidden を受け継がず、古い入口の板が見えていた（Chrome で実測）。隠す間は dialog も隠す */
+body:has(#dlb,#lob,#rot):not(.hub-ready) dialog{visibility:hidden;animation:hubShow 0s 3s forwards!important}
+/* 隠す間は真っ暗にせず、入口の板と同じ白い板に「読み込み中…」（JS 無しで出る。子は visibility:visible で親の hidden を上書きできる：見直し役） */
+body:has(#dlb,#lob,#rot):not(.hub-ready)::before{content:'読み込み中…';visibility:visible;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2147483000;width:min(360px,88vw);box-sizing:border-box;padding:28px 16px;border-radius:18px;background:#fff;color:#1d2b3a;font:700 16px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 10px 30px #0006}
