@@ -217,3 +217,8 @@ body.land #info .rl{font-size:13px;font-weight:800;color:#f3d9a0;letter-spacing:
 @keyframes stb{0%{opacity:0;transform:translate(-50%,-80%) scale(.6)}12%{opacity:1;transform:translate(-50%,-100%) scale(1.1)}20%{transform:translate(-50%,-100%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-120%)}}
 body:has(.mj-res:not([hidden])) #stp,body:has(.mj-res:not([hidden])) #stpk{display:none!important}
 body.land #r0{scale:.75;translate:0 calc(var(--t)*1.1)}body.land #r1,body.land #r3{scale:.88}body.land #r1{translate:calc(var(--t)*.6) 0}body.land #r3{translate:calc(var(--t)*-.6) 0} /* 雀魂は4家の河がほぼ同じ大きさ。卓の傾きで手前が大きく見える分を縮め、板から離す */
+/* 横：鳴き・ロンの声は卓の傾きの外（雀魂は画面に立てた大きな字を、その人の顔のそば・卓の真ん中寄りに出す） */
+body.land #sq #b0:not(.ten),body.land #sq #b1:not(.ten),body.land #sq #b2:not(.ten),body.land #sq #b3:not(.ten){visibility:hidden}
+.gx{display:none}body.land .gx:not([hidden]){display:block;position:fixed;z-index:6;pointer-events:none;transform:translate(-50%,-50%);font-size:calc(var(--t)*2.4);font-weight:900;color:#ff4a3a;white-space:nowrap;letter-spacing:.05em;-webkit-text-stroke:2px #fff;paint-order:stroke;text-shadow:0 3px 8px #0009;animation:gx .9s ease-out}
+body.land #g0{left:40%;top:62%}body.land #g1{left:74%;top:40%}body.land #g2{left:57%;top:16%}body.land #g3{left:25%;top:40%}
+@keyframes gx{0%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}25%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
