@@ -138,6 +138,7 @@ body:not(.ent-peek):has(#res:not([hidden])) #ms{visibility:hidden} /* 結果の�
 #res h2.win{background:linear-gradient(#e0475f,#a8183a);box-shadow:0 0 0 3px #ffd34d}#res h2.lose{background:linear-gradient(#5c6f8f,#34425c);box-shadow:0 0 0 3px #9fb3d1}
 #res .pt{font-size:20px;font-weight:800;background:#0006;border-radius:99px;padding:2px 14px}
 #res .tot{font-size:16px}#res .tot b{font-size:42px;color:#ffd34d;margin-left:8px;font-variant-numeric:tabular-nums}
+/* hub-ui 25e0c5c lobby.js の覆いの写し */.hub-joining{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#000a}.hub-joining span{background:#fff;color:#1d2b3a;font-weight:700;font-size:16px;padding:12px 20px;border-radius:999px}
 #res .sub{font-size:13px;opacity:.85;margin:0}#res .sub .nw{white-space:nowrap}
 /* 結果の板のボタン：.btns に #rn と #rv を置けば lobby.js（hub-ui）が「やめる」左・#rn 右・「場を見る」下に小さく並べる。場を見るの小さな形は本人の要望 */
 #res .btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}#res .btns button{min-width:140px}#res .btns>#rv{order:4;flex-basis:100%;min-width:0;min-height:44px;background:none;box-shadow:none;border:0;color:inherit;opacity:.8;font-size:14px;text-decoration:underline}
@@ -803,14 +804,17 @@ function push(){
  const j=JSON.stringify({...S,sel:undefined,hideRes:undefined});
  ON.st.transaction(c=>(c?c.v:0)==v0?{v:v0+1,j}:undefined,(e,ok,snap)=>{if(!ok&&ON)recv(snap&&snap.val(),1)},false);
 }
+// 座ってから最初の卓の状態が届くまで、前の1人対局の画面や CPU 名が見えていた（3人目で約1.5秒）。hub-ui 25e0c5c と同じ「卓に着いています…」で覆い、届く・抜ける・8秒で外す
+// （闘地主は NET.join を使わないので lobby.js の外し方が当たらない。lobby.js が先に出した覆いもここで外す）
+function JOV(on){let e=document.querySelector('.hub-joining');clearTimeout(JOV.t);if(!on){if(e)e.remove();return}JOV.t=setTimeout(()=>JOV(0),8000);if(!e){e=document.createElement('div');e.className='hub-joining';e.setAttribute('role','status');e.innerHTML='<span>卓に着いています…</span>';document.body.appendChild(e)}}
 function recv(d,force){
- if(!d){if(drv()){deal();go()}return}
+ if(!d){if(drv()){deal();go();JOV(0)}return}
  if(S&&S.v!=null&&d.v<=S.v&&!force)return;
  const prev=S;S=JSON.parse(d.j);S.v=d.v;
  S.sel=prev&&prev.sel?prev.sel.filter(x=>S.hands[ME].includes(x)):[];
  if(S.phase=='dbl'&&S.land==ME&&(!prev||prev.phase!='dbl'))S.sel=S.bottom.slice();
  S.hideRes=prev&&prev.res&&S.res&&prev.res.k==S.res.k?prev.hideRes:0;
- hintI=-1;zkey.fill('');render();sched();
+ hintI=-1;zkey.fill('');render();sched();JOV(0);
 }
 function next(){deal(S.score);go()}
 
@@ -950,7 +954,7 @@ $('#dlb').addEventListener('cancel',e=>{if(run||ON){saveName();setTimeout(render
 function leave(){
  // 席の uid が自分のときだけ消す（つながり直す間に座った人の席を消さない）。.info/connected は自分の見張りだけ外す
  if(ON){const u=ON.uid;ON.cr.off('value',ON.oc);ON.sr.onDisconnect().cancel();ON.sr.transaction(c=>!c||c.uid==u?null:undefined);ON.db.ref('seat/'+ON.t).off();ON.st.off();ON=null}
- clearTimeout(timer);ME=0;
+ clearTimeout(timer);ME=0;JOV(0);
 }
 async function join(t){
  saveName();
@@ -960,8 +964,8 @@ async function join(t){
  leave();
  let me=-1;
  for(let n=0;n<3&&me<0;n++){const r=await db.ref(`seat/${t}/${n}`).transaction(c=>c&&c.uid!=uid?undefined:{uid,nm:name});if(r.committed)me=n}
- if(me<0){HUB.why('満席です');return lobby()}
- $('#dlb').close();
+ if(me<0){JOV(0);HUB.why('満席です');return lobby()}
+ $('#dlb').close();JOV(1);
  const sr=db.ref(`seat/${t}/${me}`),cr=db.ref('.info/connected');
  ON={t,db,sr,cr,uid,st:db.ref('st/'+t),seats:[null,null,null]};ME=me;S=null;clearTimeout(timer);zkey.fill('');
  // アプリを閉じたら席は CPU に戻る。iPhone がスリープから戻ってつながり直したら、席を取り直す
