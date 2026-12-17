@@ -327,7 +327,7 @@ function rollout(T,p,H){
 // 上級と達人の差は、候補の数・試す配りの数・物差し（達人は相手の役を止める分を足す）
 const HP={K:2,W:24,lam:3,obj:0,gw:48,pw:24,mem:1},HP3={K:4,W:160,lam:2,obj:0,gw:160,pw:64,mem:2,inf:.4,cap:60000}; // W は局面の数の上限（cap）の中で読む配りの数。obj の丸めは難しい問を落としたのでやめる
 function hardAct(S,rnd=Math.random,H=HP){
- const p=S.turn,ev=acts(S).map(a=>[evalAct(S,a,H.mem),a]).sort((x,y)=>y[0]-x[0]).slice(0,H.K);if(ev.length==1)return ev[0][1];
+ const p=S.turn;let ev=acts(S).map(a=>[evalAct(S,a,H.mem),a]).sort((x,y)=>y[0]-x[0]);const nk=JSON.stringify(normalAct(S)),top=ev.slice(0,H.K);if(!top.some(x=>JSON.stringify(x[1])==nk)){const f=ev.find(x=>JSON.stringify(x[1])==nk);if(f)top.push(f)}ev=top;if(ev.length==1)return ev[0][1]; // 中級の手は必ず読む（物差しの上位 K 手だけだと、中級が選ぶ正しい手を読まずに外していた：難-死に札-01・03）
  const sc=ev.map(()=>0),n0=NODES;let n=0;
  for(;n<H.W&&!(H.cap&&NODES-n0>H.cap);n++){const W=world(S,p,rnd,H.inf);ev.forEach(([,a],i)=>{const T=cl(W);step(T,a,chooser);const r=rollout(T,p,H);sc[i]+=H.obj?Math.sign(r)*Math.min(Math.abs(r),H.obj):r})}
  ev.forEach((x,i)=>sc[i]+=x[0]*H.lam*n); // 先の見込みは、読めた配りの数に合わせて足す
