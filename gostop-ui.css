@@ -187,3 +187,5 @@
 #res .gs-cf{position:absolute;inset:-30% -6% auto;height:60%;pointer-events:none;background:radial-gradient(circle,#ffd84a 0 5px,#0000 6px) 0 0/48px 40px,radial-gradient(circle,#ff6fa3 0 3px,#0000 4px) 20px 14px/56px 44px,radial-gradient(circle,#7df 0 3px,#0000 4px) 36px 4px/62px 50px;animation:gs-cf 2.4s linear infinite;-webkit-mask:linear-gradient(#000 40%,#0000)}
 @keyframes gs-cf{to{background-position:0 40px,20px 58px,36px 54px}}
 #gs.gs-v #res .gs-rav{width:56px;height:56px;font-size:26px;top:-28px;right:4px}
+/* 人物：共通の faces（hub-ui、自前の絵。신맞고と同じ位置・大きさ・形。見直しの8） */
+#gs .gs-nt .av.c0,#res .gs-rav.c0{background:#fff3 url(faces/c0.svg) 50% 100%/100% no-repeat;color:transparent}#gs .gs-nt .av.c1,#res .gs-rav.c1{background:#fff3 url(faces/c1.svg) 50% 100%/100% no-repeat;color:transparent}

@@ -71,7 +71,7 @@ function hand(ids,o={}){
  }
  $('#hand').innerHTML=h;
 }
-const nt=(p,o)=>{$(p?'#opnt':'#mynt').innerHTML=`<svg class="gs-busy" aria-hidden="true"></svg>${o.first?`<span class="fm">${esc(o.fm||'先')}</span>`:''}<span class="av${o.cpu?' cpu':''}">${esc(String(o.nm||'').slice(0,1))}</span><span class="nm">${esc(o.nm)}</span><span class="sb">${esc(o.sub)}</span>${o.left!=null?`<span class="gs-bar" title="残り${o.left}枚">${'<i></i>'.repeat(o.left)}</span>`:''}`};
+const nt=(p,o)=>{$(p?'#opnt':'#mynt').innerHTML=`<svg class="gs-busy" aria-hidden="true"></svg>${o.first?`<span class="fm">${esc(o.fm||'先')}</span>`:''}<span class="av${o.cpu?' cpu':''} c${p?1:0}">${esc(String(o.nm||'').slice(0,1))}</span><span class="nm">${esc(o.nm)}</span><span class="sb">${esc(o.sub)}</span>${o.left!=null?`<span class="gs-bar" title="残り${o.left}枚">${'<i></i>'.repeat(o.left)}</span>`:''}`};
 const mul=(l,hd)=>{$('#mul').innerHTML=(l.length||hd?`<ul>${hd?`<li class="hd">${esc(hd)}</li>`:''}${l.map(x=>`<li>${esc(x.t)} ×${x.x}</li>`).join('')}</ul>`:'')+(l.length?`<b>×${l.reduce((a,x)=>a*x.x,1)}</b>`:'<b class="x1">×1</b>')}; // hd：見出しの1行（花札の月）
 const turn=w=>{$('#hand').classList.toggle('gs-on',w=='me');$('#opcap').classList.toggle('gs-on',w=='op')};
 // できごとの字：その月の束（無ければ山）の上に
@@ -99,7 +99,7 @@ const RIB='<svg viewBox="0 0 240 72" aria-hidden="true"><path d="M2 24h44v40H2l1
 function result(o){
  const e=$('#res');e.className='gs-res'+(o.win?' w':'');e.hidden=false;const k=JSON.stringify(o);if(e.dataset.k===k)return e;e.dataset.k=k;
  const av=o.wl=='流れ'?null:G.querySelector(o.win?'#mynt .av':'#opnt .av'); // 신맞고どおり板の右上に勝った側の人物（自前の頭文字の札）
- e.innerHTML=(av?`<i class="gs-rav">${esc(av.textContent)}</i>`:'')+(o.win?'<i class="gs-cf"></i>':'')+`<span class="wl">${o.win?RIB:o.wl=='負け'?CLOUD:''}<b>${esc(o.wl)}</b></span><p class="am">${esc(o.amt)}</p><div class="ln"><button type="button" class="gs-dtb">くわしく ${o.open?'▴':'▾'}</button><span>${esc(o.calc)}</span></div>${o.open?`<div class="dt">${o.detail}</div>`:''}<div class="two"><button class="l ent-top" id="${o.l[0]}">${esc(o.l[1])}</button><button class="r" id="${o.r[0]}">${esc(o.r[1])}</button></div>${o.see?`<button type="button" class="gs-rv" id="${o.see[0]}">${esc(o.see[1])}</button>`:''}`; // 「場を見る」は8ゲーム共通の結果の板の決まり（手本には無い）
+ e.innerHTML=(av?`<i class="gs-rav ${(av.className.match(/c\d/)||[''])[0]}">${esc(av.textContent)}</i>`:'')+(o.win?'<i class="gs-cf"></i>':'')+`<span class="wl">${o.win?RIB:o.wl=='負け'?CLOUD:''}<b>${esc(o.wl)}</b></span><p class="am">${esc(o.amt)}</p><div class="ln"><button type="button" class="gs-dtb">くわしく ${o.open?'▴':'▾'}</button><span>${esc(o.calc)}</span></div>${o.open?`<div class="dt">${o.detail}</div>`:''}<div class="two"><button class="l ent-top" id="${o.l[0]}">${esc(o.l[1])}</button><button class="r" id="${o.r[0]}">${esc(o.r[1])}</button></div>${o.see?`<button type="button" class="gs-rv" id="${o.see[0]}">${esc(o.see[1])}</button>`:''}`; // 「場を見る」は8ゲーム共通の結果の板の決まり（手本には無い）
  return e;
 }
 function deal(){ // 신맞고どおり、配る時に札が山から場・手札へ1枚ずつ飛ぶ。かかる ms を返す（CPU はそれを待つ）
