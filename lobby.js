@@ -10,9 +10,12 @@ document.addEventListener('click',e=>{const g=e.target;if(!(g instanceof HTMLDia
 const d=document.getElementById('dlb');if(!d)return;
 // ── オンラインの卓に座ってから最初の卓の状態が届くまで（0〜3秒）、前の1人対局の画面や CPU 名が見えていた（四川：指示役）。
 //    人がそろった時と NET.join の呼び出しから「卓に着いています…」で覆い、中身のある状態が届く・座れない・席を失う・抜ける・8秒のどれかで外す ──
-let jov=null,jtm=0;const jOff=()=>{clearTimeout(jtm);if(jov){jov.remove();jov=null}},jOn=()=>{clearTimeout(jtm);jtm=setTimeout(jOff,8000);if(jov)return;jov=document.createElement('div');jov.className='hub-joining';jov.setAttribute('role','status');jov.innerHTML='<span>卓に着いています…</span>';document.body.appendChild(jov)};
+let jov=null,jtm=0,HOLD=null;const jOff=()=>{clearTimeout(jtm);if(jov){jov.remove();jov=null}},jOn=()=>{clearTimeout(jtm);jtm=setTimeout(jOff,8000);if(jov)return;jov=document.createElement('div');jov.className='hub-joining';jov.setAttribute('role','status');jov.innerHTML='<span>卓に着いています…</span>';document.body.appendChild(jov)};
 if(window.NET&&NET.join&&!NET.stub&&!NET.join.__hub){const J=NET.join;NET.join=function(g,t,n,nm,h){h=h||{};jOn();
- const h2=Object.assign({},h,{state:(x,f)=>{if(x)jOff();return h.state&&h.state(x,f)},lost:(...a)=>{jOff();return h.lost&&h.lost(...a)}});
+ // 待ち合わせでそろった卓は、待っていた人数が席に着くまで（最大5秒）空の卓の知らせ（null）をゲームに渡さない。先に座った人だけで配ると、まだ来ていない人の席の CPU が入札・打牌していた（闘地主担当）
+ const H=HOLD&&HOLD.t==t&&Date.now()<HOLD.until?HOLD:null;HOLD=null;let pend=null,cnt=0,ht=0;const rel=()=>{clearTimeout(ht);if(pend){const p=pend;pend=null;h.state&&h.state(...p)}};
+ const h2=Object.assign({},h,{seats:a=>{cnt=a.filter(Boolean).length;const r=h.seats&&h.seats(a);if(pend&&H&&cnt>=H.n)rel();return r},
+  state:(x,f)=>{if(x)jOff();if(!x&&H&&cnt<H.n&&Date.now()<H.until){pend=[x,f];clearTimeout(ht);ht=setTimeout(rel,H.until-Date.now());return}pend=null;clearTimeout(ht);return h.state&&h.state(x,f)},lost:(...a)=>{jOff();return h.lost&&h.lost(...a)}});
  return J.call(this,g,t,n,nm,h2).then(T=>{if(!T||T.me==null)jOff();if(T&&T.leave){const L=T.leave;T.leave=(...a)=>{jOff();return L.apply(T,a)}}return T},e=>{jOff();throw e})};NET.join.__hub=1}
 // ── 上の列（手本：欢乐斗地主＝左上に退出1つ・右上の端に「更多」、雀魂＝右上に「設定」1つ）。左上「‹」で入口の板、右上「≡」1つ。
 //    最初から・CPU の強さ・ルール・成績・音はメニューの中。ゲームのボタンはそのまま移すので、ゲーム側の処理は変わらない ──
@@ -161,7 +164,7 @@ const realJoin=t=>{const b=tbs.querySelector(`[data-t="${t}"]`);if(!b)return;pas
 function quit(){if(!W)return;const w=W;W=null;w.ref.off();w.mr.onDisconnect().cancel();w.mr.remove().catch(()=>{});wv.hidden=true;tbs.hidden=false;lobS()}
 function draw(m,g=0){
  const ps=Object.entries(m||{}).filter(([,x])=>x&&x.at&&x.at>g) /* 前の回で消し損ねた人を数えない（人数の数え方と同じ：点検役） */.sort((a,b)=>a[1].at-b[1].at),host=ps.length&&ps[0][0]==W.me,rest=Math.max(0,W.n-ps.length);
- W.host=host;
+ W.host=host;W.k=ps.length;
  wv.innerHTML=`<b>人がそろうのを待っています</b><ul>${ps.map(([u,x],i)=>`<li>${x.nm.replace(/[<>&"]/g,'')}${i==0?'（主催）':''}${u==W.me?'（あなた）':''}</li>`).join('')}</ul>`+
   `<p>${rest?`あと${rest}人まで待てます。${host?'そろわなくても、今すぐ CPU を入れて始められます。':'主催の方は、そろう前に CPU を入れて始めることもできます。'}`:'そろいました。始めます…'}</p>`; // 8ゲームとも空いた席は CPU が埋める。「そろうと始まる」は、そろわないと始まらないと読めた（BJ 担当）
  const row=mk('div','ent-wb');
@@ -181,7 +184,7 @@ async function wait(t,n){
  W={t,n,ref,mr,me,at};wv.hidden=false;tbs.hidden=true;
  ref.on('value',s=>{
   if(!W||W.ref!==ref)return;const v=s.val()||{};
-  if(v.go&&v.go>=at){const host=W.host;quit();if(d.open)d.close();else N0(`人がそろいました。始まります`);jOn();setTimeout(()=>realJoin(t),host?0:1500);return} // 主催が先に座って配る
+  if(v.go&&v.go>=at){const host=W.host;HOLD={t,n:W.k||1,until:Date.now()+5000};quit();if(d.open)d.close();else N0(`人がそろいました。始まります`);jOn();setTimeout(()=>realJoin(t),host?0:300);return} // 主催が先に座る（前の席に着く）。配るのは HOLD でみんなが座ってから
   draw(v.m,v.go||0);
  });
 }
