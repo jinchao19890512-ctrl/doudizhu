@@ -536,7 +536,7 @@ const need=(k,cs)=>(k.b&&!k.j?`${k.b.split(',').map(x=>SU[x]).join('')}しばり
 const kname=(k,cs)=>k.jj?'ジョーカー2枚':k.t=='one'?cname(cs[0]):k.t=='grp'?`${RN[k.m]}が${k.n}枚`:`${SU[k.s]}の階段（${k.n}枚）`;
 let revSeen=null;
 let msgSeen;const fx=t=>{ // 手本どおり、卓の幅いっぱいの暗い赤の帯に字（共通の大きな金の字は場の札にかぶった。指示役：手本との差）
- const e=$('#fx'),r=$('#fz').getBoundingClientRect();e.innerHTML=`<b>${t}</b>`;e.style.placeItems='start stretch';e.style.paddingTop=Math.max(0,r.top+r.height/2-24)+'px';e.hidden=false;clearTimeout(fx.t);fx.t=setTimeout(()=>e.hidden=true,1300)}; // 帯は場の真ん中の高さに（画面の真ん中だと横で場の下にずれた）
+ const e=$('#fx'),r=$('#fz').getBoundingClientRect();e.innerHTML=`<b><span>${t}</span></b>`;e.style.placeItems='start stretch';e.style.paddingTop=Math.max(0,r.top+r.height/2-24)+'px';e.hidden=false;clearTimeout(fx.t);fx.t=setTimeout(()=>e.hidden=true,1300)}; // 帯は場の真ん中の高さに（画面の真ん中だと横で場の下にずれた）
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
 let SK=null;function sfx(){const o=SK,k=SK={h:S.rnd+'|'+S.bl,n:S.out.length,rv:S.rev,pd:(S.pd||[]).length,t:S.turn,ph:S.phase,r:S.res&&S.res.k,lk:S.last&&S.last.k.b||'',fin:S.fin.length,och:S.ochi};if(!o)return;
  if(k.h!=o.h)return SND.play('deal');
@@ -589,10 +589,10 @@ function drawField(){
  $('#lk').textContent=S.last&&S.last.k.b?S.last.k.b.split(',').map(i=>SU[i]).join('')+'縛り':'';$('#rvk').textContent=S.rev&&S.phase!='over'?'◆ 革命 ◆':''; // 手本：縛りは場の右、革命は場の真下の中央 // 手本：縛りの間は場の右下に小さく残す
  if(fkey===key)return;fkey=key;
  const fc=$('#fc'),nw=key!==fseen;fseen=key;
- if(F&&F.dead){fpv=null;fc.classList.remove('nw');if(!nw)return fc.innerHTML='';const a=fc.animate([{transform:'none',opacity:1},{transform:'translateX(-60%)',opacity:0}],{duration:380,easing:'ease-in',fill:'forwards'});a.onfinish=()=>{if(fkey===key){fc.innerHTML='';a.cancel()}};return} // 手本：流れたら札が横へ滑って消え、空の場を見せる
+ if(F&&F.dead){fpv=null;fc.classList.remove('nw');if(!nw)return fc.innerHTML='';const a=fc.animate([{transform:'none',opacity:1},{transform:'translateX(-20%)',opacity:0}],{duration:380,easing:'ease-in',fill:'forwards'});a.onfinish=()=>{if(fkey===key){fc.innerHTML='';a.cancel()}};return} // 手本：流れたら札が横へ滑って消え、空の場を見せる
  const pv=nw?fpv:fc.dataset.pv?fc.dataset.pv.split(',').map(Number):null;if(nw)fpv=F?F.cs.slice():null;fc.dataset.pv=pv?pv.join():'';
  fc.innerHTML=F?(pv?`<div class="pv">${pv.map(x=>card(x)).join('')}</div>`:'')+F.cs.map(x=>card(x)).join(''):'';
- if(F&&nw){const i=(F.p-ME+4)%4,src=$(i?'#o'+i:'#hand').getBoundingClientRect(),r=fc.getBoundingClientRect(),dx=src.left+src.width/2-(r.left+r.width/2),dy=src.top+src.height/2-(r.top+r.height/2);
+ if(F&&nw){const i=(F.p-ME+4)%4,src=$(i?'#o'+i:'#hand').getBoundingClientRect(),r=fc.getBoundingClientRect(),h=r.width*.45/2+26,dx=Math.min(Math.max(src.left+src.width/2,h),innerWidth-h)-(r.left+r.width/2),dy=src.top+src.height/2-(r.top+r.height/2);
   fc.animate([{transform:`translate(${dx}px,${dy}px) scale(.45)`,opacity:.5},{transform:'none',opacity:1}],{duration:450,easing:'cubic-bezier(.2,.7,.3,1)'}); // 手本：出した人の席から場へ約0.5秒で飛ぶ
   fc.classList.add('nw')} // 直前に出された札は、次の札が出るか流れるまで金色の光（点検役 12-16）
  const fw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fw'))||56,n=F?F.cs.length:0,W=el.clientWidth-8;
