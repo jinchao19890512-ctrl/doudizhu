@@ -119,7 +119,7 @@ dialog .btns[hidden]{display:none}
 .hub-nt.v .av:has(.cnt){margin-right:0}
 .hub-nt.v .role{left:-6px}
 .hub-nt .sc{font-size:13px}
-.hub-nt .role{position:absolute;top:-16px;left:-2px;z-index:2;font-size:12px;padding:0 5px;line-height:16px}
+.hub-nt .role{position:absolute;top:-9px;left:-6px;z-index:2;font-size:12px;padding:0 5px;line-height:16px}
 .hub-nt.on .av{box-shadow:0 0 0 3px #ffd34d,0 0 18px #ffd34dcc;animation:pulse 1.1s ease-in-out infinite}
 /* 開いた直後に、lobby.js が入口の板を作り直す前の古い画面（上の段・空の四角・💡・前の板・「接続できませんでした」）が一瞬見えていた（見直し役）。
    ゲームのページ（#dlb がある）は lobby.js が hub-ready を付けるまで隠す。lobby.js が読めなくても 3 秒で出す（1.5 秒では混んだ PC で lobby.js より先に出て古い上の段が見えた：闘地主担当） */

@@ -43,7 +43,7 @@ if(top){
  // ヒント（💡）のオン/オフ。8ゲーム共通、既定はオン。オフで💡を隠し、手本と同じ画面にする（本人 12-17「設定でオンとオフができるように、オフにすると参考画面と同じはず」）。麻雀の #auxb は💡そのものになったので一緒に隠す（日本麻雀・四川 12-17）
  // トランプ4つ（指示役 12-17）：手本に「提示」があるので、ヒントのボタンは class="ent-hint keep" で常に出す。オフで消すのは手本に無い手助け（おすすめを浮かせる・光らせる等）だけ：要素なら class="hub-extra"、動きなら HUB.hintOn() を見る。動きだけなら HUB.hintExtra=true で≡に「ヒント」を出す
  {const K='hub-hint',off=()=>{try{return localStorage.getItem(K)=='0'}catch(e){return false}},ap=()=>document.documentElement.classList.toggle('hub-nohint',off()),lb=()=>'ヒント：'+(off()?'オフ':'オン');
-  document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.hub-nohint .ent-hint:not(.keep),.hub-nohint .hub-extra{display:none!important}'}));ap();
+  document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.hub-nohint .ent-hint:not(.keep):not(#auxb),.hub-nohint .hub-extra{display:none!important}'}));ap();
   const hb=HUB.menu(lb(),()=>{try{localStorage.setItem(K,off()?'1':'0')}catch(e){}ap();return lb()}),upd=()=>{hb.textContent=lb();hb.hidden=!off()&&!HUB.hintExtra&&!document.querySelector('.ent-hint:not(.keep),.hub-extra')};upd();hm.addEventListener('click',upd)} // 💡の無いゲーム（マッコなど）では出さない。💡は局の途中で出ることもあるので、≡を開くたびに見る。オフの時は💡を作らないゲームもあるので、いつも出してオンに戻せるように（点検役・指示役）
 }
 try{localStorage.setItem('hub-last',location.pathname.split('/').pop()||'')}catch(e){}
