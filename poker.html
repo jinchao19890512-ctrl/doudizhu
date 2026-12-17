@@ -101,8 +101,8 @@
  #felt::before{left:8%;right:5%;top:30%;bottom:-40%;border-radius:50%}
  #mid{position:fixed;left:50%;top:22%;transform:translateX(-50%);gap:1vh;width:auto}#board{gap:3vw} /* 場の札は x30〜70（札の間をあける） */#pot{min-height:7vh}
  #me{position:static;padding:0}#mrow{position:fixed;left:0;right:0;top:60%;bottom:auto;transform:none;justify-content:center;gap:4px;align-items:flex-start}
- body.hub-tr .st.u3 .hub-nt .av{width:13vh;height:13vh;font-size:7vh}body.hub-tr .st.tp .sd{position:absolute;left:50%;right:auto;top:auto;bottom:16px;transform:translateX(-50%);z-index:3}body.hub-tr .st.tp .hn{position:absolute;left:50%;right:auto;top:auto;bottom:0;transform:translateX(-50%);z-index:3} /* 上の3席の見せた札と役名は顔の上に重ねる（右に出すと±の帯と隣の席にかかった） */ /* 上の3席は上の縁 y0〜22% に収める */
- #mine{position:fixed;left:0;top:55%;bottom:auto;width:14%;z-index:4;flex-direction:column;align-items:center;gap:2px}body.hub-tr #mine .av{width:min(12vw,26vh);height:min(12vw,26vh);border-radius:16%;font-size:min(6vw,13vh)}#mine .who{text-align:center}
+ body.hub-tr .st.u3 .hub-nt .av{width:17vh;height:22vh;font-size:7vh}body.hub-tr .st.u3 .hub-nt:has(.cp) .av::before{top:2%} /* 上の3席は絵が小さく、肩の高さ（60%）だと名前の札にかかった */ /* 上の3席は上の縁 y0〜22% の上半身 */body.hub-tr .st.tp .sd{position:absolute;left:50%;right:auto;top:auto;bottom:16px;transform:translateX(-50%);z-index:3}body.hub-tr .st.tp .hn{position:absolute;left:50%;right:auto;top:auto;bottom:0;transform:translateX(-50%);z-index:3} /* 上の3席の見せた札と役名は顔の上に重ねる（右に出すと±の帯と隣の席にかかった） */ /* 上の3席は上の縁 y0〜22% に収める */
+ #mine{position:fixed;left:0;top:50%;bottom:auto;width:14%;z-index:4;flex-direction:column;align-items:center;gap:2px}#mine .who{text-align:center}body.hub-tr #mine .av{width:14vw;height:30vh;border:0;border-radius:0;box-shadow:none;font-size:0;color:transparent}body.hub-tr #mine .av.c0{background:url(faces/c0.svg) 50% 100%/contain no-repeat}body.hub-tr #mine .av.c1{background:url(faces/c1.svg) 50% 100%/contain no-repeat}body.hub-tr #mine .av.c2{background:url(faces/c2.svg) 50% 100%/contain no-repeat}body.hub-tr #mine .av.c3{background:url(faces/c3.svg) 50% 100%/contain no-repeat}body.hub-tr #mine .av.c4{background:url(faces/c4.svg) 50% 100%/contain no-repeat}body.hub-tr #mine .av.c5{background:url(faces/c5.svg) 50% 100%/contain no-repeat} /* 自分は左下に上半身（手本 x0-14 y55-92） */
  #ms:not(.ov){display:none} /* 手本に状況の文は無い（自分の番は光る名札とボタンで分かる） */
  #ctl{position:fixed;left:25%;right:24%;top:50%;height:10%;min-height:0;margin:0;max-width:none;display:flex;flex-direction:row;justify-content:center;align-items:center}
  #ctl .hub-acts{margin:0;gap:3vw;width:100%;justify-content:center}#ctl .hub-acts>button{width:12vw;min-width:0;height:9vh;min-height:36px;padding:0 4px;font-size:min(17px,2.2vw)}
@@ -627,7 +627,7 @@ function chips(n,m=5){ // m：山の数とひと山の枚数の上限（額の�
 }
 const sgn=v=>(v>0?'＋':v<0?'−':'±')+fmt(Math.abs(v));
 // 席の位置（卓の中の %）。0 が自分（下の真ん中）で、時計回り（左回りの順番）に並べる
-const POS={p:[[50,99],[12,72],[12,30],[50,11],[88,30],[88,72]],l:[[50,104],[16,33],[28,12],[50,11],[72,12],[85,33]]};
+const POS={p:[[50,99],[12,72],[12,30],[50,11],[88,30],[88,72]],l:[[50,104],[16,33],[28,11],[50,11],[72,11],[85,33]]};
 const lerp=(a,b,t)=>a+(b-a)*t;
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
 let SK=null,BT=-1;function sfx(){const SND=window.SND||{play(){},say(){}}; // sound.js が読めなくても描き直しを止めない（読み込みに失敗すると、ここで投げて卓が止まった）
