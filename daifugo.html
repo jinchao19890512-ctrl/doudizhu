@@ -166,7 +166,7 @@ body.ent-peek #kpb{display:none} /* 場を見る中は要らない（「相手�
  #me #bs{left:18vw;width:51vw;transform:none;justify-content:space-between}#me #bs button:not(.xs){flex:1 1 0;min-width:0;max-width:none}#me #bs button.ent-hint.hl{max-width:none} /* 手本：ボタン列 x25〜76%（hub-review 5） */
  #hand{margin-bottom:0} /* 手本：手札 y60〜92%、下の帯に隠さない（hub-review 4） */
  .ra{position:fixed;width:22vw;height:1px;visibility:hidden;pointer-events:none} /* 結果の±を出す目印：手本の各席の脇の帯 */
- #ra3{left:22vw;top:50vh}#ra1{right:28vw;top:50vh} /* 手本：±の帯は顔の横の高さ y40〜48%（見直し役 E） */#ra2{left:68vw;top:19vh}#ra0{left:25vw;top:92vh} /* 自分の±の帯は名前の右 x14〜36%（見直し役 N） */
+ #ra3{left:22vw;top:50vh}#ra1{right:28vw;top:50vh} /* 手本：±の帯は顔の横の高さ y40〜48%（見直し役 E） */#ra2{left:68vw;top:19vh}#ra0{left:25vw;top:92vh}.cnt.rs{visibility:hidden} /* 結果の間は札数を隠す（±の帯と重なる。残り札は表で出す：見直し役） */ /* 自分の±の帯は名前の右 x14〜36%（見直し役 N） */
  body.hub-tr .hub-nt .role{top:30%;left:100%;margin-left:4px}body.hub-tr #o3 .hub-nt .role{left:auto;right:100%;margin:0 4px 0 0} /* 役の札は顔の外側に接して（左の人は左、ほかは右。角に浮いて切れた：見直し役 L・M） */
 }
 .ra{position:fixed;width:0;height:0}
@@ -605,7 +605,7 @@ function render(){
  for(const i of[1,2,3]){
   const p=(ME+i)%4,n=S.hands[p].length,el=$('#o'+i);
   el.className='opp';
-  el.innerHTML=`<div class="hub-nt${i!=2&&innerHeight>innerWidth?' v':''}${(p-ME+4)%4==1?' r':''}${S.turn==p&&S.phase!='over'?' on':''}"><div class="av c${p}">${nm(p)[0]}<span class="cnt ${n&&n<=2&&S.phase=='play'?'warn':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span><span class="l2">${role(p)}${dl(p)}</span></div></div>${bub(p)}${S.phase=='over'&&S.res?`<b class="rkn">${TT[place(p)]}</b>`:''}`;
+  el.innerHTML=`<div class="hub-nt${i!=2&&innerHeight>innerWidth?' v':''}${(p-ME+4)%4==1?' r':''}${S.turn==p&&S.phase!='over'?' on':''}"><div class="av c${p}">${nm(p)[0]}<span class="cnt ${n&&n<=2&&S.phase=='play'?'warn':''}${S.phase=='over'?' rs':''}">${n}</span></div><div class="who"><span class="nm">${nm(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span><span class="l2">${role(p)}${dl(p)}</span></div></div>${bub(p)}${S.phase=='over'&&S.res?`<b class="rkn">${TT[place(p)]}</b>`:''}`;
  }
  $('#mine').className='';
  document.body.classList.toggle('revon',!!S.rev&&S.phase!='over');
