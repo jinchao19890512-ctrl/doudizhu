@@ -55,7 +55,7 @@ body:not(:has(#res.late)) .rkn{display:none} /* 身分の大きな字は板が�
 body #res.late{visibility:hidden}
 #fl{position:absolute;left:calc(50% - var(--fw,56px)*.55);transform:translateX(-100%);bottom:2px;font-size:12px;font-weight:700;color:#fff;background:#0006;border-radius:8px;padding:1px 8px;white-space:nowrap;z-index:2}#fl:empty{display:none} /* 場の札を誰が出したか（見直し役：誰の札か分からない） */ /* 手本（大富豪マスター）は場に名札を出さない。誰の札かは下の文に出る（名札が札に75〜79%重なっていた） */
 #ms{grid-area:ms}
-#ms p{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom,0px) + var(--cw,74px)*.35);z-index:4;margin:0;max-width:calc(100% - 24px);padding:4px 14px;border-radius:6px;background:#000c;color:#fff;font-size:13px;line-height:1.4;text-align:center;pointer-events:none}#ms p:empty{display:none} /* 手本今：案内・誤りの文は手札の下側に重ねる帯（hub-review ⑲） */
+#ms p{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(28px + env(safe-area-inset-bottom,0px) + var(--cw,74px)*1.42 + 64px);z-index:4;margin:0;max-width:calc(100% - 24px);padding:4px 14px;border-radius:6px;background:#000c;color:#fff;font-size:13px;line-height:1.4;text-align:center;pointer-events:none}#ms p:empty{display:none} /* 手本今：案内・誤りの文は手札の下側に重ねる帯（hub-review ⑲） */
 #strip{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:space-between;align-items:center;height:22px;padding:0 calc(env(safe-area-inset-right,0px) + 12px) env(safe-area-inset-bottom,0px) calc(env(safe-area-inset-left,0px) + 12px);background:#0008;color:#ffe2a0;font-size:12px;font-weight:800;pointer-events:none} /* 手本今：下の端の細い帯（左に持ち点、右に続く状態） */
 #sts{color:#fff}.revon #sts{color:#ff9a8a}
 body{padding-bottom:22px}
@@ -611,7 +611,7 @@ function drawField(){
  $('#lk').textContent='';$('#rvk').textContent=''; // 革命・しばりは下の帯へ（手本今の「倍」の場所） // 手本：縛りは場の右、革命は場の真下の中央 // 手本：縛りの間は場の右下に小さく残す
  if(fkey===key)return;fkey=key;
  const nw=key!==fseen;fseen=key,sl=q=>$('#sl'+(q-ME+4)%4);
- const paint=()=>{for(let q=0;q<4;q++){const e=sl(q),cs=plays[q];e.className='sl'+(F&&!F.dead&&q==F.p?' big':'');e.innerHTML=cs?cs.map(x=>card(x)).join(''):'';e.style.removeProperty('--ov')}};
+ const paint=()=>{for(let q=0;q<4;q++){const e=sl(q),cs=plays[q];e.getAnimations().forEach(x=>x.cancel()); /* 流れた時の消える動き（fill:forwards）が、消えきる前に次の札が出ると残って、札が見えなかった（㉓：自動パスの時の不透明度 0 を4回測った） */e.className='sl'+(F&&!F.dead&&q==F.p?' big':'');e.innerHTML=cs?cs.map(x=>card(x)).join(''):'';e.style.removeProperty('--ov')}};
  if(!F||F.dead){if(!F||!nw){plays={};return paint()}
   const ss=[...el.querySelectorAll('.sl')].filter(e=>e.innerHTML);if(!ss.length){plays={};return paint()}
   let k=ss.length;for(const e of ss){const a=e.animate([{opacity:1},{opacity:0}],{duration:380,easing:'ease-in',fill:'forwards'});a.onfinish=()=>{if(--k==0&&fkey===key){plays={};paint();ss.forEach(e=>e.getAnimations().forEach(x=>x.cancel()))}}}return} // 手本：流れたら札が消え、空の場を見せる
@@ -724,7 +724,7 @@ function sched(){
  if(S.phase=='over'||S.turn<0)return;
  if(!human(S.turn)){if(drv())timer=setTimeout(cpu,S.phase=='xchg'?700:S.fin.includes(ME)||S.ochi==ME?450:900);return}
  // 出せる札がなければ、すぐ自動でパス（席に「パス」の吹き出しが出る）
- if(S.turn==ME&&S.phase=='play'&&S.last&&!gen(S.hands[ME],S.last.k,S.rev).length)timer=setTimeout(()=>{if(S&&S.turn==ME&&S.phase=='play'&&S.last){S.sel=[];playStep(ME,null,1)}},300);
+ if(S.turn==ME&&S.phase=='play'&&S.last&&!gen(S.hands[ME],S.last.k,S.rev).length)timer=setTimeout(()=>{if(S&&S.turn==ME&&S.phase=='play'&&S.last){S.sel=[];playStep(ME,null,1)}},900) /* 止めた札が載りきってから（飛ぶ動き350ms。300ms だと載る前に番が移った：㉓を測った。指示役 12-17） */;
 }
 // 裏の計算（闘地主と同じ形）：このページの LOGIC をそのまま Worker で動かす。CW＝CPU の手番、MW＝まね CPU の記録。達人の読みで画面が最大1秒あまり止まっていた（4倍遅い CPU で1.2秒）
 const mkW=(tail,on)=>{try{const M='//LOGIC-',t=[...document.scripts].map(x=>x.text).find(x=>x.includes(M+'END'));
