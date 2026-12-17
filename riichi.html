@@ -39,6 +39,7 @@ body.land #top h1{display:none}
 @media (orientation:landscape){#dlb[open]>.ent-1>h3:nth-of-type(n+2),#dlb[open]>.ent-1>#pns,#dlb[open]>.ent-1>#lns{order:5}#dlb[open]>.ent-1>.ent-adv{order:6}} /* 横は最初の画面に CPU の強さ（.ent-sh・.ent-cards）が入らなかった（見直し役）。人数・長さは強さの後ろへ */
 @media (orientation:portrait){.cor .hub-nt .role{left:2px;top:-1px}.cor .hub-nt .cp{left:30px;right:auto;top:-1px}} /* 縦：印が「‹」にかかり（3px）、親が左の名札の名前とくっついて「CPU親」と読めた（点検役・見直し役）。印を名札の内側へ */
 /* 作り直し（雀魂に合わせる）：点は真ん中の板の辺、角はアイコンと下の名前だけ。CPU・親・枚数の札は出さない */.sl span{display:block;font-weight:800;color:#fff;font-size:calc(var(--t)*.55)}.cor .hub-nt{flex-direction:column;background:none;box-shadow:none;padding:0;gap:2px}.cor .hub-nt .av{width:calc(var(--t)*1.5);height:calc(var(--t)*1.5);font-size:calc(var(--t)*.7)}.cor .hub-nt .role,.cor .hub-nt .cp,.cor .hub-nt .cnt,.cor .hub-nt .sc,.cor .hub-nt .wd{display:none}.cor .hub-nt .nm{font-size:12px;text-shadow:0 1px 2px #000}
+#mid .rd,#mid small{display:block!important;text-align:center;color:#fff}#mid .rd{font-size:calc(var(--t)*.7);font-weight:800}#mid small{font-size:calc(var(--t)*.5)}#info .stk{display:flex;gap:10px;margin-top:4px;font-size:13px;font-weight:700}#info .stk i{display:inline-block;width:22px;height:5px;border-radius:2px;margin-right:3px;vertical-align:middle;background:radial-gradient(circle,#c8321a 0 30%,#fff 34%)}#info .stk i.b2{background:repeating-linear-gradient(90deg,#fff 0 3px,#222 3px 5px)} /* 供託の棒（点1つ）と本場の棒（黒い点の並び） */
 /* 作り直し：💡 と「‹」と案内の文は雀魂に無い。補助は左の縁に常に出し ◀ で畳む。番は板の辺の光だけで示す（顔の丸の輪は出さない） */#auxb,#lob{display:none!important}body.land #aux{display:flex}body.land #aux #auxc{display:block!important}#ms>p{display:none}.cor .hub-nt.on .av{box-shadow:none;outline:0;border-color:transparent}
 </style>
 </head>
@@ -784,7 +785,7 @@ function render(){
   }else H(el,sh+(r==1?ml+hd:hd+ml));
  }
  const di=doraInd(S);
- {const t=`<div class="rd">${RND(S)}</div><small>${S.honba}本場　供託${S.kyotaku}</small><small>残り ${S.live.length}枚</small><div class="dr">${[0,1,2,3,4].map(i=>tile(i<di.length?di[i]:-1)).join('')}</div><small>ドラ表示</small>`;H($('#info'),t);H($('#mid'),t)}
+ {const t=`<div class="rd">${RND(S)}</div><small>${S.honba}本場　供託${S.kyotaku}</small><small>残り ${S.live.length}枚</small><div class="dr">${[0,1,2,3,4].map(i=>tile(i<di.length?di[i]:-1)).join('')}</div><small>ドラ表示</small>`;H($('#info'),`<div class="dr">${[0,1,2,3,4].map(i=>tile(i<di.length?di[i]:-1)).join('')}</div><div class="stk"><span><i class="b1"></i>×${S.kyotaku}</span><span><i class="b2"></i>×${S.honba}</span></div>`);H($('#mid'),`<div class="rd">${RND(S)}</div><small>残り ${S.live.length}</small>`)} // 雀魂：左上は王牌と供託・本場の棒×数、真ん中の板は局と残り
  {const t3=S.river.some(v=>v.length>12)?[...document.querySelectorAll('.rv .tl')].map(e=>e.getBoundingClientRect()):[];for(const e of document.querySelectorAll('.cor .hub-nt')){const b=e.getBoundingClientRect();e.classList.toggle('thru',t3.some(x=>x.right>b.left+1&&x.left<b.right-1&&x.bottom>b.top+1&&x.top<b.bottom-1))}} // 川が3段目に届き名札にかかる時だけ、名札を薄くして下の牌を見せる（指示役 案B。牌は小さくしない） // 「横向きにすると…」は自分の最初の番で消す（卓と河にかぶるため）
  drawHand();drawMsg();drawRes();drawAux();fit();placeAux();
 }
