@@ -92,7 +92,7 @@
  #res h2{font-size:22px}#res td{padding:2px}
  /* 板は共通の .hub-bd。横は内訳を2〜3列にして（「あなたの点」は全幅）、倍の行と「あなたの点」まで巻かずに見せる（390 の高さ） */
  body #res.hub-bd{display:block;width:min(800px,calc(100vw - 120px));padding-top:6px;padding-bottom:8px} /* 左右の120px は共通の「‹」「≡」にかけない分 */#res h2,#res h2+.sub,#res .amt{display:inline-block;vertical-align:baseline;margin:0 6px}#res .amt{font-size:28px;line-height:1.2}#res summary{display:none}/* 見出し・点は1行（「場を見る」は共通の決まりどおり下の段） */
- #res table,#res tbody{display:block}#res tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));column-gap:16px}#res tr{display:flex;justify-content:space-between;align-items:baseline;gap:6px;line-height:1.25;border-bottom:1px dashed #3a240822}#res tr td{border:0}#res tr.tot{grid-column:1/-1}#res tr.tot~tr{grid-column:auto} /* 最初のポクと通算は横に並べる */#res .btns{margin-top:4px}
+ #res table,#res tbody{display:block}#res tbody{display:flex;flex-wrap:wrap;column-gap:16px}#res tr{flex:1 1 150px;display:flex;justify-content:space-between;align-items:baseline;gap:6px;line-height:1.25;border-bottom:1px dashed #3a240822}#res tr td{border:0}#res tr.tot{flex-basis:100%}#res tr.tot~tr{flex-basis:150px} /* 最後の段の行は横に伸ばして、空きの枠を残さない */ /* 最初のポクと通算は横に並べる */#res .rx{display:none} /* 横：倍の行の（説明）は省いて1行に（縦では出す） */#res .btns{margin-top:4px}
  body #res button.ent-top{min-height:44px}
  /* 2枚から選ぶ間だけ、候補の札を大きく（横では場の札が 24×39px と小さい） */
  #fl .op .cd.hl{transform:scale(1.25);z-index:3;position:relative}
@@ -646,7 +646,7 @@ function drawRes(){if(!S)return; // オンラインへ移る間（S=null）に�
  ${R.rows[0]&&/^총통/.test(R.rows[0][0])?(()=>{const m=cntM(S.hands[R.w]).indexOf(4);return`<p class="sub" style="font-weight:800">総統（手に同じ月の札4枚）で${win?'あなた':nm(R.w)}の勝ち</p><div class="ex" style="justify-content:center">${S.hands[R.w].filter(c=>mo(c)==m).map(c=>card(c)).join('')}</div>`})():''}
  <p class="amt" style="color:${win?'#d9661f':'#2554b8'}">${sgn((win?R.pay:-R.pay)+bd)}点</p>
  <details open><summary>点の内訳</summary>
- <table>${R.rows.map(([a,b])=>`<tr><td>${jr(a)}</td><td>${b}</td></tr>`).join('')}
+ <table>${R.rows.map(([a,b])=>`<tr><td>${/^×/.test(b)?jr(a).replace(/（[^）]*）$/,m=>`<small class="rx">${m}</small>`):jr(a)}</td><td>${b}</td></tr>`).join('')}
  <tr class="tot"><td>あなたの点</td><td style="color:${win?'#d9661f':'#2554b8'}">${sgn(win?R.pay:-R.pay)}</td></tr>${bd?`<tr><td>最初のポク（その場で受け渡し済み）</td><td>${sgn(bd)}</td></tr><tr class="tot"><td>この局の通算の増減</td><td>${sgn((win?R.pay:-R.pay)+bd)}</td></tr>`:''}</table></details>
  <div class="btns"><button id="rv" class="sm">場を見る</button><button class="ent-top" id="rq">やめる</button><button class="go" id="rn">次の局</button></div>`;
 }
@@ -723,7 +723,7 @@ document.addEventListener('click',e=>{
  if(b.id=='rb'){S.hideRes=0;return render()}
  if(b.id=='rq'){HUB.ask('この局をやめてトップへ戻りますか？（1人対局は途中から続けられます／オンラインは席を離れます）','トップへ','続ける').then(ok=>{if(ok)location.href='./'});return}
  if(b.id=='bsr'){fcSeen=S.res.k;return render()}
- if(b.id=='rn'||b.id=='bn'){newRound();return go()}
+ if(b.id=='rn'||b.id=='bn'){if(S.phase!='over'||!S.res)return;newRound();return go()} // 局が終わった時だけ（オンラインで相手が先に進めた後の古いボタンで、局がもう1つ進んだ。花札 9b141e5 と同じ）
  if(S.turn!=ME)return;
  if((b.id=='bcy'||b.id=='bcn')&&S.phase=='chong'&&S.turn==ME){chong(S,b.id=='bcy');return after(ME)}
  if(b.id=='bgk0'||b.id=='bgk1'){gkPick(S,+(b.id=='bgk1'));return after(ME)}
