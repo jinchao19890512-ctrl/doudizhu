@@ -82,7 +82,7 @@ html #res.hub-bd{animation:in .3s ease-out .75s both;position:fixed;top:auto;bot
 .ent-cards,.ent-nx,.ent-adv,h4.ent-sh:has(+.ent-cards){display:none!important} /* 入口に CPU の強さを出さない（ディーラー相手で変わる物が無い。見直し役・指示役） */
 @media (min-height:501px){.ent-why{top:auto!important;bottom:40.7%!important;font-size:13px!important;padding:5px 12px!important;line-height:1.3}body.bjbet .ent-why{bottom:38%!important}} /* 賭けの説明（3行）は CPU の賭け額（50）より下へ。番の説明（1行）は CPU の賭け額と自分の札の間 */@media (min-height:501px) and (max-height:600px){.ent-why{bottom:42.4%!important;font-size:12px!important;padding:3px 10px!important;line-height:1.3}body.bjbet .ent-why{bottom:40%!important}} /* 縦が短い時は吹き出しを低くして、席のチップと自分の札の間に収める */ /* 縦はディーラーの札にかぶらないよう、CPU の席と自分の札の間に */
 @media (max-height:500px){.ent-why{left:62%!important;max-width:calc(76vw - 16px)!important;top:auto!important;bottom:calc(var(--whyb,134px) + env(safe-area-inset-bottom))!important}} /* 横の吹き出しはディーラーの札を隠さないよう、布の文字とボタンの間に */
-@media (max-height:500px){#ms{transition:visibility 0s .2s}body:has(.ent-why.on) #ms{visibility:hidden;transition-delay:0s}} /* 横は吹き出しが「賭けてください」に重なる。吹き出しに同じ「賭けて『配る』」があるので、出ている間は隠す */
+/* 横の吹き出しは上の隙間・賭ける時は布の上に移したので、#ms（保険の問いなど）は隠さない（指示役 12-18） */
 #ms p{white-space:nowrap;margin:0}#ms{width:auto!important;max-width:94%} /* 1行 */
 #pb{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;max-width:94%;width:max-content;background:rgba(20,30,45,.92);color:#fff;border-radius:14px;padding:4px 4px 4px 14px;font-size:14px;font-weight:700;box-shadow:0 4px 14px #0007}#pb[hidden]{display:none}body:has(#pb:not([hidden])) .ent-why{visibility:hidden}@media (max-height:500px){#pb{position:fixed;left:62%;top:auto;bottom:calc(var(--whyb,134px) + env(safe-area-inset-bottom))}} /* 帯が出ている間は1回限りの説明を隠す（同じ空き場所を使う） */#pb button{min-width:44px;min-height:44px;border-radius:50%;background:#ffffff22;color:#fff;font-size:20px;padding:0;box-shadow:none} /* 練習の指摘：押すまで残る帯（共通の帯が来たら差し替え） */
 .hrs{position:relative}.sab{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:#fff;color:#123a6b;font-weight:900;font-size:12px;padding:1px 7px;border-radius:9px;box-shadow:0 2px 6px #0008;z-index:3;white-space:nowrap;pointer-events:none} /* CPU の直前の操作（手本） */
@@ -155,6 +155,9 @@ button.off{opacity:.35;box-shadow:none}
  #mrow{position:fixed;left:14vw;width:84vw;top:61vh;justify-content:center;min-height:0!important;z-index:3}
  #me{padding:0!important}
  #ms{top:43vh!important;width:36vw!important;max-width:36vw!important}
+ body:not(.bjbet):not(.ov) #ms{top:27vh!important;width:22vw!important;max-width:22vw!important} /* 配った後の案内（保険の問いなど）は親の札の下・左右の席の札の間。43vh だとボタン列にかかる（指示役 12-18） */
+ body:not(.bjbet):not(.ov) #ms p{white-space:normal;word-break:keep-all;line-height:1.3}
+ body.bjbet #ms{top:13vh!important} /* 賭ける時は親の印の下・チップの列の上（43vh だとクリア・2倍・配るの裏） */
 }
 
 /* 指示役・hub-review の高（12-17 夜）：卓の楕円は画面の下半分（上の縁 y44%）、顔を大きく、±は金の帯の大きな太字（勝ち負けの字は真ん中の大字に） */
@@ -167,7 +170,7 @@ button.off{opacity:.35;box-shadow:none}
 #table{cursor:pointer}
 
 
-@media (orientation:landscape) and (max-height:560px){.ent-why{left:5vw!important;right:auto!important;top:5vh!important;bottom:auto!important;transform:none!important;max-width:40vw}} /* 案内は手本の「该不该炸」の位置（左上）。真ん中下だと自分の札にかかった */
+@media (orientation:landscape) and (max-height:560px){html body .ent-why{left:calc(7vw + env(safe-area-inset-left,0px))!important;right:auto!important;top:1vh!important;bottom:auto!important;transform:none!important;max-width:calc(34vw - env(safe-area-inset-left,0px))!important;font-size:12px!important}html body.bjbet .ent-why{left:50%!important;top:66vh!important;transform:translateX(-50%)!important;max-width:60vw!important}} /* 指示役 12-18：吹き出しは戻る・親の印・山札・顔に掛けない。配った後は戻るの右〜親の印の左の上の隙間、賭ける時は札の無い布の上 */ /* 案内は手本の「该不该炸」の位置（左上）。真ん中下だと自分の札にかかった */
  /* 自分の顔の札を大きくした分、上へ */
 @media (orientation:landscape) and (max-height:560px){
  body.hub-tr .hub-band>#betv{position:static;margin-left:auto;background:none;padding:0;font-size:14px} /* 手本の下の帯の右（「倍 180」の所）に賭け額 */
