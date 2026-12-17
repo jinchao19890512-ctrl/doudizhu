@@ -127,13 +127,13 @@ button.hint{box-shadow:0 0 0 4px #ffd34d,0 3px 0 #00000070}
 }
 button.off{opacity:.35;box-shadow:none}
 @media (orientation:landscape) and (max-height:560px) and (max-width:719px){.st .cd{--w:36px}#ms{width:min(460px,68%)}.st.sp2 .cd{--w:20px}.st.sp3 .cd{--w:15px}.st .hd.many .cd+.cd{margin-left:calc(var(--w)*-.82)}} /* 幅の狭い横（667×375）：CPU の札を小さく、席は POS.n */
+.st{flex-direction:row;align-items:flex-start;width:auto;gap:6px}.st.r{flex-direction:row-reverse}.st .hub-nt{flex-direction:column;align-items:center;gap:1px;background:none;box-shadow:none;padding:0}.st .hub-nt .who{align-items:center;text-align:center}.st .sb{display:flex;flex-direction:column;align-items:center;gap:2px} /* 手本（欢乐斗地主）：相手の名前と点は顔の下、札は卓の内側 */
 </style>
 </head>
 <body>
 <div id="felt">
  <div id="top"><h1>ブラックジャック</h1><button class="sm" id="lob">ロビー</button><button class="sm" id="rst">最初から</button><button class="sm" id="lvb"></button><button class="sm" id="rules">ルール</button></div>
  <main id="table">
-  <svg id="arc" viewBox="0 0 340 104" aria-hidden="true"><path id="a1" d="M8,18 Q170,70 332,18" fill="none"/><path id="a2" d="M30,40 Q170,86 310,40" fill="none"/><path class="rib" d="M44,56 Q170,104 296,56 L292,78 Q170,124 48,78 Z" transform="translate(0,-8)"/><path id="a3" d="M58,66 Q170,108 282,66" fill="none"/><text><textPath href="#a1" startOffset="50%" text-anchor="middle">ブラックジャックは 1.5 倍払い</textPath></text><text class="s"><textPath href="#a2" startOffset="50%" text-anchor="middle">ディーラーは 17 で止まる</textPath></text><text class="r"><textPath href="#a3" startOffset="50%" text-anchor="middle">保険は 2 倍払い</textPath></text></svg>
   <div id="shoe" aria-hidden="true"><i class="bk"></i><i class="bk"></i><i class="bk"></i></div>
   <div id="dealer"></div>
   <div id="res" class="hub-bd" hidden></div>
@@ -473,7 +473,7 @@ const RW={bj:'ブラックジャック！',win:'勝ち',lose:'負け',push:'引�
 const ICO={s:'✋',p:'<svg viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="5" width="11" height="15" rx="2" fill="#fff" stroke="#0006"/><rect x="10" y="3" width="11" height="15" rx="2" fill="#fff" stroke="#0006"/></svg>',d:'<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="10" fill="#fff"/><circle cx="12" cy="12" r="7" fill="none" stroke="#2f6fd8" stroke-width="2" stroke-dasharray="3 2"/><text x="12" y="17.2" font-size="14.5" font-weight="900" text-anchor="middle" fill="#2f6fd8">2</text></svg>',r:'⚑',h:'▼'}; // ボタンの絵（手本：手・札・チップ・矢印）
 const ACT={h:'ヒット',s:'スタンド',d:'ダブル',p:'スプリット',r:'サレンダー'},MEAN={h:'もう1枚引く',s:'ここで止める',d:'2倍賭けて1枚だけ引く',p:'2つの手に分ける',r:'半額を戻して降りる'};
 // ほかの席の位置（卓の中の %）。自分（下）から時計回り
-const POS={p:[null,[17,66],[14,30],[86,30],[83,66]],l:[null,[10,50],[24,44],[76,44],[90,50]],n:[null,[9,39],[22,33],[78,33],[91,39]]};
+const POS={p:[null,[16,30],[16,58],[84,58],[84,30]],l:[null,[9,34],[9,72],[91,72],[91,34]],n:[null,[9,34],[9,72],[91,72],[91,34]]}; // 手本（欢乐斗地主）：相手は左右の上寄り、片側2席
 function hands(p,big){
  const H=S.hands[p],R=S.res;
  return H.map((h,k)=>{
@@ -521,13 +521,13 @@ function render(){if(ON&&S&&S.phase=='bet'&&!drv()&&human(ME)&&S.cb&&S.cb[ME]==S
   const p=(ME+i)%N,[x,y]=P[i];
   if(!S.act[p]&&!human(p))continue;
   const net=R&&S.act[p]?R.net[p]:0;
-  h+=`<div class="st${S.tp==p?' on':''}${S.hands[p].length>1?' sp'+Math.min(3,S.hands[p].length):''}" style="left:${x}%;top:${y}%">
-   <div class="hub-nt${S.tp==p?' on':''}"><div class="av c${p}">${nm1(p)}</div><div class="who"><span class="nm">${nmOrAct(p)}${human(p)?'':'<i class="cp">（CPU）</i>'}</span><span class="sc">${fmt(S.chips[p])}</span></div></div>
+  h+=`<div class="st${x>50?' r':''}${S.tp==p?' on':''}${S.hands[p].length>1?' sp'+Math.min(3,S.hands[p].length):''}" style="left:${x}%;top:${y}%">
+   <div class="hub-nt${S.tp==p?' on':''}"><div class="av c${p}">${nm1(p)}</div><div class="who"><span class="nm">${nmOrAct(p)}</span><span class="sc">${fmt(S.chips[p])}</span></div></div><div class="sb">
    ${S.act[p]?(S.hands[p].length?`<div class="hrs">${hands(p)}${sab(p)}</div>`:S.bet[p]?'':'<span class="wait">賭け額を<br>考え中</span>')+(ph=='over'?'':chips(S.hands[p].reduce((a,x,k)=>a+(gone(p,k)?0:x.b),0)||(S.hands[p].length?0:S.bet[p]))):'<span class="wait">次のハンドから</span>'}
-   ${net?`<b class="dl ${net>0?'plus':'minus'}">${sgn(net)}</b>`:''}
+   ${net?`<b class="dl ${net>0?'plus':'minus'}">${sgn(net)}</b>`:''}</div>
   </div>`;
  }
- $('#seats').innerHTML=h;document.body.classList.toggle('bjbet',ph=='bet');$('#arc')&&$('#arc').classList.toggle('dim',ph!='bet'&&!land); // 縦は賭けの後、名札が布の文字に重なるので文字を薄く（読むのは賭けの時）
+ $('#seats').innerHTML=h;document.body.classList.toggle('bjbet',ph=='bet');
  // 案内
  let msg='',sub='',pt='';
  const me=S.act[ME];
