@@ -226,11 +226,11 @@ window.HUB=Object.assign(window.HUB||{},{handRows(n,W,cw,min=30){const maxPer=Ma
 console.assert(HUB.handRows(13,355,71).rows==2&&HUB.handRows(5,355,71).rows==1,'handRows'); // 375幅の大富豪13枚は2段
 // ── 大きな文字（役・特別な出来事。マッコの形：真ん中に56px・1.2秒・続く時は順に）と席の吹き出し（パス・チェック・ポン）
 // 使い方：HUB.big('爆弾','2倍') ／ 札の動きの後なら HUB.big('猪鹿蝶','',600)（600ms 待ってから）。HUB.say(席の要素,'パス')
-{let bq=Promise.resolve();const sy=new Map();window.HUB=Object.assign(window.HUB||{},{
+{let bq=Promise.resolve();const sy=new Map(),sayTop=(r,h)=>r.top-h-6>=4?r.top-h-6:r.bottom+6; /* 席の上に入らなければ席の下へ（大富豪の横 844×390：上の席の顔が top 15 で、字が 4 に張り付き顔に重なった） */window.HUB=Object.assign(window.HUB||{},{
  big(t,sub='',wait=0){bq=bq.then(()=>new Promise(ok=>setTimeout(()=>{const e=mk('div','ent-big','<b></b><small></small>');e.firstChild.textContent=t;e.lastChild.textContent=sub;document.body.appendChild(e);setTimeout(()=>{e.remove();ok()},1200)},wait)));return bq},
  say(el,t,ms=1200){if(!el)return;const o=sy.get(el);if(o)o.remove();sy.delete(el);if(!t)return; // ms=0 で次に呼ぶまで残す（手本の「不出」は次の番まで残る）。HUB.say(席,'') で消す
   const r=el.getBoundingClientRect(),e=mk('div','ent-say'+(ms?'':' keep'));e.textContent=t;document.body.appendChild(e);sy.set(el,e);
-  e.style.left=Math.max(4,Math.min(innerWidth-e.offsetWidth-4,r.left+r.width/2-e.offsetWidth/2))+'px';e.style.top=Math.max(4,r.top-e.offsetHeight-6)+'px';if(ms)setTimeout(()=>{e.remove();if(sy.get(el)==e)sy.delete(el)},ms);return e},
+  e.style.left=Math.max(4,Math.min(innerWidth-e.offsetWidth-4,r.left+r.width/2-e.offsetWidth/2))+'px';e.style.top=sayTop(r,e.offsetHeight)+'px';if(ms)setTimeout(()=>{e.remove();if(sy.get(el)==e)sy.delete(el)},ms);return e},
  // 結果は全画面（トランプ4つ共通、大富豪担当の下書き・手本の「胜利」の画面）：暗くして、勝ちは王冠、帯に題、点と合計、順位を1行ずつ、ボタンは「次へ」1つ。理由の1行（本人の要望）と「場を見る」は渡した時だけ
  // 使い方：HUB.result({win:true,title:'大富豪',sub:'+6点　合計 14点',rows:[['1位 大富豪','あなた','+6',1],['2位 富豪','ミキ','+4']],why:'8切りで流して…',next:()=>次の局(),look:true})。戻り値の close() で消す
  result(o){document.querySelectorAll('.hub-res,.hub-res-back').forEach(x=>x.remove()); // 「場を見る」の後に外から close・作り直しても「結果に戻る」を残さない（点検役）
@@ -244,8 +244,8 @@ console.assert(HUB.handRows(13,355,71).rows==2&&HUB.handRows(5,355,71).rows==1,'
  // 結果の1段目（手本は2段：卓は明るいまま各席の脇に金の字の勝ち負けと±点、残り札を表に数秒 → HUB.result）。指示役 12-17
  // 使い方：await HUB.tableResult([{el:席の要素,win:true,delta:'+6',cards:残り札の要素（写して出すので卓の上の物を渡してよい。無ければ省く）},…],2500); HUB.result({…})
  tableResult(L,ms=2500){const made=[];for(const o of L){if(!o.el)continue;const w=HUB.say(o.el,o.win?'勝ち':'負け',0);if(!w)continue;w.classList.add(o.win?'win':'lose');
-   if(o.delta!=null&&o.delta!==''){const d=mk('small');d.textContent=o.delta;w.appendChild(d);w.style.top=Math.max(4,o.el.getBoundingClientRect().top-w.offsetHeight-6)+'px'} // ±点を足して高くなった分、上へ置き直す（顔に重なった）
-   if(o.cards){const c=mk('div','hub-left');c.appendChild(o.cards.cloneNode(true));document.body.appendChild(c);const r=o.el.getBoundingClientRect();c.style.left=Math.max(4,Math.min(innerWidth-c.offsetWidth-4,r.left+r.width/2-c.offsetWidth/2))+'px';c.style.top=Math.min(innerHeight-c.offsetHeight-4,r.bottom+4)+'px';made.push(c)}}
+   if(o.delta!=null&&o.delta!==''){const d=mk('small');d.textContent=o.delta;w.appendChild(d);w.style.top=sayTop(o.el.getBoundingClientRect(),w.offsetHeight)+'px'} // ±点を足して高くなった分、上へ置き直す（顔に重なった）
+   if(o.cards){const c=mk('div','hub-left');c.appendChild(o.cards.cloneNode(true));document.body.appendChild(c);const r=o.el.getBoundingClientRect();c.style.left=Math.max(4,Math.min(innerWidth-c.offsetWidth-4,r.left+r.width/2-c.offsetWidth/2))+'px';c.style.top=Math.min(innerHeight-c.offsetHeight-4,Math.max(r.bottom,w.getBoundingClientRect().bottom)+4)+'px' /* 字が席の下に出た時は、その下へ */;made.push(c)}}
   return new Promise(ok=>setTimeout(()=>{for(const o of L)HUB.say(o.el,'');made.forEach(c=>c.remove());ok()},ms))}})}
 // 最初の3回だけボタンの意味を1行（HUB.why で）。使い方：HUB.tip('ddz-pass','パス：この回は出さずに次の人へ')
 window.HUB=Object.assign(window.HUB||{},{tip(k,t){try{const n=+localStorage['tip-'+k]||0;if(n>=3)return;localStorage['tip-'+k]=n+1}catch(e){}HUB.why(t,3500)}}); // 説明の1行は読み切れるよう3.5秒（日本麻雀の担当）
