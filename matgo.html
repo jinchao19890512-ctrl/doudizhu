@@ -101,6 +101,7 @@
 <script>
 {
 //LOGIC-START
+let NODES=0; // 読んだ局面の数（点の計算の回数）。達人の考えの上限に使う（機械の速さで手が変わらないよう、時間でなく数で切る）
 // 札：id＝月(0〜11)×4＋番号。種類は h＝光、t＝たね（열끗）、r＝短冊（띠）、k＝かす（피）。並びは絵のファイル名どおり
 const KD=['h','r','k1','k2','t','r','k1','k2','h','r','k1','k2','t','r','k1','k2','t','r','k1','k2','t','r','k1','k2','t','r','k1','k2','h','t','k1','k2','t','r','k1','k2','t','r','k1','k2','h','t','r','k1','h','k1','k2','k3','k','k']; // 48＝2피・49＝3피（보너스패、한게임 신맞고）
 const TY=KD.map(k=>k[0]),mo=c=>c>>2,ty=c=>TY[c];
@@ -110,7 +111,7 @@ const YK=Array(50).fill(-1);[GODORI,HONG,CHEONG,CHO].forEach((s,j)=>s.forEach((c
 const cntM=cs=>{const c=Array(13).fill(0);for(const x of cs)c[mo(x)]++;return c};
 const rm=(a,x)=>{const i=a.indexOf(x);if(i>=0)a.splice(i,1)};
 // 取った札の点。gj＝9月のたね（국진）をかす2枚分として数えるか
-function pts(caps,gj){
+function pts(caps,gj){NODES++;
  let nh=0,rain=0,nt=0,nr=0,np=0;const y=[0,0,0,0];
  for(const c of caps){const k=TY[c];if(k=='h'){nh++;if(c==RAIN)rain=1}else if(k=='t'){if(c==GUK&&gj)np+=2;else nt++}else if(k=='r')nr++;else np+=PV[c];if(YK[c]>=0)y[YK[c]/3|0]|=1<<YK[c]%3}
  for(let j=0;j<4;j++)y[j]=B3[y[j]]; // 同じ札が2度あっても1枚
@@ -324,21 +325,22 @@ function rollout(T,p,H){
  const r=T.res;return!r||r.w<0?0:r.w==p?r.pay:-r.pay;
 }
 // 上級と達人の差は、候補の数・試す配りの数・物差し（達人は相手の役を止める分を足す）
-const HP={K:2,W:24,lam:3,obj:0,gw:48,pw:24,mem:1},HP3={K:4,W:64,lam:2,obj:0,gw:160,pw:64,mem:2,inf:.4};
+const HP={K:2,W:24,lam:3,obj:0,gw:48,pw:24,mem:1},HP3={K:4,W:64,lam:2,obj:0,gw:160,pw:64,mem:2,inf:.4,cap:60000};
 function hardAct(S,rnd=Math.random,H=HP){
  const p=S.turn,ev=acts(S).map(a=>[evalAct(S,a,H.mem),a]).sort((x,y)=>y[0]-x[0]).slice(0,H.K);if(ev.length==1)return ev[0][1];
- const sc=ev.map(x=>x[0]*H.lam*H.W);
- for(let n=0;n<H.W;n++){const W=world(S,p,rnd,H.inf);ev.forEach(([,a],i)=>{const T=cl(W);step(T,a,chooser);const r=rollout(T,p,H);sc[i]+=H.obj?Math.sign(r)*Math.min(Math.abs(r),H.obj):r})}
+ const sc=ev.map(()=>0),n0=NODES;let n=0;
+ for(;n<H.W&&!(H.cap&&NODES-n0>H.cap);n++){const W=world(S,p,rnd,H.inf);ev.forEach(([,a],i)=>{const T=cl(W);step(T,a,chooser);const r=rollout(T,p,H);sc[i]+=H.obj?Math.sign(r)*Math.min(Math.abs(r),H.obj):r})}
+ ev.forEach((x,i)=>sc[i]+=x[0]*H.lam*n); // 先の見込みは、読めた配りの数に合わせて足す
  let b=0;sc.forEach((x,i)=>{if(x>sc[b])b=i});return ev[b][1];
 }
 function hardGo(S,rnd=Math.random,H=HP){ // ゴーの期待値（打ち切りの平均。相手の上がり・박・고박も点に入る）とストップの点を比べる
  const p=S.turn,stop=settle(S,p).pay;if(!left(S,p))return false;
- let s=0;for(let n=0;n<H.gw;n++){const T=world(S,p,rnd,H.inf);goStop(T,true);s+=rollout(T,p,H)}
- return s/H.gw>stop;
+ let s=0,n=0;const n0=NODES;for(;n<H.gw&&!(H.cap&&NODES-n0>H.cap);n++){const T=world(S,p,rnd,H.inf);goStop(T,true);s+=rollout(T,p,H)}
+ return s/n>stop;
 }
 function hardPick(S,g,rnd=Math.random,H=HP){ // めくった札で選ぶ：両方を打ち切って比べる
  const p=S.turn,sc=g.map(()=>0);
- for(let n=0;n<H.pw;n++){const W=world(S,p,rnd,H.inf);g.forEach((x,i)=>{const T=cl(W);pick2(T,x);sc[i]+=rollout(T,p,H)})}
+ const n0=NODES;for(let n=0;n<H.pw&&!(H.cap&&NODES-n0>H.cap);n++){const W=world(S,p,rnd,H.inf);g.forEach((x,i)=>{const T=cl(W);pick2(T,x);sc[i]+=rollout(T,p,H)})}
  return sc[1]>sc[0]?g[1]:g[0];
 }
 function aiAct(S,lv,rnd){const b=S.hands[S.turn].find(isB);if(b!=null)return{c:b};return lv==0?easyAct(S,rnd):lv==1?normalAct(S):hardAct(S,rnd,lv==3?HP3:HP)}
