@@ -1,7 +1,7 @@
 // 花札系（マッコ・花札）の共通の台：한게임 신맞고（スマホ版・横）の画面の約束事。gostop-ui.css と一緒に読む
 // 使い方：<div id="gs"></div> を置き、GS.init({card,month,slots,groups,counters}) のあと、描くたびに
-//  GS.cap(自分0/相手1,ids,{cnt,badge}) GS.pt(0/1,点) GS.field(ids,{deck,wait}) GS.hand(ids,{mark,sel,dummy}) GS.nt(0/1,{nm,sub,left,first})
-//  GS.mul([{t,x}]) ※ cap の o.groups で束の分け方をその都度渡せる（국진の数え方） GS.btns(html) GS.turn('me'|'op'|null) GS.say(字,月) GS.ask({q,sub,l:[id,字],r:[id,字]}) GS.pick2(ids,q) GS.shake(ids,字,ms) GS.result(o) GS.close(板)
+//  GS.cap(自分0/相手1,ids,{cnt,badge}) GS.pt(0/1,点) GS.field(ids,{deck,wait}) GS.hand(ids,{mark,sel,dummy}) GS.nt(0/1,{nm,sub,left,first,fm,cpu})
+//  GS.mul([{t,x}],見出し) ※ cap の o.groups で束の分け方をその都度渡せる（국진の数え方） GS.btns(html) GS.turn('me'|'op'|null) GS.say(字,月) GS.ask({q,sub,l:[id,字],r:[id,字]}) GS.pick2(ids,q) GS.shake(ids,字,ms) GS.result(o) GS.close(板) GS.note(字,ms)
 // 押した物の処理はゲームの側（ボタンの id・.cd[data-id]・[data-dm]・[data-pk] をゲームの click で受ける）
 // 横は手本の画面写真 1126×634 の比のまま。縦（手本に無い）は同じ部品を上から 相手の名札→相手の取り札→場→自分の取り札→名札・倍・ボタン→手札（5枚×2段）に積む
 (function(){
@@ -45,13 +45,13 @@ function lay(){
 // 取り札の帯：光・たね・短冊・かすの束を決まった位置に。右下に枚数（かす n/10、点が付けば「N点」）、右端に回数の縦の欄
 function cap(p,ids,o={}){
  const el=$(p?'#opcap':'#mycap'),bw=el.clientWidth,kw=KW,cw=66,x0=p&&!V?Math.max(bw*.01,52):bw*.01,at=[x0,bw*.137,bw*.323,bw*.511];at[1]=Math.max(at[1],x0+kw+8);
- const GR=o.groups||O.groups,gs=GR.map(g=>ids.filter(g.has));
- el.innerHTML='<svg class="gs-busy" aria-hidden="true"></svg>'+gs.map((cs,k)=>{if(!cs.length)return'';const max=(k<3?at[k+1]:bw-cw)-at[k]-6,st=cs.length>1?Math.max(3,Math.min(kw*.62,(max-kw)/(cs.length-1))):0,b=GR[k].badge?GR[k].badge(cs):{t:cs.length};
-  return`<div class="gs-g" style="left:${at[k]}px" title="${esc(GR[k].name)}">${cs.map((x,i)=>O.card(x,(o.nw&&o.nw.has(x)?'nw':'')).replace('class="cd',`style="margin-left:${i?st-kw:0}px" class="cd`)).join('')}<i class="${b.p?'p':''}">${esc(b.t)}</i></div>`}).join('')
+ const GR=o.groups||O.groups,gs=GR.map(g=>ids.filter(g.has)),B=x=>O.month(x)>=12; // B：おまけ札（月12）。真ん中の数の絵が次の札で隠れた（縦で見える所 0〜25%）ので、次の札との間を札の .72 枚分空ける
+ el.innerHTML='<svg class="gs-busy" aria-hidden="true"></svg>'+gs.map((cs,k)=>{if(!cs.length)return'';const max=(k<3?at[k+1]:bw-cw)-at[k]-6,nb=cs.slice(0,-1).filter(B).length,no=cs.length-1-nb,bs=nb?Math.min(kw*.72,Math.max(3,max-kw-no*3)/nb):0,st=no?Math.max(3,Math.min(kw*.62,(max-kw-nb*bs)/no)):0,b=GR[k].badge?GR[k].badge(cs):{t:cs.length};
+  return`<div class="gs-g" style="left:${at[k]}px" title="${esc(GR[k].name)}">${cs.map((x,i)=>O.card(x,(o.nw&&o.nw.has(x)?'nw':'')).replace('class="cd',`style="margin-left:${i?(B(cs[i-1])?bs:st)-kw:0}px" class="cd`)).join('')}<i class="${b.p?'p':''}">${esc(b.t)}</i></div>`}).join('')
   +(O.counters.length?`<div class="gs-ct">${O.counters.map((t,k)=>{const n=(o.cnt||[])[k]|0;return`<span class="${n?'n':''}"><b>${n}</b>${esc(t)}</span>`}).join('')}</div>`:'');
 }
 const pt=(p,n)=>{$(p?'#optl':'#mytl').innerHTML=(n?`<b>${n}</b>`:'')+'点'};
-// 場：山を真ん中に、月の束をまわりの決まった枠に（場にある間は同じ枠）
+// 場：山を真ん中に、月の束をまわりの決まった枠に（場にある間は同じ枠）。縦は枠の間が札の0.3枚分しかないので、束のずらしを小さく（3枚で .2 枚・.12 枚）
 function geo(){const m=$('#mid'),W=m.clientWidth,H=G.clientHeight,fw=FW,fh=fw/.653;
  return V?{X:W/2,Y:m.clientHeight/2,fw,fh}:{X:W*.507,Y:H*.323,fw,fh}}
 function field(ids,o={}){
@@ -59,7 +59,7 @@ function field(ids,o={}){
  for(const k in SL)if(!by[k])delete SL[k];const used=new Set(Object.values(SL));
  for(const k of Object.keys(by).sort((a,b)=>a-b))if(SL[k]==null){const i=T.findIndex((_,j)=>!used.has(j));SL[k]=i;used.add(i)}
  m.innerHTML=`<div class="gs-dk" id="dk" style="left:${X}px;top:${Y}px"><div class="bk"></div>${o.wait!=null?O.card(o.wait,''):''}</div>`
-  +Object.keys(by).map(k=>{const[a,b]=T[SL[k]];return`<div class="gs-mg" data-m="${k}" style="left:${X+a*g}px;top:${Y+b*fh}px">${by[k].map((id,i)=>O.card(id,'').replace('class="cd',`style="left:${i*fw*.16}px;top:${i*fh*.1}px" class="cd`)).join('')}</div>`}).join('');
+  +Object.keys(by).map(k=>{const[a,b]=T[SL[k]];return`<div class="gs-mg" data-m="${k}" style="left:${X+a*g}px;top:${Y+b*fh}px">${by[k].map((id,i)=>O.card(id,'').replace('class="cd',`style="left:${i*fw*(V?.1:.16)}px;top:${i*fh*(V?.06:.1)}px" class="cd`)).join('')}</div>`}).join('');
 }
 // 手札：枠の数だけ左詰め（空いた枠は薄い枠のまま）。印：場に同じ月＝宝石（青・銀）、爆弾にできる札＝爆弾。爆弾の後の「めくるだけ」は手札の枠に爆弾の札で
 function hand(ids,o={}){
@@ -71,8 +71,8 @@ function hand(ids,o={}){
  }
  $('#hand').innerHTML=h;
 }
-const nt=(p,o)=>{$(p?'#opnt':'#mynt').innerHTML=`<svg class="gs-busy" aria-hidden="true"></svg>${o.first?'<span class="fm">先</span>':''}<span class="av${o.cpu?' cpu':''}">${esc(String(o.nm||'').slice(0,1))}</span><span class="nm">${esc(o.nm)}</span><span class="sb">${esc(o.sub)}</span>${o.left!=null?`<span class="gs-bar" title="残り${o.left}枚">${'<i></i>'.repeat(o.left)}</span>`:''}`};
-const mul=l=>{$('#mul').innerHTML=l.length?`<ul>${l.map(x=>`<li>${esc(x.t)} ×${x.x}</li>`).join('')}</ul><b>×${l.reduce((a,x)=>a*x.x,1)}</b>`:'<b class="x1">×1</b>'};
+const nt=(p,o)=>{$(p?'#opnt':'#mynt').innerHTML=`<svg class="gs-busy" aria-hidden="true"></svg>${o.first?`<span class="fm">${esc(o.fm||'先')}</span>`:''}<span class="av${o.cpu?' cpu':''}">${esc(String(o.nm||'').slice(0,1))}</span><span class="nm">${esc(o.nm)}</span><span class="sb">${esc(o.sub)}</span>${o.left!=null?`<span class="gs-bar" title="残り${o.left}枚">${'<i></i>'.repeat(o.left)}</span>`:''}`};
+const mul=(l,hd)=>{$('#mul').innerHTML=(l.length||hd?`<ul>${hd?`<li class="hd">${esc(hd)}</li>`:''}${l.map(x=>`<li>${esc(x.t)} ×${x.x}</li>`).join('')}</ul>`:'')+(l.length?`<b>×${l.reduce((a,x)=>a*x.x,1)}</b>`:'<b class="x1">×1</b>')}; // hd：見出しの1行（花札の月）
 const turn=w=>{$('#hand').classList.toggle('gs-on',w=='me');$('#opcap').classList.toggle('gs-on',w=='op')};
 // できごとの字：その月の束（無ければ山）の上に
 function say(t,m){
@@ -86,6 +86,8 @@ function board(id,html,see){
  const k=html+(see?1:0);if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML=html;if(see){const b=document.createElement('button');b.className='gs-see';b.type='button';b.textContent=peek?'問いに戻る':'場を見る';e.appendChild(b)}}
  e.hidden=false;return e;
 }
+// 短い知らせ（押しても進まない理由・ヒントの理由・役の意味）：場の上に1行、ms で消える
+function note(t,ms=1800){if(!t||!G)return;let e=G.querySelector('.gs-note');if(!e){e=document.createElement('div');e.className='gs-note';e.setAttribute('role','status');G.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(note.t);note.t=setTimeout(()=>e.hidden=true,ms)}
 function close(id){const e=G&&G.querySelector('#'+id);if(e){e.hidden=true;e.dataset.k=''}if(!G.querySelector('.gs-bd:not([hidden])')){peek=false;G.classList.remove('gs-peek')}}
 const ask=o=>board(o.cs?'gsa':'gsq',`<h3>${o.q}</h3>${o.sub?`<p>${esc(o.sub)}</p>`:''}${o.cs?`<div class="cs">${o.cs.map(x=>O.card(x,'')).join('')}</div>`:''}${o.l?`<div class="two"><button class="l" id="${o.l[0]}">${o.l[1]}</button><button class="r" id="${o.r[0]}">${o.r[1]}</button></div>`:''}`,!!o.l); // l・r が無ければ相手が決めている間の板（手本の「고스톱결정중」。時計は出さない）。cs（札）があれば三枚見せ・爆弾の問いの板（手本 shake-ask：問い・札・いいえ／はい）
 const pick2=(ids,q)=>board('gsp',`<h3>${esc(q)}</h3><div class="cs">${ids.map((x,i)=>`<button type="button" class="pick" data-pk="${x}">${O.card(x,'')}</button>`).join('')}</div>`,true);
@@ -99,5 +101,5 @@ function result(o){
  e.innerHTML=`<span class="wl">${o.win?RIB:o.wl=='負け'?CLOUD:''}<b>${esc(o.wl)}</b></span><p class="am">${esc(o.amt)}</p><div class="ln"><button type="button" class="gs-dtb">くわしく ${o.open?'▴':'▾'}</button><span>${esc(o.calc)}</span></div>${o.open?`<div class="dt">${o.detail}</div>`:''}<div class="two"><button class="l ent-top" id="${o.l[0]}">${esc(o.l[1])}</button><button class="r" id="${o.r[0]}">${esc(o.r[1])}</button></div>${o.see?`<button type="button" class="gs-rv" id="${o.see[0]}">${esc(o.see[1])}</button>`:''}`; // 「場を見る」は8ゲーム共通の結果の板の決まり（手本には無い）
  return e;
 }
-window.GS={init,lay,cap,pt,field,hand,nt,mul,turn,say,ask,pick2,shake,result,close,btns:h=>{const b=G.querySelector('.gs-bt');if(b.dataset.k!==h){b.dataset.k=h;b.innerHTML=h}},b2:h=>{$('#gsb2').innerHTML=h},MK};
+window.GS={init,lay,cap,pt,field,hand,nt,mul,turn,say,ask,pick2,shake,result,close,note,btns:h=>{const b=G.querySelector('.gs-bt');if(b.dataset.k!==h){b.dataset.k=h;b.innerHTML=h}},b2:h=>{$('#gsb2').innerHTML=h},MK};
 })();
