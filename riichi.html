@@ -37,6 +37,7 @@ body #res .btns button,body #res>button.ent-top{min-height:46px}
 body.land #top{position:absolute;right:calc(env(safe-area-inset-right,0px) + 4px);left:auto;top:calc(env(safe-area-inset-top,0px) + 4px);z-index:3;display:grid;grid-template-columns:1fr 1fr;width:var(--sw);gap:4px;padding:0}
 body.land #top>button.sm{font-size:11px;padding:0 2px;min-width:0}
 body.land #top h1{display:none}
+@media (orientation:landscape){#dlb[open]>.ent-1>h3:nth-of-type(n+2),#dlb[open]>.ent-1>#pns,#dlb[open]>.ent-1>#lns{order:5}#dlb[open]>.ent-1>.ent-adv{order:6}} /* 横は最初の画面に CPU の強さ（.ent-sh・.ent-cards）が入らなかった（見直し役）。人数・長さは強さの後ろへ */
 </style>
 </head>
 <body>
