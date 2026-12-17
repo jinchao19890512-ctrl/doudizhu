@@ -82,7 +82,7 @@
 .chl .ch{--chw:22px}
 /* 横画面：上のボタンを左上に寄せ、自分の欄を1列に */
 @media (orientation:landscape) and (max-height:560px){
- #top .chip{position:fixed;right:10px;bottom:8px;top:auto;margin:0;z-index:3}#ctl .hub-acts,#ctl .rzr{margin-right:150px} /* ブラインドは右下の帯（手本 欢乐斗地主 今のスマホ版の横：右下に「倍」の帯） */
+ #top .chip:not(.hub-band){position:fixed;right:10px;bottom:8px;top:auto;margin:0;z-index:3}#ctl .hub-acts,#ctl .rzr{margin-right:150px} /* ブラインドは右下の帯（手本 欢乐斗地主 今のスマホ版の横：右下に「倍」の帯） */
  #top{padding:3px 8px 0}#top button.ent-fx,button.ent-fx{min-width:44px;min-height:44px} /* hub-ui の ‹ ≡ は 44px のまま（ui-check で 33×32 だった） */#top .chip{margin-right:52px} /* 右上の「≡」（hub-ui、横は固定）の 50px を空ける */
  #top h1{font-size:15px}
  .rzr{flex:2 1 260px} #rz>button.sm{min-width:44px} /* 横は早押しと額の行を1行に */
@@ -101,8 +101,8 @@
  #felt::before{left:8%;right:5%;top:30%;bottom:-40%;border-radius:50%}
  #mid{position:fixed;left:50%;top:22%;transform:translateX(-50%);gap:1vh;width:auto}#board{gap:3vw} /* 場の札は x30〜70（札の間をあける） */#pot{min-height:7vh}
  #me{position:static;padding:0}#mrow{position:fixed;left:0;right:0;top:60%;bottom:auto;transform:none;justify-content:center;gap:4px;align-items:flex-start}
- body.hub-tr .st.u3 .hub-nt .av{width:13vh;height:13vh;font-size:7vh}body.hub-tr .st.tp .sd{position:absolute;left:50%;right:auto;top:auto;bottom:16px;transform:translateX(-50%);z-index:3}body.hub-tr .st.tp .hn{position:absolute;left:50%;right:auto;top:auto;bottom:0;transform:translateX(-50%);z-index:3} /* 上の3席の見せた札と役名は顔の上に重ねる（右に出すと±の帯と隣の席にかかった） */ /* 上の3席は上の縁 y0〜22% に収める */
- #mine{position:fixed;left:0;top:55%;bottom:auto;width:14%;z-index:4;flex-direction:column;align-items:center;gap:2px}body.hub-tr #mine .av{width:min(12vw,26vh);height:min(12vw,26vh);border-radius:16%;font-size:min(6vw,13vh)}#mine .who{text-align:center}
+ body.hub-tr .st.u3 .hub-nt .av{width:17vh;height:22vh;font-size:7vh}body.hub-tr .st.u3 .hub-nt:has(.cp) .av::before{top:2%} /* 上の3席は絵が小さく、肩の高さ（60%）だと名前の札にかかった */ /* 上の3席は上の縁 y0〜22% の上半身 */body.hub-tr .st.tp .sd{position:absolute;left:50%;right:auto;top:auto;bottom:16px;transform:translateX(-50%);z-index:3}body.hub-tr .st.tp .hn{position:absolute;left:50%;right:auto;top:auto;bottom:0;transform:translateX(-50%);z-index:3} /* 上の3席の見せた札と役名は顔の上に重ねる（右に出すと±の帯と隣の席にかかった） */ /* 上の3席は上の縁 y0〜22% に収める */
+ #mine{position:fixed;left:0;top:50%;bottom:auto;width:14%;z-index:4;flex-direction:column;align-items:center;gap:2px}#mine .who{text-align:center}body.hub-tr #mine .av{width:14vw;height:30vh;border:0;border-radius:0;box-shadow:none;font-size:0;color:transparent}body.hub-tr #mine .av.c0{background:url(faces/c0.svg) 50% 100%/contain no-repeat}body.hub-tr #mine .av.c1{background:url(faces/c1.svg) 50% 100%/contain no-repeat}body.hub-tr #mine .av.c2{background:url(faces/c2.svg) 50% 100%/contain no-repeat}body.hub-tr #mine .av.c3{background:url(faces/c3.svg) 50% 100%/contain no-repeat}body.hub-tr #mine .av.c4{background:url(faces/c4.svg) 50% 100%/contain no-repeat}body.hub-tr #mine .av.c5{background:url(faces/c5.svg) 50% 100%/contain no-repeat} /* 自分は左下に上半身（手本 x0-14 y55-92） */
  #ms:not(.ov){display:none} /* 手本に状況の文は無い（自分の番は光る名札とボタンで分かる） */
  #ctl{position:fixed;left:25%;right:24%;top:50%;height:10%;min-height:0;margin:0;max-width:none;display:flex;flex-direction:row;justify-content:center;align-items:center}
  #ctl .hub-acts{margin:0;gap:3vw;width:100%;justify-content:center}#ctl .hub-acts>button{width:12vw;min-width:0;height:9vh;min-height:36px;padding:0 4px;font-size:min(17px,2.2vw)}
@@ -120,7 +120,7 @@
 .lvd div{display:flex;flex-direction:column;padding:6px 2px;font-size:14px}.lvd span{font-size:13px;color:#4a5a64}
 
 body .dl{font-weight:900;font-size:22px;-webkit-text-stroke:1.5px #5a2a00;paint-order:stroke fill;text-shadow:0 2px 4px #000a}body .dl.plus{color:#ffd34d}body .dl.minus{color:#cfd8dc;-webkit-text-stroke-color:#263238}body #ms p.rs{color:#ffd34d;font-size:min(26px,6vw);-webkit-text-stroke:1.5px #5a2a00;paint-order:stroke fill;text-shadow:0 2px 4px #000a} /* hub-review 高③：毎ハンドの結果は全員の±を大きな字で、見出しは金の飾り文字（手本 結果_卓、共通 .ent-say と同じ色と縁） */
-@media(orientation:portrait){#ctl{order:1}#mrow{position:static;transform:none;order:2;align-self:center}#mine{position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0));z-index:4}#my{position:relative}body #my .hn{left:100%;bottom:50%;transform:none;margin:0 0 0 4px}body .ent-say.res{height:30px;min-width:0;padding:0 18px}body .ent-say.res small{font-size:24px;-webkit-text-stroke-width:2px}} /* 縦は手本に絵が無い。±の帯は横の大きさだと場の札と見出しにかかった */ /* hub-review 高①②の縦：ボタンは手札の上、手札を大きく、自分は左下の隅 */
+@media(orientation:portrait){#ctl{order:1}#mrow{position:static;transform:none;order:2;align-self:center}#mine{position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0));z-index:4}#my{position:relative}body #my .hn{left:100%;bottom:50%;transform:none;margin:0 0 0 4px}body .ent-say.res{height:30px;min-width:0;padding:0 18px}#ms.ov p.rs small{display:none}body .ent-say.res small{font-size:24px;-webkit-text-stroke-width:2px}} /* 縦は手本に絵が無い。±の帯は横の大きさだと場の札と見出しにかかった */ /* hub-review 高①②の縦：ボタンは手札の上、手札を大きく、自分は左下の隅 */
 </style>
 </head>
 <body>
@@ -627,7 +627,7 @@ function chips(n,m=5){ // m：山の数とひと山の枚数の上限（額の�
 }
 const sgn=v=>(v>0?'＋':v<0?'−':'±')+fmt(Math.abs(v));
 // 席の位置（卓の中の %）。0 が自分（下の真ん中）で、時計回り（左回りの順番）に並べる
-const POS={p:[[50,99],[12,72],[12,30],[50,11],[88,30],[88,72]],l:[[50,104],[16,33],[28,12],[50,11],[72,12],[85,33]]};
+const POS={p:[[50,99],[12,72],[12,30],[50,11],[88,30],[88,72]],l:[[50,104],[16,33],[28,11],[50,11],[72,11],[85,33]]};
 const lerp=(a,b,t)=>a+(b-a)*t;
 // 音（sound.js）：描くたびに前の状態と比べて鳴らす。卓で届いた手も同じく鳴る
 let SK=null,BT=-1;function sfx(){const SND=window.SND||{play(){},say(){}}; // sound.js が読めなくても描き直しを止めない（読み込みに失敗すると、ここで投げて卓が止まった）
@@ -637,13 +637,14 @@ const sm=a=>(a||[]).reduce((x,y)=>x+y,0),o=SK,k=SK={h:S.hand,b:(S.board||[]).len
  if(k.r&&k.r!=o.r&&S.res.sd&&window.HUB&&HUB.big){const w=Math.max(...ALL.filter(q=>S.res.win[q]>0).map(q=>S.res.vals[q]||0));if(cat(w)>=7)HUB.big(hname(w),'',600)} // フォーカード以上は大きく（札が開いた後）
  if(k.r&&k.r!=o.r){const we=document.querySelector('.ent-why.on');if(we)we.classList.remove('on'); // 結果が出たら、押した時の説明（HUB.tip）を消す：結果の上に「チェック：賭けずに…」が残った（見直し役 v54 ②）
  const n=S.res.net[ME];return n&&!S.fold[ME]&&SND.play(n>0?'win':'lose')}
- if(k.h==o.h&&o.ph=='bet'&&(k.t!=o.t||k.r&&!o.r)&&o.t>=0&&S.shown[o.t]){const v={'チェック':'check','コール':'call','レイズ':'raise','ベット':'bet','オールイン':'allin','フォールド':'fold'}[S.shown[o.t].txt];if(v)SND.say(v,'en',o.t);if(v=='allin'&&window.HUB&&HUB.big)HUB.big('オールイン',nm(o.t))} // 英語の短い声（12-16 本人）。動いたのは前の手番の人
+ if(k.h==o.h&&o.ph=='bet'&&(k.t!=o.t||k.r&&!o.r)&&o.t>=0&&S.shown[o.t]){const v={'チェック':'check','コール':'call','レイズ':'raise','ベット':'bet','オールイン':'allin','フォールド':'fold'}[S.shown[o.t].txt];if(v)SND.say(v,'en',o.t);} // 英語の短い声（12-16 本人）。動いたのは前の手番の人
  if(k.b>o.b)SND.play('draw');else if(k.pt>o.pt)SND.play('chip');else if(k.f>o.f)SND.play('pass');
  if(k.t==ME&&o.t!=ME&&k.ph=='bet')setTimeout(()=>SND.play('turn'),250)}
 let PB=0,PH=-1,WK=null; // 前に描いた場の札の枚数とハンド（通りが変わった時だけ動きをつける）
 function render(){
  if(!S)return;
- sfx();document.body.classList.add('hub-tr'); // トランプの卓の型（common.css、hub-ui 789710c）
+ sfx();document.body.classList.add('hub-tr');$('#top .chip').classList.toggle('hub-band',innerWidth>innerHeight&&innerHeight<=560); // 横は手本の幅いっぱいの下の帯（共通 hub-band）
+ if(!render.ic&&window.HUB&&HUB.icon){render.ic=1;HUB.icon($('#rules'))} // 右上の丸い印（共通 HUB.icon） // トランプの卓の型（common.css、hub-ui 789710c）
  {const c=ALL.filter(p=>!human(p)).map(p=>S.lvs[p]);$('#lvb').textContent='CPU：'+(c.every(x=>x===c[0])?lvName(c[0]):'席ごと')}
  $('#top h1').textContent=ON?'卓'+ON.t:'ポーカー';$('#rst').hidden=!!ON;
  const land=innerWidth>innerHeight&&innerHeight<=560,P=POS[land?'l':'p'],over=S.phase=='over',R=S.res;
