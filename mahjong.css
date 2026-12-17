@@ -56,7 +56,7 @@ body.land #b0{top:calc(var(--t)*7.9)}body.land #b2{top:calc(var(--t)*4.9)}body.l
 #c2 .ml,#c1 .ml{justify-content:flex-end}
 .mld{display:flex;align-items:flex-end}
 .cor .bub{font-size:15px;padding:3px 12px;position:absolute;z-index:3}
-#c0 .wt{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:11px;line-height:1.15;background:#fff8e6;color:#5a3a10;border-radius:10px;padding:3px 8px;--w:calc(var(--t)*.6);width:max-content;max-width:100%}.wt>b{font-size:14px;color:#c33}.wt>span{display:flex;gap:3px;align-items:center}.wt small{font-size:10px} /* 四川の #ting と同じ形 */
+#c0 .wt{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12px;line-height:1.15;background:#fff8e6;color:#5a3a10;border-radius:10px;padding:3px 8px;--w:calc(var(--t)*.6);width:max-content;max-width:100%}.wt>b{font-size:14px;color:#c33}.wt>span{display:flex;gap:3px;align-items:center}.wt small{font-size:12px} /* 四川の #ting と同じ形 */
 #c0 .wt b{margin-right:3px}
 #c0 .wt .fr{color:#c33;font-weight:700}
 /* 案内とボタン */
