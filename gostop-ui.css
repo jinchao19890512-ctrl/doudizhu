@@ -81,7 +81,7 @@
 #gsk{left:calc(var(--L)*.283);width:calc(var(--L)*.46);top:calc(var(--H)*.079);height:calc(var(--H)*.63);padding-top:calc(var(--H)*.07);background:#1d2a16c4}
 #gsk .cs{display:flex;gap:calc(var(--W)*.012);margin-top:auto;margin-bottom:calc(var(--H)*.05)}#gsk .cd{--w:calc(var(--H)*.229*.653)}
 /* 結果の板：画面の中央に灰色の角丸の板 */
-#res.gs-res{position:absolute;z-index:14;left:calc(var(--W)*.2225);width:calc(var(--W)*.555);top:calc(var(--H)*.264);max-height:calc(var(--H)*.7);box-sizing:border-box;border-radius:calc(var(--H)*.04);background:#5a5a5aeb;border:2px solid #ffffff40;color:#fff;text-align:center;padding:calc(var(--H)*.07) 12px calc(var(--H)*.03);display:flex;flex-direction:column;align-items:center}
+#res.gs-res{position:absolute;z-index:14;left:calc(var(--W)*.2225);width:calc(var(--W)*.555);top:calc(var(--H)*.264);max-height:calc(var(--H)*.7);box-sizing:border-box;border-radius:calc(var(--H)*.04);background:#5a5a5a;border:2px solid #ffffff40;color:#fff;text-align:center;padding:calc(var(--H)*.07) 12px calc(var(--H)*.03);display:flex;flex-direction:column;align-items:center}
 #res.gs-res[hidden]{display:none}
 #res .wl{position:absolute;left:50%;top:0;transform:translate(-50%,-55%);padding:4px 22px;border-radius:999px;background:#eef2f6;color:#4a6c8c;font-weight:900;font-size:max(18px,calc(var(--H)*.06));box-shadow:0 2px 6px #0006}
 #res .wl.w{color:#d9661f}
