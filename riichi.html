@@ -324,7 +324,7 @@ const Z=S=>Array(S.n).fill(0);
 const menz=(S,p)=>S.melds[p].every(m=>m.t=='ankan');
 // n＝4（4人打ち）か3（三麻：萬子の2〜8を抜く・北は抜きドラ・チーなし・35000点持ち）
 function newGame(len,rnd=Math.random,n=4){
- const S={v:0,n,len,kyoku:0,honba:0,kyotaku:0,score:Array(n).fill(n==3?35000:25000),base:Math.floor(rnd()*n),fin:null};
+ const S={v:0,n,len,kyoku:0,honba:0,kyotaku:0,score:Array(n).fill(n==3?35000:25000),base:Math.floor(rnd()*n),fin:null,gid:Date.now()}; // gid：対局ごとに1つ。作った人（オンラインは主催）の値が状態と一緒に全員へ配られる
  deal(S,rnd);return S;
 }
 function deal(S,rnd=Math.random){
@@ -513,7 +513,7 @@ function nextKyoku(S,rnd=Math.random){
  const top=rank(S)[0];
  if(gameOver(S,a,k0)){
   S.score[top]+=S.kyotaku*1000;S.kyotaku=0;
-  S.phase='end';S.turn=-1;S.fin={rank:rank(S),score:S.score.slice(),k:Date.now()+Math.random()};return;
+  S.phase='end';S.turn=-1;S.fin={rank:rank(S),score:S.score.slice(),k:S.gid||Date.now()+Math.random()};return; // 成績の1回＝対局の番号 gid。各タブが自分で作ると主催の分と2回数えた（hub-rank 実測）
  }
  deal(S,rnd);
 }
