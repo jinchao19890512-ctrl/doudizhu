@@ -655,8 +655,9 @@ let SK=null;function sfx(){const o=SK,my=S.turn==ME&&S.st=='act'||S.st=='claim'&
  if(k.my&&!o.my)setTimeout(()=>SND.play('turn'),250)}
 // 鳴き・アガリの声：その人の河の上に大きな字で約1.5秒（日本麻雀の .bb と同じ所。字は 碰・杠・胡・自摸）
 function callOut(e){const w={pon:'碰',kan:'杠',ankan:'杠',kakan:'杠',ron:'胡',ts:'自摸'}[e.k];for(const p of[].concat(e.p)){const b=$('#b'+pos(p));b.textContent=w;b.hidden=false;clearTimeout(b.tm);b.tm=setTimeout(()=>b.hidden=true,1500)}}
-function render(){if(render.ph!==S.phase){if(render.ph=='swap'&&S.phase=='que'){const b=$('#xb');b.innerHTML=`<i>${['','↺','⇅','↻'][S.dir]}</i>交換中<small>今回は${DIR[S.dir]}へ渡す</small>`;b.hidden=false;clearTimeout(render.xt);render.xt=setTimeout(()=>{b.hidden=true},1600);render.gt=Date.now();setTimeout(()=>render(),1250)}if(render.ph=='play'&&S.phase=='over'){const b=$('#xb');b.innerHTML='局の終わり';b.hidden=false;clearTimeout(render.xt);render.xt=setTimeout(()=>{b.hidden=true},1800);render.ovt=Date.now();setTimeout(()=>render(),1900)} // 精算の板の前に帯を約2秒（欢乐麻将 VA 205〜207秒・VB 244〜256秒）
-render.ph=S.phase}{const n=S.hus.length;if(render.hn!=null&&render.hid==S.id&&n>render.hn&&S.phase!='over'){const w=S.hus[n-1],b=$('#xb');b.innerHTML=`<i>${w.how=='ts'?'ツモ':'ロン'}</i>${nm(w.p)}<small>${n}人目のアガリ</small>`;b.hidden=false;clearTimeout(render.xt);render.xt=setTimeout(()=>{b.hidden=true},1400)}render.hn=n;render.hid=S.id} // 和了を真ん中に大きく（欢乐麻将 VA 183秒）
+function render(){if(render.ph!==S.phase){if(render.ph=='swap'&&S.phase=='que'){const b=$('#xb');b.innerHTML=`<i>${['','↺','⇅','↻'][S.dir]}</i>交換中<small>今回は${DIR[S.dir]}へ渡す</small>`;b.hidden=false;clearTimeout(render.xt);render.xt=setTimeout(()=>{b.hidden=true},1600);render.gt=Date.now();setTimeout(()=>render(),1250)}if(render.ph=='play'&&S.phase=='over')render.ovp=1; // 精算の板の前に帯を約2秒（欢乐麻将 VA 205〜207秒・VB 244〜256秒）
+render.ph=S.phase}{const n=S.hus.length;if(render.hn!=null&&render.hid==S.id&&n>render.hn){const ws=S.hus.slice(render.hn),me=ws.some(w=>w.p==ME||w.from==ME),b=$('#xb'),d=me?3000:2000;b.innerHTML=`<i>${ws[0].how=='ts'?'ツモ':'ロン'}</i>${ws.map(w=>nm(w.p)).join('・')}${ws.map(w=>`<small>${w.f.ys.map(y=>y[0]).join('・')}　${w.f.f}番 ${w.f.pts}点</small>`).join('')}`;b.hidden=false;clearTimeout(render.xt);render.xt=setTimeout(()=>{b.hidden=true},d);render.hut=Date.now()+d}render.hn=n;render.hid=S.id}if(render.ovp){render.ovp=0;const w=Math.max(0,(render.hut||0)-Date.now());render.ovt=Date.now()+w;setTimeout(()=>{const b=$('#xb');b.innerHTML='局の終わり';b.hidden=false;clearTimeout(render.xt);render.xt=setTimeout(()=>{b.hidden=true},1800)},w);setTimeout(()=>render(),w+1900)} // 最後の和了の字を見せてから「局の終わり」を約2秒、そのあと精算の板
+ // 和了を真ん中に大きく（欢乐麻将 VA 183秒）
  // 換三張の向きを1.6秒、受け取った3枚を1.2秒浮かせる（欢乐麻将 VB 15〜20秒）
 if(S&&S.river&&S.river.some(x=>x.length))$('#rot').hidden=true; // 捨て牌が出たら横向きの一言は消す（捨て牌に重なる）
  sfx();
@@ -752,24 +753,9 @@ const WHY={zy:'呼叫転移（槓上砲でカンの点を渡す）',ron:'ロン'
 function drawRes(){
  const el=$('#res');
  if(S.phase=='over'&&S.d)window.RANK&&RANK.done('sichuan',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:S.d[ME]>0,p:S.d[ME],id:S.id,place:1+S.d.filter(v=>v>S.d[ME]).length},S);else if(S.phase!='over') window.RANK&&RANK.live('sichuan',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。勝ち＝その局で点がプラス
- if(S.phase=='over'&&Date.now()-(render.ovt||0)<1850){el.hidden=true;return}
+ if(S.phase=='over'){if(Date.now()-(render.ovt||0)<1850){el.hidden=true;return}seenHu=S.hus.length} // 終わった後は和了の待ちを重ねない（和了は精算の板に全部並ぶ）
  const hu=S.hus[seenHu];
- if(hu&&hu.p!=ME){el.hidden=true;if(!drawRes.t)drawRes.t=setTimeout(()=>{drawRes.t=0;if(S&&S.hus[seenHu]===hu){seenHu++;if(!ON)save();render();sched()}},1800);return} // ほかの人のアガリは板を出さない（欢乐麻将と同じく、胡の声と±点だけ出して局は続く）
- if(hu){
-  el.hidden=false;$('#tip').hidden=true;const key=S.id+'h'+seenHu;if(el.dataset.k==key)return;el.dataset.k=key;
-  const p=hu.p,mine=p==ME,ms=S.melds[p];
-  const my=hu.pay.reduce((a,[w,f,t,x])=>a+(t==ME?x:f==ME?-x:0),0);
-  const myd=d=>`<p class="myd">あなた <b class="${d>0?'plus':d<0?'minus':''}">${sgn(d)}点</b></p>`;
-  el.innerHTML=`<h2 class="${mine?'win':'lose'}">${hu.f.ys.slice().sort((a,b)=>b[1]-a[1])[0][0]}</h2>
-  <p class="why">${mine?'あなた':nm(p)}のアガリ：${hu.how=='ts'?'ツモ':nm(hu.from)+'から'+(hu.how=='qg'?'搶槓':'ロン')}（${tname(hu.id>>2)}）${hu.f.f}番</p>
-  ${my?myd(my):''}
-  <div class="yk">${ms.map(m=>meldH(m)+'<span class="gap"></span>').join('')}${S.hands[p].filter(x=>x!=hu.id).map(x=>tile(x)).join('')}<span class="gap"></span>${tile(hu.id)}</div>
-  <table>${hu.f.ys.map(([a,b])=>`<tr><td>${a}</td><td>${b}番</td></tr>`).join('')}
-  <tr class="tot"><td>合計 ${hu.f.f}番${hu.f.f>FMAX?'（上限6番）':''}</td><td>${hu.f.pts}点${hu.how=='ts'?'（1人あたり）':''}</td></tr>
-  ${hu.pay.map(([w,f,t,a])=>`<tr><td>${w=='zy'?'呼叫転移：':''}${nm(f)} → ${nm(t)}</td><td>${a}点</td></tr>`).join('')}</table>
-  <div class="btns"><button class="ent-top" id="rq">やめる</button><button class="go" id="rn">続ける</button><button id="rv">場を見る</button></div>`;
-  return;
- }
+ if(hu){el.hidden=true;if(!drawRes.t)drawRes.t=setTimeout(()=>{drawRes.t=0;if(S&&S.hus[seenHu]===hu){seenHu++;if(!ON)save();render();sched()}},hu.p==ME||hu.from==ME?3000:2000);return} // 局の途中のアガリの板はやめる（欢乐麻将、指示役の決め 12-17）。真ん中の字と±を2秒、自分の和了・放銃は3秒 // ほかの人のアガリは板を出さない（欢乐麻将と同じく、胡の声と±点だけ出して局は続く）
  if(S.phase!='over'||hideRes){el.hidden=true;return}
  el.hidden=false;$('#tip').hidden=true;const key=S.id+'end';if(el.dataset.k==key)return;el.dataset.k=key;
  const kx=[];for(const[w,f,t,a]of S.log)if(['ak','jk','mk'].includes(w)){const g=kx.find(g=>g.w==w&&g.t==t&&g.a==a&&!g.fr.includes(f));g?g.fr.push(f):kx.push({w,t,a,fr:[f]})} // カンの点：誰から誰へ
