@@ -166,8 +166,13 @@ body.ent-peek #kpb{display:none} /* 場を見る中は要らない（「相手�
  #sl0{bottom:auto;top:44vh}
  #mine{position:fixed;left:1vw;top:57vh;width:13vw;justify-content:center}
  #hand{padding-left:14vw}
+ #bs button:not(.xs){min-width:12vw}
+ #felt::before{top:44%;bottom:-40%;left:8%;right:5%} /* 手本：卓は画面の下半分（楕円の上の縁 y44%、左右 x8〜95%、下は画面の外）。相手の顔は卓の外（hub-review ①） */
+ .ent-say.keep.win,.ent-say.keep.lose{display:flex;align-items:center;justify-content:center;gap:10px;min-width:22vw;height:max(8vh,30px);padding:0 12px;border-radius:6px;font-size:18px;background:linear-gradient(90deg,#d84315f0,#ff8f00c0)} /* 手本：結果の±は各席の脇の色の帯に大きな太字（hub-review ②） */
+ .ent-say.keep.lose{background:linear-gradient(90deg,#37474ff0,#607d8bc0)}
+ .ent-say.keep small{display:inline;font-size:26px;color:#fff} /* 手本：ボタン1つの幅は画面の12%、手札の高さは画面の約30%（--cw＝高さの22%） */
  .ra{position:fixed;width:22vw;height:1px;visibility:hidden;pointer-events:none} /* 結果の±を出す目印：手本の各席の脇の帯 */
- #ra3{left:14vw;top:61vh}#ra1{right:14vw;top:61vh}#ra2{left:56vw;top:19vh}#ra0{left:14vw;top:92vh}
+ #ra3{left:14vw;top:61vh}#ra1{right:24vw;top:61vh}#ra2{left:56vw;top:19vh}#ra0{left:14vw;top:92vh}
 }
 .ra{position:fixed;width:0;height:0}
 body.nolob #top h1,body.nolob #rst,body.nolob #lvb{display:none}
@@ -610,7 +615,7 @@ function render(){
  $('#mine').className='';
  document.body.classList.toggle('revon',!!S.rev&&S.phase!='over');
  {if(revSeen&&revSeen.r==S.rnd&&revSeen.v!=S.rev&&S.out.length)fx(S.rev?'革命':'革命返し',null,1);revSeen={r:S.rnd,v:S.rev}} // 卓の相手の手でも出るように、描くときに変わったかで見る
- if(msgSeen!==undefined&&S.msg!==msgSeen&&!/革命/.test(S.msg||'')){const m=(S.msg||'').match(/8切り|スペ3返し|都落ち|反則上がり/);if(m)fx(m[0],m[0]=='都落ち'?S.ochi:S.fld?S.fld.p:null)} msgSeen=S.msg;
+ if(msgSeen!==undefined&&S.msg!==msgSeen&&!/革命/.test(S.msg||'')){const m=(S.msg||'').match(/8切り|スペ3返し|都落ち|反則上がり/);if(m)m[0]=='都落ち'?fx(m[0],S.ochi):fx(m[0],null,1)} msgSeen=S.msg;
  {const k=S.rnd+'|'+S.fin.length;if(finSeen&&finSeen.r==S.rnd&&S.fin.length>finSeen.n&&S.phase!='over'){const q=S.fin[S.fin.length-1];if(!(S.bad&&S.bad.includes(q)))fx(`<small>${nm(q)}</small>${TT[S.fin.length-1]}`,null,1)}else if(!finSeen||finSeen.r!=S.rnd)if(S.out.length==0&&S.phase!='over')fx(`第${S.rnd}ゲーム 開始`);finSeen={r:S.rnd,n:S.fin.length}} // 手本：上がった瞬間の大きな字（春天と同じ出方）と、局の始まりの「第N局 对局开始」 // しばりは大きな字を出さない（場の札にかぶった。見直し役）。右上の「♣縛り」の札で見せる。 手本（大富豪マスター）はローカルルールが起きると大きな文字を出す
  $('#mine').innerHTML=`<div class="hub-nt${S.turn==ME&&S.phase!='over'?' on':''}"><div class="av c${ME}">${nm(ME)[0]}</div><div class="who"><span class="nm">${nm(ME)}</span><span class="l2">${role(ME)}${dl(ME)}</span></div></div>${S.shown[ME]?bub(ME):''}${S.phase=='over'&&S.res?`<b class="rkn">${TT[place(ME)]}</b>`:''}`;
  $('#info').innerHTML=`第${S.rnd}ゲーム／4`;
@@ -670,7 +675,7 @@ function drawAct(){
 function drawHand(){
  const el=$('#hand'),land=innerWidth>innerHeight,h=S.hands[ME],W=(el.clientWidth||320)-(parseFloat(getComputedStyle(el).paddingLeft)||0);
  // 手札は1列（定番アプリと同じ）。縦画面で重ねすぎる（18px 未満）ときだけ2段
- const cw=Math.round(land?Math.min(110,Math.max(48,innerHeight*.25)):Math.min(86,Math.max(44,innerWidth*.19),innerHeight*.115));
+ const cw=Math.round(land?Math.min(110,Math.max(48,innerHeight*.22)):Math.min(86,Math.max(44,innerWidth*.19),innerHeight*.115));
  const rs=document.documentElement.style;
  rs.setProperty('--cw',cw+'px');
  if(!land)rs.setProperty('--fw',Math.round(Math.min(120,Math.max(40,innerWidth*.3),innerHeight*.17))+'px'); /* 場の札は幅の約30%（手本どおり大きく） */ // 縦は高さで決める（文の行数で場の枠の高さが変わるので、枠に合わせると札が描き直されてちらつく） // 場の札は手札に近い大きさ（定番は場の札が手札と同じか大きい）
