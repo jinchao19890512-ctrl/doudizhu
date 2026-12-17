@@ -22,7 +22,7 @@ const add=(a,b,sg=1)=>{
  return r;
 };
 function record(game,nm,{human,lv,f}){
- nm=(nm||'').trim();if(!nm||nm=='あなた'||!lv)return;
+ nm=(nm||'').trim();if(!nm||nm=='あなた'||/^ゲスト[0-9]*$/.test(nm)||!lv)return;
  const h=norm(human),hit=lv.map(c=>norm(c)==h?1:0),d={nm,n:1,m:hit,x:hit.some(v=>v)?0:1,f:{}};
  for(const k in f||{})if(typeof f[k]=='number'&&/^[a-z0-9]{1,12}$/.test(k))d.f[k]=f[k];
  const q=load(),id=game+'/'+key(nm);q[id]=add(q[id],d);store(q);flush();
