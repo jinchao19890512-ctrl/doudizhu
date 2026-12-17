@@ -401,7 +401,7 @@ function grp(p){
   {name:'短冊',has:x=>ty(x)=='r',badge:cs=>b(o.r+o.hong+o.cheong+o.cho,cs)},{name:'かす',has:x=>ty(x)=='k'||x==GUK&&gj,badge:cs=>o.p?{t:o.p+'点',p:1}:{t:cs.reduce((a,x)=>a+pv(x),0)+'/10'}}];
 }
 const unesc=s=>{const t=document.createElement('textarea');t.innerHTML=s;return t.value};
-let resOpen=false,hintA=null;
+let resOpen=false,hintA=null,noAsk=null; // noAsk：三枚見せ・爆弾の問いで「いいえ」にした札（2枚から選ぶ板へ進む）
 // 右の帯の倍の欄：振り・爆弾・ゴー・流れの持ち越し。終わったら結果の倍（피박・광박・멍박・고박も）、流れなら次の局の倍
 function mulList(){
  const R=S.res,l=[];
@@ -422,8 +422,10 @@ function boards(){
  else if(live&&ph=='gk')GS.ask(me?{q:'菊の盃の数え方',sub:'上がった時の点',l:['bgk0',`たね<small>＋${gkPay(S,0)}点</small>`],r:['bgk1',`かす2枚<small>＋${gkPay(S,1)}点</small>`]}:{q:'相手が菊の盃の数え方を決めています'});
  else if(live&&ph=='chong')GS.ask(me?{q:'四枚そろい（同じ月の4枚）',sub:'10点で上がるか、続けるか',l:['bcn','そろい続行'],r:['bcy','上がる']}:{q:'相手が四枚そろいで上がるかを決めています'});
  else GS.close('gsq');
+ const A=live&&me&&ph=='play'&&sel!=null&&sel!==noAsk?myActs():[],bm=A.some(x=>x.bomb&&mo(x.c)==mo(sel)),sk=A.some(x=>x.shake&&x.c==sel); // 三枚見せ・爆弾は問いの板（手本 shake-ask）
+ if(bm||sk)GS.ask({q:sk?'三枚見せしますか？':'爆弾にしますか？',cs:S.hands[ME].filter(x=>mo(x)==mo(sel)),l:['bno','いいえ'],r:[sk?'bk':'bb','はい']});else GS.close('gsa');
  if(live&&me&&ph=='pick2')GS.pick2(S.pend.g,'どちらを取りますか？');
- else if(live&&me&&ph=='play'&&sel!=null&&needPick(sel))GS.pick2(S.floor.filter(x=>mo(x)==mo(sel)),'どちらを取りますか？');
+ else if(live&&me&&ph=='play'&&sel!=null&&!bm&&!sk&&needPick(sel))GS.pick2(S.floor.filter(x=>mo(x)==mo(sel)),'どちらを取りますか？');
  else GS.close('gsp');
 }
 // 役の進み（花札の prog と同じ形）：できた役は金色、あと1〜2枚の役は「赤短 2/3」。相手が1枚でも持つ組は出さない
@@ -513,10 +515,6 @@ function drawAct(){ // 右の帯のボタンの段（手本の 이모티콘・�
  const h=[];
  if(fcWait())h.push('<button class="go" id="bsr">結果を見る</button>');
  else if(S.phase=='over'){if(S.hideRes)h.push('<button class="go" id="rb">結果に戻る</button>')}
- else if(S.turn==ME&&S.phase=='play'&&sel!=null){const A=myActs();
-  if(A.some(x=>x.bomb&&mo(x.c)==mo(sel)))h.push(S.hands[ME].filter(x=>mo(x)==mo(sel)).length==2?'<button class="go" id="bb" title="2枚まとめて出して4枚取る・かす1枚">爆弾<small>かす1枚</small></button>':'<button class="go" id="bb" title="3枚まとめて出して4枚取る・点が2倍">爆弾<small>点×2</small></button>');
-  if(A.some(x=>x.shake&&x.c==sel))h.push('<button class="bl" id="bk" title="3枚を見せてから出す・点が2倍">三枚見せて出す<small>点×2</small></button>');
-  if(!needPick(sel))h.push('<button class="go" id="bo">1枚出す</button>');}
  GS.btns(h.length?h.join(''):'<button type="button" id="rules2">ルール</button><button type="button" id="bq">やめる</button>');
  GS.b2('<button type="button" id="brk">成績</button>');
 }
@@ -626,7 +624,7 @@ document.addEventListener('click',e=>{
  if(sel==null)return;
  if(b.id=='bb')return doAct({c:sel,bomb:1});
  if(b.id=='bk')return doAct({c:sel,shake:1});
- if(b.id=='bo')return doAct({c:sel});
+ if(b.id=='bno'){if(needPick(sel)){noAsk=sel;return render()}return doAct({c:sel})}
 });
 addEventListener('resize',()=>{if(S)render()});
 

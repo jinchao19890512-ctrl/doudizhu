@@ -75,17 +75,21 @@
 #gs.gs-peek .gs-bd{visibility:hidden}
 #gsq{left:calc(var(--L)*.24);width:calc(var(--L)*.52);top:calc(var(--H)*.177);height:calc(var(--H)*.438);padding-top:calc(var(--H)*.07)}
 #gsq h3 em{font-style:normal;color:var(--gold);font-size:1.3em;margin-right:4px}
-#gsp{left:calc(var(--L)*.288);width:calc(var(--L)*.437);top:calc(var(--H)*.125);height:calc(var(--H)*.508);padding-top:calc(var(--H)*.04);background:#262626d9;border-color:#ffffff33}
-#gsp .cs{display:flex;gap:calc(var(--L)*.06)}#gsp .cs button{background:none;border:0;padding:0;min-height:44px;box-shadow:none;color:#fff;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
-#gsp .cd{--w:calc(var(--H)*.228*.653)}
+#gsp{left:calc(var(--L)*.283);width:calc(var(--L)*.455);top:calc(var(--H)*.135);height:calc(var(--H)*.52);padding-top:calc(var(--H)*.1)}
+#gsp .cs{display:flex;gap:calc(var(--L)*.05);margin-top:calc(var(--H)*.06)}#gsp .cs button{background:none;border:0;padding:0;min-height:44px;box-shadow:none;color:#fff;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+#gsp .cd{--w:calc(var(--H)*.204*.653)}
 #gsk{left:calc(var(--L)*.283);width:calc(var(--L)*.46);top:calc(var(--H)*.079);height:calc(var(--H)*.63);padding-top:calc(var(--H)*.07);background:#1d2a16c4}
-#gsk .cs{display:flex;gap:calc(var(--W)*.012);margin-top:auto;margin-bottom:calc(var(--H)*.05)}#gsk .cd{--w:calc(var(--H)*.229*.653)}
+#gsa{left:calc(var(--L)*.284);width:calc(var(--L)*.454);top:calc(var(--H)*.086);height:calc(var(--H)*.625);padding-top:calc(var(--H)*.07)}
+#gsa .cs{display:flex;gap:calc(var(--L)*.015);margin-top:calc(var(--H)*.06)}#gsa .cd{--w:calc(var(--H)*.208*.653)}#gsa .two{margin-bottom:calc(var(--H)*.05)}
+#gsk{top:calc(var(--H)*.086);height:calc(var(--H)*.625)}#gsk .cs{display:flex;gap:calc(var(--W)*.012);margin-top:auto;margin-bottom:calc(var(--H)*.05)}#gsk .cd{--w:calc(var(--H)*.229*.653)}
 /* 結果の板：画面の中央に灰色の角丸の板 */
 #res.gs-res{position:absolute;z-index:14;left:calc(var(--W)*.2225);width:calc(var(--W)*.555);top:calc(var(--H)*.264);max-height:calc(var(--H)*.7);box-sizing:border-box;border-radius:calc(var(--H)*.04);background:#5a5a5a;border:2px solid #ffffff40;color:#fff;text-align:center;padding:calc(var(--H)*.07) 12px calc(var(--H)*.03);display:flex;flex-direction:column;align-items:center}
 #res.gs-res[hidden]{display:none}
-#res .wl{position:absolute;left:50%;top:0;transform:translate(-50%,-55%);padding:4px 22px;border-radius:999px;background:#eef2f6;color:#4a6c8c;font-weight:900;font-size:max(18px,calc(var(--H)*.06));box-shadow:0 2px 6px #0006}
-#res .wl.w{color:#d9661f}
-#res .am{font-size:max(20px,calc(var(--H)*.07));font-weight:900;color:#d8f4ff;margin:0}
+#res .wl{position:absolute;left:50%;top:0;transform:translate(-50%,-75%);width:calc(var(--W)*.24);height:calc(var(--H)*.16);display:grid;place-items:center;font-weight:900;font-size:max(18px,calc(var(--H)*.085));color:#3f8aa8}
+#res .wl svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 3px #0006)}#res .wl b{position:relative}
+#res.w .wl{width:calc(var(--W)*.34);height:calc(var(--H)*.16);font-size:max(18px,calc(var(--H)*.09));transform:translate(-50%,-70%);color:var(--gold);-webkit-text-stroke:1px #6a3d12}
+#res.gs-res.w{background:linear-gradient(#8a4f1e 0 60%,#a5652a 60%);border:3px solid #e0a24a}#res.w .am{color:var(--gold)}#res.w .ln button{background:#5a3110;border-color:#d0904044}#res.w .ln{border-top-color:#ffffff40}
+#res .am{font-size:max(20px,calc(var(--H)*.09));font-weight:900;color:#8fe6f0;margin:0}
 #res .ln{width:90%;display:flex;justify-content:space-between;align-items:center;border-top:2px dotted #ffffff70;margin-top:calc(var(--H)*.02);padding-top:4px;font-weight:700}
 #res .ln button{min-height:44px;padding:0 12px;border-radius:999px;background:#3a3a3a;color:#fff;font-size:12px;border:1px solid #ffffff55}
 #res .dt{width:90%;overflow:auto;font-size:12px;text-align:left;margin-top:4px;min-height:0;flex:0 1 auto}
@@ -109,7 +113,8 @@
 .gs-yk button{min-width:44px;min-height:44px;padding:0;border-radius:50%;font-size:20px;background:#0004;box-shadow:none;border:1px solid #fff4}
 #gs .cd.gs-hint{box-shadow:0 0 0 3px #7df,0 0 12px #7df}
 /* 結果の板の間は卓を暗く */
-#res.gs-res{box-shadow:0 0 0 200vmax #0009}
+#res.gs-res{box-shadow:0 6px 20px #0008;border:3px solid #bdbdbd} /* 共通の #res の黄色い輪は使わない（手本は灰の縁） */
+#gs:has(#res.gs-res:not([hidden]))::after{content:'';position:absolute;inset:0;z-index:13;background:#000a;pointer-events:none} /* 大きな影（box-shadow 200vmax）は描かれなかった（mg4-vs-result で卓が暗くならない） */
 /* 縦（手本に無い）：右の帯の中身を、名札は上の列・倍とボタンと自分の名札は手札の上の1段に */
 #gs.gs-v #side{flex-direction:row;padding:0 4px;gap:4px}
 #gs.gs-v #mynt{height:auto;flex:1 1 34%}#gs.gs-v #mul{height:auto;flex:0 0 22%}#gs.gs-v .gs-bt{height:auto;flex:1 1 44%}#gs.gs-v #gsb2{display:none}
@@ -117,10 +122,10 @@
 #gs.gs-v #mul b{font-size:24px}#gs.gs-v #mul ul{font-size:12px}#gs.gs-v #opnt{padding-right:6px;flex-direction:row;align-items:center;gap:8px;justify-content:center}
 #gs.gs-v .gs-sl{flex:0 0 calc(100%/var(--per,5) - 8px);height:calc(var(--hw)*1.515)}#gs.gs-v #hand{flex-wrap:wrap;align-content:space-around}
 #gs.gs-v .gs-pt{right:auto}
-#gs.gs-v #gsq,#gs.gs-v #gsp,#gs.gs-v #gsk{left:8px;width:calc(var(--W) - 16px);top:calc(var(--H)*.18);height:auto;min-height:calc(var(--H)*.36);padding:16px 8px 8px}
-#gs.gs-v #res.gs-res{left:8px;width:calc(var(--W) - 16px);top:calc(var(--H)*.2);max-height:calc(var(--H)*.72)}
+#gs.gs-v #gsq,#gs.gs-v #gsp,#gs.gs-v #gsk,#gs.gs-v #gsa{left:8px;width:calc(var(--W) - 16px);top:calc(var(--H)*.18);height:auto;min-height:calc(var(--H)*.36);padding:16px 8px 8px}
+#gs.gs-v #res.gs-res{left:8px;width:calc(var(--W) - 16px);top:calc(var(--H)*.18);max-height:calc(var(--H)*.72)}
 #gs.gs-v .gs-bd .two button,#gs.gs-v #res .two button{width:calc(var(--W)*.4);height:52px}
-#gs.gs-v #gsp .cd,#gs.gs-v #gsk .cd{--w:calc(var(--W)*.2)}
+#gs.gs-v #gsp .cd,#gs.gs-v #gsk .cd,#gs.gs-v #gsa .cd{--w:calc(var(--W)*.2)}
 #gs.gs-v .gs-nt .av{width:32px;height:32px;min-width:0;min-height:0}#gs.gs-v .gs-nt{padding-left:44px!important}
 .gs-bd .gs-see{right:calc(var(--H)*-.11);bottom:calc(var(--H)*.02)} /* 「場を見る」は板の右下の外（手本 바닥패보기） */
 #gs.gs-v .gs-bd .gs-see{right:8px;bottom:8px}
@@ -130,4 +135,8 @@
 #res .gs-rv{align-self:flex-end;min-height:44px;padding:0 10px;background:none;border:0;box-shadow:none;color:#fff;opacity:.85;font-size:12px;text-decoration:underline}
 .gs-bd[hidden]{display:none}
 .gs-busy{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-#gs.gs-v #gsq,#gs.gs-v #gsp,#gs.gs-v #gsk{top:var(--fy);min-height:0;max-height:var(--fH);overflow:hidden}
+#gs.gs-v #gsq,#gs.gs-v #gsp,#gs.gs-v #gsk,#gs.gs-v #gsa{top:var(--fy);min-height:0;max-height:var(--fH);overflow:hidden}
+/* 縦：三枚見せ・爆弾の問いは場の高さに収める（ボタンが切れない）、結果の板の印と点は字の大きさを決め打ち（高さの比だと縦で大きすぎる） */
+#gs.gs-v #gsa .cd{--w:min(calc(var(--W)*.15),calc(var(--fH)*.28*.653))}#gs.gs-v #gsa .cs{margin-top:8px}#gs.gs-v #gsa .two{margin-bottom:0;margin-top:8px}
+#gs.gs-v #res .wl{width:170px;height:64px;font-size:30px}#gs.gs-v #res.w .wl{width:230px}#gs.gs-v #res .am{font-size:40px}
+#gs.gs-v #gsa .two{align-self:flex-start;margin-left:4px}#gs.gs-v #gsa .two button{width:calc(var(--W)*.3)} /* 縦は右下の「場を見る」とボタンが重ならないよう左に寄せる */
