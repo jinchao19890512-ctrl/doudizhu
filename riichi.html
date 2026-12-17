@@ -998,7 +998,7 @@ document.addEventListener('click',e=>{
  const st=()=>{saveName();$('#dlb').close();leave();newSolo()};if($('#lbcr').hidden)return st();(window.HUB&&HUB.ask?HUB.ask:()=>Promise.resolve(true))('いまの対局をやめて、最初から1人で対局しますか？','最初から','続ける').then(ok=>{if(ok)st()});return} // 対局中は確かめてから配り直す（全ゲーム共通の決まり）
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rn')return nextHand();
- if(b.dataset.a!=null&&S.phase=='call'&&S.ask[ME]){const i=+b.dataset.a;mimRec(i<0?'skip':S.ask[ME][i].t,S.ask[ME]);S.ans[ME]=i<0?null:S.ask[ME][i];return go()}
+ if(b.dataset.a!=null&&S.phase=='call'&&S.ask[ME]){const i=+b.dataset.a;mimRec(i<0?'skip':S.ask[ME][i].t,S.ask[ME]);S.ans[ME]=i<0?null:S.ask[ME][i];document.querySelector('.ent-why.on')?.classList.remove('on');return go()} /* 鳴きのボタンを押したら、次に描くのを待たず説明の吹き出しも閉じる */
  if(S.turn!=ME||S.phase!='turn')return;
  const o=turnOpts(S,ME);
  if(b.id=='ts'){sel=null;mimRec('tsumo');agari(S,ME,-1,S.drawn,0);return go()}
