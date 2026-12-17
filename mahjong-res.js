@@ -10,35 +10,35 @@ const css=`.mj-res{position:fixed;inset:0;z-index:60;display:flex;align-items:ce
 .mj-res[hidden]{display:none}
 .mj-res .pg{display:flex;flex-direction:column;width:min(760px,100%);max-height:100%;background:linear-gradient(160deg,#16233fef,#0b1428f2);border:1px solid #ffffff22;border-radius:14px;box-shadow:0 10px 40px #000a;overflow:hidden}
 .mj-res .bd{flex:1 1 auto;min-height:0;overflow:auto;padding:12px 16px}
-.mj-res h2{margin:0 0 6px;text-align:center;font-size:26px;letter-spacing:.1em;color:#ffe08a;text-shadow:0 2px 0 #7a4b00}
-.mj-res h2.lose{color:#cfe0ff;text-shadow:0 2px 0 #1d3360}
+.mj-res h2{margin:0 0 6px;text-align:center;font-size:26px;letter-spacing:.1em;color:var(--win,#ffe066);text-shadow:0 2px 0 var(--win-s,#9a3c00)}
+.mj-res h2.lose{color:var(--lose,#ff9a5c);text-shadow:0 2px 0 var(--lose-s,#7a1c08)}
 .mj-res .wy{text-align:center;margin:0 0 8px;font-size:14px;opacity:.9}
-.mj-res .who{font-weight:700;margin:8px 0 4px;color:#ffe08a}
+.mj-res .who{font-weight:700;margin:8px 0 4px;color:var(--win,#ffe066)}
 .mj-res .hd>*{flex:0 1 auto;min-width:0;object-fit:contain} /* 和了の手は1段：狭ければ牌を縮める */
 .mj-res .hd{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:2px;margin:4px 0}
 .mj-res .dr{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:12px;opacity:.9;margin:2px 0 6px}
 .mj-res .dr span{margin:0 4px}
 .mj-res .wn{display:grid;gap:4px 18px}@media (orientation:landscape){.mj-res .wn{grid-template-columns:1fr minmax(200px,38%);align-items:start}}
 .mj-res .yk span{color:#fff}.mj-res .yk{display:grid;grid-template-columns:1fr auto;gap:2px 18px;font-size:16px;margin:4px 0}
-.mj-res .yk b{font-weight:400;text-align:right;color:#ffe08a}
+.mj-res .yk b{font-weight:400;text-align:right;color:var(--win,#ffe066)}
 .mj-res .tt{display:flex;align-items:baseline;justify-content:flex-end;gap:12px;margin-top:6px;border-top:1px solid #ffffff22;padding-top:6px}
-.mj-res .tt .lb{font-size:28px;font-weight:800;color:#ffcf3a;text-shadow:0 2px 0 #7a4b00}
+.mj-res .tt .lb{font-size:28px;font-weight:800;color:var(--win,#ffe066);text-shadow:0 2px 0 var(--win-s,#9a3c00)}
 .mj-res .tt .pt{font-size:22px;font-weight:700}
 .mj-res .nt{font-size:12px;opacity:.8;text-align:right}
 .mj-res .rk{display:flex;flex-direction:column;gap:8px;padding:4px 10px}
 .mj-res .bn{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 18px;background:linear-gradient(90deg,#0d1a33f0,#1b2c52e6);border-left:4px solid #3b5a96;transform:skewX(-12deg)}
 .mj-res .bn>*{transform:skewX(12deg)}
-.mj-res .bn.me{border-left-color:#ffcf3a;background:linear-gradient(90deg,#3a2a08f0,#1b2c52e6)}
-.mj-res .bn .n{font-size:30px;font-weight:900;font-style:italic;width:1.2em;color:#ffe08a}
+.mj-res .bn.me{border-left-color:var(--win,#ffe066);background:linear-gradient(90deg,#3a2a08f0,#1b2c52e6)}
+.mj-res .bn .n{font-size:30px;font-weight:900;font-style:italic;width:1.2em;color:var(--win,#ffe066)}
 .mj-res .bn .fc{width:40px;height:40px;flex:none}
 .mj-res .bn .nm{flex:1;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mj-res .bn .sc{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
 .mj-res .bn .d{width:5.5em;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
-.mj-res .p{color:#5fe08a}.mj-res .m{color:#ff6b6b}
+.mj-res .p{color:var(--win,#ffe066)}.mj-res .m{color:var(--lose,#ff9a5c)}
 .mj-res .ft{display:flex;gap:10px;justify-content:center;padding:10px 12px;border-top:1px solid #ffffff1a;flex:none}
 .mj-res .ft button{white-space:nowrap;min-height:44px;padding:0 18px;border:0;border-radius:22px;font:inherit;font-size:16px;font-weight:700;background:#ffffff1f;color:#fff}
-.mj-res .ft .go{flex:0 1 240px;background:linear-gradient(#ffcf3a,#f29a12);color:#3a2200}
-.mj-res-back{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:61;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#ffcf3a;color:#3a2200;font:inherit;font-weight:700}
+.mj-res .ft .go{flex:0 1 240px;background:linear-gradient(#ffc24a,var(--acc,#ff9a1f));color:#3a1d00}
+.mj-res-back{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:61;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--acc,#ff9a1f);color:#3a1d00;font:inherit;font-weight:700}
 @media (max-height:500px){.mj-res h2{font-size:20px;margin:0 0 2px}.mj-res .bd{padding:6px 12px}.mj-res .yk{font-size:14px}.mj-res .tt .lb{font-size:22px}.mj-res .bn{min-height:38px}.mj-res .bn .n{font-size:22px}.mj-res .bn .sc{font-size:18px}.mj-res .bn .fc{width:30px;height:30px}.mj-res .ft{padding:6px 10px}}
 @media (max-width:480px){.mj-res .bn{padding:4px 10px;gap:6px}.mj-res .bn .sc{font-size:18px}.mj-res .bn .d{width:4.5em;font-size:13px}.mj-res .yk{font-size:14px}}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
