@@ -138,7 +138,7 @@ button.off{opacity:.35;box-shadow:none}
 #ctl{order:-1;flex:none!important;width:min(560px,100%);max-width:none!important;min-height:0}
 #mrow{order:0}
 .st .hub-nt .av{width:60px;height:60px;font-size:26px}
-@media (orientation:portrait){.st .hub-nt .av{width:52px;height:52px;font-size:22px}}
+@media (orientation:portrait){.st .hub-nt .av{width:19vw;height:19vw;font-size:8vw;border-radius:16%}#mine .hub-nt .av{width:15vw;height:15vw;font-size:6.5vw;border-radius:16%}} /* 縦も人物の札（hub-tr の形を縦に） */
 #ms{top:calc(var(--dw,50px)*1.42 + 34px)!important;bottom:auto!important} /* 案内は卓の真ん中（ディーラーの下）。下だと自分の札に重なった */
 
 /* 手本の箱（hub-review layout/trump-手本.jpg、画面に対する％）に横を合わせる。12-17 19時以降 */
@@ -173,6 +173,8 @@ button.off{opacity:.35;box-shadow:none}
 .bjbig{position:fixed;left:50%;top:54vh;transform:translate(-50%,-50%);z-index:55;pointer-events:none;font-size:min(12vh,12vw);font-weight:900;letter-spacing:.06em;color:#ffd54a;-webkit-text-stroke:2px #7a4a00;text-shadow:0 4px 0 #7a4a00,0 0 14px #000a;white-space:nowrap}
 .bjbig.lose{color:#f2a65a;-webkit-text-stroke-color:#6a2a00;text-shadow:0 4px 0 #6a2a00,0 0 14px #000a}
 @media (orientation:landscape) and (max-height:560px){.ent-why{left:5vw!important;right:auto!important;top:5vh!important;bottom:auto!important;transform:none!important;max-width:40vw}} /* 案内は手本の「该不该炸」の位置（左上）。真ん中下だと自分の札にかかった */
+.ent-say.keep.win,.ent-say.keep.lose{min-height:0!important;height:auto!important;padding:1px 2vw!important}@media (orientation:portrait){.ent-say.keep.win,.ent-say.keep.lose{min-width:28vw}} /* 縦で帯が細い縦長になった */
+@media (orientation:portrait){#betv{bottom:calc(15vw + 46px + env(safe-area-inset-bottom,0px))!important}} /* 自分の顔の札を大きくした分、上へ */
 </style>
 </head>
 <body class="hub-tr">
