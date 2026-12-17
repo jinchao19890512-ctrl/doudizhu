@@ -1,4 +1,5 @@
 setTimeout(()=>document.body.classList.add('hub-ready')); // 隠していた本体を出す（common.css の body:has(#dlb):not(.hub-ready)）。この下を読み終えた後に走るので板は作り直し済み。途中で例外が出ても必ず出る（点検役）
+window.HUB=Object.assign(window.HUB||{},{hintOn(){try{return localStorage.getItem('hub-hint')!='0'}catch(e){return true}}}); // ヒント（💡）のオン/オフ。ゲームはオフなら手本どおりの形に（≡の「ヒント：オン／オフ」と同じ鍵）
 // 全ゲーム共通の入口の板（案A）。各ゲームの #dlb を同じ並びに組み直すだけで、lobby()・join()・保存のキーはゲームのまま使う
 // 並び：ゲーム名 → 1人で（ゲームの設定・CPU の強さ・主ボタン）→ オンライン（卓）→ 名前・テーマ（たたむ）→ ‹ ほかのゲーム
 // 結果の板には「やめてトップへ」を足す。トップの「最近遊んだ」のため、開いたゲームを hub-last に残す
@@ -39,6 +40,11 @@ if(top){
  const mim=()=>{const dl=document.getElementById('dl');if(!dl)return;for(const x of dl.querySelectorAll('button,option'))if(/^[^（]+（CPU）$/.test(x.textContent.trim()))x.textContent=x.textContent.trim().replace(/（CPU）$/,'のまね')};
  {const dl=document.getElementById('dl');if(dl)new MutationObserver(mim).observe(dl,{childList:true,subtree:true,attributes:true,attributeFilter:['open']})} // 人の打ち方をまねる CPU（mimic.js）。「きん（CPU）」では意味が分からない（本人 13:19）
  HUB.menu('成績',()=>{const r=document.getElementById('rank');if(r)r.click()});
+ // ヒント（💡）のオン/オフ。8ゲーム共通、既定はオン。オフで💡を隠し、手本と同じ画面にする（本人 12-17「設定でオンとオフができるように、オフにすると参考画面と同じはず」）。麻雀の #auxb は💡そのものになったので一緒に隠す（日本麻雀・四川 12-17）
+ // トランプ4つ（指示役 12-17）：手本に「提示」があるので、ヒントのボタンは class="ent-hint keep" で常に出す。オフで消すのは手本に無い手助け（おすすめを浮かせる・光らせる等）だけ：要素なら class="hub-extra"、動きなら HUB.hintOn() を見る。動きだけなら HUB.hintExtra=true で≡に「ヒント」を出す
+ {const K='hub-hint',off=()=>{try{return localStorage.getItem(K)=='0'}catch(e){return false}},ap=()=>document.documentElement.classList.toggle('hub-nohint',off()),lb=()=>'ヒント：'+(off()?'オフ':'オン');
+  document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.hub-nohint .ent-hint:not(.keep),.hub-nohint .hub-extra{display:none!important}'}));ap();
+  const hb=HUB.menu(lb(),()=>{try{localStorage.setItem(K,off()?'1':'0')}catch(e){}ap();return lb()}),upd=()=>{hb.textContent=lb();hb.hidden=!off()&&!HUB.hintExtra&&!document.querySelector('.ent-hint:not(.keep),.hub-extra')};upd();hm.addEventListener('click',upd)} // 💡の無いゲーム（マッコなど）では出さない。💡は局の途中で出ることもあるので、≡を開くたびに見る。オフの時は💡を作らないゲームもあるので、いつも出してオンに戻せるように（点検役・指示役）
 }
 try{localStorage.setItem('hub-last',location.pathname.split('/').pop()||'')}catch(e){}
 const q=s=>d.querySelector(s),mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
@@ -60,7 +66,10 @@ button.ent-go{width:100%;min-height:56px;font-size:19px;border-radius:16px;margi
 button.ent-hint{width:48px;min-width:48px;height:48px;padding:0;border-radius:50%;font-size:22px;line-height:1;background:#fff;color:#16222c;border:0;box-shadow:0 2px 6px #0005}
 .ent-big{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:60;pointer-events:none;text-align:center;animation:entbig 1.2s ease-out both}.ent-big b{display:block;font-size:min(56px,12.5vw);line-height:1.1;color:#ffd34d;-webkit-text-stroke:2px #5a2a00;text-shadow:0 4px 10px #000a;white-space:nowrap}.ent-big small{display:block;font-size:16px;color:#fff;text-shadow:0 1px 4px #000}.ent-big small:empty{display:none}
 @keyframes entbig{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}25%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
-.ent-say{position:fixed;z-index:55;pointer-events:none;background:#fff;color:#16222c;font-weight:800;font-size:15px;padding:4px 12px;border-radius:14px;box-shadow:0 2px 6px #0006;white-space:nowrap;animation:entbig 1.2s ease-out both;transform:none}
+.ent-say{position:fixed;z-index:55;pointer-events:none;color:#ffd34d;font-weight:900;font-size:24px;line-height:1.1;-webkit-text-stroke:1.5px #5a2a00;paint-order:stroke fill;text-shadow:0 2px 4px #000a;white-space:nowrap;animation:entbig 1.2s ease-out both;transform:none} /* 席の横の金の飾り文字（手本 欢乐斗地主の「不出」「叫地主」、12-17 作り直し） */
+.ent-say.keep{animation:entsay0 .2s ease-out both}@keyframes entsay0{from{opacity:0}}
+.ent-say small{display:block;text-align:center;font-size:20px;color:#fff;-webkit-text-stroke:1px #000}.ent-say.lose{color:#cfd8dc;-webkit-text-stroke-color:#263238}
+.hub-left{position:fixed;z-index:54;pointer-events:none;animation:entsay0 .2s ease-out both}
 @keyframes entsay{0%{opacity:0}15%{opacity:1}85%{opacity:1}100%{opacity:0}}.ent-say{animation-name:entsay}
 .ent-ask{max-width:min(340px,calc(100vw - 32px));border:0;border-radius:18px;padding:18px 16px 14px;color:#16222c;background:#fff}.ent-ask::backdrop{background:#0008}.ent-ask p{margin:0 0 14px;font-size:16px;line-height:1.5}.ent-ask .btns{display:flex;gap:8px}.ent-ask .btns button{flex:1;min-height:48px}.ent-ask .btns .ent-yes{background:#f08c00!important;color:#fff!important;border:0!important}.ent-ask .btns .ent-no{background:#fff!important;color:#1f5f9a!important;border:1px solid #b9c9d8!important;box-shadow:none!important}
 /* 結果の板の共通の型（12-16 夕 指示役）：左「やめる」（副）・右「次の局」（主）、その下の左に小さく「場を見る」。見ている間は左下に「結果に戻る」 */
@@ -217,10 +226,27 @@ window.HUB=Object.assign(window.HUB||{},{handRows(n,W,cw,min=30){const maxPer=Ma
 console.assert(HUB.handRows(13,355,71).rows==2&&HUB.handRows(5,355,71).rows==1,'handRows'); // 375幅の大富豪13枚は2段
 // ── 大きな文字（役・特別な出来事。マッコの形：真ん中に56px・1.2秒・続く時は順に）と席の吹き出し（パス・チェック・ポン）
 // 使い方：HUB.big('爆弾','2倍') ／ 札の動きの後なら HUB.big('猪鹿蝶','',600)（600ms 待ってから）。HUB.say(席の要素,'パス')
-{let bq=Promise.resolve();window.HUB=Object.assign(window.HUB||{},{
+{let bq=Promise.resolve();const sy=new Map();window.HUB=Object.assign(window.HUB||{},{
  big(t,sub='',wait=0){bq=bq.then(()=>new Promise(ok=>setTimeout(()=>{const e=mk('div','ent-big','<b></b><small></small>');e.firstChild.textContent=t;e.lastChild.textContent=sub;document.body.appendChild(e);setTimeout(()=>{e.remove();ok()},1200)},wait)));return bq},
- say(el,t){if(!el)return;const r=el.getBoundingClientRect(),e=mk('div','ent-say');e.textContent=t;document.body.appendChild(e);
-  e.style.left=Math.max(4,Math.min(innerWidth-e.offsetWidth-4,r.left+r.width/2-e.offsetWidth/2))+'px';e.style.top=Math.max(4,r.top-e.offsetHeight-6)+'px';setTimeout(()=>e.remove(),1200)}})}
+ say(el,t,ms=1200){if(!el)return;const o=sy.get(el);if(o)o.remove();sy.delete(el);if(!t)return; // ms=0 で次に呼ぶまで残す（手本の「不出」は次の番まで残る）。HUB.say(席,'') で消す
+  const r=el.getBoundingClientRect(),e=mk('div','ent-say'+(ms?'':' keep'));e.textContent=t;document.body.appendChild(e);sy.set(el,e);
+  e.style.left=Math.max(4,Math.min(innerWidth-e.offsetWidth-4,r.left+r.width/2-e.offsetWidth/2))+'px';e.style.top=Math.max(4,r.top-e.offsetHeight-6)+'px';if(ms)setTimeout(()=>{e.remove();if(sy.get(el)==e)sy.delete(el)},ms);return e},
+ // 結果は全画面（トランプ4つ共通、大富豪担当の下書き・手本の「胜利」の画面）：暗くして、勝ちは王冠、帯に題、点と合計、順位を1行ずつ、ボタンは「次へ」1つ。理由の1行（本人の要望）と「場を見る」は渡した時だけ
+ // 使い方：HUB.result({win:true,title:'大富豪',sub:'+6点　合計 14点',rows:[['1位 大富豪','あなた','+6',1],['2位 富豪','ミキ','+4']],why:'8切りで流して…',next:()=>次の局(),look:true})。戻り値の close() で消す
+ result(o){document.querySelectorAll('.hub-res,.hub-res-back').forEach(x=>x.remove()); // 「場を見る」の後に外から close・作り直しても「結果に戻る」を残さない（点検役）
+ const e=mk('div','hub-res'+(o.win===false?' lose':''),'<div class="in" role="dialog" aria-modal="true">'+(o.win?'<i class="cr"></i>':'')+'<b class="bd"></b><p class="sb"></p><table></table><p class="wy"></p><button type="button" class="go"></button></div>'),z=e.firstChild,f=(k,v)=>{const x=z.querySelector(k);if(v)x.textContent=v;else x.remove()};
+  f('.bd',o.title);f('.sb',o.sub);f('.wy',o.why);const T=z.querySelector('table');for(const r of o.rows||[]){const tr=T.insertRow();if(r[3])tr.className='me';for(const c of r.slice(0,3))tr.insertCell().textContent=c}if(!T.rows.length)T.remove();
+  const close=()=>{e.remove();document.querySelectorAll('.hub-res-back').forEach(x=>x.remove())},g=z.querySelector('.go');g.textContent=o.nextLabel||'次へ';g.onclick=()=>{close();o.next&&o.next()};
+  if(o.look){const l=mk('button','lk','場を見る');l.type='button';z.appendChild(l);const back=mk('button','hub-res-back','結果に戻る');back.type='button';l.onclick=()=>{e.hidden=true;document.body.appendChild(back)};back.onclick=()=>{back.remove();e.hidden=false;g.focus()}}
+  document.body.appendChild(e);g.focus();return{close,el:e}},
+ // 下の帯「倍 N」：HUB.rate(12)（右下の角）／HUB.rate(12, 下の帯の要素)（帯の中。縦は右下の角が手札にかかるので帯の中に置く）。変わった時だけ跳ねる。HUB.rate(null) で消す
+ rate(n,box){let e=document.querySelector('.hub-rate');if(n==null){if(e)e.remove();return}if(!e)e=mk('div','hub-rate','倍<b></b>');if(box){if(e.parentNode!=box)box.appendChild(e);e.classList.add('in')}else if(!e.parentNode)document.body.appendChild(e);const b=e.querySelector('b');if(b.textContent!=String(n)){b.textContent=n;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}},
+ // 結果の1段目（手本は2段：卓は明るいまま各席の脇に金の字の勝ち負けと±点、残り札を表に数秒 → HUB.result）。指示役 12-17
+ // 使い方：await HUB.tableResult([{el:席の要素,win:true,delta:'+6',cards:残り札の要素（写して出すので卓の上の物を渡してよい。無ければ省く）},…],2500); HUB.result({…})
+ tableResult(L,ms=2500){const made=[];for(const o of L){if(!o.el)continue;const w=HUB.say(o.el,o.win?'勝ち':'負け',0);if(!w)continue;w.classList.add(o.win?'win':'lose');
+   if(o.delta!=null&&o.delta!==''){const d=mk('small');d.textContent=o.delta;w.appendChild(d);w.style.top=Math.max(4,o.el.getBoundingClientRect().top-w.offsetHeight-6)+'px'} // ±点を足して高くなった分、上へ置き直す（顔に重なった）
+   if(o.cards){const c=mk('div','hub-left');c.appendChild(o.cards.cloneNode(true));document.body.appendChild(c);const r=o.el.getBoundingClientRect();c.style.left=Math.max(4,Math.min(innerWidth-c.offsetWidth-4,r.left+r.width/2-c.offsetWidth/2))+'px';c.style.top=Math.min(innerHeight-c.offsetHeight-4,r.bottom+4)+'px';made.push(c)}}
+  return new Promise(ok=>setTimeout(()=>{for(const o of L)HUB.say(o.el,'');made.forEach(c=>c.remove());ok()},ms))}})}
 // 最初の3回だけボタンの意味を1行（HUB.why で）。使い方：HUB.tip('ddz-pass','パス：この回は出さずに次の人へ')
 window.HUB=Object.assign(window.HUB||{},{tip(k,t){try{const n=+localStorage['tip-'+k]||0;if(n>=3)return;localStorage['tip-'+k]=n+1}catch(e){}HUB.why(t,3500)}}); // 説明の1行は読み切れるよう3.5秒（日本麻雀の担当）
 // ヒント（トランプ4つ共通の形）：ボタンは class="ent-hint"（💡の丸）。押したら札を選び、理由を1行 HUB.hint('8のペア：場の7より強く、残りの札が少ない')
