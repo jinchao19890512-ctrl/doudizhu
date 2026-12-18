@@ -6,9 +6,9 @@
 // 横は手本の画面写真 1126×634 の比のまま。縦（手本に無い）は同じ部品を上から 相手の名札→相手の取り札→場→自分の取り札→名札・倍・ボタン→手札（5枚×2段）に積む
 (function(){
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const GEM=c=>`<svg viewBox="0 0 26 20"><path d="M6 1h14l5 6-12 12L1 7z" fill="${c[0]}" stroke="#fff" stroke-width="1.5"/><path d="M1 7h24M9 1l4 6 4-6M13 7v12" fill="none" stroke="${c[1]}" stroke-width="1"/></svg>`;
+const GEM=(c,k)=>`<svg viewBox="0 0 30 22"><defs><linearGradient id="gmk${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[0]}"/></linearGradient></defs><path d="M5 1.5h20q4 0 2.2 3.6L17.6 19q-2.6 3.4-5.2 0L2.8 5.1Q1 1.5 5 1.5z" fill="url(#gmk${k})" stroke="#5d6873" stroke-width="2" stroke-linejoin="round"/><path d="M6 4h17" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/><ellipse cx="8" cy="6" rx="2" ry="1.4" fill="#fff" opacity=".85"/></svg>`; // 신맞고の選ぶ印（角の丸い下向きの三角のカーソル、灰の縁・水色の光沢）。前は宝石の形
 const BOMB='<svg viewBox="0 0 26 22"><circle cx="11" cy="13" r="8" fill="#1b1b1b" stroke="#fff" stroke-width="1.2"/><path d="M15 7q3-5 7-4" fill="none" stroke="#c9a46b" stroke-width="1.8"/><circle cx="22.5" cy="3" r="2.5" fill="#ffb02e"/><circle cx="8.5" cy="10" r="2" fill="#fff8"/></svg>';
-const MK={blue:GEM(['#36a3ff','#bfe4ff']),silver:GEM(['#b9c2cc','#f4f7fa']),bomb:BOMB};
+const MK={blue:GEM(['#1fa9e0','#c9f3ff'],'b'),silver:GEM(['#9aa5b0','#f4f7fa'],'s'),bomb:BOMB};
 const O={card:()=>'',month:id=>id>>2,slots:10,groups:[],counters:[]};
 let G,V=false,peek=false,KW=0,FW=0; // 取り札・場の札の幅（px。CSS の calc は getComputedStyle で数にならない）
 // 場の枠（手本 03_image_04・08_image_01 で測った位置）。山の中心から、横は枠の間隔 g（札の幅×1.6）、縦は札の高さ fh。埋まる順は内側から

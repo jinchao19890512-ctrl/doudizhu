@@ -265,3 +265,9 @@ body:not(.ent-peek) #gs:not(.gs-peek):not(:has(#rb)):has(#res.gs-res:not([hidden
 /* 問いの見出しは言葉の途中で折らない（.nw の区切りで折る） */
 .gs-bd h3 .nw{display:inline-block}
 #gs.gs-v .gs-say:not(.sm){font-size:max(32px,calc(var(--W)*.15))} /* 縦：大きな演出の字は幅の15%（横の高さの20%は縦では大きすぎた） */
+/* 右の倍の板（×1・月）は外す（本人 12-18）。段は空けておく（「結果に戻る」の置き場に使う） */
+#gs #mul{visibility:hidden}
+/* 手札は札の間を空けない：신맞고の手札は札の幅の約9%のすき間（1280幅で札116px・間10px）。札の大きさは変えず、枠を札の幅にして左から詰める（縦は真ん中に寄せる） */
+#gs .gs-sl{flex:0 0 var(--hw);margin-left:3px;margin-right:3px}
+#gs.gs-v #hand{justify-content:center}
+#gs.gs-v .gs-sl{flex:0 0 var(--hw)}
