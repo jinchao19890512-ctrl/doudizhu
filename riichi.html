@@ -35,6 +35,18 @@ body.land #top>button.sm{font-size:11px;padding:0 2px;min-width:0}
 body.land #top h1{display:none}
 @media (orientation:landscape){#dlb[open]>.ent-1>h3:nth-of-type(n+2),#dlb[open]>.ent-1>#pns,#dlb[open]>.ent-1>#lns{order:5}#dlb[open]>.ent-1>.ent-adv{order:6}} /* 横は最初の画面に CPU の強さ（.ent-sh・.ent-cards）が入らなかった（見直し役）。人数・長さは強さの後ろへ */
 @media (orientation:portrait){.cor .hub-nt .role{left:2px;top:-1px}.cor .hub-nt .cp{left:30px;right:auto;top:-1px}} /* 縦：印が「‹」にかかり（3px）、親が左の名札の名前とくっついて「CPU親」と読めた（点検役・見直し役）。印を名札の内側へ */
+/* 結果の板（部品の比較、雀魂 和了1-02・1-06）：雀魂は紺の帯に白い字、縁は橙。こちらはクリームに濃い字だった。四川も使う mahjong-res.js は触らず日本麻雀だけ替える */
+html body .mj-res.v2 .p1 .band{background:#e08a3c}
+html body .mj-res.v2 .p1 .band::before{background:linear-gradient(170deg,#223a6e,#16274e 60%,#12203f)}
+html body .mj-res.v2 .p1 .yk,html body .mj-res.v2 .p1 .yk span,html body .mj-res.v2 .p1 .nm,html body .mj-res.v2 .p1 .dr{color:#fff}
+html body .mj-res.v2 .p1 .yk b{color:#ffd56a}
+html body .mj-res.v2 .p1 .pt{color:#fff;text-shadow:0 2px 0 #0b1328,0 0 6px #000a}
+/* ボタンの既定の色は雀魂（公開の対局動画 5:23 のコマと 和了1-06 から取った）：鳴き＝緑（地 #1b4c32、明るい所はもっと明るい）、スキップ＝灰 #444、確認＝青紫 #3b4568。字は白（全ゲーム共通の決まり）。cute・cool はスキンの色のまま */
+body:not(.sk-cute):not(.sk-cool){--btn1:#2e7d52;--btn2:#45518a;--btn3:#5a5a5a}
+html body .mj-res .ft2 .go{--c:var(--btn2,#45518a)}
+html body .mj-res.v2 .p1 .yk .nt{color:#c9d3ea} /* 紺の帯で供託の字が暗く読めなかった */
+/* 牌の面は雀魂（立直-01 の手牌の地 #dedfda 前後）と同じ少し灰色がかったアイボリー。面の絵に掛け合わせるだけで絵柄は変えない。3スキン共通、日本麻雀だけ（四川も mahjong.css を読むのでここに書く） */
+.tl:not(.b){background:url(mahjong/Front.svg) center/100% 100%,linear-gradient(#e9e8e2,#dcddd7);background-blend-mode:multiply}
 </style>
 </head>
 <body>
@@ -49,7 +61,7 @@ body.land #top h1{display:none}
    <div class="oh" id="h1"></div><div class="oh" id="h2"></div><div class="oh" id="h3"></div>
    <div class="bb" id="rkx" hidden>荒牌流局</div><div class="bb bub y" id="b0" hidden></div><div class="bb bub y" id="b1" hidden></div><div class="bb bub y" id="b2" hidden></div><div class="bb bub y" id="b3" hidden></div>
   </div>
-  <button id="stp" aria-label="スタンプ">☺</button><div id="stpk" hidden><button data-sp="0" aria-label="スタンプ1">👍</button><button data-sp="1" aria-label="スタンプ2">😄</button><button data-sp="2" aria-label="スタンプ3">😮</button><button data-sp="3" aria-label="スタンプ4">😢</button><button data-sp="4" aria-label="スタンプ5">💦</button><button data-sp="5" aria-label="スタンプ6">🙏</button></div><div id="gcs"><div class="gx" id="g0" hidden></div><div class="gx" id="g1" hidden></div><div class="gx" id="g2" hidden></div><div class="gx" id="g3" hidden></div></div><div id="fcs"><div class="cor fc" id="f0"></div><div class="cor fc" id="f1"></div><div class="cor fc" id="f2"></div><div class="cor fc" id="f3"></div></div><div id="side"><div id="ms"></div><div id="bs"></div><button id="auxb" class="ent-hint" aria-label="ヒント（勧める牌を光らせる）">ヒント</button><div id="aux" class="fold"><button id="auxc" aria-label="補助を開く">▶</button><button data-x="sr"><b>理</b><span>自動整理</span></button><button data-x="ag"><b>和</b><span>自動和了</span></button><button data-x="nc"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg"><b>切</b><span>ツモ切り</span></button></div></div>
+  <button id="stp" hidden aria-label="スタンプ">☺</button><div id="stpk" hidden><button data-sp="0" aria-label="スタンプ1">👍</button><button data-sp="1" aria-label="スタンプ2">😄</button><button data-sp="2" aria-label="スタンプ3">😮</button><button data-sp="3" aria-label="スタンプ4">😢</button><button data-sp="4" aria-label="スタンプ5">💦</button><button data-sp="5" aria-label="スタンプ6">🙏</button></div><div id="gcs"><div class="gx" id="g0" hidden></div><div class="gx" id="g1" hidden></div><div class="gx" id="g2" hidden></div><div class="gx" id="g3" hidden></div></div><div id="fcs"><div class="cor fc" id="f0"></div><div class="cor fc" id="f1"></div><div class="cor fc" id="f2"></div><div class="cor fc" id="f3"></div></div><div id="side"><div id="ms"></div><div id="bs"></div><button id="auxb" class="hub-btn b2" aria-label="ヒント（勧める牌を光らせる）">ヒント</button><div id="aux" class="fold"><button id="auxc" aria-label="補助を開く">▶</button><button data-x="sr"><b>理</b><span>自動整理</span></button><button data-x="ag"><b>和</b><span>自動和了</span></button><button data-x="nc"><b>鳴</b><span>鳴きなし</span></button><button data-x="tg"><b>切</b><span>ツモ切り</span></button></div></div>
  </main>
  <section id="me"><div id="hand"></div></section>
  <div id="res" class="hub-bd" hidden></div>
@@ -809,7 +821,7 @@ function layout(){
  const gp=4*(S?S.melds[ME].length+(nk?1:0):0); // 鳴きの組の間は 4px 固定
  let ht=Math.floor(Math.min(land?Math.min(64,innerHeight*.12,innerWidth*.0555):56,((land?(W+80)*.95-24:W-10)-gp)/(n+.5+mt))),rows=1; // 横：牌の絵の縦横比は変えず丸ごと大きく、雀魂の手牌の高さ16%へ近づける（1枚＝高さ約15.7%）。手牌の列は左右の余白へ 40px ずつ広げる（#me の margin）
  // 縦画面で1列だと押しにくい（40px 未満）ときは2段にする。1段目に手牌の半分、2段目に残り・ツモ牌・鳴き
- layout.a=0;if(!land&&ht<40){const m=n%3==2?n-1:n,a=Math.max(1,Math.min(m-1,Math.ceil((m+1.35+mt)/2))),w=Math.max(a,m-a+1.35+mt)+.1;ht=Math.floor(Math.min(56,(W-10-gp)/w));rows=2;layout.a=a;R0.setProperty('--hw',Math.ceil(w*ht+gp)+'px')}else R0.setProperty('--hw','100%'); // m＝ツモ牌を除いた枚数。2段目はツモ牌（前に .35ht）と鳴き
+ layout.a=0;if(!land&&ht<40){const m=n%3==2?n-1:n;ht=Math.floor(Math.min(56,(W-22)/9));const cap=(W-10-gp)/ht,a=Math.max(1,Math.min(m,Math.max(Math.ceil((m+1.35+mt)/2),Math.ceil(m+1.35+mt-cap)))),w=Math.max(a,m-a+1.35+mt)+.1;if(w>cap)ht=Math.floor((W-10-gp)/w);rows=2; /* 縦の2段：1枚の大きさは鳴き3組＋ツモ牌が2段目に収まる大きさで固定し、鳴いて手牌が減っても変えない（前は鳴くほど縮み 46→36px）。入りきらない分は1段目へ。4組など収まらない時だけ縮める */layout.a=a;R0.setProperty('--hw',Math.ceil(w*ht+gp)+'px')}else R0.setProperty('--hw','100%'); // m＝ツモ牌を除いた枚数。2段目はツモ牌（前に .35ht）と鳴き
  const hh=rows*ht*1.333+(rows-1)*ht*.3+20,top=land?0:56; // 縦の top：上の段（≡・王牌の箱・補助、下端 約56px）の分。40 だと 375×667 で奥の河の1段目が王牌の箱に 4px かかった
  const t=land?Math.min((H-hh-8)/(12.8*.9),(W-180)/16.8):Math.min((W-8)/14.6,(H-top-hh-110)/14.6);
  const R=document.documentElement.style;R.setProperty('--ht',ht+'px');if(land)R.setProperty('--sw',Math.floor((W-16.8*Math.max(12,Math.floor(t*10)/10))/2)-6+'px');R.setProperty('--t',Math.max(12,Math.floor(t*10)/10)+'px');
@@ -868,7 +880,8 @@ function drawMsg(){
  else if(S.turn>=0){m=`${nm(S.turn)}の番です`;s=evTxt()}
  if(auxStep())b=''; // 補助が代わりに押す間はボタンを出さない（四川と同じ）
  H($('#ms'),`<p>${m}<small>${s}</small></p>`);
- H($('#bs'),b);
+ H($('#bs'),b);for(const x of $('#bs').children)x.classList.add('hub-btn',...x.classList.contains('go')?[]:['b3']); // 共通のボタン部品（主＝鳴き・ツモ・リーチ、弱い＝スキップ・やめる・カンなど）
+ if(!ask||!b){const w=document.querySelector('.ent-why.on');if(w&&/^鳴く：/.test(w.textContent))w.classList.remove('on')} // 鳴きのボタンが閉じる道（押した・補助が答えた・番が進んだ・結果）はどれもここを通るので、説明の吹き出しも同時に閉じる
 }
 // 次の局はどうなるか（nextKyoku と同じ判定を写しで行う）
 function nextTxt(){
@@ -886,18 +899,18 @@ function drawRes(){
  el.hidden=true; // 結果は共通の MJ.result（mahjong-res.js、雀魂の2画面）。#res は使わない
  if(!R||hideRes||ryHold()){if(drawRes.cl)drawRes.cl();drawRes.cl=null;drawRes.k=null;return}
  if(drawRes.k==R.k)return;drawRes.k=R.k;
- const nmx=q=>nm(q)+(q==ME&&nm(q)!='あなた'?'（あなた）':''),seats=(d,f)=>[...Array(S.n).keys()].sort((a,b)=>S.score[b]-S.score[a]).map(q=>({name:nmx(q)+(f?f(q):''),score:S.score[q],d:d[q],me:q==ME,pos:pos(q),ic:[q,(nm(q)||'?')[0]]}));
+ const nmx=q=>nm(q)+(q==ME&&nm(q)!='あなた'?'（あなた）':''),seats=(d,f)=>[...Array(S.n).keys()].sort((a,b)=>S.score[b]-S.score[a]).map(q=>({name:nmx(q)+(f?f(q):''),score:S.score[q],d:d[q],me:q==ME,pos:pos(q),ic:[q,(nm(q)||'?')[0],!(q==ME||ON&&ON.seats[q])]}));
  let o;
  if(S.phase=='end'){
   const r=R.rank.indexOf(ME)+1,b=S.n==3?35000:25000;
-  o={title:'終局',win:r==1,why:`${S.len==1?'東風戦':'半荘戦'}が終わりました（${r}位）`,wins:[],seats:R.rank.map(q=>({name:nmx(q),score:R.score[q],d:R.score[q]-b,me:q==ME,pos:pos(q),ic:[q,(nm(q)||'?')[0]]})),nextLabel:'もう一度'};
+  o={title:'終局',win:r==1,why:`${S.len==1?'東風戦':'半荘戦'}が終わりました（${r}位）`,wins:[],seats:R.rank.map(q=>({name:nmx(q),score:R.score[q],d:R.score[q]-b,me:q==ME,pos:pos(q),ic:[q,(nm(q)||'?')[0],!(q==ME||ON&&ON.seats[q])]})),nextLabel:'もう一度'};
  }else if(R.t=='ryuu'){
   const why=R.abort?`途中流局：${R.abort}。点は動きません`:(R.ng&&R.ng.length?`流し満貫：${R.ng.map(nm).join('・')}（満貫ツモと同じ点）。`:'')+`聴牌は${[...Array(S.n).keys()].filter(q=>R.ten[q]).map(nm).join('と')||'誰もいません'}`;
   o={title:R.abort?'途中流局':'流局',win:R.d[ME]>=0,why:why+'。'+nextTxt(),wins:[],seats:seats(R.d,R.abort?null:q=>R.ten[q]?'　テンパイ':'　ノーテン')};
  }else{
   const all=[R,...(R.more||[])],me=all.some(x=>x.w==ME),tot=Z(S);for(const x of all)x.d.forEach((v,q)=>tot[q]+=v);
   o={title:all.length>1?'ダブロン':R.tsumo?'ツモ':'ロン',win:me,why:(R.tsumo?'':`${nm(R.from)}から。`)+nextTxt(),seats:seats(tot),
-   wins:all.map(x=>({who:nmx(x.w),ic:[x.w,(nm(x.w)||'?')[0]],hand:x.hand.map(y=>tile(y)).join('')+'<span style="width:8px;flex:none"></span>'+tile(x.win)+(x.melds.length?'<span style="width:8px;flex:none"></span>'+x.melds.map(m=>meldHTML(m,x.w)).join('<span style="width:4px;flex:none"></span>'):''),dora:x.dora.map(y=>tile(y)).join(''),ura:x.ura.map(y=>tile(y)).join(''),yaku:x.yaku.map(([a,b])=>[a,b=='役満'?b:b+'翻']),total:x.ym?'':`${x.fu}符 ${x.han}翻`,label:x.label,pts:x.pts+'点',
+   wins:all.map(x=>({who:nmx(x.w),ic:[x.w,(nm(x.w)||'?')[0],!(x.w==ME||ON&&ON.seats[x.w])],hand:x.hand.map(y=>tile(y)).join('')+'<span style="width:8px;flex:none"></span>'+tile(x.win)+(x.melds.length?'<span style="width:8px;flex:none"></span>'+x.melds.map(m=>meldHTML(m,x.w)).join('<span style="width:4px;flex:none"></span>'):''),dora:x.dora.map(y=>tile(y)).join('')+'<i class="tl b"></i>'.repeat(Math.max(0,5-x.dora.length)),ura:x.ura.map(y=>tile(y)).join('')+'<i class="tl b"></i>'.repeat(Math.max(0,5-x.ura.length)),yaku:x.yaku.map(([a,b])=>[a,b=='役満'?b:b+'翻']),total:x.ym?'':`${x.fu}符 ${x.han}翻`,label:x.label,pts:x.pts+'点',
     notes:[x.honba?`${x.honba}本場（${x.tsumo?'1人100':S.n==3?'200':'300'}点ずつ）を含む`:'',x.kt?`供託（リーチ棒）＋${x.kt*1000}`:'',x.pao>=0?`包：${nm(x.pao)}が役満を確定させたので払う`:''].filter(Boolean)}))};
  }
  drawRes.cl=MJ.result(Object.assign(o,{next:()=>{drawRes.cl=null;nextHand()},nextLabel:o.nextLabel||'次の局',look:true}));
@@ -998,7 +1011,7 @@ document.addEventListener('click',e=>{
  const st=()=>{saveName();$('#dlb').close();leave();newSolo()};if($('#lbcr').hidden)return st();(window.HUB&&HUB.ask?HUB.ask:()=>Promise.resolve(true))('いまの対局をやめて、最初から1人で対局しますか？','最初から','続ける').then(ok=>{if(ok)st()});return} // 対局中は確かめてから配り直す（全ゲーム共通の決まり）
  if(b.dataset.t)return join(+b.dataset.t);
  if(b.id=='rn')return nextHand();
- if(b.dataset.a!=null&&S.phase=='call'&&S.ask[ME]){const i=+b.dataset.a;mimRec(i<0?'skip':S.ask[ME][i].t,S.ask[ME]);S.ans[ME]=i<0?null:S.ask[ME][i];return go()}
+ if(b.dataset.a!=null&&S.phase=='call'&&S.ask[ME]){const i=+b.dataset.a;mimRec(i<0?'skip':S.ask[ME][i].t,S.ask[ME]);S.ans[ME]=i<0?null:S.ask[ME][i];document.querySelector('.ent-why.on')?.classList.remove('on');return go()} /* 鳴きのボタンを押したら、次に描くのを待たず説明の吹き出しも閉じる */
  if(S.turn!=ME||S.phase!='turn')return;
  const o=turnOpts(S,ME);
  if(b.id=='ts'){sel=null;mimRec('tsumo');agari(S,ME,-1,S.drawn,0);return go()}
@@ -1062,7 +1075,7 @@ async function join(t){
 }
 // スタンプ（雀魂の右の縁の丸）：押すと6つの絵を出し、選ぶと自分の顔の上に2.5秒出す
 const SPS=[...document.querySelectorAll('#stpk button')].map(b=>b.textContent);
-function showStamp(p,k){if(!S)return;const r=(p-ME+S.n)%S.n,land=document.body.classList.contains('land'),f=$((land?'#f':'#c')+r)?.querySelector('.hub-nt');if(!f)return;const d=document.createElement('div');d.className='stb';d.textContent=SPS[k]||'';const b=f.getBoundingClientRect();d.style.left=Math.max(30,Math.min(innerWidth-30,b.left+b.width/2))+'px';d.style.top=b.top+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
+function showStamp(p,k){return; /* 12-18 本人「表情の機能なんていらない」：ボタンも表示も外した */const r=(p-ME+S.n)%S.n,land=document.body.classList.contains('land'),f=$((land?'#f':'#c')+r)?.querySelector('.hub-nt');if(!f)return;const d=document.createElement('div');d.className='stb';d.textContent=SPS[k]||'';const b=f.getBoundingClientRect();d.style.left=Math.max(30,Math.min(innerWidth-30,b.left+b.width/2))+'px';d.style.top=b.top+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
 $('#stp').onclick=()=>{$('#stpk').hidden=!$('#stpk').hidden};
 $('#stpk').onclick=e=>{const b=e.target.closest('[data-sp]');if(!b)return;$('#stpk').hidden=true;if(ON&&ON.T&&ON.T.stamp)ON.T.stamp(b.dataset.sp);showStamp(ME,+b.dataset.sp)};
 NET.here('riichi');
