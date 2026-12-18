@@ -50,7 +50,7 @@ function cap(p,ids,o={}){
   return`<div class="gs-g" style="left:${at[k]}px" title="${esc(GR[k].name)}">${cs.map((x,i)=>O.card(x,(o.nw&&o.nw.has(x)?'nw':'')).replace('class="cd',`style="margin-left:${i?(B(cs[i-1])?bs:st)-kw:0}px" class="cd`)).join('')}<i class="${b.p?'p':''}">${esc(b.t)}</i></div>`}).join('')
   +(O.counters.length?`<div class="gs-ct">${O.counters.map((t,k)=>{const n=(o.cnt||[])[k]|0;return`<span class="${n?'n':''}"><b>${n}</b>${esc(t)}</span>`}).join('')}</div>`:'');
 }
-const pt=(p,n)=>{$(p?'#optl':'#mytl').innerHTML=(n?`<b>${n}</b>`:'')+'点'};
+const pt=(p,n)=>{$(p?'#optl':'#mytl').innerHTML=`<b>${n|0}</b>点`};
 // 場：山を真ん中に、月の束をまわりの決まった枠に（場にある間は同じ枠）。縦は枠の間が札の0.3枚分しかないので、束のずらしを小さく（3枚で .2 枚・.12 枚）
 function geo(){const m=$('#mid'),W=m.clientWidth,H=G.clientHeight,fw=FW,fh=fw/.653;
  return V?{X:W/2,Y:m.clientHeight/2,fw,fh}:{X:W*.507,Y:H*.323,fw,fh}}

@@ -275,3 +275,6 @@ body:not(.ent-peek) #gs:not(.gs-peek):not(:has(#rb)):has(#res.gs-res:not([hidden
 #gs:not(.gs-v) .gs-pt{height:calc(var(--H)*.065)} /* 点の欄：高さ 6.5% */
 .gs-mk{width:calc(var(--W)*.039);max-width:calc(var(--hw)*.6)} /* カーソル：幅 3.9% */
 .gs-mk svg{height:calc(var(--W)*.029)} /* カーソル：高さ 5.8%（横長の手本どおり） */
+/* 点の欄：0点でも「0点」を明るい大きな字で（신맞고の「18점」：字の高さは欄の約53%、점も同じ黄色） */
+.gs-pt{color:var(--gold);text-shadow:0 1px 0 #0009,0 0 2px #000a}
+#gs:not(.gs-v) .gs-pt{font-size:calc(var(--H)*.036)}#gs:not(.gs-v) .gs-pt b{font-size:calc(var(--H)*.047);font-weight:900}
