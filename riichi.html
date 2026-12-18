@@ -869,6 +869,7 @@ function drawMsg(){
  if(auxStep())b=''; // 補助が代わりに押す間はボタンを出さない（四川と同じ）
  H($('#ms'),`<p>${m}<small>${s}</small></p>`);
  H($('#bs'),b);
+ if(!ask||!b){const w=document.querySelector('.ent-why.on');if(w&&/^鳴く：/.test(w.textContent))w.classList.remove('on')} // 鳴きのボタンが閉じる道（押した・補助が答えた・番が進んだ・結果）はどれもここを通るので、説明の吹き出しも同時に閉じる
 }
 // 次の局はどうなるか（nextKyoku と同じ判定を写しで行う）
 function nextTxt(){
