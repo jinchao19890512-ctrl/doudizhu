@@ -255,3 +255,4 @@ body:not(.ent-peek) #gs:not(.gs-peek):not(:has(#rb)):has(#res.gs-res:not([hidden
 #gs:not(.gs-v) #gsq:has(.gs-see) h3{text-align:left;padding-left:12px;padding-right:90px;white-space:nowrap}
 #gs:not(.gs-v) #gsq p{font-size:13px;line-height:1.45}
 #gs:not(.gs-v) #myhint,#gs:not(.gs-v) #ophint{max-width:calc(var(--L)*.6)} /* 役の進みの札を切らない */
+#gs .gs-bt button.go{background:linear-gradient(color-mix(in srgb,var(--acc) 70%,#fff),var(--acc));color:#fff} /* 「結果を見る」「結果に戻る」もスキンの色から */
