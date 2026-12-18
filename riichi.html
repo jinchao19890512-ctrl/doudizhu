@@ -41,6 +41,12 @@ html body .mj-res.v2 .p1 .band::before{background:linear-gradient(170deg,#223a6e
 html body .mj-res.v2 .p1 .yk,html body .mj-res.v2 .p1 .yk span,html body .mj-res.v2 .p1 .nm,html body .mj-res.v2 .p1 .dr{color:#fff}
 html body .mj-res.v2 .p1 .yk b{color:#ffd56a}
 html body .mj-res.v2 .p1 .pt{color:#fff;text-shadow:0 2px 0 #0b1328,0 0 6px #000a}
+/* ボタンの既定の色は雀魂（公開の対局動画 5:23 のコマと 和了1-06 から取った）：鳴き＝緑（地 #1b4c32、明るい所はもっと明るい）、スキップ＝灰 #444、確認＝青紫 #3b4568。字は白（全ゲーム共通の決まり）。cute・cool はスキンの色のまま */
+body:not(.sk-cute):not(.sk-cool){--btn1:#2e7d52;--btn2:#45518a;--btn3:#5a5a5a}
+html body .mj-res .ft2 .go{--c:var(--btn2,#45518a)}
+html body .mj-res.v2 .p1 .yk .nt{color:#c9d3ea} /* 紺の帯で供託の字が暗く読めなかった */
+/* 牌の面は雀魂（立直-01 の手牌の地 #dedfda 前後）と同じ少し灰色がかったアイボリー。面の絵に掛け合わせるだけで絵柄は変えない。3スキン共通、日本麻雀だけ（四川も mahjong.css を読むのでここに書く） */
+.tl:not(.b){background:url(mahjong/Front.svg) center/100% 100%,linear-gradient(#e9e8e2,#dcddd7);background-blend-mode:multiply}
 </style>
 </head>
 <body>
@@ -904,7 +910,7 @@ function drawRes(){
  }else{
   const all=[R,...(R.more||[])],me=all.some(x=>x.w==ME),tot=Z(S);for(const x of all)x.d.forEach((v,q)=>tot[q]+=v);
   o={title:all.length>1?'ダブロン':R.tsumo?'ツモ':'ロン',win:me,why:(R.tsumo?'':`${nm(R.from)}から。`)+nextTxt(),seats:seats(tot),
-   wins:all.map(x=>({who:nmx(x.w),ic:[x.w,(nm(x.w)||'?')[0]],hand:x.hand.map(y=>tile(y)).join('')+'<span style="width:8px;flex:none"></span>'+tile(x.win)+(x.melds.length?'<span style="width:8px;flex:none"></span>'+x.melds.map(m=>meldHTML(m,x.w)).join('<span style="width:4px;flex:none"></span>'):''),dora:x.dora.map(y=>tile(y)).join(''),ura:x.ura.map(y=>tile(y)).join(''),yaku:x.yaku.map(([a,b])=>[a,b=='役満'?b:b+'翻']),total:x.ym?'':`${x.fu}符 ${x.han}翻`,label:x.label,pts:x.pts+'点',
+   wins:all.map(x=>({who:nmx(x.w),ic:[x.w,(nm(x.w)||'?')[0]],hand:x.hand.map(y=>tile(y)).join('')+'<span style="width:8px;flex:none"></span>'+tile(x.win)+(x.melds.length?'<span style="width:8px;flex:none"></span>'+x.melds.map(m=>meldHTML(m,x.w)).join('<span style="width:4px;flex:none"></span>'):''),dora:x.dora.map(y=>tile(y)).join('')+'<i class="tl b"></i>'.repeat(Math.max(0,5-x.dora.length)),ura:x.ura.map(y=>tile(y)).join('')+'<i class="tl b"></i>'.repeat(Math.max(0,5-x.ura.length)),yaku:x.yaku.map(([a,b])=>[a,b=='役満'?b:b+'翻']),total:x.ym?'':`${x.fu}符 ${x.han}翻`,label:x.label,pts:x.pts+'点',
     notes:[x.honba?`${x.honba}本場（${x.tsumo?'1人100':S.n==3?'200':'300'}点ずつ）を含む`:'',x.kt?`供託（リーチ棒）＋${x.kt*1000}`:'',x.pao>=0?`包：${nm(x.pao)}が役満を確定させたので払う`:''].filter(Boolean)}))};
  }
  drawRes.cl=MJ.result(Object.assign(o,{next:()=>{drawRes.cl=null;nextHand()},nextLabel:o.nextLabel||'次の局',look:true}));
