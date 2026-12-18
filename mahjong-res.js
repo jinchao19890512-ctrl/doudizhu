@@ -37,8 +37,8 @@ const css=`.mj-res{position:fixed;inset:0;z-index:60;display:flex;align-items:ce
 .mj-res .p{color:var(--win,#ffe066)}.mj-res .m{color:var(--lose,#ff9a5c)}
 .mj-res .ft{display:flex;gap:10px;justify-content:center;padding:10px 12px;border-top:1px solid #ffffff1a;flex:none}
 .mj-res .ft button{white-space:nowrap;min-height:44px;padding:0 18px;border:0;border-radius:22px;font:inherit;font-size:16px;font-weight:700;background:#ffffff1f;color:#fff}
-.mj-res .ft .go{flex:0 1 240px;background:linear-gradient(var(--go-t,#ffc24a),var(--go-b,#ff9a1f));color:var(--go-ink,#3a1d00)}
-.mj-res-back{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:61;min-height:44px;padding:0 18px;border:0;border-radius:22px;background:linear-gradient(var(--go-t,#ffc24a),var(--go-b,#ff9a1f));color:var(--go-ink,#3a1d00);font:inherit;font-weight:700}
+.mj-res .ft .go{flex:0 1 240px}
+.mj-res-back{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:61;min-height:44px}
 @media (max-height:500px){.mj-res h2{font-size:20px;margin:0 0 2px}.mj-res .bd{padding:6px 12px}.mj-res .yk{font-size:14px}.mj-res .tt .lb{font-size:22px}.mj-res .bn{min-height:38px}.mj-res .bn .n{font-size:22px}.mj-res .bn .sc{font-size:18px}.mj-res .bn .fc{width:30px;height:30px}.mj-res .ft{padding:6px 10px}}
 @media (max-width:480px){.mj-res .bn{padding:4px 10px;gap:6px}.mj-res .bn .sc{font-size:18px}.mj-res .bn .d{width:4.5em;font-size:13px}.mj-res .yk{font-size:14px}}
 .mj-res.v2{background:#050b1866;padding:0;display:block}
@@ -63,8 +63,8 @@ const css=`.mj-res{position:fixed;inset:0;z-index:60;display:flex;align-items:ce
 .mj-res .p1 .pn{left:calc(2% + env(safe-area-inset-left,0px))}.mj-res .p1 .kd{right:calc(3% + env(safe-area-inset-right,0px))}.mj-res .p1 .lb,.mj-res .p1 .pt,.mj-res .p1 .dr{right:calc(5% + env(safe-area-inset-right,0px))} /* iPhone 横の切り欠きの内側へ（跳満・名札が切り欠きに入っていた） */
 .mj-res .p2 .tl2{width:max-content;max-width:calc(100vw - 2*max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)) - 24px)} /* left:50% だと幅が半分に縮み、流局の説明が折り返して札の下に隠れた */
 .mj-res .ft2{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));display:flex;gap:8px;z-index:2}
-.mj-res .ft2 button{min-height:44px;padding:0 18px;border:0;border-radius:6px;font:inherit;font-size:15px;font-weight:700;background:#1d2a48e6;color:#fff;box-shadow:inset 0 0 0 1px #c9a24a}
-.mj-res .ft2 .go{background:linear-gradient(#ffd56a,#e6a52a);color:#3a1d00}
+.mj-res .ft2 button{min-height:44px}
+
 .mj-res .p2{position:absolute;inset:0}
 .mj-res .p2 .tl2{position:absolute;left:50%;top:4%;transform:translateX(-50%);text-align:center;font-weight:800;font-size:18px;color:#fff;text-shadow:0 2px 4px #000}
 .mj-res .p2 .tl2 small{display:block;font-size:13px;font-weight:600;opacity:.9}
@@ -92,11 +92,11 @@ const result=o=>{
  const w=document.createElement('div');w.className='mj-res';document.body.appendChild(w);
  const wins=o.wins||[];
  w.classList.add('v2');let wi=0;
- const ftr=(g,lk)=>`<div class="ft2">${lk&&o.look?'<button type="button" class="lk">場を見る</button>':''}${g}</div>`;
+ const ftr=(g,lk)=>`<div class="ft2">${lk&&o.look?'<button type="button" class="lk hub-btn b3">場を見る</button>':''}${g}</div>`;
  // 1枚目（雀魂の和了）：斜めの帯、左に和了った人の絵と名前、右上に手牌・ドラ・裏ドラ、役の行と翻の丸、大きな点、右下に小さな「確認」
  const p1=()=>{const x=wins[wi];const hn=(x.total||'').match(/(\d+)翻/),fu=(x.total||'').match(/(\d+)符/);return `<div class="p1"><div class="band"></div>${x.ic?`<div class="pf pi"><span class="av c${+x.ic[0]}">${E(x.ic[1])}</span></div>`:x.face?`<div class="pf" style="background-image:url(${E(x.face)})"></div>`:''}<div class="pn">${E(x.who)}</div><div class="kd">${E(o.title)}</div><div class="hd">${x.hand||''}</div>${x.dora||x.ura?`<div class="dr">${x.dora?`<span>ドラ</span>${x.dora}`:''}${x.ura?`<span>裏ドラ</span>${x.ura}`:''}</div>`:''}<div class="yk">${(x.yaku||[]).map(([a,b])=>`<span>${E(a)}</span><b>${E(b)}</b>`).join('')}${(x.notes||[]).length?`<p class="nt">${(x.notes||[]).map(E).join('<br>')}</p>`:''}</div><div class="hn">${hn?`${hn[1]}<small>翻</small>`:E(x.total)}${fu?`<small>${fu[1]}符</small>`:''}</div>${x.label?`<div class="lb">${E(x.label)}</div>`:''}<div class="pt">${E(x.pts)}</div></div>${ftr('<button type="button" class="go">確認</button>',true)}`};
  // 2枚目（雀魂の点の移り）：卓の上に4人の札を席の向きに十字に置く（順位・名前・点・増減・顔）
- const p2=()=>`<div class="p2"><div class="tl2">${E(o.title)}${o.why?`<small>${E(o.why)}</small>`:''}</div>${(o.seats||[]).map((s,i)=>`<div class="cd ps${s.pos??i}${s.me?' me':''}"><span class="n">${i+1}<small>位</small></span><span class="nm">${E(s.name)}</span><span class="sc">${E(s.score)}</span>${s.d?`<span class="d ${s.d>0?'p':'m'}">${sg(s.d)}</span>`:''}${s.ic?`<span class="fc fi"><b class="av c${+s.ic[0]}">${E(s.ic[1])}</b></span>`:`<span class="fc"${s.img?` style="background-image:url(${E(s.img)})"`:''}></span>`}</div>`).join('')}</div>${ftr(`${window.HUB?.leave?'<button type="button" class="qt">やめる</button>':''}<button type="button" class="go">${E(o.nextLabel||'次の局')}</button>`,true)}`;
+ const p2=()=>`<div class="p2"><div class="tl2">${E(o.title)}${o.why?`<small>${E(o.why)}</small>`:''}</div>${(o.seats||[]).map((s,i)=>`<div class="cd ps${s.pos??i}${s.me?' me':''}"><span class="n">${i+1}<small>位</small></span><span class="nm">${E(s.name)}</span><span class="sc">${E(s.score)}</span>${s.d?`<span class="d ${s.d>0?'p':'m'}">${sg(s.d)}</span>`:''}${s.ic?`<span class="fc fi"><b class="av c${+s.ic[0]}">${E(s.ic[1])}</b></span>`:`<span class="fc"${s.img?` style="background-image:url(${E(s.img)})"`:''}></span>`}</div>`).join('')}</div>${ftr(`${window.HUB?.leave?'<button type="button" class="qt hub-btn b3">やめる</button>':''}<button type="button" class="go">${E(o.nextLabel||'次の局')}</button>`,true)}`;
  let pg=wins.length?1:2;
  const close=()=>{w.remove();document.querySelector('.mj-res-back')?.remove();if(cur===close)cur=null};
  const draw=()=>{w.innerHTML=pg==1?p1():p2();

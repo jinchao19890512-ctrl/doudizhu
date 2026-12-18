@@ -246,7 +246,7 @@ body.land #stp{right:calc(env(safe-area-inset-right,0px) + var(--sw)*.06)}
 body.land.nch #info{left:calc(env(safe-area-inset-left,0px) + 6px)}body.land.nch #stp{right:calc(env(safe-area-inset-right,0px) + 8px)} /* 切り欠きの時は卓が縮むので、左上の箱は切り欠きのすぐ内側・スタンプは下家の名前の下へ */
 body.land.nch #info{transform:scale(.86);transform-origin:0 0}
 body:has(.mj-res:not([hidden])) #fcs,body:has(.mj-res:not([hidden])) #gcs,body:has(.mj-res:not([hidden])) #tb,body:has(.mj-res:not([hidden])) #me,body:has(.mj-res:not([hidden])) #side,body:has(.mj-res:not([hidden])) #info,body:has(.mj-res:not([hidden])) #aux{visibility:hidden} /* 雀魂と同じく結果の間は卓・手牌・顔を隠す（札とボタンが手牌に乗り、河が透けていた）。「場を見る」で結果を閉じれば見える */
-html body #auxb{width:auto;min-width:0;height:44px;padding:0 16px;border-radius:999px;font-size:15px;font-weight:800;color:#16222c;background:#fff} /* ヒントは字のボタン（闘地主と同じ。💡の丸はやめた） */
+html body #auxb{width:auto;height:44px} /* ヒントは字のボタン（闘地主と同じ。💡の丸はやめた） */
 body.land #info{margin-top:4vh;transform:scale(.85,.93);transform-origin:0 0}body.land:not(.nch) #info{margin-left:1vw}body.land #stp{margin-top:-3vh} /* 雀魂の箱（左上 8-20/5-28・スタンプ 89-93/34-44）へ */
 body.land #f1 .av,body.land #f2 .av,body.land #f3 .av{width:calc(var(--t)*1.2);height:calc(var(--t)*1.2)}body.land #f0{margin-top:2.5vh}body.land #f2{margin-left:3vw}body.land #f1{margin-left:3vw;margin-top:2vh} /* 顔は雀魂の箱へ（自分 26-31/65-80・対面 67-72/4-18・下家 84-88/29-40） */
 body.land #cn{scale:.75 1.35}body.land #r0{translate:0 calc(var(--t)*1.2)}body.land #r2{translate:0 calc(var(--t)*-1.6)} /* 雀魂の板 43-57/28-50 と河の始まりへ */
@@ -315,3 +315,6 @@ body.land #f0{margin-left:-7.5vw}
 body.land #bs{translate:0 3px}
 body.land #aux{translate:0 -20px} /* 鳴いて手牌が左へ広がると（x67〜）補助の帯の下端（y298）が手牌（y282〜）にかかっていたので、手牌の上で終わるよう上げる */
 body.land #bs{translate:0 9px} /* 河が4段の時にまだ3px かかった。手牌との間は14px あるので9px まで下げる */
+.hub-nohint #auxb{display:none!important} /* ent-hint（lobby.js の白い丸）を外して共通のボタンにしたので、補助の「ヒントを隠す」はここで同じく効かせる */
+html body #auxb{height:40px;min-width:0;padding:0 14px} /* 共通のボタンの幅（106px〜）で下家の顔に3px かかったので、高さ40px・幅は字に合わせる */
+body.land #auxb{top:calc(env(safe-area-inset-top,0px) + 52px)} /* まだ顔に4×3px。≡（下端48px）との間で上げる */
