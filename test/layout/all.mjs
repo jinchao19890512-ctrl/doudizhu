@@ -22,7 +22,7 @@ let got={};for(let k=0;k<400&&!got.番;k++){await sl(250);const b=await bs();
  if(/出す/.test(b)){await sl(600);await shot('自分の番');await M('番');got.番=1}}
 await ev(fs.readFileSync(new URL('./auto.js',import.meta.url),'utf8'));
 for(let k=0;k<3000&&!got.板;k++){await sl(60);const s=await ev(`(document.querySelector('.hub-win')?'帯':'')+(document.querySelector('.hub-res:not([hidden])')?'板':'')`);
- if(!got.帯&&/帯/.test(s)){got.帯=1;await sl(500);await shot('結果1段目');await M('結果1段目')}
+ if(!got.帯&&/帯/.test(s)){got.帯=1;await sl(500);await M('結果1段目');await shot('結果1段目')}
  if(/板/.test(s)){await sl(1500);await shot('結果2段目');await M('結果2段目');got.板=1}}
 fs.writeFileSync(out+'.json',JSON.stringify({got,res,ex},null,0));
 let n=0;for(const[k,v]of Object.entries(res)){n+=v.ov.length;console.log(k,v.ov.length?v.ov.join(' / '):'0件')}console.log('場面',Object.keys(got).join(','),'重なり計',n,'エラー',ex.length,ex.join('|'));

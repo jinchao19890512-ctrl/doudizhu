@@ -828,6 +828,10 @@ function ld(el){for(const i of el.querySelectorAll('.cd img'))if(!i.complete){i.
 function fitWin(){const w=[...document.querySelectorAll('.hub-win')].pop();if(!w||innerWidth>innerHeight)return;
  const bot=Math.max(0,...[...document.querySelectorAll('#z1 .cd,#z2 .cd')].map(e=>e.getBoundingClientRect().bottom)),me=$('#mine').getBoundingClientRect().top,say=[...document.querySelectorAll('.ent-say')].map(e=>e.getBoundingClientRect()).filter(r=>r.top>bot).map(r=>r.top);
  const top=Math.min(me,...say,...[...document.querySelectorAll('#hand .cd')].map(e=>e.getBoundingClientRect().top));if(top>bot)w.style.top=Math.round((bot+top)/2)+'px'}
+// 縦の±の帯は帽子の上で、上の「倍」の札・底札・場の札と横に重なれば、その外へ横にずらす（390×844 でリュウの「＋160」が倍の札の下に入った：指示役 12-18）
+function fitBands(){if(innerWidth>innerHeight)return;const ob=[...document.querySelectorAll('#info,#bot,.hub-rate,#z1 .cd,#z2 .cd')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());
+ for(const b of document.querySelectorAll('.ent-say.res'))for(const o of ob){const r=b.getBoundingClientRect();if(Math.min(r.right,o.right)-Math.max(r.left,o.left)<=0||Math.min(r.bottom,o.bottom)-Math.max(r.top,o.top)<=0)continue;
+  const x=(r.left+r.right)/2<(o.left+o.right)/2?o.left-4-r.width:o.right+4;b.style.left=Math.max(4,Math.min(innerWidth-r.width-4,x))+'px'}}
 function drawRes(){
  const el=$('#res'),R=S.res;if(el.parentNode!=document.body)document.body.appendChild(el); // 卓の transform の外に出して画面全体を暗くする
  if(R)window.RANK&&RANK.done('ddz',myName(),{on:!!ON&&ON.seats.some((x,i)=>x&&i!=ME),win:R.d[ME]>0,p:R.d[ME],id:R.k},S);else window.RANK&&RANK.live('ddz',myName(),!!ON&&ON.seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）。同じ局は id で1回
@@ -839,7 +843,7 @@ function drawRes(){
   rows:[0,1,2].map(p=>[S.land==p?'地主':'農民',nm(p),sgn(R.d[p]),p==ME,S.hands[p].length?rc(p==ME?$('#hand'):$('#z'+((p-ME+3)%3))):null]),why,nextLabel:'次の局',next:()=>{RH=null;next()},look:true});RH.el.classList.add('full')}; // 手本の結果2段目：明るい卓の地に、題の大字は板の外の上（共通の .full の型。人物の絵は出さない）
  if(!fresh||!HUB.tableResult)return show();
  const seat=p=>{const i=(p-ME+3)%3;return document.body.classList.contains('hub-tr')&&innerWidth>innerHeight&&innerHeight<=560?$('#ra'+i):i?($('#o'+i+' .hat')||$('#o'+i+' .hub-nt')):($('#mine .hat')||$('#mine'))} /* 縦は帽子の上に出す（席の名札の上だと帽子にかかった：本人の機種 390×844） */; // 横は手本の±の帯の位置の目印（大富豪 20290a7 と同じ作り）
- new Promise(ok=>setTimeout(ok,Math.max(0,LB+1300-Date.now()))).then(()=>{const pr=Promise.all([HUB.win((R.lw?'地主':'農民')+'の勝ち',R.d[ME]>0,2500),HUB.tableResult([0,1,2].map(p=>({el:seat(p),win:R.d[p]>0,delta:sgn(R.d[p]),word:false})),2500)]);[0,60,300].forEach(t=>setTimeout(fitWin,t));return pr}).then(show); /* 手本：真ん中の大きな字と席の横の±の帯は同時（春天・爆弾の帯の後） */ // 帯（春天・爆弾の後に並ぶ）→卓の上の勝ち負け→精算の板
+ new Promise(ok=>setTimeout(ok,Math.max(0,LB+1300-Date.now()))).then(()=>{const pr=Promise.all([HUB.win((R.lw?'地主':'農民')+'の勝ち',R.d[ME]>0,2500),HUB.tableResult([0,1,2].map(p=>({el:seat(p),win:R.d[p]>0,delta:sgn(R.d[p]),word:false})),2500)]);[0,60,300].forEach(t=>setTimeout(()=>{fitBands();fitWin()},t));return pr}).then(show); /* 手本：真ん中の大きな字と席の横の±の帯は同時（春天・爆弾の帯の後） */ // 帯（春天・爆弾の後に並ぶ）→卓の上の勝ち負け→精算の板
 }
 const rc=el=>{const w=document.createElement('div');w.append(...[...el.querySelectorAll('.cd')].map(c=>c.cloneNode(true)));return w}; // 残り札は札だけを渡す（#hand・#z ごと写すと横の固定位置まで写った）
 let RH=null,RHK=0; // 出している HUB.result と、その局
