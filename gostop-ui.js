@@ -87,7 +87,8 @@ function board(id,html,see){
  e.hidden=false;return e;
 }
 // 短い知らせ（押しても進まない理由・ヒントの理由・役の意味）：場の上に1行、ms で消える
-function note(t,ms=1800,top){if(!t||!G)return;let e=G.querySelector('.gs-note');if(!e){e=document.createElement('div');e.className='gs-note';}e.classList.toggle('top',!!top);if(!e.parentNode){e.setAttribute('role','status');G.appendChild(e)}e.textContent=t;e.hidden=false;e.style.top=e.style.left=e.style.maxWidth='';if(top){const c=G.querySelector('#opcap'),g=G.getBoundingClientRect(),r=c&&c.getBoundingClientRect(),h=G.querySelector('.ent-hint'),hr=h&&h.getBoundingClientRect(),x0=hr&&hr.width&&hr.right<g.left+g.width/2&&Math.abs(hr.top+hr.height/2-r.top-r.height/2)<r.height?hr.right-g.left+4:0;if(r&&r.height){e.style.top=r.top-g.top+Math.max(0,(r.height-e.offsetHeight)/2)+'px';if(x0){e.style.left=(x0+(r.right-g.left))/2+'px';e.style.maxWidth=r.right-g.left-x0-8+'px'}}} // 親決めの理由はまだ空の相手の取り札の段に（縦横とも場札に重ねない）
+function note(t,ms=1800,top){if(!t||!G)return;let e=G.querySelector('.gs-note');if(!e){e=document.createElement('div');e.className='gs-note';}e.classList.toggle('top',!!top);if(!e.parentNode){e.setAttribute('role','status');G.appendChild(e)}e.textContent=t;e.hidden=false;e.style.top=e.style.left=e.style.maxWidth='';e.classList.toggle('vrow',!top);if(!top){const c=G.querySelector('#ophint'),g=G.getBoundingClientRect(),r=c&&c.getBoundingClientRect();if(r&&r.height)e.style.top=r.top-g.top+'px'} // 縦：場札に重ねず、上の役の進みの1行に（出ている間その行は隠す）
+ if(top){const c=G.querySelector('#opcap'),g=G.getBoundingClientRect(),r=c&&c.getBoundingClientRect(),h=G.querySelector('.ent-hint'),hr=h&&h.getBoundingClientRect(),x0=hr&&hr.width&&hr.right<g.left+g.width/2&&Math.abs(hr.top+hr.height/2-r.top-r.height/2)<r.height?hr.right-g.left+4:0;if(r&&r.height){e.style.top=r.top-g.top+Math.max(0,(r.height-e.offsetHeight)/2)+'px';if(x0){e.style.left=(x0+(r.right-g.left))/2+'px';e.style.maxWidth=r.right-g.left-x0-8+'px'}}} // 親決めの理由はまだ空の相手の取り札の段に（縦横とも場札に重ねない）
  clearTimeout(note.t);note.t=setTimeout(()=>e.hidden=true,ms)}
 function close(id){if(id=='gsq')think();const e=G&&G.querySelector('#'+id);if(e){e.hidden=true;e.dataset.k=''}if(!G.querySelector('.gs-bd:not([hidden])')){peek=false;G.classList.remove('gs-peek')}}
 const think=t=>{const n=$('#opnt');if(n){n.classList.toggle('gs-think',!!t);n.dataset.w=t||''}}; // 신맞고は場の上に待ちの帯を出さない：相手の名札が光り、名札の中に小さな字
@@ -95,7 +96,7 @@ const ask=o=>!o.l?(close('gsq'),think(o.q.replace(/<[^>]*>/g,''))):(think(),boar
 const pick2=(ids,q)=>board('gsp',`<h3>${esc(q)}</h3><div class="cs">${ids.map((x,i)=>`<button type="button" class="pick" data-pk="${x}">${O.card(x,'')}</button>`).join('')}</div>`,true);
 function shake(ids,t,ms=1000){const e=board('gsk',`<h3>${esc(t)}</h3><div class="cs">${ids.map(x=>O.card(x,'')).join('')}</div>`);clearTimeout(shake.t);shake.t=setTimeout(()=>close('gsk'),ms);return e}
 // 勝ちは上のリボン（手本 result-win）、負けは雲（手本 result-6m32）
-const RIB='<svg viewBox="0 0 240 72" aria-hidden="true"><path d="M2 24h44v40H2l12-20z" fill="#4b2386"/><path d="M238 24h-44v40h44l-12-20z" fill="#4b2386"/><path d="M24 12Q120-4 216 12v44Q120 40 24 56z" fill="#7d43c9" stroke="#f4c542" stroke-width="3"/></svg>',
+const RIB='<svg viewBox="0 0 240 72" aria-hidden="true"><path d="M2 24h44v40H2l12-20z" class="d"/><path d="M238 24h-44v40h44l-12-20z" class="d"/><path d="M24 12Q120-4 216 12v44Q120 40 24 56z" class="f" stroke-width="3"/></svg>',
  CLOUD='<svg viewBox="0 0 200 92" aria-hidden="true">'+['#aab6c0','#f4f7f9'].map((f,k)=>`<g fill="${f}">${[[48,58,28],[82,36,30],[118,32,30],[152,54,28],[100,62,30],[70,66,22],[132,66,22]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r+(k?0:3)}"/>`).join('')}</g>`).join('')+'</svg>';
 // 結果の板：上に勝ち負け、大きな点、点線の下に「くわしく」と「N点 × 倍」、下に「やめる」「続ける」
 function result(o){
