@@ -60,7 +60,7 @@
 #mul b{font-size:max(20px,calc(var(--H)*.085));font-weight:900;color:#c75b12;-webkit-text-stroke:1px #6a3d12;line-height:1}
 #mul b.x1{opacity:.3}
 .gs-bt{height:calc(var(--H)*.084);display:flex;gap:calc(var(--H)*.005)}
-.gs-bt button,#gsb2 button{flex:1 1 0;min-width:0;min-height:0;height:100%;padding:0 4px;border-radius:4px;font-size:max(12px,calc(var(--H)*.03));font-weight:800;line-height:1.1;white-space:nowrap}
+.gs-bt button,#gsb2 button{flex:1 1 0;min-width:0;min-height:0;height:100%;padding:0 4px;font-size:max(12px,calc(var(--H)*.03));font-weight:800;line-height:1.1;white-space:nowrap}
 #gsb2{height:calc(var(--H)*.1);display:flex}
 /* 真ん中の板（ゴー／ストップ・2枚から選ぶ・振り）：暗い半透明、角丸 */
 .gs-bd{position:absolute;z-index:12;box-sizing:border-box;border-radius:calc(var(--H)*.035);background:#1d2a16d9;border:2px solid #a7d36a;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center}
@@ -68,8 +68,7 @@
 .gs-bd .tm{width:40%;height:calc(var(--H)*.012);min-height:4px;border-radius:4px;background:#ff8a1e;margin:calc(var(--H)*.015) 0;transform-origin:left;animation:gs-tm 30s linear both}
 @keyframes gs-tm{to{transform:scaleX(0)}}
 .gs-bd .two{display:flex;gap:calc(var(--W)*.02);margin-top:auto;margin-bottom:calc(var(--H)*.03)}
-.gs-bd .two button{width:calc(var(--L)*.19);height:calc(var(--H)*.118);min-height:44px;border-radius:999px;font-size:max(16px,calc(var(--H)*.05));font-weight:900;color:#fff;border:2px solid #0003}
-.gs-bd button.l{background:linear-gradient(var(--rim-h),var(--rim))}.gs-bd button.r{background:linear-gradient(color-mix(in srgb,var(--acc) 70%,#fff),var(--acc))}
+.gs-bd .two button{width:calc(var(--L)*.19);height:calc(var(--H)*.118);min-height:44px;border-radius:999px;font-size:max(16px,calc(var(--H)*.05));font-weight:900}
 .gs-bd button small{display:block;font-size:12px;opacity:.85;font-weight:700}
 .gs-see{position:absolute;z-index:13;min-height:44px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:800;background:#7a1d1d;color:#fff;border:2px solid #ffd54f}
 #gs.gs-peek .gs-bd{visibility:hidden}
@@ -95,9 +94,8 @@
 #res .dt{width:90%;overflow:auto;font-size:12px;text-align:left;margin-top:4px;min-height:0;flex:0 1 auto}
 #res .dt div{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff22;padding:2px 0}
 #res .two{display:flex;gap:calc(var(--W)*.01);margin-top:calc(var(--H)*.03)}
-#res .two button{width:calc(var(--W)*.18);height:calc(var(--H)*.125);min-height:44px;border-radius:999px;font-size:max(15px,calc(var(--H)*.045));font-weight:900;color:#fff;border:2px solid #0003;line-height:1.1}
+#res .two button{width:calc(var(--W)*.18);height:calc(var(--H)*.125);min-height:44px;border-radius:999px;font-size:max(15px,calc(var(--H)*.045));font-weight:900;line-height:1.1}
 #res .two button small{display:block;font-size:12px;opacity:.8}
-#res button.l{background:linear-gradient(var(--rim-h),var(--rim))}#res button.r{background:linear-gradient(color-mix(in srgb,var(--acc) 70%,#fff),var(--acc))}
 /* 共通の上の列（‹ ≡）を左上・右上に（右2割の帯の上の約56px が ≡、相手の帯の左端が ‹）。卓の楕円の線は使わない */
 #felt::before{display:none}
 #felt>#top{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);z-index:20;padding:2px calc(2px + env(safe-area-inset-right,0px)) 0 calc(2px + env(safe-area-inset-left,0px));pointer-events:none;flex-wrap:nowrap}
@@ -165,13 +163,11 @@ body:not(.ent-peek) #gs:not(.gs-peek):not(:has(#rb)):has(#res.gs-res:not([hidden
 #gs.gs-v #gsq:not(:has(button)){left:50%;width:max-content;max-width:calc(var(--W) - 16px);padding:12px 16px;min-height:0}
 #gs .gs-nt .nm{flex-shrink:0;min-width:max-content} /* 名前は縮めない（縦で「ミナ」が18/20px になり「ミ…」に切れた）。狭い時は残り札の棒の側が縮む */
 /* 色はスキンに従う（本人の決め「色は全体で統一・スキン」）：主のボタンと演出の字は共通の --acc から */
-#gs .gs-bd button.r,#res button.r{background:linear-gradient(color-mix(in srgb,var(--acc) 70%,#fff),var(--acc))}
 #gs .gs-say{color:var(--acc);-webkit-text-fill-color:color-mix(in srgb,var(--acc) 80%,#fff);text-shadow:0 3px 0 color-mix(in srgb,var(--acc) 80%,#000),0 6px 0 color-mix(in srgb,var(--acc) 60%,#000),0 9px 0 color-mix(in srgb,var(--acc) 40%,#000),0 12px 14px #000a;-webkit-text-stroke-color:color-mix(in srgb,var(--acc) 40%,#000)}
 /* 倍の板と副のボタン（上がる・いいえ・やめる）も共通の色に（本人の決め：色は全体で統一。hub-ui b2f2c21 の --plate・--rim） */
 #gs #mul{background:linear-gradient(var(--plate),var(--plate2));color:var(--plate-ink)}
 #gs #mul b{color:var(--plate-sub);-webkit-text-stroke-color:var(--plate-ink)}
 #gs #mul li.hd{color:var(--plate-ink)}
-#gs .gs-bd button.l,#res button.l{background:linear-gradient(var(--rim-h),var(--rim))}
 /* 山：신맞고どおり厚い束（手本 幅9%・高さ18%） */
 #gs:not(.gs-v) .gs-dk .gs-bk,#gs:not(.gs-v) .gs-dk .bk{width:calc(var(--fw)*1.45)!important;height:calc(var(--fh)*1.2)!important}
 #gs:not(.gs-v) .gs-note.top{top:calc(var(--H)*.02)} /* 親決めの理由：まだ空の上の段に（場の札に重ねない。見直し 12-18 の15） */
@@ -255,13 +251,10 @@ body:not(.ent-peek) #gs:not(.gs-peek):not(:has(#rb)):has(#res.gs-res:not([hidden
 #gs:not(.gs-v) #gsq:has(.gs-see) h3{text-align:left;padding-left:12px;padding-right:90px;white-space:nowrap}
 #gs:not(.gs-v) #gsq p{font-size:13px;line-height:1.45}
 #gs:not(.gs-v) #myhint,#gs:not(.gs-v) #ophint{max-width:calc(var(--L)*.6)} /* 役の進みの札を切らない */
-#gs .gs-bt button.go{background:linear-gradient(color-mix(in srgb,var(--acc) 70%,#fff),var(--acc));color:#fff} /* 「結果を見る」「結果に戻る」もスキンの色から */
 /* 決めるボタン（ゴー・こいこい・はい・結果の「続ける」「次の月」・結果を見る／結果に戻る）は共通の色の変数で（統合役 r63 1379b84：既定＝橙・cute＝--acc から・cool＝金）。変数が無い版でも今の色 */
-#gs .gs-bd button.r,#res button.r,#gs .gs-bt button.go{background:linear-gradient(var(--go-t,color-mix(in srgb,var(--acc) 70%,#fff)),var(--go-b,var(--acc)));color:var(--go-ink,#fff)}
 /* 演出の字（おまけ札など）は問いの板が出ている間は出さない（板の枠・名札に重ねない） */
 #gs:has(.gs-bd:not(#res):not([hidden])) .gs-say{visibility:hidden}
 /* 2つ目のボタン（ストップ・勝負・いいえ・やめる）：スキンの縁の色を黒で沈めた地に白い字（3スキンとも 4.5:1 以上。cute の薄い桃に白で読めなかった） */
-#gs .gs-bd button.l,#res button.l{background:linear-gradient(color-mix(in srgb,var(--rim) 50%,#000),color-mix(in srgb,var(--rim) 40%,#000));color:#fff}
 /* 問いの見出しは言葉の途中で折らない（.nw の区切りで折る） */
 .gs-bd h3 .nw{display:inline-block}
 #gs.gs-v .gs-say:not(.sm){font-size:max(32px,calc(var(--W)*.15))} /* 縦：大きな演出の字は幅の15%（横の高さの20%は縦では大きすぎた） */
@@ -271,3 +264,14 @@ body:not(.ent-peek) #gs:not(.gs-peek):not(:has(#rb)):has(#res.gs-res:not([hidden
 #gs .gs-sl{flex:0 0 var(--hw);margin-left:3px;margin-right:3px}
 #gs.gs-v #hand{justify-content:center}
 #gs.gs-v .gs-sl{flex:0 0 var(--hw)}
+
+/* 決めるボタンは共通の部品 .hub-btn（光沢・縁・影・白い字＋縁取り）。既定の色は신맞고の 고（#e89b00）・스톱（#8c3402）を手本の絵から取った。cute・cool はスキンの色のまま */
+#gs{--btn1:#e89b00;--btn2:#8c3402}.sk-cute #gs,.sk-cool #gs{--btn1:inherit;--btn2:inherit}
+/* CPU の名札：丸の外の小さい印をやめ、共通の .hub-nt .cp と同じく丸の中をロボットの絵に（頭文字は隠す） */
+.gs-nt .av.cpu::before{content:none}.gs-nt .av.cpu{color:transparent}
+.gs-nt .av.cpu::after{content:"";position:absolute;inset:0;z-index:1;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 3.2v2' stroke='%23cfd8dc' stroke-width='1.2'/%3E%3Ccircle cx='10' cy='3' r='1.1' fill='%23ffca28'/%3E%3Crect x='4.6' y='5.6' width='10.8' height='8.6' rx='2.4' fill='%23cfd8dc'/%3E%3Crect x='3.3' y='8.4' width='1.3' height='3' rx='.6' fill='%23cfd8dc'/%3E%3Crect x='15.4' y='8.4' width='1.3' height='3' rx='.6' fill='%23cfd8dc'/%3E%3Ccircle cx='7.8' cy='9.4' r='1.3' fill='%2300bcd4'/%3E%3Ccircle cx='12.2' cy='9.4' r='1.3' fill='%2300bcd4'/%3E%3Crect x='7.4' y='11.9' width='5.2' height='1' rx='.5' fill='%2337474f'/%3E%3Cpath d='M5.5 15.4h9l1.2 2.6H4.3z' fill='%2390a4ae'/%3E%3C/svg%3E") 50% 40%/86% no-repeat,radial-gradient(circle at 50% 35%,#546e7a,#263238);pointer-events:none}/* 部品を신맞고に合わせる（手本 gostop 0:40・result 1:14・handmark 1:31 を拡大して測った） */
+#gs:not(.gs-v) .gs-bd .two button{height:calc(var(--H)*.131)} /* 고・스톱：高さ 13.1%（幅 14.8% は同じ） */
+#gs:not(.gs-v) #res .two button{width:calc(var(--W)*.12);min-width:max-content;padding:0 12px} /* 結果の 확인：幅 11.9% */
+#gs:not(.gs-v) .gs-pt{height:calc(var(--H)*.065)} /* 点の欄：高さ 6.5% */
+.gs-mk{width:calc(var(--W)*.039);max-width:calc(var(--hw)*.6)} /* カーソル：幅 3.9% */
+.gs-mk svg{height:calc(var(--W)*.029)} /* カーソル：高さ 5.8%（横長の手本どおり） */
