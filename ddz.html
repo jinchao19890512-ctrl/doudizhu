@@ -233,7 +233,7 @@ html body.hub-tr .hub-nt .av .cnt{width:var(--t-cw);min-width:0;height:var(--t-c
 html body.hub-tr .av .cnt::after,.bk::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(150deg,#fff8 0,#fff0 42%,#0000 70%,#0003);pointer-events:none}.bk{position:relative}
 /* 下の帯の「倍 N」：金の丸に倍 */
 #info .bei{display:inline-grid;place-items:center;width:var(--t-bei);height:var(--t-bei);border-radius:50%;font-style:normal;font-size:calc(var(--t-bei)*.6);font-weight:900;color:var(--win-b,#7a3a00);background:radial-gradient(circle at 35% 30%,var(--win-t,#fffbe0),var(--win) 45%,var(--rim));box-shadow:inset 0 0 0 1.5px #fff8,0 0 0 1.5px var(--win-b,#7a3a00),0 2px 3px #0006;margin-right:6px}#info b{color:#fff;font-size:var(--t-rate);font-weight:900;text-shadow:0 1px 2px #000}
-/* 手番のボタン：色・光沢・縁・影・白い字＋縁取りは共通の部品（.hub-btn、下の写し）。ここは大きさと形だけ。既定は 地主になる・奪う・ヒント＝橙（--btn1）、出す＝青（b2）、パス・ならない＝灰（b3）（指示役 12-18） */
+/* 手番のボタン：色・光沢・縁・影・白い字＋縁取りは共通の部品（.hub-btn、下の写し）。ここは大きさと形だけ。既定は今の版の手本どおり 地主になる・奪う・ヒント・出す＝橙（--btn1）、パス・ならない＝青（b2）。押せないパスは灰（:disabled）（指示役 12-18） */
 html body.hub-tr #bs button{height:var(--t-bh);min-height:44px;padding:0 1.3em;border-radius:999px;font-size:var(--t-bf);letter-spacing:.08em}
 html body.hub-tr #bs #bh{width:var(--t-bh);padding:0;border-radius:50%;font-size:calc(var(--t-bh)*.45)}
 @media (orientation:landscape){
@@ -812,10 +812,10 @@ function drawAct(){
  // 札を選んでいれば「キャンセル」（大富豪と同じ。相手の番でも選んだ札を全部外せる）
  if(S.turn!=ME){a.innerHTML='';return} // 手本の今の版：相手の番は自分のボタンを出さない。✕も無い（選んだ札は押し直して外す。hub-review dz18 ⑫）
  const B={call:['地主になる','ならない'],rob:['奪う','奪わない'],dbl:['倍にする×2','しない','超倍×4']}[S.phase];
- if(B){a.innerHTML=`<button class="hub-btn" data-bid="1">${B[0]}</button>${B[2]?`<button class="hub-btn sup" data-bid="2">${B[2]}</button>`:""}<button class="hub-btn b3 no" data-bid="0">${B[1]}</button>`;return} // 手本の今の版：する方（橙）が左
+ if(B){a.innerHTML=`<button class="hub-btn" data-bid="1">${B[0]}</button>${B[2]?`<button class="hub-btn sup" data-bid="2">${B[2]}</button>`:""}<button class="hub-btn b2 no" data-bid="0">${B[1]}</button>`;return} // 手本の今の版：する方（橙）が左
  const can=!S.last||gen(S.hands[ME],S.last.k).length;
- if(!can){a.innerHTML='<button id="bp" class="hub-btn b3 no">パス</button>';return} // 言葉は作り直しの大富豪とそろえて「パス」1つ（横の行に「前の人より強い札がありません」） // 手本（今のスマホ版 _vJnoB_TT-U）：出せる札が無い時は「要不起」1つ
- a.innerHTML=`<button id="bp" ${S.last?'':'disabled'} class="hub-btn b3 no">パス</button><button id="bh" class="hub-btn ent-hint keep" ${can?'':'disabled'}>ヒント</button><button class="hub-btn b2${hintI<0?'':' hl'}" id="bo" ${can?'':'disabled'}>出す</button>`;
+ if(!can){a.innerHTML='<button id="bp" class="hub-btn b2 no">パス</button>';return} // 言葉は作り直しの大富豪とそろえて「パス」1つ（横の行に「前の人より強い札がありません」） // 手本（今のスマホ版 _vJnoB_TT-U）：出せる札が無い時は「要不起」1つ
+ a.innerHTML=`<button id="bp" ${S.last?'':'disabled'} class="hub-btn b2 no">パス</button><button id="bh" class="hub-btn ent-hint keep" ${can?'':'disabled'}>ヒント</button><button class="hub-btn${hintI<0?'':' hl'}" id="bo" ${can?'':'disabled'}>出す</button>`;
 }
 let LD=0,LB=0; // LB：最後に春天・爆弾の帯を出した時（勝ち負けの字はその帯が消えてから） // 地主が決まった時刻（⑩）
 function drawHand(){
