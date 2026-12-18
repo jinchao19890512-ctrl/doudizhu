@@ -47,7 +47,7 @@ button.sm.sel{background:#ffd34d;color:#3a1d00}
 .cd img{display:block;width:100%;height:100%;pointer-events:none;image-rendering:-webkit-optimize-contrast}
 .cd.up{transform:translateY(calc(var(--w)*-.2));box-shadow:0 0 0 3px var(--acc),0 8px 14px #0006}
 .cd.hv{filter:brightness(.8)}
-.bk{width:var(--sw);height:calc(var(--sw)*1.42);border-radius:5px;background:#244a86;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 5px #244a86,inset 0 0 0 6px #ffffff66,0 2px 4px #0005}
+.bk{width:var(--sw);height:calc(var(--sw)*1.42);border-radius:5px;background:repeating-linear-gradient(45deg,#ffffff24 0 2px,transparent 2px 7px),repeating-linear-gradient(-45deg,#ffffff24 0 2px,transparent 2px 7px),#244a86;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 5px #244a86,inset 0 0 0 6px #ffffff66,0 2px 4px #0005}
 /* 点の増減と結果の板（卓の中央） */
 .dl{font-size:22px;line-height:1.1;font-weight:900;white-space:nowrap;text-shadow:0 0 3px #000,0 2px 0 #000}
 .dl.plus,.plus{color:#ffe14d}.dl.minus,.minus{color:#9fc4ff}
