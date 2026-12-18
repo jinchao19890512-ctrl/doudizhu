@@ -268,3 +268,8 @@ body{--tb:#244a86;--te:#e4e9f1}.sk-cute{--tb:#f17aa8;--te:#fde9f1}.sk-cool{--tb:
 .oh .tl.b{border:0!important;border-radius:3px;background:linear-gradient(180deg,#f6f3ea 0 30%,#c7ced9 30% 34%,var(--tb) 34%);box-shadow:inset 0 -2px 0 #0004;filter:drop-shadow(0 1px 1.5px #000a)}
 .sk-cool .oh .tl.b{background:linear-gradient(180deg,#f3ecd8 0 30%,#d9ad4f 30% 34%,var(--tb) 34%)}
 body.land .rv{transform-style:preserve-3d}body.land #r0>.tl{transform:rotateX(-35deg);transform-origin:50% 100%}body.land #r2>.tl{transform:rotateX(35deg);transform-origin:50% 0}body.land #r1>.tl{transform:rotateY(-35deg)}body.land #r3>.tl{transform:rotateY(35deg)} /* 河の牌は卓（40度の傾き）に寝かせると奥ほどつぶれて読めない（本人の絵で上家の一萬が細い線）。雀魂と同じく牌を起こして面を見せる：844 で 1枚 自分3.4×7.6%・下家4.9×5.6・対面3.1×5.5・上家3.9×4.3（雀魂 自分3.0×7.2） */
+body.land .mj-res-back{bottom:calc(var(--ht,48px)*1.333 + 22px + env(safe-area-inset-bottom,0px))}body:not(.land) .mj-res-back{bottom:calc(var(--ht,40px)*3 + 40px + env(safe-area-inset-bottom,0px))} /* 「場を見る」の間の「結果に戻る」は手牌の上へ（右下だと手牌の右端に乗っていた） */
+body.land .mj-res-back{right:50%;transform:translateX(50%)}body:has(.mj-res:not([hidden])) .mj-res-back{display:none} /* 横は右だと下家の立てた牌の列に乗るので、手牌の上の真ん中へ。結果の板がまた出たら隠す（板の点の字に乗っていた） */
+body.land .mj-res-back{bottom:calc(var(--ht,48px)*1.333 + 6px + env(safe-area-inset-bottom,0px))}
+.mj-res[hidden]{display:none!important} /* 「場を見る」で hidden を付けても .mj-res の display 指定が勝って板が消えていなかった（実測：hidden=true・display:block） */
+body.land .mj-res-back{bottom:calc(var(--ht,48px)*1.333 + 52px + env(safe-area-inset-bottom,0px))} /* 手牌の下の余白を含めて手牌の上へ（実測：手牌の上端は下から約109px） */
