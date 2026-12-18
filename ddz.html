@@ -237,7 +237,7 @@ html body.hub-tr .av .cnt::after,.bk::after{content:"";position:absolute;inset:0
 /* ボタン：手本の丸い札（光沢・縁・下の影）。する方は橙、しない方は灰青 */
 html body.hub-tr #bs button{height:var(--t-bh);min-height:44px;padding:0 1.3em;border-radius:999px;font-size:var(--t-bf);font-weight:900;letter-spacing:.08em;border:2px solid var(--go-s);color:#fffbe8;-webkit-text-stroke:1.5px var(--go-st);paint-order:stroke fill;text-shadow:0 2px 0 #0004;background:linear-gradient(var(--go-hi) 0,var(--go-m) 36%,var(--go-b) 62%,color-mix(in srgb,var(--go-b) 68%,var(--go-e)) 100%);box-shadow:inset 0 2px 0 #fffc,inset 0 -3px 4px #0003,0 3px 0 var(--go-s),0 5px 8px #0007}
 html body.hub-tr #bs button.no{border-color:color-mix(in srgb,var(--rb-l) 60%,#000);-webkit-text-stroke-color:color-mix(in srgb,var(--rb-l) 60%,#000);background:linear-gradient(color-mix(in srgb,var(--rb-l) 20%,#fff),color-mix(in srgb,var(--rb-l) 55%,#fff) 38%,var(--rb-l) 66%,color-mix(in srgb,var(--rb-l) 70%,#000));box-shadow:inset 0 2px 0 #fffc,inset 0 -3px 4px #0003,0 3px 0 color-mix(in srgb,var(--rb-l) 60%,#000),0 5px 8px #0007}
-html body.hub-tr #bs #bh{width:var(--t-bh);padding:0;border-radius:50%;font-size:calc(var(--t-bh)*.45);-webkit-text-stroke:0;background:radial-gradient(circle at 36% 28%,var(--win-t,#fffbe0),var(--win) 42%,var(--rim) 90%);border-color:var(--win-b,#7a3a00)}
+html body.hub-tr #bs #bh{width:var(--t-bh);padding:0;border-radius:50%;font-size:calc(var(--t-bh)*.45);-webkit-text-stroke:0;color:color-mix(in srgb,var(--win-e,#6a3a00) 60%,#000);text-shadow:0 1px 0 #fff8;background:radial-gradient(circle at 36% 28%,var(--win-t,#fffbe0),var(--win) 42%,var(--rim) 90%);border-color:var(--win-b,#7a3a00)}
 html body.hub-tr #bs button:active{transform:translateY(2px);box-shadow:inset 0 2px 0 #fff8,0 1px 0 var(--go-s)}
 @media (orientation:landscape){
 /* 相手：丸い顔を手本の顔の箱の真ん中（左 x10〜22・右 x78〜92、y15〜55）、帽子は顔の上、名前と身分はその下。席の外（画面の端）に字を出さない＝iPhone のカメラにかからない */
@@ -262,7 +262,7 @@ html body.hub-tr #hand{left:calc(14vw + env(safe-area-inset-left,0px));right:max
 html body.hub-tr #table .bub,html body.hub-tr #table .bub.ps.me{font-size:var(--t-bub);color:#ffe27a;-webkit-text-stroke:4px #6b3500;paint-order:stroke fill;letter-spacing:.06em;text-shadow:0 3px 0 #3a1a00,0 0 12px #000b}
 html body.hub-tr #info{gap:4px}
 @media (orientation:landscape){html body.hub-tr #mz{top:41vh;height:20vh}html body.hub-tr #mz .cd{--w:calc(var(--cw)*.62)}} /* 自分の出した札：手本 x25〜75 y45〜62、手札より小さく */
-html .hub-res td.cd .cd{height:31px!important;flex:none} /* 精算の板の残り札：計る時に共通の td.cd>div>*{height:auto!important} が札に当たり高さ0で欄が空になった */
+html .hub-res td.cd .cd{height:31px!important;flex:0 1 22px;min-width:0;overflow:visible;margin-left:0!important}html .hub-res td.cd .cd img{width:22px}html .hub-res td.cd .cd:last-child{flex:none} /* 欄より札が多いときは重ねて縮める（flex:none だと 844 でハナの札が画面の外まで出た、指示役 12-18）。絵は 22px のまま。自分の行は手札を写すので、手札の重ねの左余白（大きい札用で −40px）を消す */ /* 精算の板の残り札：計る時に共通の td.cd>div>*{height:auto!important} が札に当たり高さ0で欄が空になった */
 @media (orientation:landscape){html body.hub-tr #info{bottom:0;padding-bottom:0}} /* 下の帯は手本どおり y93〜100 に固定（iPhone の下の余白 21px で帯が上がり手札にかかった） */
 @media (orientation:landscape){html body.hub-tr .opp .hub-nt>.who{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:.4em;width:max-content;max-width:18vw}html body.hub-tr .opp .hub-nt>.who .role{flex-basis:100%;justify-content:center}} /* 名前と点は1行（自分の帽子と重ならないよう相手の席を y55 までに） */
 @media (orientation:landscape){html #ra2{left:22vw}html #ra1{left:56vw;width:22vw}} /* ±の帯は顔の卓側（名前・点に重ねない。手本 左 x14〜36 は人物の絵の上） */
@@ -277,7 +277,7 @@ html body.hub-tr #bot .ix,html body.hub-tr .hub-res .ix{display:none}
 /* 1・2 ボタン列 x25〜76、手札（y60〜）に重ねない。3つ同じ大きさ、押す所 44px 以上 */
 html body.hub-tr #bs{left:25vw;right:24vw;top:47vh;height:max(11vh,44px);justify-content:space-between;gap:0}
 html body.hub-tr #bs button,html body.hub-tr #bs #bh{flex:0 0 15.5vw;width:15.5vw;height:max(10.5vh,44px);padding:0;border-radius:999px;font-size:max(5.4vh,17px)}
-html body.hub-tr #bs #bh{-webkit-text-stroke:1.5px var(--win-b,#8a3a00);background:linear-gradient(var(--win-t,#fff2c0) 0,var(--win-m,#ffd860) 36%,var(--win) 62%,color-mix(in srgb,var(--rim) 80%,var(--win-e,#6a3a00)) 100%)}
+html body.hub-tr #bs #bh{-webkit-text-stroke:0;background:linear-gradient(var(--win-t,#fff2c0) 0,var(--win-m,#ffd860) 36%,var(--win) 62%,color-mix(in srgb,var(--rim) 80%,var(--win-e,#6a3a00)) 100%)}
 html body.hub-tr #bs:has(button:only-child){justify-content:center}
 /* 4 底札：暗い受け皿 x44〜54 y0〜9 */
 html body.hub-tr #bot{left:44vw;right:auto;width:10vw;top:0;height:9vh;padding:.6vh .5vw;gap:.3vw;justify-content:center;align-items:center;border-radius:0 0 1.2vw 1.2vw;background:linear-gradient(var(--tray1),var(--tray2));box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--rim) 70%,#0000),0 2px 6px #0008}
@@ -298,7 +298,7 @@ html body.hub-tr.ov .opp .hub-nt>.who{visibility:hidden}
 html body.hub-tr .hub-win{top:54vh;width:30vw;height:12vh}html body.hub-tr .hub-win i{display:none}html body.hub-tr .hub-win b{font-size:min(11vh,5vw)}
 /* 12 結果2段目：板 x40〜100 y25〜78、題 x48〜66 y10〜28 は板の外の上、±は右上 x82〜100 y15〜22 */
 html body.hub-tr .hub-res.full{justify-items:end;align-items:start;padding:25vh 0 0}
-html body.hub-tr .hub-res.full .in{width:60vw;max-height:53vh;overflow:visible;padding:1.5vh 2vw;border-radius:16px 0 0 16px;border-right:0}
+html body.hub-tr .hub-res.full .in{width:60vw;max-height:53vh;overflow:visible;padding:1.5vh calc(2vw + env(safe-area-inset-right)) 1.5vh 2vw;border-radius:16px 0 0 16px;border-right:0}
 html body.hub-tr .hub-res.full .bd{left:8vw;right:auto;width:18vw;text-align:center;bottom:calc(100% - 3vh);font-size:16vh;line-height:1.1}
 html body.hub-tr .hub-res.full .sb{position:fixed;right:0;left:auto;top:15vh;bottom:auto;width:18vw;transform:none;padding:0 1vw;font-size:5vh;line-height:7vh;text-align:center;white-space:nowrap;border-radius:8px 0 0 8px}
 html body.hub-tr .hub-res.full .cr{display:none}html body.hub-tr .hub-res.full td{padding-top:0;padding-bottom:0}html body.hub-tr .hub-res.full .wy{font-size:max(3.2vh,11px);margin:.4vh 0}html body.hub-tr .hub-res.full .go{min-height:44px;height:11vh;margin-top:.5vh}html body.hub-tr .hub-res.full .lk{min-height:30px;margin:0}
@@ -834,7 +834,10 @@ function ld(el){for(const i of el.querySelectorAll('.cd img'))if(!i.complete){i.
 // 縦は相手の残り札の段数で空きが変わるので、真ん中の大字は相手の残り札の下端と自分の±の上端の間に置く（固定の位置だと2段の時に札へかかった）
 function fitWin(){const w=[...document.querySelectorAll('.hub-win')].pop();if(!w||innerWidth>innerHeight)return;
  const bot=Math.max(0,...[...document.querySelectorAll('#z1 .cd,#z2 .cd')].map(e=>e.getBoundingClientRect().bottom)),me=$('#mine').getBoundingClientRect().top,say=[...document.querySelectorAll('.ent-say')].map(e=>e.getBoundingClientRect()).filter(r=>r.top>bot).map(r=>r.top);
- const top=Math.min(me,...say,...[...document.querySelectorAll('#hand .cd')].map(e=>e.getBoundingClientRect().top));if(top>bot)w.style.top=Math.round((bot+top)/2)+'px'}
+ const top=Math.min(me,...say,...[...document.querySelectorAll('#hand .cd')].map(e=>e.getBoundingClientRect().top));const hb=(w.querySelector('b')||w).offsetHeight;w.style.left=''
+ /* 相手の残り札が2段で間が大字より狭い（cute 375×812 で「地主の勝ち」が #z1 の札に15px かかった：指示役 12-18）：札のすぐ下に置く。どちらの置き方でも、上下でかかる±の帯があれば帯の反対側の空きの真ん中へ寄せる */
+ const cy=top-bot>=hb+4?(bot+top)/2:bot+4+hb/2;w.style.top=Math.round(cy)+'px';const bd=[...document.querySelectorAll('.ent-say')].map(e=>e.getBoundingClientRect()).find(r=>r.top<cy+hb/2&&r.bottom>cy-hb/2);
+ if(bd)w.style.left=Math.round((bd.left+bd.right)/2<innerWidth/2?(bd.right+innerWidth)/2:bd.left/2)+'px'}
 // 縦の±の帯は帽子の上で、上の「倍」の札・底札・場の札と横に重なれば、その外へ横にずらす（390×844 でリュウの「＋160」が倍の札の下に入った：指示役 12-18）
 function fitBands(){if(innerWidth>innerHeight)return;const ob=[...document.querySelectorAll('#info,#bot,.hub-rate,#z1 .cd,#z2 .cd')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());
  for(const b of document.querySelectorAll('.ent-say.res'))for(const o of ob){const r=b.getBoundingClientRect();if(Math.min(r.right,o.right)-Math.max(r.left,o.left)<=0||Math.min(r.bottom,o.bottom)-Math.max(r.top,o.top)<=0)continue;
