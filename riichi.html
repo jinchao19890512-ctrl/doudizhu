@@ -809,7 +809,7 @@ function layout(){
  const gp=4*(S?S.melds[ME].length+(nk?1:0):0); // 鳴きの組の間は 4px 固定
  let ht=Math.floor(Math.min(land?Math.min(64,innerHeight*.12,innerWidth*.0555):56,((land?(W+80)*.95-24:W-10)-gp)/(n+.5+mt))),rows=1; // 横：牌の絵の縦横比は変えず丸ごと大きく、雀魂の手牌の高さ16%へ近づける（1枚＝高さ約15.7%）。手牌の列は左右の余白へ 40px ずつ広げる（#me の margin）
  // 縦画面で1列だと押しにくい（40px 未満）ときは2段にする。1段目に手牌の半分、2段目に残り・ツモ牌・鳴き
- layout.a=0;if(!land&&ht<40){const m=n%3==2?n-1:n,a=Math.max(1,Math.min(m-1,Math.ceil((m+1.35+mt)/2))),w=Math.max(a,m-a+1.35+mt)+.1;ht=Math.floor(Math.min(56,(W-10-gp)/w));rows=2;layout.a=a;R0.setProperty('--hw',Math.ceil(w*ht+gp)+'px')}else R0.setProperty('--hw','100%'); // m＝ツモ牌を除いた枚数。2段目はツモ牌（前に .35ht）と鳴き
+ layout.a=0;if(!land&&ht<40){const m=n%3==2?n-1:n;ht=Math.floor(Math.min(56,(W-22)/9));const cap=(W-10-gp)/ht,a=Math.max(1,Math.min(m,Math.max(Math.ceil((m+1.35+mt)/2),Math.ceil(m+1.35+mt-cap)))),w=Math.max(a,m-a+1.35+mt)+.1;if(w>cap)ht=Math.floor((W-10-gp)/w);rows=2; /* 縦の2段：1枚の大きさは鳴き3組＋ツモ牌が2段目に収まる大きさで固定し、鳴いて手牌が減っても変えない（前は鳴くほど縮み 46→36px）。入りきらない分は1段目へ。4組など収まらない時だけ縮める */layout.a=a;R0.setProperty('--hw',Math.ceil(w*ht+gp)+'px')}else R0.setProperty('--hw','100%'); // m＝ツモ牌を除いた枚数。2段目はツモ牌（前に .35ht）と鳴き
  const hh=rows*ht*1.333+(rows-1)*ht*.3+20,top=land?0:56; // 縦の top：上の段（≡・王牌の箱・補助、下端 約56px）の分。40 だと 375×667 で奥の河の1段目が王牌の箱に 4px かかった
  const t=land?Math.min((H-hh-8)/(12.8*.9),(W-180)/16.8):Math.min((W-8)/14.6,(H-top-hh-110)/14.6);
  const R=document.documentElement.style;R.setProperty('--ht',ht+'px');if(land)R.setProperty('--sw',Math.floor((W-16.8*Math.max(12,Math.floor(t*10)/10))/2)-6+'px');R.setProperty('--t',Math.max(12,Math.floor(t*10)/10)+'px');
