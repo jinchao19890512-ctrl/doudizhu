@@ -57,7 +57,7 @@ document.head.appendChild(mk('style','',`dialog.ent{width:min(560px,94vw)}
 .ent section{margin-top:6px}.ent h3{margin-top:12px}
 .ent-lv{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:10px;background:#eef3f8;color:#14212c;box-shadow:none;border-radius:14px}
 .ent-lv b{color:#1f5f9a}.ent-lv b::after{content:" ›";color:#6a7a8a}
-.ent .btns#lbcr button{background:linear-gradient(var(--acc-m,#ffc24a),var(--acc));color:var(--acc-ink,#3a1d00);min-height:52px;font-size:18px}
+.ent .btns#lbcr button{background:linear-gradient(var(--go-t,#ffc24a),var(--go-b,#ff9a1f));color:var(--go-ink,#3a1d00);min-height:52px;font-size:18px}
 button.ent-go{width:100%;min-height:56px;font-size:19px;border-radius:16px;margin-top:10px}
 .ent #lbcr:not([hidden])~.ent-go{background:#e8eff6;color:#1f5f9a;box-shadow:none;min-height:44px;font-size:16px;border-radius:14px}
 .ent-me{margin-top:16px;border-top:1px solid #dde6ee;padding-top:8px}
