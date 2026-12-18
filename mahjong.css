@@ -300,3 +300,12 @@ body.land #fcs>#h3{left:22.5vw;top:26vh}
 body.land #fcs>#h1,body.land.nch #fcs>#h1{left:74vw;top:16vh}
 body.land #fcs>#h1,body.land.nch #fcs>#h1{left:73vw;top:17vh}
 .sk-cool.land #fcs>.oh .tl.b{box-shadow:inset 0 -1px 0 #d9ad4fcc,inset 0 0 0 1px #d9ad4f55} /* cool は裏の色（.bk と同じ紺）が卓に近く、白い天面だけの梯子に見えたので金の縁で1枚ずつ見せる */
+/* 部品の比較（雀魂 立直-01）：対面の手牌1枚 雀魂 2.45×6.0%／こちら 1.93×3.8% → 大きく・起こす。真ん中の板の幅 雀魂 17.2%／こちら 13.3% → 横に広げる */
+body.land #h2 .tl{--w:calc(var(--t)*1.14)}
+body.land #h2{transform:translateX(-50%) rotateX(-65deg)}
+body.land #cn{scale:.95 1.35}
+body.land #cn{scale:.88 1.35}body.land #r3{translate:-7px 0}body.land #r1{translate:7px 0} /* 板を広げた分だけ左右の河を外へ（かかっていた） */
+body.land #h2{top:calc(var(--t)*-6.8);transform:translateX(-50%) rotateX(-56deg)} /* 画面の上で切れていた */
+/* 鳴きの声は雀魂と同じく出て約1.5秒で消える（鳴いた人が捨てるまで残っていた：実測 5秒後も「チー」） */
+@keyframes gxo{to{opacity:0;visibility:hidden}}
+body.land .gx:not(.rc):not([hidden]){animation:gx .9s ease-out,gxo .3s 1.5s forwards}
