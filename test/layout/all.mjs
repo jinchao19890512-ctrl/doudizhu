@@ -2,7 +2,7 @@
 // 縦（W<H）は iPhone 12 の safe-area 上47・下34、横は左右47・下21、切り欠きを黒で描く
 import fs from 'fs';const [port,url,W,H,out,skin='']=process.argv.slice(2);const sl=ms=>new Promise(r=>setTimeout(r,ms));const P=+W<+H;
 const t=await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`,{method:'PUT'})).json();const ws=new WebSocket(t.webSocketDebuggerUrl);await new Promise(r=>ws.onopen=r);
-let id=0;const wait={},ex=[];ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.method=='Runtime.exceptionThrown')ex.push(m.params.exceptionDetails.exception?.description?.slice(0,200));if(wait[m.id]){wait[m.id](m);delete wait[m.id]}};const call=(method,params={})=>new Promise(r=>{const i=++id;wait[i]=r;ws.send(JSON.stringify({id:i,method,params}))});
+let id=0;const wait={},ex=[];ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.method=='Runtime.exceptionThrown')ex.push(m.params.exceptionDetails.exception?.description?.slice(0,200));if(m.method=='Debugger.paused'){globalThis.NP=(globalThis.NP||0)+1;const f=m.params.callFrames[0].callFrameId;(async()=>{if(globalThis.PEND){await call('Debugger.evaluateOnCallFrame',{callFrameId:f,expression:PEND});globalThis.PEND=null}await call('Debugger.resume')})()}if(wait[m.id]){wait[m.id](m);delete wait[m.id]}};const call=(method,params={})=>new Promise(r=>{const i=++id;wait[i]=r;ws.send(JSON.stringify({id:i,method,params}))});
 const ev=async x=>(await call('Runtime.evaluate',{expression:x,returnByValue:true})).result?.result?.value;
 const res={};const M=async sc=>{await ev(fs.readFileSync(new URL('./msr.js',import.meta.url),'utf8'));res[sc]=JSON.parse(await ev(`JSON.stringify(__msr('${sc}'))`))};
 const shot=async sc=>{const r=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(`${out}_${sc}.png`,Buffer.from(r.result.data,'base64'))};
@@ -20,8 +20,11 @@ let got={};for(let k=0;k<400&&!got.番;k++){await sl(250);const b=await bs();
  if(!got.決める&&/地主になる|奪う/.test(b)){await sl(400);await shot('地主を決める');await M('地主を決める');got.決める=1;await ev(`[...document.querySelectorAll('#bs button')].find(b=>/^(地主になる|奪う)$/.test(b.textContent.trim())).click()`);continue}
  if(/^(奪う|しない|倍にする)/.test(b)||/\|しない/.test(b)){await ev(`(()=>{const b=[...document.querySelectorAll('#bs button')].find(b=>/^(倍にする|奪う)$/.test(b.textContent.trim()))||[...document.querySelectorAll('#bs button')].find(b=>/しない|奪わない/.test(b.textContent.trim()));b&&b.click()})()`);continue}
  if(/出す/.test(b)){await sl(600);await shot('自分の番');await M('番');got.番=1;
-  await ev(`window.__keep=S.hands[ME].slice()`);for(const n of [20,10,5,1]){await ev(`(()=>{const k=__keep;let h=k.slice(0,${n});while(h.length<${n})h.push(k[h.length%k.length]);S.hands[ME]=h;drawHand()})()`);await sl(400);await M('番');res['手札'+n]=res['番'];await shot('手札'+n)}
-  await ev(`S.hands[ME]=__keep;drawHand()`);await sl(300);await M('番')}}
+  {const L=fs.readFileSync(new URL('../../ddz.html',import.meta.url),'utf8').split(String.fromCharCode(10)).findIndex(l=>l.includes("const el=$('#hand'),h=S.hands[ME]"));await call('Debugger.enable');const B=(await call('Debugger.setBreakpointByUrl',{urlRegex:'ddz\.html',lineNumber:L}));console.log('bp',L,JSON.stringify(B.result||B.error).slice(0,200));const bp=B.result?.breakpointId;
+  const redraw=async()=>{await ev(`(()=>{const h=document.querySelector('#hand');h.style.paddingRight='1px';setTimeout(()=>h.style.paddingRight='',200)})()`);await sl(800) /* 幅が変わると ResizeObserver が drawHand を呼ぶ */};
+  globalThis.PEND=`window.__n0=S.hands[ME].length,__keep=S.hands[ME].slice(),0`;await redraw();
+  for(const n of [20,10,5,1]){globalThis.PEND=`(()=>{const k=__keep;let h=k.slice(0,${n});while(h.length<${n})h.push(k[h.length%k.length]);S.hands[ME]=h;S.sel=[]})()`;await redraw();console.log('止まった回数',globalThis.NP,'手札',n,'枚 → 描いた札',await ev(`document.querySelectorAll('#hand .cd').length`));await M('番');res['手札'+n]=res['番'];await shot('手札'+n)}
+  globalThis.PEND=`(S.hands[ME]=__keep,S.sel=[],0)`;await redraw();await call('Debugger.removeBreakpoint',{breakpointId:bp});await call('Debugger.disable');await M('番')}}}
 await ev(fs.readFileSync(new URL('./auto.js',import.meta.url),'utf8'));
 for(let k=0;k<3000&&!got.板;k++){await sl(60);const s=await ev(`(document.querySelector('.hub-win')?'帯':'')+(document.querySelector('.hub-res:not([hidden])')?'板':'')`);
  if(!got.帯&&/帯/.test(s)){got.帯=1;await sl(500);await M('結果1段目');await shot('結果1段目')}
