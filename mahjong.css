@@ -273,3 +273,30 @@ body.land .mj-res-back{right:50%;transform:translateX(50%)}body:has(.mj-res:not(
 body.land .mj-res-back{bottom:calc(var(--ht,48px)*1.333 + 6px + env(safe-area-inset-bottom,0px))}
 .mj-res[hidden]{display:none!important} /* 「場を見る」で hidden を付けても .mj-res の display 指定が勝って板が消えていなかった（実測：hidden=true・display:block） */
 body.land .mj-res-back{bottom:calc(var(--ht,48px)*1.333 + 52px + env(safe-area-inset-bottom,0px))} /* 手牌の下の余白を含めて手牌の上へ（実測：手牌の上端は下から約109px） */
+/* 上家・下家の手牌（12-18 指示役：まだ梯子に見える）。雀魂 立直-01 の上家の列を実測（1280×720 の％）：x9.1〜19.3・y8.6〜53.5、上端が右・下端が左へ約22度傾く、1枚の見える幅 2.3〜3.0%、段の間隔 3.4%、間なし、白い天面は外側（上家は左）に約半分。下家は上家を左右に写した形で、前の箱（x77〜86・y20〜75）に置く（同じ高さだと下家の顔に重なる） */
+body.land #fcs>#h3{left:calc(var(--sl) + var(--sw)*.17);top:8.6vh;width:calc(var(--sw)*.027);transform:skewX(-22deg);transform-origin:0 0;gap:0}
+body.land #fcs>#h1,body.land.nch #fcs>#h1{left:calc(var(--sl) + var(--sw)*.77);top:20vh;width:calc(var(--sw)*.027);transform:skewX(19deg);transform-origin:0 0;gap:0}
+body.land #fcs>#h3 .tl{height:calc(44.9vh/13)}body.land #fcs>#h1 .tl{height:calc(55vh/13)}
+body.land #fcs>.oh .tl.b{border:0!important;border-radius:2px;box-shadow:inset 0 -1px 0 #0007;filter:none}
+body.land #fcs>#h3 .tl.b{background:linear-gradient(90deg,#f6f3ea 0 44%,#c7ced9 44% 48%,var(--tb) 48%)}
+body.land #fcs>#h1 .tl.b{background:linear-gradient(270deg,#f6f3ea 0 44%,#c7ced9 44% 48%,var(--tb) 48%)}
+.sk-cool.land #fcs>#h3 .tl.b{background:linear-gradient(90deg,#f3ecd8 0 44%,#d9ad4f 44% 48%,var(--tb) 48%)}.sk-cool.land #fcs>#h1 .tl.b{background:linear-gradient(270deg,#f3ecd8 0 44%,#d9ad4f 44% 48%,var(--tb) 48%)}
+/* 雀魂 立直-01 を2倍に拡大して測り直し：上家の1枚は白い天面 約1.0%＋裏の面 約2.0%＝見える幅 3.0%（画面幅）、段 3.4%（画面高）、列は約24度。--sw（盤の幅）基準だと 1.6% しかなく棒に見えたので画面の vw・vh で置く */
+body.land #fcs>#h3{left:16.3vw;top:8.6vh;width:3vw;transform:skewX(-24deg)}
+body.land #fcs>#h1,body.land.nch #fcs>#h1{width:3vw;transform:skewX(22deg)}
+body.land #fcs>#h3 .tl,body.land #fcs>#h1 .tl{height:3.4vh}
+body.land #fcs>#h3 .tl.b{background:linear-gradient(90deg,#f6f3ea 0 30%,#c7ced9 30% 34%,var(--tb) 34%)}
+body.land #fcs>#h1 .tl.b{background:linear-gradient(270deg,#f6f3ea 0 30%,#c7ced9 30% 34%,var(--tb) 34%)}
+.sk-cool.land #fcs>#h3 .tl.b{background:linear-gradient(90deg,#f3ecd8 0 30%,#d9ad4f 30% 34%,var(--tb) 34%)}.sk-cool.land #fcs>#h1 .tl.b{background:linear-gradient(270deg,#f3ecd8 0 30%,#d9ad4f 30% 34%,var(--tb) 34%)}
+/* 下家：雀魂 配牌-06 を2倍で実測。列 x82.9〜94.5%・y20.8〜75%、1枚の見える幅 2.5（上）〜3.3%（下）、段 4.2%、裏の面が内側（左）・白い天面が外側（右）に約1/3 */
+body.land #fcs>#h3{left:17vw}
+body.land #fcs>#h1,body.land.nch #fcs>#h1{left:82.9vw;top:20.8vh;width:2.9vw;transform:skewX(18deg)}
+body.land #fcs>#h1 .tl{height:4.2vh}
+/* 置き場だけは雀魂の画面％のままだと左上の箱・補助・ヒントに重なる（実測 31×13px など）ので、大きさ・段・傾き・長さは雀魂のまま、箱とヒントの下から始める */
+body.land #fcs>#h3{left:18.6vw;top:26vh}
+body.land #fcs>#h1,body.land.nch #fcs>#h1{top:26vh}
+/* 卓の縁（茶色）の内側に置く（画面％の位置のままだと縁にかかり卓の外に見えた）。下家はツモ牌（y72%〜）の上で終わるよう 16vh から */
+body.land #fcs>#h3{left:22.5vw;top:26vh}
+body.land #fcs>#h1,body.land.nch #fcs>#h1{left:74vw;top:16vh}
+body.land #fcs>#h1,body.land.nch #fcs>#h1{left:73vw;top:17vh}
+.sk-cool.land #fcs>.oh .tl.b{box-shadow:inset 0 -1px 0 #d9ad4fcc,inset 0 0 0 1px #d9ad4f55} /* cool は裏の色（.bk と同じ紺）が卓に近く、白い天面だけの梯子に見えたので金の縁で1枚ずつ見せる */
