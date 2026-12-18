@@ -78,7 +78,7 @@ const turn=w=>{$('#hand').classList.toggle('gs-on',w=='me');$('#opcap').classLis
 function say(t,m){
  const g=m!=null&&G.querySelector(`#mid .gs-mg[data-m="${m}"]`),a=g||G.querySelector('#mid .gs-dk');if(!a)return; // 신맞고どおり、札のできごと（뻑・쪽など）はその束の上に小さく、続行・上がり・役は場の真ん中に大きく
  const r=a.getBoundingClientRect(),q=G.getBoundingClientRect(),e=document.createElement('div');e.className='gs-say'+(g?' sm':'');e.textContent=t;
- e.style.left=r.left-q.left+r.width/2+'px';e.style.top=r.top-q.top+(g?0:r.height/2)+'px';G.appendChild(e);setTimeout(()=>e.remove(),1300);
+ e.style.left=r.left-q.left+r.width/2+'px';e.style.top=r.top-q.top+(g?0:r.height/2)+'px';G.appendChild(e);{const mw=(q.width-16)/1.3;if(e.offsetWidth>mw)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*mw/e.offsetWidth+'px';const h=e.offsetWidth*.65;e.style.left=Math.min(Math.max(r.left-q.left+r.width/2,h+8),q.width-h-8)+'px'} // 画面の幅に収める（縦で左右にはみ出した）setTimeout(()=>e.remove(),1300);
 }
 // 真ん中の板。同じ中身なら描き直さない（押している最中に消えない）
 function board(id,html,see){

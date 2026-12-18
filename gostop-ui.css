@@ -264,3 +264,4 @@ body:not(.ent-peek) #gs:not(.gs-peek):not(:has(#rb)):has(#res.gs-res:not([hidden
 #gs .gs-bd button.l,#res button.l{background:linear-gradient(color-mix(in srgb,var(--rim) 50%,#000),color-mix(in srgb,var(--rim) 40%,#000));color:#fff}
 /* 問いの見出しは言葉の途中で折らない（.nw の区切りで折る） */
 .gs-bd h3 .nw{display:inline-block}
+#gs.gs-v .gs-say:not(.sm){font-size:max(32px,calc(var(--W)*.15))} /* 縦：大きな演出の字は幅の15%（横の高さの20%は縦では大きすぎた） */
