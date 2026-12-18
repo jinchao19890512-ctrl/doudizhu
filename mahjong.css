@@ -309,3 +309,9 @@ body.land #h2{top:calc(var(--t)*-6.8);transform:translateX(-50%) rotateX(-56deg)
 /* 鳴きの声は雀魂と同じく出て約1.5秒で消える（鳴いた人が捨てるまで残っていた：実測 5秒後も「チー」） */
 @keyframes gxo{to{opacity:0;visibility:hidden}}
 body.land .gx:not(.rc):not([hidden]){animation:gx .9s ease-out,gxo .3s 1.5s forwards}
+body.land #f2{margin-left:6vw} /* 対面の手牌を雀魂の大きさにしたので、顔を雀魂と同じく手牌の右（x71〜77%）へ。重なり 20×18px だった */
+/* 自分の顔は雀魂（立直-01：x20.5〜26.5%）の位置へ。鳴きの候補が2つある時のボタンの列が顔にかかっていた（14×35px）。ボタンの列は河の4段目に1px かかったので3px 下げる */
+body.land #f0{margin-left:-7.5vw}
+body.land #bs{translate:0 3px}
+body.land #aux{translate:0 -20px} /* 鳴いて手牌が左へ広がると（x67〜）補助の帯の下端（y298）が手牌（y282〜）にかかっていたので、手牌の上で終わるよう上げる */
+body.land #bs{translate:0 9px} /* 河が4段の時にまだ3px かかった。手牌との間は14px あるので9px まで下げる */
