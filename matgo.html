@@ -423,7 +423,7 @@ function boards(){
  else if(live&&ph=='chong')GS.ask(me?{q:'四枚そろい（同じ月の4枚）',sub:'10点で上がるか、続けるか',l:['bcn','そろい続行'],r:['bcy','上がる']}:{q:'相手が四枚そろいで上がるかを決めています'});
  else GS.close('gsq');
  const A=live&&me&&ph=='play'&&sel!=null&&sel!==noAsk?myActs():[],bm=A.some(x=>x.bomb&&mo(x.c)==mo(sel)),sk=A.some(x=>x.shake&&x.c==sel); // 三枚見せ・爆弾は問いの板（手本 shake-ask）
- if(bm||sk)GS.ask({q:sk?'三枚見せしますか？':'爆弾にしますか？',cs:S.hands[ME].filter(x=>mo(x)==mo(sel)),l:['bno','いいえ'],r:[sk?'bk':'bb','はい']});else GS.close('gsa');
+ if(bm||sk)GS.ask({q:sk?'三枚見せしますか？':'爆弾にしますか？',cs:S.hands[ME].filter(x=>mo(x)==mo(sel)),l:['bno','いいえ'],r:sk?['bk','三枚見せ<small>3枚を見せる・点が2倍</small>']:['bb',S.hands[ME].filter(x=>mo(x)==mo(sel)).length==2?'爆弾<small>2枚まとめて出す・かす1枚</small>':'爆弾<small>3枚まとめて出す・点が2倍</small>']});else GS.close('gsa');
  if(live&&me&&ph=='pick2')GS.pick2(S.pend.g,'どちらを取りますか？');
  else if(live&&me&&ph=='play'&&sel!=null&&!bm&&!sk&&needPick(sel))GS.pick2(S.floor.filter(x=>mo(x)==mo(sel)),'どちらを取りますか？');
  else GS.close('gsp');
@@ -455,7 +455,7 @@ function render(){
  GS.nt(0,{nm:unesc(nm(ME)),sub:S.score[ME]+'点',first:S.first==ME});
  const srt=a=>a.slice().sort((x,y)=>piv(y)-piv(x)||x-y);
  for(const[p,q]of[[o,1],[ME,0]]){GS.cap(q,srt(S.caps[p]),{groups:grp(p),cnt:[S.go[p],S.shake[p],S.pk?S.pk[p]:0],nw:new Set(p==S.lastP?S.took:[])});GS.pt(q,best(S.caps[p],gk(S,p)).sum)}
- GS.field(S.floor,{wait:S.phase=='pick2'&&S.pend?S.pend.f:null}); // めくった札は取る札を選ぶ間だけ山の横に
+ GS.field(S.floor,{wait:S.phase=='pick2'&&S.pend?S.pend.f:null,cls:id=>AK.has(id)?'ak':''}); // めくった札は取る札を選ぶ間だけ山の横に
  // 手札の印（自分の番の間だけ）：爆弾にできる札＝爆弾、場に同じ月＝宝石（その月の2枚が取り札にあれば銀、ほかは青）
  const mk={},A=my&&S.phase=='play'?acts(S):[],cp=S.caps[0].concat(S.caps[1]);
  if(A.length)for(const c of S.hands[ME]){if(A.some(a=>a.bomb&&mo(a.c)==mo(c)))mk[c]='bomb';else if(S.floor.some(x=>mo(x)==mo(c)))mk[c]=cp.filter(x=>mo(x)==mo(c)).length==2?'silver':'blue'}
@@ -511,12 +511,11 @@ function flyFlip(){ // 名前は前のまま（render から呼ぶ）
 }
 const needPick=c=>{const f=S.floor.filter(x=>mo(x)==mo(c));return f.length==2&&diff(f)};
 const myActs=()=>S.turn==ME&&S.phase=='play'?acts(S):[];
-function drawAct(){ // 右の帯のボタンの段（手本の 이모티콘・나가기 の段）。選ぶ物が無い時は「ルール」「やめる」
+function drawAct(){ // 右の帯のボタンの段：結果を見る・結果に戻るの時だけ（表情・ルール・やめる・成績は置かない。本人 12-18）
  const h=[];
  if(fcWait())h.push('<button class="go" id="bsr">結果を見る</button>');
  else if(S.phase=='over'){if(S.hideRes)h.push('<button class="go" id="rb">結果に戻る</button>')}
- GS.btns(h.length?h.join(''):'<button type="button" id="rules2">ルール</button><button type="button" id="bq">やめる</button>');
- GS.b2('<button type="button" id="brk">成績</button>');
+ GS.btns(h.join('')); // ルール・やめる・成績は ‹ と ≡ から（本人 12-18：右のボタンの列は要らない）
 }
 // あと1枚で自分の新しい役になる札（手札と場）。花札 b05bd9e の akSet と同じ形
 let AK=new Set();const akSet=()=>{if(!S||S.phase=='over'||S.turn<0)return new Set();const C=S.caps[ME],had=new Set(yk(C)),r=new Set();for(const x of[...S.hands[ME],...S.floor])if(yk(C.concat(x)).some(n=>!had.has(n)))r.add(x);return r};

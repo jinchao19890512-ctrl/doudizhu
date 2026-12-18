@@ -114,7 +114,7 @@
 #gs .cd.gs-hint{box-shadow:0 0 0 3px #7df,0 0 12px #7df}
 /* 結果の板の間は卓を暗く */
 #res.gs-res{box-shadow:0 6px 20px #0008;border:3px solid #bdbdbd} /* 共通の #res の黄色い輪は使わない（手本は灰の縁） */
-#gs:has(#res.gs-res:not([hidden]))::after{content:'';position:absolute;inset:0;z-index:13;background:#000a;pointer-events:none} /* 大きな影（box-shadow 200vmax）は描かれなかった（mg4-vs-result で卓が暗くならない） */
+#gs:not(.gs-peek):has(#res.gs-res:not([hidden]))::after{content:'';position:absolute;inset:0;z-index:13;background:#000a;pointer-events:none} /* 大きな影（box-shadow 200vmax）は描かれなかった（mg4-vs-result で卓が暗くならない） */
 /* 縦（手本に無い）：右の帯の中身を、名札は上の列・倍とボタンと自分の名札は手札の上の1段に */
 #gs.gs-v #side{flex-direction:row;padding:0 4px;gap:4px}
 #gs.gs-v #mynt{height:auto;flex:1 1 34%}#gs.gs-v #mul{height:auto;flex:0 0 22%}#gs.gs-v .gs-bt{height:auto;flex:1 1 44%}#gs.gs-v #gsb2{display:none}
@@ -213,11 +213,10 @@
 #gs.gs-v .gs-note.top{font-size:12px;white-space:nowrap;padding:4px 10px} /* 縦：親決めの理由を1行に（折り返すと下の段に出た） */
 
 /* 結果の間は手札・場札・自分の取り札を隠す（結果の板・ボタンを札に乗せない。「場を見る」で板を閉じれば見える） */
-#gs:has(#res.gs-res:not([hidden])) #hand,#gs:has(#res.gs-res:not([hidden])) #mid,#gs:has(#res.gs-res:not([hidden])) #mycap{visibility:hidden}
+#gs:not(.gs-peek):has(#res.gs-res:not([hidden])) #hand,#gs:not(.gs-peek):has(#res.gs-res:not([hidden])) #mid,#gs:not(.gs-peek):has(#res.gs-res:not([hidden])) #mycap{visibility:hidden}
 #gs.gs-v .gs-note.vrow{font-size:12px;white-space:nowrap;padding:4px 10px;max-width:calc(var(--W) - 16px);overflow:hidden;text-overflow:ellipsis}
-#gs.gs-v:has(.gs-note.vrow:not([hidden])) #ophint,#gs.gs-v:has(.gs-note.vrow:not([hidden])) #optl{visibility:hidden}
 /* 縦：結果の間は板のほか（名札・点・ボタン・取り札・役の進み）を隠す（板が乗らないように） */
-#gs.gs-v:has(#res.gs-res:not([hidden]))>:not(#res){visibility:hidden}
+#gs.gs-v:not(.gs-peek):has(#res.gs-res:not([hidden]))>:not(#res){visibility:hidden}
 /* 1つの部品の色は全部スキンの変数から（固定の色と混ぜない。指示役 12-18）：「場を見る」と勝ちの帯 */
 #gs .gs-see{background:var(--rb,#c8321e);border-color:var(--rim-h,#e2b46e);color:#fff}
 #res .wl svg .f{fill:var(--acc);stroke:var(--rim-h,#e2b46e)}#res .wl svg .d{fill:color-mix(in srgb,var(--acc) 55%,#000)}
@@ -226,4 +225,28 @@
 /* 紙吹雪は板の上の外だけ（点数の字に重ねない） */
 #res .gs-cf{inset:auto -6% 100% -6%;height:calc(var(--H)*.14);-webkit-mask:none}
 #gs:not(.gs-v) .gs-note.vrow{font-size:12px;line-height:1.15;white-space:nowrap;padding:2px 12px;max-width:calc(var(--L) - 16px);overflow:hidden;text-overflow:ellipsis;transform:translate(-50%,1px)}
-#gs:not(.gs-v):has(.gs-note.vrow:not([hidden])) #ophint{visibility:hidden} /* 横もお知らせは上の役の進みの1行に（場札に重ねない） */
+/* できそうな役の表示（本人の機能・台帳の守る機能）：作り直し前と同じ濃い地の丸い札で（本人 12-18「消えている」） */
+.gs-yk span{background:#0009;color:#fff;border-radius:8px;padding:0 7px;line-height:18px;font-size:12px}.gs-yk .dn{background:var(--gold,#ffd34d);color:#4a2f00;font-weight:800}
+/* 右のボタンの列（ルール・やめる・成績）は外した。空の段は縦では詰める */
+#gs.gs-v .gs-bt:empty{display:none}#gsb2:empty{display:none}
+/* 回数の字（続行・三枚見せ・くっつき）は右の列から離す */
+.gs-ct{right:8px}
+#gs.gs-v .gs-sl.gs-sel .cd{transform:translate(-50%,-6px)} /* 縦：選んだ手札は名札の段に乗せない */
+#gs:not(.gs-peek):has(#res.gs-res:not([hidden])) .gs-pt,#gs:not(.gs-peek):has(#res.gs-res:not([hidden])) .gs-yk{visibility:hidden} /* 結果の間は点の欄・役の進みも隠す（板が乗らないように） */
+#gs .gs-bd:not(#res) .gs-see{position:relative;right:auto;bottom:auto;display:block;margin:6px 0 0 auto;white-space:nowrap} /* 「場を見る」は板の中、ボタンの段の下の右に（ボタン・場札に重ねない） */
+.gs-bd .two button small{white-space:normal;line-height:1.2} /* ボタンの小さい説明（作り直し前の言葉）は折り返す */
+/* 「場を見る」は板の右上の角に（縦横とも）。見出しは左寄せで角を空ける（作り直し前の長い説明が入っても板の中に収める） */
+#gs .gs-bd:not(#res) .gs-see{position:absolute;top:6px;right:6px;bottom:auto;left:auto;margin:0}
+#gs.gs-v #gsq:has(.gs-see),#gs.gs-v #gsa:has(.gs-see){padding-bottom:8px}
+#gs.gs-v #gsq:has(.gs-see) h3,#gs.gs-v #gsa:has(.gs-see) h3{text-align:left;padding-right:84px;font-size:18px;margin:4px 0 6px 4px}
+#gs .gs-bd:not(#res):has(.gs-see) h3{padding-right:84px;padding-left:84px} /* 横：見出しは真ん中のまま、右上の角の「場を見る」と同じ幅を左右に空ける */
+#gs.gs-v #gsq p{font-size:13px;line-height:1.4;margin:0 4px 8px}
+/* 山の裏：縁の輪と厚みの段もスキンの色から（固定の青の輪をやめる。既定＝青・cute＝桃・cool＝金の縁） */
+#gs{--bk-in:inset 0 0 0 2px #fff,inset 0 0 0 5px #244a86;--bk-ln:#dfe6f0;--bk-ed:#1d3f73}
+.sk-cute #gs{--bk-in:inset 0 0 0 2px #fff,inset 0 0 0 4px #f8b6cf;--bk-ln:#fff;--bk-ed:#c9557f}
+.sk-cool #gs{--bk-in:inset 0 0 0 2px #d9ad4f,inset 0 0 0 5px #121722;--bk-ln:#d9ad4f;--bk-ed:#0a0d14}
+#gs .gs-dk .gs-bk,#gs .gs-dk .bk{box-shadow:var(--bk-in),0 2px 0 var(--bk-ln),0 3px 0 var(--bk-ed),0 5px 0 var(--bk-ln),0 6px 0 var(--bk-ed),0 8px 0 var(--bk-ln),0 9px 0 var(--bk-ed),0 11px 0 var(--bk-ln),0 12px 0 var(--bk-ed),0 14px 10px #0008}
+/* 場札・取り札にも手本くらいの影（札の絵は変えない） */
+.gs-mg .cd{box-shadow:0 2px 4px #0007}.gs-cap .cd{box-shadow:1px 1px 2px #0006}
+/* 横：ボタンの列を外しても右の列は手本の箱のまま（倍の板 y17-37、空いた段 37-47 は「結果に戻る」などの時だけ使う、自分の名札 47-62） */
+#gs:not(.gs-v) #mul{flex:0 0 calc(var(--H)*.2)}#gs:not(.gs-v) .gs-bt{flex:0 0 calc(var(--H)*.113)}#gs:not(.gs-v) #mynt{flex:0 0 calc(var(--H)*.147)}
