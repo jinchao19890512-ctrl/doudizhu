@@ -27,7 +27,7 @@
 #mid{position:absolute;left:0;top:0;width:var(--L);height:calc(var(--H)*.733);pointer-events:none}
 #mid .cd,#mid button{pointer-events:auto}
 .gs-dk{position:absolute;transform:translate(-50%,-50%)}
-.gs-dk .gs-bk,.gs-dk .bk{width:calc(var(--fw)*1.1)!important;height:calc(var(--fh)*1.06)!important;border-radius:6px;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 5px #244a86,2px 2px 0 #0f2d55,4px 4px 0 #0a1f3c,0 4px 6px #0006}
+.gs-dk .gs-bk,.gs-dk .bk{width:calc(var(--fw)*1.1)!important;height:calc(var(--fh)*1.06)!important;border-radius:6px;box-shadow:var(--bk-in),2px 2px 0 var(--bk-ed),4px 4px 0 var(--bk-ed),0 4px 6px #0006}
 .gs-dk .cd{--w:calc(var(--H)*.2);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;box-shadow:0 4px 10px #0008} /* めくった札：山の上に大きく（手本 x33〜45%・y17〜47%） */
 .gs-mg{position:absolute;transform:translate(-50%,-50%);width:var(--fw);height:calc(var(--fw)*1.515)}
 .gs-mg .cd{--w:var(--fw);position:absolute;left:0;top:0;box-shadow:0 1px 3px #0006}
@@ -155,7 +155,7 @@ body:not(.ent-peek) #gs:not(.gs-peek):not(:has(#rb)):has(#res.gs-res:not([hidden
 #gs:not(.gs-v) .gs-nt .av{left:auto;right:6px;width:calc(var(--H)*.13);height:calc(var(--H)*.13);border-radius:50%;border:2px solid #fff8;font-size:calc(var(--H)*.05)}
 #gs:not(.gs-v) .gs-nt{padding-left:6px!important;padding-right:calc(max(26px,var(--H)*.13) + 14px)!important}
 /* 山：신맞고どおり厚みのある束（下に重なった札の縁が段で見える） */
-#gs .gs-dk .gs-bk,#gs .gs-dk .bk{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 5px #244a86,0 2px 0 #dfe6f0,0 3px 0 #1d3f73,0 5px 0 #dfe6f0,0 6px 0 #1d3f73,0 8px 0 #dfe6f0,0 9px 0 #16345f,0 11px 0 #dfe6f0,0 12px 0 #102a4e,0 14px 10px #0008;transform:translateY(-6px)}
+#gs .gs-dk .gs-bk,#gs .gs-dk .bk{box-shadow:var(--bk-in),0 2px 0 var(--bk-ln),0 3px 0 var(--bk-ed),0 5px 0 var(--bk-ln),0 6px 0 var(--bk-ed),0 8px 0 var(--bk-ln),0 9px 0 var(--bk-ed),0 11px 0 var(--bk-ln),0 12px 0 var(--bk-ed),0 14px 10px #0008;transform:translateY(-6px)}
 /* 演出の字（ゴー・뻑・폭탄など）：신맞고どおり場の真ん中に大きく太い立体の字（黄の地・茶の縁・下へ厚み） */
 #gs .gs-say{font-size:max(40px,calc(var(--H)*.2));line-height:1;color:#ffd23a;-webkit-text-fill-color:#ffd23a;-webkit-text-stroke:3px #7a3b00;paint-order:stroke fill;text-shadow:0 3px 0 #e08a00,0 6px 0 #b35a00,0 9px 0 #7a3b00,0 12px 14px #000a;z-index:12}
 @keyframes gs-say{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}25%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.05)}}
