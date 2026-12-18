@@ -334,7 +334,7 @@ html body.hub-tr.ov #hand{top:74vh}html body.hub-tr.ov #ra0{top:73.5vh}}
 @media (orientation:portrait){html body.hub-tr:has(.hub-res.full) .opp{visibility:hidden}}
 @media (orientation:landscape){html body.hub-tr.ov .zone.two .zr+.zr{margin-top:-7.6vh}} /* 2段の残り札が±の帯に掛からない（y22〜42） */
 @media (orientation:landscape){html body.hub-tr .hub-band{background:linear-gradient(color-mix(in srgb,var(--bg) 45%,#000),color-mix(in srgb,var(--bg) 20%,#000))}} /* 下の帯は不透明（手札の下側と大きな柄が透けて覗いた、指示役 dz24 の後） */
-@media (orientation:landscape){html body.hub-tr:not(.ov) #hand{top:60vh;clip-path:inset(-12vh -4px calc(100% - 33vh) -4px)}html body.hub-tr.ov #hand{clip-path:inset(-12vh -4px calc(100% - 19vh) -4px)}html body.hub-tr #bs{top:calc(57.4vh - 44px)}} /* 手本どおり手札は y60 から、帯の上端 y93 で真っ直ぐ切る（下は見えないだけ、絵は変えない）。選んだ札（2.5vh 浮く）は切らない。ボタンは浮いた札の上 */
+@media (orientation:landscape){html body.hub-tr:not(.ov) #hand{top:63.5vh;clip-path:inset(-12vh -4px calc(100% - 29.5vh) -4px)}html body.hub-tr.ov #hand{clip-path:inset(-12vh -4px calc(100% - 19vh) -4px)}html body.hub-tr #bs{top:calc(57.4vh - 44px)}} /* 手本どおり手札は y60 から、帯の上端 y93 で真っ直ぐ切る（下は見えないだけ、絵は変えない）。選んだ札（2.5vh 浮く）は切らない。ボタンは浮いた札の上 */
 :root{--tray1:#0b1426e6;--tray2:#1a2a48e6;--ld-tx:#fff6d6;--hat-ln:#6b3500;--hat-hi:#fff6c8;--hat-gem:#e0203a;--straw-hi:#fff3c8;--straw:#f0c860;--cnt-ink:#0b2a55}
 /* スキン：上の固定の色は既定の見え方そのまま。ほかのスキンは全部そのスキンの変数から作る（1つの部品の中で固定の色とスキンの色を混ぜない：iPhone のクールで「地主になる」の上が橙・下が水色に割れた） */
 .sk-cute,.sk-cool{--tray1:color-mix(in srgb,var(--bg) 85%,#000e);--tray2:color-mix(in srgb,var(--bg) 70%,var(--felt));--ld-tx:color-mix(in srgb,var(--win) 20%,#fff);--hat-ln:color-mix(in srgb,var(--rim) 40%,#000);--hat-hi:color-mix(in srgb,var(--win) 25%,#fff);--hat-gem:var(--acc);--straw-hi:color-mix(in srgb,var(--rim-h) 25%,#fff);--straw:var(--rim-h);--cnt-ink:color-mix(in srgb,var(--bg) 60%,#000)}
@@ -343,6 +343,10 @@ html body.hub-tr.ov #hand{top:74vh}html body.hub-tr.ov #ra0{top:73.5vh}}
 @media (orientation:landscape){html body.hub-tr #ra0{left:max(17.5vw,calc(env(safe-area-inset-left) + 12.5vw))}}
 html body.hub-tr:has(.hub-res:not([hidden])) #hand{visibility:hidden}
 @media (orientation:portrait){html body.hub-tr:has(.hub-res:not([hidden])) #mine{visibility:hidden}} /* 縦は板の下端に自分の名札が半分のぞいた */
+/* 本人 12-18：札は枚数で大きさを変えず、少ない時は真ん中へ寄せる。「結果に戻る」は手札・場の札にかからない上の真ん中（底札の下・縦は戻る/≡の間） */
+@media (orientation:landscape){html body.hub-tr #hand{justify-content:center}}
+html body.hub-tr .hub-res-back{bottom:auto;top:calc(max(4px,env(safe-area-inset-top)) + 4px)}
+@media (orientation:landscape){html body.hub-tr .hub-res-back{top:10vh}}
 </style>
 </head>
 <body class="hub-tr"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="hgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--hat-hi)"/><stop offset=".4" style="stop-color:var(--win)"/><stop offset="1" style="stop-color:var(--rim)"/></linearGradient><radialGradient id="hgG" cx=".4" cy=".35" r=".7"><stop offset="0" style="stop-color:color-mix(in srgb,var(--hat-gem) 45%,#fff)"/><stop offset=".55" style="stop-color:var(--hat-gem)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--hat-gem) 55%,#000)"/></radialGradient><radialGradient id="hgR" cx=".38" cy=".3" r=".8"><stop offset="0" style="stop-color:color-mix(in srgb,var(--rb) 55%,#fff)"/><stop offset=".5" style="stop-color:var(--rb)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--rb) 65%,#000)"/></radialGradient><linearGradient id="hgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--straw-hi)"/><stop offset=".5" style="stop-color:color-mix(in srgb,var(--rim-h) 50%,var(--straw))"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--rim) 80%,var(--hat-ln))"/></linearGradient></defs></svg>
@@ -814,7 +818,7 @@ function drawHand(){
  document.documentElement.style.setProperty('--sw',Math.round(land?Math.min(60,Math.max(34,vh*.11)):Math.min(66,Math.max(36,vw*.15),vh*.09))+'px');
  const n=h.length;if(!n){el.innerHTML='';return}
  // 手札だけ手本の大きさ（本人 12-18「絵を変えずに札の大きさだけそろえる」）：横は札の高さ 61vh＝左上の数字が画面の約9%、下は帯の裏・画面の外へ。1枚の見える幅は手本の 4.9vw、入らなければ深く重ねる。縦は幅の 25%
- const hw=Math.round(land?Math.min(vh*.43,W/(1+.28*(n-1||1))):Math.min(100,vw*.25)); // 横：数字の高さは vh*.43 で画面の約9%。枚数が多くて 10 の字（札の幅の27%）が欠けるなら札を小さくする（絵は変えない）
+ const hw=Math.round(land?Math.min(vh*.21,W/(1+.28*(n-1||1))):Math.min(100,vw*.25)); // 横：札の幅は枚数によらず vh*.21（手本の1枚：幅 20.5vh・11.5vw、y63〜92。前は vh*.43 が上限で、枚数が減ると W/(…) が大きくなり5枚で 168px に膨らんだ：本人 12-18）。20枚で入らない時だけ小さくする
  document.documentElement.style.setProperty('--hw',hw+'px');
  const maxPer=land||n<=10?n:Math.ceil(n/2),rows=Math.ceil(n/maxPer),per=Math.ceil(n/rows);
  const step=Math.min(land?Math.max(vw*.049,hw*.28):hw*.62,per>1?(W-hw-8)/(per-1):hw);
