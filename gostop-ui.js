@@ -111,3 +111,5 @@ function deal(){ // 신맞고どおり、配る時に札が山から場・手札
  return 1500}
 window.GS={init,deal,lay,cap,pt,field,hand,nt,mul,turn,say,ask,pick2,shake,result,close,note,btns:h=>{const b=G.querySelector('.gs-bt');if(b.dataset.k!==h){b.dataset.k=h;b.innerHTML=h}},b2:h=>{$('#gsb2').innerHTML=h},MK};
 })();
+// 結果の後の「場を見る」中の共通の「結果に戻る」（.ent-back）は、スキンによらず同じ所に：横＝右の列の空いた段（外したボタンの列の所）、縦＝倍の板の上。どちらも札に重ならない（指示役 12-18）
+new MutationObserver(()=>{const b=document.querySelector('.ent-back'),g=document.getElementById('gs');if(!b||b.hidden||!g||!document.body.classList.contains('ent-peek'))return;requestAnimationFrame(()=>{const t=g.querySelector(g.classList.contains('gs-v')?'#mul':'.gs-bt'),r=t&&t.getBoundingClientRect();if(!r||!r.width)return;const s=b.style;s.setProperty('transform','none','important');s.setProperty('left',r.left+(r.width-b.offsetWidth)/2+'px','important');s.setProperty('top',r.top+(r.height-b.offsetHeight)/2+'px','important')})}).observe(document.body,{attributes:true,attributeFilter:['class']});

@@ -256,3 +256,7 @@ body:not(.ent-peek) #gs:not(.gs-peek):not(:has(#rb)):has(#res.gs-res:not([hidden
 #gs:not(.gs-v) #gsq p{font-size:13px;line-height:1.45}
 #gs:not(.gs-v) #myhint,#gs:not(.gs-v) #ophint{max-width:calc(var(--L)*.6)} /* 役の進みの札を切らない */
 #gs .gs-bt button.go{background:linear-gradient(color-mix(in srgb,var(--acc) 70%,#fff),var(--acc));color:#fff} /* 「結果を見る」「結果に戻る」もスキンの色から */
+/* 決めるボタン（ゴー・こいこい・はい・結果の「続ける」「次の月」・結果を見る／結果に戻る）は共通の色の変数で（統合役 r63 1379b84：既定＝橙・cute＝--acc から・cool＝金）。変数が無い版でも今の色 */
+#gs .gs-bd button.r,#res button.r,#gs .gs-bt button.go{background:linear-gradient(var(--go-t,color-mix(in srgb,var(--acc) 70%,#fff)),var(--go-b,var(--acc)));color:var(--go-ink,#fff)}
+/* 演出の字（おまけ札など）は問いの板が出ている間は出さない（板の枠・名札に重ねない） */
+#gs:has(.gs-bd:not(#res):not([hidden])) .gs-say{visibility:hidden}
