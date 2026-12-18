@@ -508,7 +508,7 @@ function boards(){
  if(live&&ph=='koi'){
   if(!me)GS.ask({q:'相手がこいこいか勝負かを決めています'});
   else if(Date.now()<bEnd){GS.close('gsq');clearTimeout(boards.t);boards.t=setTimeout(()=>S&&boards(),bEnd-Date.now()+20)} // できた役の名前を見せてから聞く
-  else{const t=total(S.caps[ME]),o=1-ME,m7=t>=7,kk=S.koi[o]>0,g=t*(m7?2:1)*(kk?2:1);GS.ask({q:'続けて「<em>こいこい</em>」しますか？',subH:`<b>勝負</b>：ここで上がり <b>${g}点</b>${m7||kk?`（${t}点${m7?'×2（7点以上）':''}${kk?`×2（${nm(o)}がこいこい中）`:''}）`:''}<br><b>こいこい</b>：続けて役を増やせます。ただし${nm(o)}が先に上がると、${nm(o)}の点が2倍`,l:['kn','勝負<small>ここで上がる</small>'],r:['ky','こいこい<small>続けて役を狙う</small>']})} // 言葉は作り直し前（97e2aae の前）のまま（本人 12-18）
+  else{const t=total(S.caps[ME]),o=1-ME,m7=t>=7,kk=S.koi[o]>0,g=t*(m7?2:1)*(kk?2:1);GS.ask({q:'<span class="nw">続けて「<em>こいこい</em>」</span><span class="nw">しますか？</span>',subH:`<b>勝負</b>：ここで上がり <b>${g}点</b>${m7||kk?`（${t}点${m7?'×2（7点以上）':''}${kk?`×2（${nm(o)}がこいこい中）`:''}）`:''}<br><b>こいこい</b>：続けて役を増やせます。ただし${nm(o)}が先に上がると、${nm(o)}の点が2倍`,l:['kn','勝負<small>ここで上がる</small>'],r:['ky','こいこい<small>続けて役を狙う</small>']})} // 言葉は作り直し前（97e2aae の前）のまま（本人 12-18）
  }else GS.close('gsq');
  if(live&&me&&ph=='pick')GS.pick2(matches(S,S.drawn),'どちらを取りますか？');
  else if(live&&me&&ph=='play'&&S.sel>=0&&matches(S,S.sel).length==2)GS.pick2(matches(S,S.sel),'どちらを取りますか？');

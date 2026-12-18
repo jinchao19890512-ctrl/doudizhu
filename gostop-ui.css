@@ -260,3 +260,7 @@ body:not(.ent-peek) #gs:not(.gs-peek):not(:has(#rb)):has(#res.gs-res:not([hidden
 #gs .gs-bd button.r,#res button.r,#gs .gs-bt button.go{background:linear-gradient(var(--go-t,color-mix(in srgb,var(--acc) 70%,#fff)),var(--go-b,var(--acc)));color:var(--go-ink,#fff)}
 /* 演出の字（おまけ札など）は問いの板が出ている間は出さない（板の枠・名札に重ねない） */
 #gs:has(.gs-bd:not(#res):not([hidden])) .gs-say{visibility:hidden}
+/* 2つ目のボタン（ストップ・勝負・いいえ・やめる）：スキンの縁の色を黒で沈めた地に白い字（3スキンとも 4.5:1 以上。cute の薄い桃に白で読めなかった） */
+#gs .gs-bd button.l,#res button.l{background:linear-gradient(color-mix(in srgb,var(--rim) 50%,#000),color-mix(in srgb,var(--rim) 40%,#000));color:#fff}
+/* 問いの見出しは言葉の途中で折らない（.nw の区切りで折る） */
+.gs-bd h3 .nw{display:inline-block}

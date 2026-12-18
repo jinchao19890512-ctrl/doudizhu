@@ -418,12 +418,12 @@ function hints(o){
 // 真ん中の板：ゴー／ストップ・국진・総統の問い（相手の間は「決めています」の板）、2枚から選ぶ板
 function boards(){
  const me=S.turn==ME,ph=S.phase,live=ph!='over'&&!fcWait();
- if(live&&ph=='go')GS.ask(me?{q:'<em>ゴー</em>かストップを選んでください',l:['bstop','ストップ'],r:['bgo','ゴー']}:{q:'相手がゴーかストップかを決めています'});
- else if(live&&ph=='gk')GS.ask(me?{q:'9月の盃の数え方を選んでください',l:['bgk0',`たねとして数える<small>ストップなら＋${gkPay(S,0)}点</small>`],r:['bgk1',`かす2枚として数える<small>ストップなら＋${gkPay(S,1)}点</small>`]}:{q:'相手が菊の盃の数え方を決めています'});
- else if(live&&ph=='chong')GS.ask(me?{q:'上がるか続けるかを選んでください',l:['bcn','続ける'],r:['bcy','上がる（10点）']}:{q:'相手が四枚そろいで上がるかを決めています'});
+ if(live&&ph=='go')GS.ask(me?{q:'<span class="nw"><em>ゴー</em>かストップを</span><span class="nw">選んでください</span>',l:['bstop','ストップ'],r:['bgo','ゴー']}:{q:'相手がゴーかストップかを決めています'});
+ else if(live&&ph=='gk')GS.ask(me?{q:'<span class="nw">9月の盃の数え方を</span><span class="nw">選んでください</span>',l:['bgk0',`たねとして数える<small>ストップなら＋${gkPay(S,0)}点</small>`],r:['bgk1',`かす2枚として数える<small>ストップなら＋${gkPay(S,1)}点</small>`]}:{q:'相手が菊の盃の数え方を決めています'});
+ else if(live&&ph=='chong')GS.ask(me?{q:'<span class="nw">上がるか続けるかを</span><span class="nw">選んでください</span>',l:['bcn','続ける'],r:['bcy','上がる（10点）']}:{q:'相手が四枚そろいで上がるかを決めています'});
  else GS.close('gsq');
  const A=live&&me&&ph=='play'&&sel!=null&&sel!==noAsk?myActs():[],bm=A.some(x=>x.bomb&&mo(x.c)==mo(sel)),sk=A.some(x=>x.shake&&x.c==sel); // 三枚見せ・爆弾は問いの板（手本 shake-ask）
- if(bm||sk)GS.ask({q:'出し方を選んでください',cs:S.hands[ME].filter(x=>mo(x)==mo(sel)),l:['bno','いいえ'],r:sk?['bk','振って出す<small>3枚を見せる・点が2倍</small>']:['bb',S.hands[ME].filter(x=>mo(x)==mo(sel)).length==2?'爆弾<small>2枚まとめて出す・かす1枚</small>':'爆弾<small>3枚まとめて出す・点が2倍</small>']});else GS.close('gsa');
+ if(bm||sk)GS.ask({q:'<span class="nw">出し方を</span><span class="nw">選んでください</span>',cs:S.hands[ME].filter(x=>mo(x)==mo(sel)),l:['bno','いいえ'],r:sk?['bk','振って出す<small>3枚を見せる・点が2倍</small>']:['bb',S.hands[ME].filter(x=>mo(x)==mo(sel)).length==2?'爆弾<small>2枚まとめて出す・かす1枚</small>':'爆弾<small>3枚まとめて出す・点が2倍</small>']});else GS.close('gsa');
  if(live&&me&&ph=='pick2')GS.pick2(S.pend.g,'どちらを取りますか？');
  else if(live&&me&&ph=='play'&&sel!=null&&!bm&&!sk&&needPick(sel))GS.pick2(S.floor.filter(x=>mo(x)==mo(sel)),'どちらを取りますか？');
  else GS.close('gsp');
