@@ -457,14 +457,14 @@ function flyFlip(){
  const a=S.act,f=a.dc>=0?a.dc:S.drawn,T=AT.T,mid=(m,k)=>{const id=P.field.find(x=>mon(x)==m);const b=id!=null&&P.r[id]&&P.r[id].b;return b?{left:b.left+8*k,top:b.top+10*k,width:b.width,height:b.height}:P.deck&&{left:P.deck.left+P.deck.width*1.7+8*k,top:P.deck.top+10*k,width:P.deck.width,height:P.deck.height}}; // 場に同じ月が無いときも、いったん場の空いた所に置いてから
  const fly=(e,src,keys)=>{const b=e.getBoundingClientRect();if(!src||!b.width)return;
   const fr=(r,o,x)=>Object.assign({offset:o,transform:`translate(${r.left+r.width/2-b.left-b.width/2}px,${r.top+r.height/2-b.top-b.height/2}px) scale(${r.width/b.width})`},x||{});
-  e.animate(keys.map(([r,o,x])=>r?fr(r,o,x):{offset:o,transform:'none'}),{duration:T,easing:'ease-in-out',fill:'backwards'});e.style.zIndex=5};
+  const an=e.animate(keys.map(([r,o,x])=>r?fr(r,o,x):{offset:o,transform:'none'}),{duration:T,easing:'ease-in-out',fill:'backwards'});const bi=e.closest('#opcap,#mycap')&&e.closest('.gs-g')?.querySelector(':scope>i');if(bi){bi.style.visibility='hidden';an.finished.then(()=>bi.style.visibility='',()=>bi.style.visibility='')} /* 取り札の枚数の字は札が着いてから（飛んでいる間は字だけ見えた） */e.style.zIndex=5};
  let any=0;
  for(const e of document.querySelectorAll(CDS)){
   const id=+e.dataset.id,o=P.r[id],w=e.closest('[id]').id,toCap=e.closest('#opcap,#mycap');
   if(o&&o.w==w)continue; // 同じ場所の中の並び直しは動かさない
   if(id==a.hc){const src=o?o.b:P.opp&&P.deck&&{left:P.opp.left+P.opp.width/2-P.deck.width/2,top:P.opp.top+P.opp.height/2-P.deck.height/2,width:P.deck.width,height:P.deck.height},m=mid(mon(id),1);any=1; // 出した札：手（相手は名札）から場の同じ月へ、そのあと取り札へ
    fly(e,src,toCap&&m?[[src,0],[m,AT.a[1]/T],[m,AT.c[0]/T],[null,AT.c[1]/T],[null,1]]:[[src,0],[null,AT.a[1]/T],[null,1]])}
-  else if(id===f&&!(o&&o.w=='dk')){const d0=P.deck,bw=document.getElementById('gs').clientHeight*.196,d=d0&&{left:d0.left+d0.width/2-bw/2,top:d0.top+d0.height/2-bw/.653/2,width:bw,height:bw/.653},m=mid(mon(id),2),s1=AT.a[1]/T;any=1; // めくった札：山の横に出て、場の同じ月へ、そのあと取り札へ
+  else if(id===f&&!(o&&o.w=='dk')){const d0=P.deck,bw=(gv=>gv.classList.contains('gs-v')?d0.width:gv.clientHeight*.196)(document.getElementById('gs')),d=d0&&{left:d0.left+d0.width/2-bw/2,top:d0.top+d0.height/2-bw/.653/2,width:bw,height:bw/.653},m=mid(mon(id),2),s1=AT.a[1]/T;any=1; // めくった札：山の横に出て、場の同じ月へ、そのあと取り札へ
    fly(e,d,toCap&&m?[[d,0,{opacity:0}],[d,s1,{opacity:0}],[d,s1+.05,{opacity:1}],[d,s1+.22],[m,.6],[m,AT.c[0]/T],[null,AT.c[1]/T],[null,1]]:[[d,0,{opacity:0}],[d,s1,{opacity:0}],[d,s1+.05,{opacity:1}],[d,s1+.32],[null,.72],[null,1]])}
   else if(o&&toCap){any=1;fly(e,o.b,[[o.b,0],[o.b,AT.c[0]/T],[null,AT.c[1]/T],[null,1]])} // 場から取った札（めくって待っていた札も）
  }
@@ -508,15 +508,14 @@ function boards(){
  if(live&&ph=='koi'){
   if(!me)GS.ask({q:'相手がこいこいか勝負かを決めています'});
   else if(Date.now()<bEnd){GS.close('gsq');clearTimeout(boards.t);boards.t=setTimeout(()=>S&&boards(),bEnd-Date.now()+20)} // できた役の名前を見せてから聞く
-  else{const t=total(S.caps[ME]),g=t*(t>=7?2:1)*(S.koi[1-ME]?2:1);GS.ask({q:'<em>こいこい</em>しますか？',sub:`勝負なら ${g}点 獲得`,l:['kn','勝負'],r:['ky',S.koi[ME]?`${S.koi[ME]+1}回目のこいこい`:'こいこい']})}
+  else{const t=total(S.caps[ME]),o=1-ME,m7=t>=7,kk=S.koi[o]>0,g=t*(m7?2:1)*(kk?2:1);GS.ask({q:'<span class="nw">続けて「<em>こいこい</em>」</span><span class="nw">しますか？</span>',subH:`<b>勝負</b>：ここで上がり <b>${g}点</b>${m7||kk?`（${t}点${m7?'×2（7点以上）':''}${kk?`×2（${nm(o)}がこいこい中）`:''}）`:''}<br><b>こいこい</b>：続けて役を増やせます。ただし${nm(o)}が先に上がると、${nm(o)}の点が2倍`,l:['kn','勝負<small>ここで上がる</small>'],r:['ky','こいこい<small>続けて役を狙う</small>']})} // 言葉は作り直し前（97e2aae の前）のまま（本人 12-18）
  }else GS.close('gsq');
  if(live&&me&&ph=='pick')GS.pick2(matches(S,S.drawn),'どちらを取りますか？');
  else if(live&&me&&ph=='play'&&S.sel>=0&&matches(S,S.sel).length==2)GS.pick2(matches(S,S.sel),'どちらを取りますか？');
  else GS.close('gsp');
 }
 function drawAct(){ // 右の帯のボタンの段。選ぶ物が無い時は「ルール」「やめる」
- GS.btns(S.phase=='over'&&S.hideRes?'<button class="go" id="rb">結果に戻る</button>':'<button type="button" id="rules2">ルール</button><button type="button" id="bq">やめる</button>');
- GS.b2('<button type="button" id="brk">成績</button>');
+ GS.btns(S.phase=='over'&&S.hideRes?'<button class="go" id="rb">結果に戻る</button>':''); // ルール・やめる・成績は ‹ と ≡ から（本人 12-18：右のボタンの列は要らない）
 }
 let oyaSeen=null;
 function render(){
@@ -528,7 +527,7 @@ function render(){
  GS.nt(1,{cpu:!human(o),nm:nm0(o),sub:S.score[o]+'点',left:S.hands[o].length,first:S.oya==o,fm:'親'}); // 相手の残り手札は赤い棒の数。親は「親」の印
  GS.nt(0,{nm:nm0(ME),sub:S.score[ME]+'点',first:S.oya==ME,fm:'親'});
  for(const[p,q]of[[o,1],[ME,0]]){GS.cap(q,sortC(S.caps[p].slice()),{groups:grp(p),cnt:[S.koi[p]]});GS.pt(q,total(S.caps[p]))}
- GS.field(S.field,{wait:S.phase=='pick'?S.drawn:null}); // めくった札は取る札を選ぶ間だけ山の横に
+ GS.field(S.field,{wait:S.phase=='pick'?S.drawn:null,cls:id=>AK.has(id)?'ak':''}); // めくった札は取る札を選ぶ間だけ山の横に
  // 手札の印（自分の番の間だけ）：場に同じ月＝宝石（その月の2枚が取り札にあれば銀、ほかは青）
  const mk={},cp=S.caps[0].concat(S.caps[1]);
  if(my&&S.phase=='play')for(const c of S.hands[ME])if(matches(S,c).length)mk[c]=cp.filter(x=>mon(x)==mon(c)).length==2?'silver':'blue';

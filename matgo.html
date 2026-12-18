@@ -40,7 +40,7 @@
 
 <dialog id="dr">
  <h2>ルール</h2>
-<p>韓国の花札で2人で遊ぶ、マッコです。場の札と同じ月の札を合わせて取り、取った札で役を作ります。先に<b>7点</b>以上になったら「続行」で続けるか「上がり」で終えるかを選びます。</p>
+<p>韓国の花札で2人で遊ぶ、マッコです。場の札と同じ月の札を合わせて取り、取った札で役を作ります。先に<b>7点</b>以上になったら「ゴー」で続けるか「ストップ」で終えるかを選びます。</p>
  <h3>流れ</h3>
  <p>一人10枚ずつ配り、場に8枚を表で並べ、残り20枚を山にします。自分の番には、手札を1枚出してから山を1枚めくります。</p>
  <p>出した札（めくった札）と同じ月の札が場にあれば2枚とも取れます。場に同じ月が2枚あれば、どちらを取るか選びます。無ければ場に置きます。</p>
@@ -48,8 +48,8 @@
  <div id="exsp"></div>
  <h3>役と点</h3>
  <div id="exl"></div>
- <h3>続行と上がり</h3>
-<p>7点以上になったら選びます。上がりならその点で局を終えます。続行なら続け、もっと点を増やしてからまた選びます（点が増えないうちは選べません）。続行1回で＋1点、2回で＋2点、3回で（点＋3）×2、4回で（点＋4）×4 のように増えます。続行した後に相手に上がられると「続行負け」で払う点が2倍です。</p>
+ <h3>ゴーとストップ</h3>
+<p>7点以上になったら選びます。ストップならその点で局を終えます。ゴーなら続け、もっと点を増やしてからまた選びます（点が増えないうちは選べません）。ゴー1回で＋1点、2回で＋2点、3回で（点＋3）×2、4回で（点＋4）×4 のように増えます。ゴーした後に相手に上がられると「ゴー負け」で払う点が2倍です。</p>
  <h3>倍になること（上がった時）</h3>
  <ul>
   <li><b>かす負け</b>：かすで点を取って上がり、相手のかすが1〜7枚分 → ×2（0枚なら付かない）</li>
@@ -71,9 +71,9 @@
  <h2>難易度</h2>
  <p id="lvw"></p>
  <div class="lvs">
-  <button data-lv="0"><b>初級</b><span>考えずに出します。取れる札があればどれかを取り、続行か上がりかはその場の気分です</span></button>
+  <button data-lv="0"><b>初級</b><span>考えずに出します。取れる札があればどれかを取り、ゴーかストップかはその場の気分です</span></button>
   <button data-lv="1"><b>中級</b><span>取った札の役の進み具合を見て、取りたい札を選び、相手に取られやすい札は置きません</span></button>
-  <button data-lv="2"><b>上級</b><span>出た札を記憶し、見えない札の配りをいく通りも試して最後まで先読みし、続行か上がりかも得になる方を選びます。相手の手札はのぞきません</span></button>
+  <button data-lv="2"><b>上級</b><span>出た札を記憶し、見えない札の配りをいく通りも試して最後まで先読みし、ゴーかストップかも得になる方を選びます。相手の手札はのぞきません</span></button>
   <button data-lv="3"><b>達人</b><span>上級の読みに加え、より多くの候補の手を、より多くの配りで最後まで打ってみます。相手の役（光・短冊・かす）を止める札を重く見て、光が無いときは光負けよけに光を取ります。相手の手札はのぞきません</span></button>
  </div>
  <div class="lvs" id="lvp"></div>
@@ -407,7 +407,7 @@ function mulList(){
  const R=S.res,l=[];
  if(S.phase=='over'&&R){if(R.w<0)return[{t:'次の局',x:Math.min(S.nag*2,8)}];for(const[a,b]of R.rows||[])if(/^×/.test(b))l.push({t:jr(a).replace(/（[^）]*）$/,''),x:+b.slice(1)});return l}
  const sh=S.shake[0]+S.shake[1],bm=S.bomb[0]+S.bomb[1],g=Math.max(S.go[0],S.go[1]);
- if(sh)l.push({t:'三枚見せ',x:2**sh});if(bm)l.push({t:'爆弾',x:2**bm});if(g>=3)l.push({t:`続行${g}回`,x:2**(g-2)});if(S.nag>1)l.push({t:'流れの持ち越し',x:S.nag});
+ if(sh)l.push({t:'三枚見せ',x:2**sh});if(bm)l.push({t:'爆弾',x:2**bm});if(g>=3)l.push({t:`ゴー${g}回`,x:2**(g-2)});if(S.nag>1)l.push({t:'流れの持ち越し',x:S.nag});
  return l;
 }
 // 💡（共通の .ent-hint。≡ の「ヒント」でオフにすると手本と同じ画面）：役の進みと、おすすめの札（上級の CPU の手）
@@ -418,12 +418,12 @@ function hints(o){
 // 真ん中の板：ゴー／ストップ・국진・総統の問い（相手の間は「決めています」の板）、2枚から選ぶ板
 function boards(){
  const me=S.turn==ME,ph=S.phase,live=ph!='over'&&!fcWait();
- if(live&&ph=='go')GS.ask(me?{q:'<em>続行</em>しますか？',sub:`上がりなら ${settle(S,ME).pay}点 獲得`,l:['bstop','上がる'],r:['bgo',`${S.go[ME]+1}回続行`]}:{q:'相手が続行か上がりかを決めています'});
- else if(live&&ph=='gk')GS.ask(me?{q:'菊の盃の数え方',sub:'上がった時の点',l:['bgk0',`たね<small>＋${gkPay(S,0)}点</small>`],r:['bgk1',`かす2枚<small>＋${gkPay(S,1)}点</small>`]}:{q:'相手が菊の盃の数え方を決めています'});
- else if(live&&ph=='chong')GS.ask(me?{q:'四枚そろい（同じ月の4枚）',sub:'10点で上がるか、続けるか',l:['bcn','そろい続行'],r:['bcy','上がる']}:{q:'相手が四枚そろいで上がるかを決めています'});
+ if(live&&ph=='go')GS.ask(me?{q:'<span class="nw"><em>ゴー</em>かストップを</span><span class="nw">選んでください</span>',l:['bstop','ストップ'],r:['bgo','ゴー']}:{q:'相手がゴーかストップかを決めています'});
+ else if(live&&ph=='gk')GS.ask(me?{q:'<span class="nw">9月の盃の数え方を</span><span class="nw">選んでください</span>',l:['bgk0',`たねとして数える<small>ストップなら＋${gkPay(S,0)}点</small>`],r:['bgk1',`かす2枚として数える<small>ストップなら＋${gkPay(S,1)}点</small>`]}:{q:'相手が菊の盃の数え方を決めています'});
+ else if(live&&ph=='chong')GS.ask(me?{q:'<span class="nw">上がるか続けるかを</span><span class="nw">選んでください</span>',l:['bcn','続ける'],r:['bcy','上がる（10点）']}:{q:'相手が四枚そろいで上がるかを決めています'});
  else GS.close('gsq');
  const A=live&&me&&ph=='play'&&sel!=null&&sel!==noAsk?myActs():[],bm=A.some(x=>x.bomb&&mo(x.c)==mo(sel)),sk=A.some(x=>x.shake&&x.c==sel); // 三枚見せ・爆弾は問いの板（手本 shake-ask）
- if(bm||sk)GS.ask({q:sk?'三枚見せしますか？':'爆弾にしますか？',cs:S.hands[ME].filter(x=>mo(x)==mo(sel)),l:['bno','いいえ'],r:[sk?'bk':'bb','はい']});else GS.close('gsa');
+ if(bm||sk)GS.ask({q:'<span class="nw">出し方を</span><span class="nw">選んでください</span>',cs:S.hands[ME].filter(x=>mo(x)==mo(sel)),l:['bno','いいえ'],r:sk?['bk','振って出す<small>3枚を見せる・点が2倍</small>']:['bb',S.hands[ME].filter(x=>mo(x)==mo(sel)).length==2?'爆弾<small>2枚まとめて出す・かす1枚</small>':'爆弾<small>3枚まとめて出す・点が2倍</small>']});else GS.close('gsa');
  if(live&&me&&ph=='pick2')GS.pick2(S.pend.g,'どちらを取りますか？');
  else if(live&&me&&ph=='play'&&sel!=null&&!bm&&!sk&&needPick(sel))GS.pick2(S.floor.filter(x=>mo(x)==mo(sel)),'どちらを取りますか？');
  else GS.close('gsp');
@@ -455,13 +455,13 @@ function render(){
  GS.nt(0,{nm:unesc(nm(ME)),sub:S.score[ME]+'点',first:S.first==ME});
  const srt=a=>a.slice().sort((x,y)=>piv(y)-piv(x)||x-y);
  for(const[p,q]of[[o,1],[ME,0]]){GS.cap(q,srt(S.caps[p]),{groups:grp(p),cnt:[S.go[p],S.shake[p],S.pk?S.pk[p]:0],nw:new Set(p==S.lastP?S.took:[])});GS.pt(q,best(S.caps[p],gk(S,p)).sum)}
- GS.field(S.floor,{wait:S.phase=='pick2'&&S.pend?S.pend.f:null}); // めくった札は取る札を選ぶ間だけ山の横に
+ GS.field(S.floor,{wait:S.phase=='pick2'&&S.pend?S.pend.f:null,cls:id=>AK.has(id)?'ak':''}); // めくった札は取る札を選ぶ間だけ山の横に
  // 手札の印（自分の番の間だけ）：爆弾にできる札＝爆弾、場に同じ月＝宝石（その月の2枚が取り札にあれば銀、ほかは青）
  const mk={},A=my&&S.phase=='play'?acts(S):[],cp=S.caps[0].concat(S.caps[1]);
  if(A.length)for(const c of S.hands[ME]){if(A.some(a=>a.bomb&&mo(a.c)==mo(c)))mk[c]='bomb';else if(S.floor.some(x=>mo(x)==mo(c)))mk[c]=cp.filter(x=>mo(x)==mo(c)).length==2?'silver':'blue'}
  GS.hand(S.hands[ME].slice().sort((a,b)=>a-b),{mark:mk,sel,dummy:S.dummy[ME],cls:id=>(AK.has(id)?'ak ':'')+(hintA&&hintA.c===id?'gs-hint':'')});
  GS.mul(mulList());GS.turn(live?(S.turn==ME?'me':'op'):null);
- hints(o);boards();drawAct();flyFlip();{const g=S.go,s=gseen;if(s&&S.deck.length<=s.dl)for(let q=0;q<2;q++)if(g[q]>s.go[q])banner(`${g[q]}回続行`+(q==ME?'':'（相手）'));gseen={go:g.slice(),dl:S.deck.length}}drawRes();
+ hints(o);boards();drawAct();flyFlip();{const g=S.go,s=gseen;if(s&&S.deck.length<=s.dl)for(let q=0;q<2;q++)if(g[q]>s.go[q])banner(`ゴー${g[q]}回`+(q==ME?'':'（相手）'));gseen={go:g.slice(),dl:S.deck.length}}drawRes();
 }
 // 1手を1段ずつ見せる：出した札→めくった札→取った札→もらったかす（ハンゲームと同じ順。一度に描くと何が起きたか追えない）
 // 手を打つ前に札の位置を覚え（mark）、描き直したあと、前の位置から今の位置へ時間差で動かす
@@ -488,7 +488,7 @@ function flyFlip(){ // 名前は前のまま（render から呼ぶ）
  const pl=S.played||[],f=S.flip,mid=(m,k)=>{const id=P.floor.find(x=>mo(x)==m);const b=id!=null&&P.r[id]&&P.r[id].b;return b?{left:b.left+8*k,top:b.top+10*k,width:b.width,height:b.height}:P.deck&&{left:P.deck.left+P.deck.width*1.7+8*k,top:P.deck.top+10*k,width:P.deck.width,height:P.deck.height}}; // 場に同じ月が無い（쪽など）ときも、いったん場の空いた所に置いてから取る（手本と同じ）
  const fly=(e,src,keys,T)=>{const b=e.getBoundingClientRect();if(!src||!b.width)return;
   const fr=(r,o,extra)=>Object.assign({offset:o,transform:`translate(${r.left+r.width/2-b.left-b.width/2}px,${r.top+r.height/2-b.top-b.height/2}px) scale(${r.width/b.width})`},extra||{});
-  e.animate(keys.map(([r,o,x])=>r?fr(r,o,x):{offset:o,transform:'none'}),{duration:T,easing:'ease-in-out',fill:'backwards'});e.style.zIndex=5};
+  const an=e.animate(keys.map(([r,o,x])=>r?fr(r,o,x):{offset:o,transform:'none'}),{duration:T,easing:'ease-in-out',fill:'backwards'});const bi=e.closest('#opcap,#mycap')&&e.closest('.gs-g')?.querySelector(':scope>i');if(bi){bi.style.visibility='hidden';an.finished.then(()=>bi.style.visibility='',()=>bi.style.visibility='')} /* 取り札の枚数の字は札が着いてから（飛んでいる間は字だけ見えた） */e.style.zIndex=5};
  let any=0;
  for(const e of document.querySelectorAll('#hand .cd[data-id],#mid .gs-mg .cd[data-id],#opcap .cd[data-id],#mycap .cd[data-id],#dk .cd[data-id]')){
   const id=+e.dataset.id,o=P.r[id],wasF=P.floor.includes(id);
@@ -497,7 +497,7 @@ function flyFlip(){ // 名前は前のまま（render から呼ぶ）
    const src=o?o.b:P.opp&&P.deck&&{left:P.opp.left+P.opp.width/2-P.deck.width/2,top:P.opp.top+P.opp.height/2-P.deck.height/2,width:P.deck.width,height:P.deck.height},m=mid(mo(id),1);any=1;
    fly(e,src,toCap&&m?[[src,0],[m,AT.a[1]/AT.T],[m,AT.c[0]/AT.T],[null,AT.c[1]/AT.T],[null,1]]:[[src,0],[null,AT.a[1]/AT.T],[null,1]],AT.T)}
   else if(id===f&&!(o&&o.w=='dk')){ // めくった札：少し待って山に出し、場の同じ月へ、そのあと取り札へ
-   const d0=P.deck,bw=document.getElementById('gs').clientHeight*.196,d=d0&&{left:d0.left+d0.width/2-bw/2,top:d0.top+d0.height/2-bw/.653/2,width:bw,height:bw/.653},m=mid(mo(id),2),s1=AT.a[1]/AT.T;any=1; // めくった札は山の横に出す（手本）
+   const d0=P.deck,bw=(gv=>gv.classList.contains('gs-v')?d0.width:gv.clientHeight*.196)(document.getElementById('gs')),d=d0&&{left:d0.left+d0.width/2-bw/2,top:d0.top+d0.height/2-bw/.653/2,width:bw,height:bw/.653},m=mid(mo(id),2),s1=AT.a[1]/AT.T;any=1; // めくった札は山の横に出す（手本）
    fly(e,d,toCap&&m?[[d,0,{opacity:0}],[d,s1,{opacity:0}],[d,s1+.05,{opacity:1}],[d,s1+.22],[m,.6],[m,AT.c[0]/AT.T],[null,AT.c[1]/AT.T],[null,1]]:[[d,0,{opacity:0}],[d,s1,{opacity:0}],[d,s1+.05,{opacity:1}],[d,s1+.32],[null,.72],[null,1]],AT.T)}
   else if(o&&(wasF||o.w=='dk')&&toCap){any=1;fly(e,o.b,[[o.b,0],[o.b,AT.c[0]/AT.T],[null,AT.c[1]/AT.T],[null,1]],AT.T)} // 場から取った札
   else if(o&&toCap&&o.w!=e.closest('[id]').id&&o.w!='dk'){any=1;fly(e,o.b,[[o.b,0],[o.b,AT.d[0]/AT.T],[null,1]],AT.T)} // 相手からもらったかす
@@ -511,17 +511,16 @@ function flyFlip(){ // 名前は前のまま（render から呼ぶ）
 }
 const needPick=c=>{const f=S.floor.filter(x=>mo(x)==mo(c));return f.length==2&&diff(f)};
 const myActs=()=>S.turn==ME&&S.phase=='play'?acts(S):[];
-function drawAct(){ // 右の帯のボタンの段（手本の 이모티콘・나가기 の段）。選ぶ物が無い時は「ルール」「やめる」
+function drawAct(){ // 右の帯のボタンの段：結果を見る・結果に戻るの時だけ（表情・ルール・やめる・成績は置かない。本人 12-18）
  const h=[];
  if(fcWait())h.push('<button class="go" id="bsr">結果を見る</button>');
  else if(S.phase=='over'){if(S.hideRes)h.push('<button class="go" id="rb">結果に戻る</button>')}
- GS.btns(h.length?h.join(''):'<button type="button" id="rules2">ルール</button><button type="button" id="bq">やめる</button>');
- GS.b2('<button type="button" id="brk">成績</button>');
+ GS.btns(h.join('')); // ルール・やめる・成績は ‹ と ≡ から（本人 12-18：右のボタンの列は要らない）
 }
 // あと1枚で自分の新しい役になる札（手札と場）。花札 b05bd9e の akSet と同じ形
 let AK=new Set();const akSet=()=>{if(!S||S.phase=='over'||S.turn<0)return new Set();const C=S.caps[ME],had=new Set(yk(C)),r=new Set();for(const x of[...S.hands[ME],...S.floor])if(yk(C.concat(x)).some(n=>!had.has(n)))r.add(x);return r};
 // 結果の板の内訳は日本語の名前で（LOGIC の行の名前はハングル混じり）
-const JR=[['たね・열끗','たね'],['短冊・띠','短冊'],['かす・피','かす'],['고도리','五鳥'],['홍단','赤短'],['청단','青短'],['초단','草短'],['ゴー（고）','続行'],['흔들기・폭탄','三枚見せ・爆弾'],['피박','かす負け'],['광박','光負け'],['멍박','たね負け'],['고박','続行負け'],['나가리','流れ'],['3연뻑（最初の3番続けて）','連続くっつき3回'],['쓰리뻑（ポク3回）','くっつき3回'],['첫뻑・연뻑','初くっつき'],['총통','四枚そろい'],['ゴー','続行'],['ポク','くっつき']],jr=t=>JR.reduce((a,[k,v])=>a.split(k).join(v),String(t)); // 画面の字は意味の分かる日本語（本人「カタカナだとわからん」、scratchpad の matgo-用語-日本語.md）
+const JR=[['たね・열끗','たね'],['短冊・띠','短冊'],['かす・피','かす'],['고도리','五鳥'],['홍단','赤短'],['청단','青短'],['초단','草短'],['ゴー（고）','ゴー'],['흔들기・폭탄','三枚見せ・爆弾'],['피박','かす負け'],['광박','光負け'],['멍박','たね負け'],['고박','ゴー負け'],['나가리','流れ'],['3연뻑（最初の3番続けて）','連続くっつき3回'],['쓰리뻑（ポク3回）','くっつき3回'],['첫뻑・연뻑','初くっつき'],['총통','四枚そろい'],['ゴー','ゴー'],['ポク','くっつき']],jr=t=>JR.reduce((a,[k,v])=>a.split(k).join(v),String(t)); // 画面の字は意味の分かる日本語（本人「カタカナだとわからん」、scratchpad の matgo-用語-日本語.md）
 function drawRes(){if(!S)return; // オンラインへ移る間（S=null）に、待ちのタイマーから呼ばれても何もしない
  const el=$('#res'),R=S.res;
  if(R)window.RANK&&RANK.done('matgo',myName(),{on:!!ON&&seats.some((x,i)=>x&&i!=ME),win:R.w==ME,p:R.w<0?0:R.w==ME?R.pay:-R.pay,id:R.k,nc:R.w<0},S);else window.RANK&&RANK.live('matgo',myName(),!!ON&&seats.some((x,i)=>x&&i!=ME),S); // 人の成績（rank.js）
@@ -638,7 +637,7 @@ const SP=[
  ['三枚見せ','同じ月の3枚を手に持ち、場にその月が無いとき、見せてから出せる。点が2倍',[36,37,38]],
  ['爆弾','同じ月の3枚を手に持ち、場にその月が1枚あるとき、3枚まとめて出して4枚取る。かすを1枚もらい、点が2倍。あとの2回は「めくるだけ」で番を進められる',[24,25,26,27]],
  ['小爆弾','場に同じ月が2枚あり、残りの2枚を手に持つとき、2枚まとめて出して4枚取る。かすを1枚もらう（点は2倍にならない）。あとの1回は「めくるだけ」',[20,21,22,23]],
- ['四枚そろい','配られた手札に同じ月が4枚あれば、10点でその場で上がり（両方にあれば先手の上がり）。おまけ札で引いて4枚になった時だけ、上がるか続ける（そろい続行）かを選べる。配った場に同じ月が4枚あれば、その局は先手の5点の上がり',[]],
+ ['四枚そろい','配られた手札に同じ月が4枚あれば、10点でその場で上がり（両方にあれば先手の上がり）。おまけ札で引いて4枚になった時だけ、上がるか続ける（続ける）かを選べる。配った場に同じ月が4枚あれば、その局は先手の5点の上がり',[]],
  ['初の四枚取り','最初の番で四枚取りすると、かす1枚とは別に相手から7点',[]],
  ['初くっつき・連続くっつき','最初の番でくっつきになると相手から7点（初くっつき）、最初の2番続けてなら14点（連続くっつき）。1局でくっつき3回はその場で7点の上がり。最初の3番続けてなら、さらに21点（7＋14＋21＋7＝49点）',[]]];
 const EX=[
@@ -694,7 +693,7 @@ async function join(t){
  ON=T;ME=T.me;clearTimeout(timer);clearTimeout(drawRes.t);S=null;sel=null;
  if(pendD)recv(...pendD);
 }
-GS.init({card,slots:10,counters:['続行','三枚見せ','くっつき'],month:id=>isB(id)?12:mo(id)});
+GS.init({card,slots:10,counters:['ゴー','三枚見せ','くっつき'],month:id=>isB(id)?12:mo(id)});
 NET.here('matgo');
 solo();render();lobby();
 try{if('serviceWorker'in navigator&&location.protocol=='https:'&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}

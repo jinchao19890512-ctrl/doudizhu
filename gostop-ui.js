@@ -6,9 +6,9 @@
 // 横は手本の画面写真 1126×634 の比のまま。縦（手本に無い）は同じ部品を上から 相手の名札→相手の取り札→場→自分の取り札→名札・倍・ボタン→手札（5枚×2段）に積む
 (function(){
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const GEM=c=>`<svg viewBox="0 0 26 20"><path d="M6 1h14l5 6-12 12L1 7z" fill="${c[0]}" stroke="#fff" stroke-width="1.5"/><path d="M1 7h24M9 1l4 6 4-6M13 7v12" fill="none" stroke="${c[1]}" stroke-width="1"/></svg>`;
+const GEM=(c,k)=>`<svg viewBox="0 0 30 25" preserveAspectRatio="none"><defs><linearGradient id="gmk${k}" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="${c[1]}"/><stop offset=".55" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><path d="M5.5 2h19q4.2 0 2.2 3.8L17.8 21.2q-2.8 3.6-5.6 0L3.3 5.8Q1.3 2 5.5 2z" fill="url(#gmk${k})" stroke="#4f5963" stroke-width="2.6" stroke-linejoin="round"/><path d="M5.5 2h19q4.2 0 2.2 3.8L17.8 21.2q-2.8 3.6-5.6 0L3.3 5.8Q1.3 2 5.5 2z" fill="none" stroke="#dfe5ea" stroke-width="1" stroke-linejoin="round" transform="translate(15 12) scale(.86) translate(-15 -12)"/><ellipse cx="8.5" cy="6.2" rx="2.4" ry="1.6" fill="#fff" opacity=".9"/></svg>`; // 신맞고の選ぶ印（角の丸い下向きの三角のカーソル、濃い灰の縁＋内の白い線・水色の光沢・左上の光）。手本 handmark 1:31 を拡大して形を合わせた
 const BOMB='<svg viewBox="0 0 26 22"><circle cx="11" cy="13" r="8" fill="#1b1b1b" stroke="#fff" stroke-width="1.2"/><path d="M15 7q3-5 7-4" fill="none" stroke="#c9a46b" stroke-width="1.8"/><circle cx="22.5" cy="3" r="2.5" fill="#ffb02e"/><circle cx="8.5" cy="10" r="2" fill="#fff8"/></svg>';
-const MK={blue:GEM(['#36a3ff','#bfe4ff']),silver:GEM(['#b9c2cc','#f4f7fa']),bomb:BOMB};
+const MK={blue:GEM(['#1fa9e0','#c9f3ff'],'b'),silver:GEM(['#9aa5b0','#f4f7fa'],'s'),bomb:BOMB};
 const O={card:()=>'',month:id=>id>>2,slots:10,groups:[],counters:[]};
 let G,V=false,peek=false,KW=0,FW=0; // 取り札・場の札の幅（px。CSS の calc は getComputedStyle で数にならない）
 // 場の枠（手本 03_image_04・08_image_01 で測った位置）。山の中心から、横は枠の間隔 g（札の幅×1.6）、縦は札の高さ fh。埋まる順は内側から
@@ -50,7 +50,7 @@ function cap(p,ids,o={}){
   return`<div class="gs-g" style="left:${at[k]}px" title="${esc(GR[k].name)}">${cs.map((x,i)=>O.card(x,(o.nw&&o.nw.has(x)?'nw':'')).replace('class="cd',`style="margin-left:${i?(B(cs[i-1])?bs:st)-kw:0}px" class="cd`)).join('')}<i class="${b.p?'p':''}">${esc(b.t)}</i></div>`}).join('')
   +(O.counters.length?`<div class="gs-ct">${O.counters.map((t,k)=>{const n=(o.cnt||[])[k]|0;return`<span class="${n?'n':''}"><b>${n}</b>${esc(t)}</span>`}).join('')}</div>`:'');
 }
-const pt=(p,n)=>{$(p?'#optl':'#mytl').innerHTML=(n?`<b>${n}</b>`:'')+'点'};
+const pt=(p,n)=>{$(p?'#optl':'#mytl').innerHTML=`<b>${n|0}</b>点`};
 // 場：山を真ん中に、月の束をまわりの決まった枠に（場にある間は同じ枠）。縦は枠の間が札の0.3枚分しかないので、束のずらしを小さく（3枚で .2 枚・.12 枚）
 function geo(){const m=$('#mid'),W=m.clientWidth,H=G.clientHeight,fw=FW,fh=fw/.653;
  return V?{X:W/2,Y:m.clientHeight/2,fw,fh}:{X:W*.507,Y:H*.323,fw,fh}}
@@ -59,7 +59,7 @@ function field(ids,o={}){
  for(const k in SL)if(!by[k])delete SL[k];const used=new Set(Object.values(SL));
  for(const k of Object.keys(by).sort((a,b)=>a-b))if(SL[k]==null){const i=T.findIndex((_,j)=>!used.has(j));SL[k]=i;used.add(i)}
  m.innerHTML=`<div class="gs-dk" id="dk" style="left:${X}px;top:${Y}px"><div class="bk"></div>${o.wait!=null?O.card(o.wait,''):''}</div>`
-  +Object.keys(by).map(k=>{const[a,b]=T[SL[k]];return`<div class="gs-mg" data-m="${k}" style="left:${X+a*g}px;top:${Y+b*fh}px">${by[k].map((id,i)=>O.card(id,'').replace('class="cd',`style="left:${i*fw*(V?.1:.16)}px;top:${i*fh*(V?.06:.1)}px" class="cd`)).join('')}</div>`}).join('');
+  +Object.keys(by).map(k=>{const[a,b]=T[SL[k]];return`<div class="gs-mg" data-m="${k}" style="left:${X+a*g}px;top:${Y+b*fh}px">${by[k].map((id,i)=>O.card(id,o.cls&&o.cls(id)||'').replace('class="cd',`style="left:${i*fw*(V?.1:.16)}px;top:${i*fh*(V?.06:.1)}px" class="cd`)).join('')}</div>`}).join('');
 }
 // 手札：枠の数だけ左詰め（空いた枠は薄い枠のまま）。印：場に同じ月＝宝石（青・銀）、爆弾にできる札＝爆弾。爆弾の後の「めくるだけ」は手札の枠に爆弾の札で
 function hand(ids,o={}){
@@ -78,7 +78,7 @@ const turn=w=>{$('#hand').classList.toggle('gs-on',w=='me');$('#opcap').classLis
 function say(t,m){
  const g=m!=null&&G.querySelector(`#mid .gs-mg[data-m="${m}"]`),a=g||G.querySelector('#mid .gs-dk');if(!a)return; // 신맞고どおり、札のできごと（뻑・쪽など）はその束の上に小さく、続行・上がり・役は場の真ん中に大きく
  const r=a.getBoundingClientRect(),q=G.getBoundingClientRect(),e=document.createElement('div');e.className='gs-say'+(g?' sm':'');e.textContent=t;
- e.style.left=r.left-q.left+r.width/2+'px';e.style.top=r.top-q.top+(g?0:r.height/2)+'px';G.appendChild(e);setTimeout(()=>e.remove(),1300);
+ e.style.left=r.left-q.left+r.width/2+'px';e.style.top=r.top-q.top+(g?0:r.height/2)+'px';G.appendChild(e);{const mw=(q.width-16)/1.3;if(e.offsetWidth>mw)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*mw/e.offsetWidth+'px';const h=e.offsetWidth*.65;e.style.left=Math.min(Math.max(r.left-q.left+r.width/2,h+8),q.width-h-8)+'px'} // 画面の幅に収める（縦で左右にはみ出した）setTimeout(()=>e.remove(),1300);
 }
 // 真ん中の板。同じ中身なら描き直さない（押している最中に消えない）
 function board(id,html,see){
@@ -87,20 +87,22 @@ function board(id,html,see){
  e.hidden=false;return e;
 }
 // 短い知らせ（押しても進まない理由・ヒントの理由・役の意味）：場の上に1行、ms で消える
-function note(t,ms=1800,top){if(!t||!G)return;let e=G.querySelector('.gs-note');if(!e){e=document.createElement('div');e.className='gs-note';}e.classList.toggle('top',!!top);if(!e.parentNode){e.setAttribute('role','status');G.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(note.t);note.t=setTimeout(()=>e.hidden=true,ms)}
+function note(t,ms=1800,top){if(!t||!G)return;let e=G.querySelector('.gs-note');if(!e){e=document.createElement('div');e.className='gs-note';}e.classList.toggle('top',!!top);if(!e.parentNode){e.setAttribute('role','status');G.appendChild(e)}e.textContent=t;e.hidden=false;e.style.top=e.style.left=e.style.maxWidth='';e.classList.toggle('vrow',!top);if(!top){const c=G.querySelector('#ophint'),g=G.getBoundingClientRect(),r=c&&c.getBoundingClientRect(),pt=G.querySelector('#optl').getBoundingClientRect(),x0=Math.max(r.left,...[...c.children].map(s=>s.getBoundingClientRect().right))-g.left+8,x1=pt.left-g.left-6;if(r&&r.height){e.style.top=r.top-g.top+'px';e.style.left=(x0+x1)/2+'px';e.style.maxWidth=x1-x0+'px'}} // 場札に重ねず、上の役の進みの1行の空いた所に（役の進みは隠さない）
+ if(top){const c=G.querySelector('#opcap'),g=G.getBoundingClientRect(),r=c&&c.getBoundingClientRect(),h=G.querySelector('.ent-hint'),hr=h&&h.getBoundingClientRect(),x0=hr&&hr.width&&hr.right<g.left+g.width/2&&Math.abs(hr.top+hr.height/2-r.top-r.height/2)<r.height?hr.right-g.left+4:0;if(r&&r.height){e.style.top=r.top-g.top+Math.max(0,(r.height-e.offsetHeight)/2)+'px';if(x0){e.style.left=(x0+(r.right-g.left))/2+'px';e.style.maxWidth=r.right-g.left-x0-8+'px'}}} // 親決めの理由はまだ空の相手の取り札の段に（縦横とも場札に重ねない）
+ clearTimeout(note.t);note.t=setTimeout(()=>e.hidden=true,ms)}
 function close(id){if(id=='gsq')think();const e=G&&G.querySelector('#'+id);if(e){e.hidden=true;e.dataset.k=''}if(!G.querySelector('.gs-bd:not([hidden])')){peek=false;G.classList.remove('gs-peek')}}
 const think=t=>{const n=$('#opnt');if(n){n.classList.toggle('gs-think',!!t);n.dataset.w=t||''}}; // 신맞고は場の上に待ちの帯を出さない：相手の名札が光り、名札の中に小さな字
-const ask=o=>!o.l?(close('gsq'),think(o.q.replace(/<[^>]*>/g,''))):(think(),board(o.cs?'gsa':'gsq',`<h3>${o.q}</h3>${o.sub?`<p>${esc(o.sub)}</p>`:''}${o.cs?`<div class="cs">${o.cs.map(x=>O.card(x,'')).join('')}</div>`:''}${o.l?`<div class="two"><button class="l" id="${o.l[0]}">${o.l[1]}</button><button class="r" id="${o.r[0]}">${o.r[1]}</button></div>`:''}`,!!o.l)); // l・r が無ければ相手が決めている間の板（手本の「고스톱결정중」。時計は出さない）。※今は帯を出さず think() で名札を光らせる。cs（札）があれば三枚見せ・爆弾の問いの板（手本 shake-ask：問い・札・いいえ／はい）
+const ask=o=>!o.l?(close('gsq'),think(o.q.replace(/<[^>]*>/g,''))):(think(),board(o.cs?'gsa':'gsq',`<h3>${o.q}</h3>${o.subH?`<p>${o.subH}</p>`:o.sub?`<p>${esc(o.sub)}</p>`:''}${o.cs?`<div class="cs">${o.cs.map(x=>O.card(x,'')).join('')}</div>`:''}${o.l?`<div class="two"><button class="hub-btn b2 l" id="${o.l[0]}">${o.l[1]}</button><button class="hub-btn r" id="${o.r[0]}">${o.r[1]}</button></div>`:''}`,!!o.l)); // l・r が無ければ相手が決めている間の板（手本の「고스톱결정중」。時計は出さない）。※今は帯を出さず think() で名札を光らせる。cs（札）があれば三枚見せ・爆弾の問いの板（手本 shake-ask：問い・札・いいえ／はい）
 const pick2=(ids,q)=>board('gsp',`<h3>${esc(q)}</h3><div class="cs">${ids.map((x,i)=>`<button type="button" class="pick" data-pk="${x}">${O.card(x,'')}</button>`).join('')}</div>`,true);
 function shake(ids,t,ms=1000){const e=board('gsk',`<h3>${esc(t)}</h3><div class="cs">${ids.map(x=>O.card(x,'')).join('')}</div>`);clearTimeout(shake.t);shake.t=setTimeout(()=>close('gsk'),ms);return e}
 // 勝ちは上のリボン（手本 result-win）、負けは雲（手本 result-6m32）
-const RIB='<svg viewBox="0 0 240 72" aria-hidden="true"><path d="M2 24h44v40H2l12-20z" fill="#4b2386"/><path d="M238 24h-44v40h44l-12-20z" fill="#4b2386"/><path d="M24 12Q120-4 216 12v44Q120 40 24 56z" fill="#7d43c9" stroke="#f4c542" stroke-width="3"/></svg>',
+const RIB='<svg viewBox="0 0 240 72" aria-hidden="true"><path d="M2 24h44v40H2l12-20z" class="d"/><path d="M238 24h-44v40h44l-12-20z" class="d"/><path d="M24 12Q120-4 216 12v44Q120 40 24 56z" class="f" stroke-width="3"/></svg>',
  CLOUD='<svg viewBox="0 0 200 92" aria-hidden="true">'+['#aab6c0','#f4f7f9'].map((f,k)=>`<g fill="${f}">${[[48,58,28],[82,36,30],[118,32,30],[152,54,28],[100,62,30],[70,66,22],[132,66,22]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r+(k?0:3)}"/>`).join('')}</g>`).join('')+'</svg>';
 // 結果の板：上に勝ち負け、大きな点、点線の下に「くわしく」と「N点 × 倍」、下に「やめる」「続ける」
 function result(o){
  const e=$('#res');e.className='gs-res'+(o.win?' w':'');e.hidden=false;const k=JSON.stringify(o);if(e.dataset.k===k)return e;e.dataset.k=k;
  const av=o.wl=='流れ'?null:G.querySelector(o.win?'#mynt .av':'#opnt .av'); // 신맞고どおり板の右上に勝った側の人物（自前の頭文字の札）
- e.innerHTML=(av?`<i class="gs-rav ${(av.className.match(/c\d/)||[''])[0]}">${esc(av.textContent)}</i>`:'')+(o.win?'<i class="gs-cf"></i>':'')+`<span class="wl">${o.win?RIB:o.wl=='負け'?CLOUD:''}<b>${esc(o.wl)}</b></span><p class="am">${esc(o.amt)}</p><div class="ln"><button type="button" class="gs-dtb">くわしく ${o.open?'▴':'▾'}</button><span>${esc(o.calc)}</span></div>${o.open?`<div class="dt">${o.detail}</div>`:''}<div class="two"><button class="l ent-top" id="${o.l[0]}">${esc(o.l[1])}</button><button class="r" id="${o.r[0]}">${esc(o.r[1])}</button></div>${o.see?`<button type="button" class="gs-rv" id="${o.see[0]}">${esc(o.see[1])}</button>`:''}`; // 「場を見る」は8ゲーム共通の結果の板の決まり（手本には無い）
+ e.innerHTML=(av?`<i class="gs-rav ${(av.className.match(/c\d/)||[''])[0]}">${esc(av.textContent)}</i>`:'')+(o.win?'<i class="gs-cf"></i>':'')+`<span class="wl">${o.win?RIB:o.wl=='負け'?CLOUD:''}<b>${esc(o.wl)}</b></span><p class="am">${esc(o.amt)}</p><div class="ln"><button type="button" class="gs-dtb">くわしく ${o.open?'▴':'▾'}</button><span>${esc(o.calc)}</span></div>${o.open?`<div class="dt">${o.detail}</div>`:''}<div class="two"><button class="hub-btn b2 l ent-top" id="${o.l[0]}">${esc(o.l[1])}</button><button class="hub-btn r" id="${o.r[0]}">${esc(o.r[1])}</button></div>${o.see?`<button type="button" class="gs-rv" id="${o.see[0]}">${esc(o.see[1])}</button>`:''}`; // 「場を見る」は8ゲーム共通の結果の板の決まり（手本には無い）
  return e;
 }
 function deal(){ // 신맞고どおり、配る時に札が山から場・手札へ1枚ずつ飛ぶ。かかる ms を返す（CPU はそれを待つ）
@@ -109,3 +111,5 @@ function deal(){ // 신맞고どおり、配る時に札が山から場・手札
  return 1500}
 window.GS={init,deal,lay,cap,pt,field,hand,nt,mul,turn,say,ask,pick2,shake,result,close,note,btns:h=>{const b=G.querySelector('.gs-bt');if(b.dataset.k!==h){b.dataset.k=h;b.innerHTML=h}},b2:h=>{$('#gsb2').innerHTML=h},MK};
 })();
+// 結果の後の「場を見る」中の共通の「結果に戻る」（.ent-back）は、スキンによらず同じ所に：横＝右の列の空いた段（外したボタンの列の所）、縦＝倍の板の上。どちらも札に重ならない（指示役 12-18）
+new MutationObserver(()=>{const b=document.querySelector('.ent-back'),g=document.getElementById('gs');if(!b||b.hidden||!g||!document.body.classList.contains('ent-peek'))return;requestAnimationFrame(()=>{const t=g.querySelector(g.classList.contains('gs-v')?'#mul':'.gs-bt'),r=t&&t.getBoundingClientRect();if(!r||!r.width)return;const s=b.style;s.setProperty('transform','none','important');const c=(v,m)=>Math.min(m-4,Math.max(4,v));s.setProperty('left',c(r.left+(r.width-b.offsetWidth)/2,innerWidth-b.offsetWidth)+'px','important');s.setProperty('top',c(r.top+(r.height-b.offsetHeight)/2,innerHeight-b.offsetHeight)+'px','important')})}).observe(document.body,{attributes:true,attributeFilter:['class']});

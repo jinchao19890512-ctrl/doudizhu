@@ -27,7 +27,7 @@
 #mid{position:absolute;left:0;top:0;width:var(--L);height:calc(var(--H)*.733);pointer-events:none}
 #mid .cd,#mid button{pointer-events:auto}
 .gs-dk{position:absolute;transform:translate(-50%,-50%)}
-.gs-dk .gs-bk,.gs-dk .bk{width:calc(var(--fw)*1.1)!important;height:calc(var(--fh)*1.06)!important;border-radius:6px;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 5px #244a86,2px 2px 0 #0f2d55,4px 4px 0 #0a1f3c,0 4px 6px #0006}
+.gs-dk .gs-bk,.gs-dk .bk{width:calc(var(--fw)*1.1)!important;height:calc(var(--fh)*1.06)!important;border-radius:6px;box-shadow:var(--bk-in),2px 2px 0 var(--bk-ed),4px 4px 0 var(--bk-ed),0 4px 6px #0006}
 .gs-dk .cd{--w:calc(var(--H)*.2);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;box-shadow:0 4px 10px #0008} /* めくった札：山の上に大きく（手本 x33〜45%・y17〜47%） */
 .gs-mg{position:absolute;transform:translate(-50%,-50%);width:var(--fw);height:calc(var(--fw)*1.515)}
 .gs-mg .cd{--w:var(--fw);position:absolute;left:0;top:0;box-shadow:0 1px 3px #0006}
@@ -60,7 +60,7 @@
 #mul b{font-size:max(20px,calc(var(--H)*.085));font-weight:900;color:#c75b12;-webkit-text-stroke:1px #6a3d12;line-height:1}
 #mul b.x1{opacity:.3}
 .gs-bt{height:calc(var(--H)*.084);display:flex;gap:calc(var(--H)*.005)}
-.gs-bt button,#gsb2 button{flex:1 1 0;min-width:0;min-height:0;height:100%;padding:0 4px;border-radius:4px;font-size:max(12px,calc(var(--H)*.03));font-weight:800;line-height:1.1;white-space:nowrap}
+.gs-bt button,#gsb2 button{flex:1 1 0;min-width:0;min-height:0;height:100%;padding:0 4px;font-size:max(12px,calc(var(--H)*.03));font-weight:800;line-height:1.1;white-space:nowrap}
 #gsb2{height:calc(var(--H)*.1);display:flex}
 /* 真ん中の板（ゴー／ストップ・2枚から選ぶ・振り）：暗い半透明、角丸 */
 .gs-bd{position:absolute;z-index:12;box-sizing:border-box;border-radius:calc(var(--H)*.035);background:#1d2a16d9;border:2px solid #a7d36a;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center}
@@ -68,8 +68,7 @@
 .gs-bd .tm{width:40%;height:calc(var(--H)*.012);min-height:4px;border-radius:4px;background:#ff8a1e;margin:calc(var(--H)*.015) 0;transform-origin:left;animation:gs-tm 30s linear both}
 @keyframes gs-tm{to{transform:scaleX(0)}}
 .gs-bd .two{display:flex;gap:calc(var(--W)*.02);margin-top:auto;margin-bottom:calc(var(--H)*.03)}
-.gs-bd .two button{width:calc(var(--L)*.19);height:calc(var(--H)*.118);min-height:44px;border-radius:999px;font-size:max(16px,calc(var(--H)*.05));font-weight:900;color:#fff;border:2px solid #0003}
-.gs-bd button.l{background:linear-gradient(#a8622a,#7a3e12)}.gs-bd button.r{background:linear-gradient(#ffc23a,#f08a00)}
+.gs-bd .two button{width:calc(var(--L)*.19);height:calc(var(--H)*.118);min-height:44px;border-radius:999px;font-size:max(16px,calc(var(--H)*.05));font-weight:900}
 .gs-bd button small{display:block;font-size:12px;opacity:.85;font-weight:700}
 .gs-see{position:absolute;z-index:13;min-height:44px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:800;background:#7a1d1d;color:#fff;border:2px solid #ffd54f}
 #gs.gs-peek .gs-bd{visibility:hidden}
@@ -95,9 +94,8 @@
 #res .dt{width:90%;overflow:auto;font-size:12px;text-align:left;margin-top:4px;min-height:0;flex:0 1 auto}
 #res .dt div{display:flex;justify-content:space-between;border-bottom:1px solid #ffffff22;padding:2px 0}
 #res .two{display:flex;gap:calc(var(--W)*.01);margin-top:calc(var(--H)*.03)}
-#res .two button{width:calc(var(--W)*.18);height:calc(var(--H)*.125);min-height:44px;border-radius:999px;font-size:max(15px,calc(var(--H)*.045));font-weight:900;color:#fff;border:2px solid #0003;line-height:1.1}
+#res .two button{width:calc(var(--W)*.18);height:calc(var(--H)*.125);min-height:44px;border-radius:999px;font-size:max(15px,calc(var(--H)*.045));font-weight:900;line-height:1.1}
 #res .two button small{display:block;font-size:12px;opacity:.8}
-#res button.l{background:linear-gradient(#b8742e,#8a4a14)}#res button.r{background:linear-gradient(#ffc23a,#f08a00)}
 /* 共通の上の列（‹ ≡）を左上・右上に（右2割の帯の上の約56px が ≡、相手の帯の左端が ‹）。卓の楕円の線は使わない */
 #felt::before{display:none}
 #felt>#top{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);z-index:20;padding:2px calc(2px + env(safe-area-inset-right,0px)) 0 calc(2px + env(safe-area-inset-left,0px));pointer-events:none;flex-wrap:nowrap}
@@ -114,7 +112,7 @@
 #gs .cd.gs-hint{box-shadow:0 0 0 3px #7df,0 0 12px #7df}
 /* 結果の板の間は卓を暗く */
 #res.gs-res{box-shadow:0 6px 20px #0008;border:3px solid #bdbdbd} /* 共通の #res の黄色い輪は使わない（手本は灰の縁） */
-#gs:has(#res.gs-res:not([hidden]))::after{content:'';position:absolute;inset:0;z-index:13;background:#000a;pointer-events:none} /* 大きな影（box-shadow 200vmax）は描かれなかった（mg4-vs-result で卓が暗くならない） */
+body:not(.ent-peek) #gs:not(.gs-peek):not(:has(#rb)):has(#res.gs-res:not([hidden]))::after{content:'';position:absolute;inset:0;z-index:13;background:#000a;pointer-events:none} /* 大きな影（box-shadow 200vmax）は描かれなかった（mg4-vs-result で卓が暗くならない） */
 /* 縦（手本に無い）：右の帯の中身を、名札は上の列・倍とボタンと自分の名札は手札の上の1段に */
 #gs.gs-v #side{flex-direction:row;padding:0 4px;gap:4px}
 #gs.gs-v #mynt{height:auto;flex:1 1 34%}#gs.gs-v #mul{height:auto;flex:0 0 22%}#gs.gs-v .gs-bt{height:auto;flex:1 1 44%}#gs.gs-v #gsb2{display:none}
@@ -152,10 +150,10 @@
 /* 横で 16:9 より横長（スマホ 844×390 など）：手本（16:9）の比のまま真ん中に置き、左右は卓の地を見せる。高さの比で決めた札と幅の比で決めた場・手札・右の帯がずれていた（844×390 で場の幅 34%・手札 7.6% 対 手本 41%・9.1%） */
 /* 16:9 の枠は外した（見直し 12-18：手本は場 x0-77・手札 x1-99・右の板 x77-100。‹ ≡ は角に重ねる） */
 /* 横の名札：신맞고どおり人物の札（角丸の四角）は名札の右、名前・点・残り札は左（本人 20時「レイアウトと演出は参考通り」。絵は写さず自前＝頭文字の札、hub-tr と同じ考え） */
-#gs:not(.gs-v) .gs-nt .av{left:auto;right:6px;width:calc(var(--H)*.13);height:calc(var(--H)*.13);border-radius:16%;border:2px solid #fff8;font-size:calc(var(--H)*.05)}
+#gs:not(.gs-v) .gs-nt .av{left:auto;right:6px;width:calc(var(--H)*.13);height:calc(var(--H)*.13);border-radius:50%;border:2px solid #fff8;font-size:calc(var(--H)*.05)}
 #gs:not(.gs-v) .gs-nt{padding-left:6px!important;padding-right:calc(max(26px,var(--H)*.13) + 14px)!important}
 /* 山：신맞고どおり厚みのある束（下に重なった札の縁が段で見える） */
-#gs .gs-dk .gs-bk,#gs .gs-dk .bk{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 5px #244a86,0 2px 0 #dfe6f0,0 3px 0 #1d3f73,0 5px 0 #dfe6f0,0 6px 0 #1d3f73,0 8px 0 #dfe6f0,0 9px 0 #16345f,0 11px 0 #dfe6f0,0 12px 0 #102a4e,0 14px 10px #0008;transform:translateY(-6px)}
+#gs .gs-dk .gs-bk,#gs .gs-dk .bk{box-shadow:var(--bk-in),0 2px 0 var(--bk-ln),0 3px 0 var(--bk-ed),0 5px 0 var(--bk-ln),0 6px 0 var(--bk-ed),0 8px 0 var(--bk-ln),0 9px 0 var(--bk-ed),0 11px 0 var(--bk-ln),0 12px 0 var(--bk-ed),0 14px 10px #0008;transform:translateY(-6px)}
 /* 演出の字（ゴー・뻑・폭탄など）：신맞고どおり場の真ん中に大きく太い立体の字（黄の地・茶の縁・下へ厚み） */
 #gs .gs-say{font-size:max(40px,calc(var(--H)*.2));line-height:1;color:#ffd23a;-webkit-text-fill-color:#ffd23a;-webkit-text-stroke:3px #7a3b00;paint-order:stroke fill;text-shadow:0 3px 0 #e08a00,0 6px 0 #b35a00,0 9px 0 #7a3b00,0 12px 14px #000a;z-index:12}
 @keyframes gs-say{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}25%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.05)}}
@@ -165,13 +163,11 @@
 #gs.gs-v #gsq:not(:has(button)){left:50%;width:max-content;max-width:calc(var(--W) - 16px);padding:12px 16px;min-height:0}
 #gs .gs-nt .nm{flex-shrink:0;min-width:max-content} /* 名前は縮めない（縦で「ミナ」が18/20px になり「ミ…」に切れた）。狭い時は残り札の棒の側が縮む */
 /* 色はスキンに従う（本人の決め「色は全体で統一・スキン」）：主のボタンと演出の字は共通の --acc から */
-#gs .gs-bd button.r,#res button.r{background:linear-gradient(color-mix(in srgb,var(--acc) 70%,#fff),var(--acc))}
 #gs .gs-say{color:var(--acc);-webkit-text-fill-color:color-mix(in srgb,var(--acc) 80%,#fff);text-shadow:0 3px 0 color-mix(in srgb,var(--acc) 80%,#000),0 6px 0 color-mix(in srgb,var(--acc) 60%,#000),0 9px 0 color-mix(in srgb,var(--acc) 40%,#000),0 12px 14px #000a;-webkit-text-stroke-color:color-mix(in srgb,var(--acc) 40%,#000)}
 /* 倍の板と副のボタン（上がる・いいえ・やめる）も共通の色に（本人の決め：色は全体で統一。hub-ui b2f2c21 の --plate・--rim） */
 #gs #mul{background:linear-gradient(var(--plate),var(--plate2));color:var(--plate-ink)}
 #gs #mul b{color:var(--plate-sub);-webkit-text-stroke-color:var(--plate-ink)}
 #gs #mul li.hd{color:var(--plate-ink)}
-#gs .gs-bd button.l,#res button.l{background:linear-gradient(var(--rim-h),var(--rim))}
 /* 山：신맞고どおり厚い束（手本 幅9%・高さ18%） */
 #gs:not(.gs-v) .gs-dk .gs-bk,#gs:not(.gs-v) .gs-dk .bk{width:calc(var(--fw)*1.45)!important;height:calc(var(--fh)*1.2)!important}
 #gs:not(.gs-v) .gs-note.top{top:calc(var(--H)*.02)} /* 親決めの理由：まだ空の上の段に（場の札に重ねない。見直し 12-18 の15） */
@@ -183,12 +179,10 @@
 /* 結果の板（見直しの10）：신맞고どおり下を詰め、右上に勝った側の人物、勝ちは金貨・紙吹雪 */
 #res.gs-res{top:calc(var(--H)*.22);max-height:calc(var(--H)*.64)}
 #res .two{margin-top:calc(var(--H)*.02)}#res .two button{height:calc(var(--H)*.11)}
-#res .gs-rav{position:absolute;right:-2%;top:-14%;width:calc(var(--H)*.2);height:calc(var(--H)*.2);border-radius:16%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:calc(var(--H)*.09);color:#fff;background:linear-gradient(#6f8fb6,#3d5a80);border:3px solid #fff;box-shadow:0 4px 10px #0008;transform:rotate(8deg);z-index:2}
+#res .gs-rav{position:absolute;right:-2%;top:-14%;width:calc(var(--H)*.2);height:calc(var(--H)*.2);border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:calc(var(--H)*.09);color:#fff;background:linear-gradient(#6f8fb6,#3d5a80);border:3px solid #fff;box-shadow:0 4px 10px #0008;z-index:2}
 #res .gs-cf{position:absolute;inset:-30% -6% auto;height:60%;pointer-events:none;background:radial-gradient(circle,#ffd84a 0 5px,#0000 6px) 0 0/48px 40px,radial-gradient(circle,#ff6fa3 0 3px,#0000 4px) 20px 14px/56px 44px,radial-gradient(circle,#7df 0 3px,#0000 4px) 36px 4px/62px 50px;animation:gs-cf 2.4s linear infinite;-webkit-mask:linear-gradient(#000 40%,#0000)}
 @keyframes gs-cf{to{background-position:0 40px,20px 58px,36px 54px}}
 #gs.gs-v #res .gs-rav{width:56px;height:56px;font-size:26px;top:-28px;right:4px}
-/* 人物：共通の faces（hub-ui、自前の絵。신맞고と同じ位置・大きさ・形。見直しの8） */
-#gs .gs-nt .av.c0,#res .gs-rav.c0{background:#fff3 url(faces/c0.svg) 50% 100%/100% no-repeat;color:transparent}#gs .gs-nt .av.c1,#res .gs-rav.c1{background:#fff3 url(faces/c1.svg) 50% 100%/100% no-repeat;color:transparent}
 /* 結果の板：台帳の決め「クリーム色に金の縁」（8ゲーム共通の --plate・--rim。勝ちも負けも同じ板） */
 #res.gs-res,#res.gs-res.w{background:linear-gradient(var(--plate),var(--plate2));border:3px solid var(--rim);color:var(--plate-ink);box-shadow:0 0 0 2px var(--rim-h) inset,0 8px 24px #0009}
 #res .am,#res.w .am{color:var(--plate-sub)}
@@ -201,3 +195,86 @@
 @keyframes gs-think{to{box-shadow:0 0 0 2px var(--gold),0 0 4px var(--gold)}}
 #gs .gs-nt.gs-wake{animation:gs-wake .5s ease-out 2}
 @keyframes gs-wake{50%{box-shadow:0 0 0 3px var(--gold),0 0 18px var(--gold)}}
+
+/* ボタンの色は1つの部品を全部スキンの変数から作る（固定の橙と --acc を混ぜない。指示役 12-18）。人物の絵はやめて丸い頭文字（本人 12-17 23時「人物の絵がダサい」） */
+/* 手本の箱に合わせる（844×390 で ±2%）：倍の板 y17〜37、山 幅9% */
+#gs:not(.gs-v) #mul{height:calc(var(--H)*.205)}
+#gs:not(.gs-v) .gs-dk .gs-bk,#gs:not(.gs-v) .gs-dk .bk{width:calc(var(--L)*.116)!important}
+#gs:not(.gs-v) #opnt,#gs:not(.gs-v) #mul{flex-shrink:0} /* 右の列で縮めない（相手の名札 y0〜17・倍の板 y17〜37） */
+/* 右の列（横）：手本 相手の名札 y0〜17・倍の板 17〜37・ボタン 37〜46・自分の名札 46〜62・下の段 62〜73。ボタンは押す所 44px を守るので、すき間を0にして名札を少し低く */
+#gs:not(.gs-v) #side{gap:0}#gs:not(.gs-v) #opnt{height:calc(var(--H)*.16)}#gs:not(.gs-v) #mul{height:calc(var(--H)*.2)}
+#gs .gs-nt .fm~.nm{margin-left:20px} /* 先・親の印（左上）と名前を重ねない（手本：印の右に名前） */
+#gs.gs-v .gs-nt .fm{left:40px} /* 縦：印を丸いアイコンの右に（アイコンに重ねない） */
+#gs:not(.gs-v) .gs-sl.gs-sel .cd{transform:translate(-50%,calc(var(--H)*-.008))} /* 横：選んだ手札は少しだけ浮かせ、右の列の成績ボタンに乗せない（金の枠で選んだと分かる） */
+#gs.gs-v .gs-note.top{font-size:12px;white-space:nowrap;padding:4px 10px} /* 縦：親決めの理由を1行に（折り返すと下の段に出た） */
+
+/* 結果の間は手札・場札・自分の取り札を隠す（結果の板・ボタンを札に乗せない。「場を見る」で板を閉じれば見える） */
+body:not(.ent-peek) #gs:not(.gs-peek):not(:has(#rb)):has(#res.gs-res:not([hidden])) #hand,body:not(.ent-peek) #gs:not(.gs-peek):not(:has(#rb)):has(#res.gs-res:not([hidden])) #mid,body:not(.ent-peek) #gs:not(.gs-peek):not(:has(#rb)):has(#res.gs-res:not([hidden])) #mycap{visibility:hidden}
+#gs.gs-v .gs-note.vrow{font-size:12px;white-space:nowrap;padding:4px 10px;max-width:calc(var(--W) - 16px);overflow:hidden;text-overflow:ellipsis}
+/* 縦：結果の間は板のほか（名札・点・ボタン・取り札・役の進み）を隠す（板が乗らないように） */
+body:not(.ent-peek) #gs.gs-v:not(.gs-peek):not(:has(#rb)):has(#res.gs-res:not([hidden]))>:not(#res){visibility:hidden}
+/* 1つの部品の色は全部スキンの変数から（固定の色と混ぜない。指示役 12-18）：「場を見る」と勝ちの帯 */
+#gs .gs-see{background:var(--rb,#c8321e);border-color:var(--rim-h,#e2b46e);color:#fff}
+#res .wl svg .f{fill:var(--acc);stroke:var(--rim-h,#e2b46e)}#res .wl svg .d{fill:color-mix(in srgb,var(--acc) 55%,#000)}
+/* 問いの板の地と縁もスキンから（固定の暗い緑をやめる） */
+#gs .gs-bd:not(#res){background:color-mix(in srgb,var(--bg) 70%,#000d);border-color:var(--rim-h,#e2b46e)}
+/* 紙吹雪は板の上の外だけ（点数の字に重ねない） */
+#res .gs-cf{inset:auto -6% 100% -6%;height:calc(var(--H)*.14);-webkit-mask:none}
+#gs:not(.gs-v) .gs-note.vrow{font-size:12px;line-height:1.15;white-space:nowrap;padding:2px 12px;max-width:calc(var(--L) - 16px);overflow:hidden;text-overflow:ellipsis;transform:translate(-50%,1px)}
+/* できそうな役の表示（本人の機能・台帳の守る機能）：作り直し前と同じ濃い地の丸い札で（本人 12-18「消えている」） */
+.gs-yk span{background:#0009;color:#fff;border-radius:8px;padding:0 7px;line-height:18px;font-size:12px}.gs-yk .dn{background:var(--gold,#ffd34d);color:#4a2f00;font-weight:800}
+/* 右のボタンの列（ルール・やめる・成績）は外した。空の段は縦では詰める */
+#gs.gs-v .gs-bt:empty{display:none}#gsb2:empty{display:none}
+/* 回数の字（続行・三枚見せ・くっつき）は右の列から離す */
+.gs-ct{right:8px}
+#gs.gs-v .gs-sl.gs-sel .cd{transform:translate(-50%,-6px)} /* 縦：選んだ手札は名札の段に乗せない */
+body:not(.ent-peek) #gs:not(.gs-peek):not(:has(#rb)):has(#res.gs-res:not([hidden])) .gs-pt,body:not(.ent-peek) #gs:not(.gs-peek):not(:has(#rb)):has(#res.gs-res:not([hidden])) .gs-yk{visibility:hidden} /* 結果の間は点の欄・役の進みも隠す（板が乗らないように） */
+#gs .gs-bd:not(#res) .gs-see{position:relative;right:auto;bottom:auto;display:block;margin:6px 0 0 auto;white-space:nowrap} /* 「場を見る」は板の中、ボタンの段の下の右に（ボタン・場札に重ねない） */
+.gs-bd .two button small{white-space:normal;line-height:1.2} /* ボタンの小さい説明（作り直し前の言葉）は折り返す */
+/* 「場を見る」は板の右上の角に（縦横とも）。見出しは左寄せで角を空ける（作り直し前の長い説明が入っても板の中に収める） */
+#gs .gs-bd:not(#res) .gs-see{position:absolute;top:6px;right:6px;bottom:auto;left:auto;margin:0}
+#gs.gs-v #gsq:has(.gs-see),#gs.gs-v #gsa:has(.gs-see){padding-bottom:8px}
+#gs.gs-v #gsq:has(.gs-see) h3,#gs.gs-v #gsa:has(.gs-see) h3{text-align:left;padding-right:84px;font-size:18px;margin:4px 0 6px 4px}
+#gs .gs-bd:not(#res):has(.gs-see) h3{padding-right:84px;padding-left:84px} /* 横：見出しは真ん中のまま、右上の角の「場を見る」と同じ幅を左右に空ける */
+#gs.gs-v #gsq p{font-size:13px;line-height:1.4;margin:0 4px 8px}
+/* 山の裏：縁の輪と厚みの段もスキンの色から（固定の青の輪をやめる。既定＝青・cute＝桃・cool＝金の縁） */
+#gs{--bk-in:inset 0 0 0 2px #fff,inset 0 0 0 5px #244a86;--bk-ln:#dfe6f0;--bk-ed:#1d3f73}
+.sk-cute #gs{--bk-in:inset 0 0 0 2px #fff,inset 0 0 0 4px #f8b6cf;--bk-ln:#fff;--bk-ed:#c9557f}
+.sk-cool #gs{--bk-in:inset 0 0 0 2px #d9ad4f,inset 0 0 0 5px #121722;--bk-ln:#d9ad4f;--bk-ed:#0a0d14}
+#gs .gs-dk .gs-bk,#gs .gs-dk .bk{box-shadow:var(--bk-in),0 2px 0 var(--bk-ln),0 3px 0 var(--bk-ed),0 5px 0 var(--bk-ln),0 6px 0 var(--bk-ed),0 8px 0 var(--bk-ln),0 9px 0 var(--bk-ed),0 11px 0 var(--bk-ln),0 12px 0 var(--bk-ed),0 14px 10px #0008}
+/* 場札・取り札にも手本くらいの影（札の絵は変えない） */
+.gs-mg .cd{box-shadow:0 2px 4px #0007}.gs-cap .cd{box-shadow:1px 1px 2px #0006}
+/* 横：ボタンの列を外しても右の列は手本の箱のまま（倍の板 y17-37、空いた段 37-47 は「結果に戻る」などの時だけ使う、自分の名札 47-62） */
+#gs:not(.gs-v) #mul{flex:0 0 calc(var(--H)*.2)}#gs:not(.gs-v) .gs-bt{flex:0 0 calc(var(--H)*.113)}#gs:not(.gs-v) #mynt{flex:0 0 calc(var(--H)*.147)}
+/* 横：作り直し前の長い問いでも見出しを1行に（板を広げ、見出しは左寄せで右上の「場を見る」を空ける） */
+#gs:not(.gs-v) #gsq:has(.gs-see){left:calc(var(--L)*.13);width:calc(var(--L)*.74)}
+#gs:not(.gs-v) #gsq:has(.gs-see) h3{text-align:left;padding-left:12px;padding-right:90px;white-space:nowrap}
+#gs:not(.gs-v) #gsq p{font-size:13px;line-height:1.45}
+#gs:not(.gs-v) #myhint,#gs:not(.gs-v) #ophint{max-width:calc(var(--L)*.6)} /* 役の進みの札を切らない */
+/* 決めるボタン（ゴー・こいこい・はい・結果の「続ける」「次の月」・結果を見る／結果に戻る）は共通の色の変数で（統合役 r63 1379b84：既定＝橙・cute＝--acc から・cool＝金）。変数が無い版でも今の色 */
+/* 演出の字（おまけ札など）は問いの板が出ている間は出さない（板の枠・名札に重ねない） */
+#gs:has(.gs-bd:not(#res):not([hidden])) .gs-say{visibility:hidden}
+/* 2つ目のボタン（ストップ・勝負・いいえ・やめる）：スキンの縁の色を黒で沈めた地に白い字（3スキンとも 4.5:1 以上。cute の薄い桃に白で読めなかった） */
+/* 問いの見出しは言葉の途中で折らない（.nw の区切りで折る） */
+.gs-bd h3 .nw{display:inline-block}
+#gs.gs-v .gs-say:not(.sm){font-size:max(32px,calc(var(--W)*.15))} /* 縦：大きな演出の字は幅の15%（横の高さの20%は縦では大きすぎた） */
+/* 右の倍の板（×1・月）は外す（本人 12-18）。段は空けておく（「結果に戻る」の置き場に使う） */
+#gs #mul{visibility:hidden}
+/* 手札は札の間を空けない：신맞고の手札は札の幅の約9%のすき間（1280幅で札116px・間10px）。札の大きさは変えず、枠を札の幅にして左から詰める（縦は真ん中に寄せる） */
+#gs .gs-sl{flex:0 0 var(--hw);margin-left:3px;margin-right:3px}
+#gs.gs-v #hand{justify-content:center}
+#gs.gs-v .gs-sl{flex:0 0 var(--hw)}
+
+/* 決めるボタンは共通の部品 .hub-btn（光沢・縁・影・白い字＋縁取り）。既定の色は신맞고の 고（#e89b00）・스톱（#8c3402）を手本の絵から取った。cute・cool はスキンの色のまま */
+#gs{--btn1:#e89b00;--btn2:#8c3402}.sk-cute #gs,.sk-cool #gs{--btn1:inherit;--btn2:inherit}
+/* CPU の名札：丸の外の小さい印をやめ、共通の .hub-nt .cp と同じく丸の中をロボットの絵に（頭文字は隠す） */
+.gs-nt .av.cpu::before{content:none}.gs-nt .av.cpu{color:transparent}
+.gs-nt .av.cpu::after{content:"";position:absolute;inset:0;z-index:1;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 3.2v2' stroke='%23cfd8dc' stroke-width='1.2'/%3E%3Ccircle cx='10' cy='3' r='1.1' fill='%23ffca28'/%3E%3Crect x='4.6' y='5.6' width='10.8' height='8.6' rx='2.4' fill='%23cfd8dc'/%3E%3Crect x='3.3' y='8.4' width='1.3' height='3' rx='.6' fill='%23cfd8dc'/%3E%3Crect x='15.4' y='8.4' width='1.3' height='3' rx='.6' fill='%23cfd8dc'/%3E%3Ccircle cx='7.8' cy='9.4' r='1.3' fill='%2300bcd4'/%3E%3Ccircle cx='12.2' cy='9.4' r='1.3' fill='%2300bcd4'/%3E%3Crect x='7.4' y='11.9' width='5.2' height='1' rx='.5' fill='%2337474f'/%3E%3Cpath d='M5.5 15.4h9l1.2 2.6H4.3z' fill='%2390a4ae'/%3E%3C/svg%3E") 50% 40%/86% no-repeat,radial-gradient(circle at 50% 35%,#546e7a,#263238);pointer-events:none}/* 部品を신맞고に合わせる（手本 gostop 0:40・result 1:14・handmark 1:31 を拡大して測った） */
+#gs:not(.gs-v) .gs-bd .two button{height:calc(var(--H)*.131)} /* 고・스톱：高さ 13.1%（幅 14.8% は同じ） */
+#gs:not(.gs-v) #res .two button{width:calc(var(--W)*.12);min-width:max-content;padding:0 12px} /* 結果の 확인：幅 11.9% */
+#gs:not(.gs-v) .gs-pt{height:calc(var(--H)*.065)} /* 点の欄：高さ 6.5% */
+.gs-mk{width:calc(var(--W)*.039);max-width:calc(var(--hw)*.6)} /* カーソル：幅 3.9% */
+.gs-mk svg{height:calc(var(--W)*.029)} /* カーソル：高さ 5.8%（横長の手本どおり） */
+/* 点の欄：0点でも「0点」を明るい大きな字で（신맞고の「18점」：字の高さは欄の約53%、점も同じ黄色） */
+.gs-pt{color:var(--gold);text-shadow:0 1px 0 #0009,0 0 2px #000a}
+#gs:not(.gs-v) .gs-pt{font-size:calc(var(--H)*.036)}#gs:not(.gs-v) .gs-pt b{font-size:calc(var(--H)*.047);font-weight:900}
